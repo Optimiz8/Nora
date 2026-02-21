@@ -973,6 +973,11 @@
                 localStorage.setItem('contactsUrgence', JSON.stringify(contacts));
             }
 
+            // Par défaut : sélectionner tous les contacts (jusqu'à 3) si aucun n'a encore été choisi
+            if (contextData.contacts.selection.length === 0) {
+                contextData.contacts.selection = contacts.slice(0, 3).map(c => c.id);
+            }
+
             contacts.forEach((contact) => {
                 const isChecked = contextData.contacts.selection.includes(contact.id);
 
