@@ -1,0 +1,349 @@
+/**
+ * NORA-UI.JS
+ * Comportements d'interface partagés : échappement, toast, piège de focus,
+ * modale, confirmation, retour.
+ *
+ * À charger dans le <head>, sans « defer », juste après nora-store.js :
+ *   <script src="nora-ui.js"></script>
+ * Les styles associés (.nora-toast, .nora-modal…) sont dans nora-common.css.
+ *
+ * Mode d'emploi et correspondances avec les anciennes fonctions : audits/plan-socle.md
+ */
+(function (global) {
+    'use strict';
+
+    var doc = global.document;
+
+    function ready(fn) {
+        if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', fn);
+        else fn();
+    }
+
+    function resolve(target) {
+        return typeof target === 'string' ? doc.getElementById(target) : target;
+    }
+
+    /* ---------- ÉCHAPPEMENT ---------- */
+    function escapeHtml(s) {
+        return String(s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    /* ---------- TOAST ---------- */
+    var toastEl = null;
+    var toastTimer = null;
+
+    function ensureToast() {
+        if (toastEl || !doc.body) return toastEl;
+        toastEl = doc.createElement('div');
+        toastEl.className = 'nora-toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        doc.body.appendChild(toastEl);
+        return toastEl;
+    }
+
+    // options : durée en millisecondes (nombre), ou { duration, type }.
+    // duration 0 = reste affiché jusqu'au prochain toast ou hideToast().
+    // type 'alerte' = fond rouge, annoncé immédiatement par un lecteur d'écran.
+    function toast(message, options) {
+        var o = typeof options === 'number' ? { duration: options } : (options || {});
+        var el = ensureToast();
+        if (!el) { ready(function () { toast(message, options); }); return; }
+        var alerte = o.type === 'alerte';
+        el.classList.toggle('nora-toast--alerte', alerte);
+        el.setAttribute('role', alerte ? 'alert' : 'status');
+        el.setAttribute('aria-live', alerte ? 'assertive' : 'polite');
+        el.textContent = String(message);
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        var duration = o.duration === undefined ? 3000 : o.duration;
+        if (duration > 0) toastTimer = setTimeout(hideToast, duration);
+    }
+
+    function hideToast() {
+        clearTimeout(toastTimer);
+        if (toastEl) toastEl.classList.remove('visible');
+    }
+
+    /* ---------- PIÈGE DE FOCUS ---------- */
+    var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
+        'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    // Recalculé à chaque appui : le contenu d'une modale peut changer pendant qu'elle est ouverte.
+    function focusables(el) {
+        return Array.prototype.filter.call(el.querySelectorAll(FOCUSABLE), function (node) {
+            return node.getClientRects().length > 0;
+        });
+    }
+
+    // options : { initialFocus: élément à viser en premier }
+    function trapFocus(target, options) {
+        var el = resolve(target);
+        if (!el) return;
+        var o = options || {};
+        var previous = el._noraTrap ? el._noraTrap.previous : doc.activeElement;
+        if (el._noraTrap) el.removeEventListener('keydown', el._noraTrap.handler);
+
+        function handler(e) {
+            if (e.key !== 'Tab') return;
+            var list = focusables(el);
+            if (!list.length) { e.preventDefault(); return; }
+            var idx = list.indexOf(doc.activeElement);
+            if (e.shiftKey) {
+                if (idx <= 0) { e.preventDefault(); list[list.length - 1].focus(); }
+            } else if (idx === -1 || idx === list.length - 1) {
+                e.preventDefault();
+                list[0].focus();
+            }
+        }
+
+        el._noraTrap = { handler: handler, previous: previous };
+        el.addEventListener('keydown', handler);
+
+        var first = o.initialFocus || focusables(el)[0];
+        if (first && typeof first.focus === 'function') first.focus();
+    }
+
+    // Rend le focus à l'élément qui l'avait avant l'ouverture.
+    function releaseFocus(target) {
+        var el = resolve(target);
+        if (!el || !el._noraTrap) return;
+        var previous = el._noraTrap.previous;
+        el.removeEventListener('keydown', el._noraTrap.handler);
+        delete el._noraTrap;
+        if (previous && typeof previous.focus === 'function' && doc.contains(previous)) previous.focus();
+    }
+
+    /* ---------- MODALE ---------- */
+    var stack = [];
+
+    function findOpen(el) {
+        for (var i = 0; i < stack.length; i++) if (stack[i].el === el) return i;
+        return -1;
+    }
+
+    // options :
+    //   onClose(raison)   appelé à chaque fermeture — raison : 'fermeture' | 'echap' | 'fond' | valeur passée à closeModal
+    //   escape            false pour que la touche Échap ne ferme pas (défaut : ferme)
+    //   closeOnBackdrop   true pour fermer en touchant le fond (défaut : non)
+    //   initialFocus      élément à viser en premier
+    //   visibleClass      classe d'affichage (défaut : 'visible')
+    function openModal(target, options) {
+        var el = resolve(target);
+        if (!el) return null;
+        var o = options || {};
+        var existing = findOpen(el);
+        if (existing !== -1) closeEntry(existing, 'reouverture', true);
+
+        var entry = {
+            el: el,
+            onClose: typeof o.onClose === 'function' ? o.onClose : null,
+            escape: o.escape !== false,
+            visibleClass: o.visibleClass || 'visible',
+            backdropHandler: null
+        };
+        if (o.closeOnBackdrop === true) {
+            entry.backdropHandler = function (e) {
+                if (e.target === el) closeModal(el, 'fond');
+            };
+            el.addEventListener('click', entry.backdropHandler);
+        }
+        if (!el.hasAttribute('role')) el.setAttribute('role', 'dialog');
+        if (!el.hasAttribute('aria-modal')) el.setAttribute('aria-modal', 'true');
+
+        el.classList.add(entry.visibleClass);
+        stack.push(entry);
+        trapFocus(el, { initialFocus: o.initialFocus });
+        return el;
+    }
+
+    function closeEntry(index, reason, silent) {
+        var entry = stack.splice(index, 1)[0];
+        if (entry.backdropHandler) entry.el.removeEventListener('click', entry.backdropHandler);
+        releaseFocus(entry.el);
+        entry.el.classList.remove(entry.visibleClass);
+        if (entry.onClose && !silent) entry.onClose(reason);
+    }
+
+    // Sans effet si la modale n'est pas ouverte par openModal (on retire quand même la classe 'visible').
+    function closeModal(target, reason) {
+        var el = resolve(target);
+        if (!el) return;
+        var index = findOpen(el);
+        if (index === -1) {
+            releaseFocus(el);
+            el.classList.remove('visible');
+            return;
+        }
+        closeEntry(index, reason === undefined ? 'fermeture' : reason, false);
+    }
+
+    function isOpen(target) {
+        var el = resolve(target);
+        return !!el && findOpen(el) !== -1;
+    }
+
+    doc.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !stack.length) return;
+        var top = stack[stack.length - 1];
+        if (top.escape) closeModal(top.el, 'echap');
+    });
+
+    /* ---------- CONFIRMATION ET MESSAGE ---------- */
+    var dialog = null;
+
+    function ensureDialog() {
+        if (dialog) return dialog;
+        var root = doc.createElement('div');
+        root.className = 'nora-modal nora-modal--dessus';
+        root.id = 'noraDialog';
+        root.setAttribute('role', 'alertdialog');
+        root.setAttribute('aria-modal', 'true');
+        root.setAttribute('aria-describedby', 'noraDialogMsg');
+
+        var box = doc.createElement('div');
+        box.className = 'nora-modal-box nora-modal-box--compact';
+        var msg = doc.createElement('p');
+        msg.className = 'nora-modal-text';
+        msg.id = 'noraDialogMsg';
+        var actions = doc.createElement('div');
+        actions.className = 'nora-modal-actions';
+        var cancel = doc.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'nora-btn nora-btn--secondary';
+        var ok = doc.createElement('button');
+        ok.type = 'button';
+        ok.className = 'nora-btn nora-btn--primary';
+
+        actions.appendChild(cancel);
+        actions.appendChild(ok);
+        box.appendChild(msg);
+        box.appendChild(actions);
+        root.appendChild(box);
+        doc.body.appendChild(root);
+
+        dialog = { root: root, msg: msg, cancel: cancel, ok: ok, current: null };
+        cancel.addEventListener('click', function () { closeModal(root, 'annuler'); });
+        ok.addEventListener('click', function () { closeModal(root, 'ok'); });
+        return dialog;
+    }
+
+    function showDialog(message, o, withCancel) {
+        var d = ensureDialog();
+        // Une demande encore ouverte est annulée par la nouvelle.
+        if (isOpen(d.root)) closeModal(d.root, 'remplacee');
+
+        d.msg.textContent = String(message);
+        d.cancel.textContent = o.cancelLabel || 'Annuler';
+        d.cancel.hidden = !withCancel;
+        d.ok.textContent = o.okLabel || (withCancel ? 'Confirmer' : 'OK');
+        d.ok.classList.toggle('nora-btn--danger', o.danger === true);
+        d.ok.classList.toggle('nora-btn--primary', o.danger !== true);
+
+        var settle = null;
+        var promise = typeof Promise === 'function'
+            ? new Promise(function (res) { settle = res; })
+            : undefined;
+
+        openModal(d.root, {
+            initialFocus: withCancel ? d.cancel : d.ok,
+            onClose: function (reason) {
+                var accepted = reason === 'ok';
+                if (accepted && typeof o.onOk === 'function') o.onOk();
+                if (!accepted && typeof o.onCancel === 'function') o.onCancel();
+                if (settle) settle(accepted);
+            }
+        });
+        return promise;
+    }
+
+    // confirm(message, onOk)  ou  confirm(message, { onOk, onCancel, okLabel, cancelLabel, danger })
+    // Renvoie aussi une promesse : true si confirmé, false sinon.
+    function confirm(message, options) {
+        var o = typeof options === 'function' ? { onOk: options } : (options || {});
+        return showDialog(message, o, true);
+    }
+
+    // alert(message, onClose)  ou  alert(message, { onClose, okLabel })
+    function alert(message, options) {
+        var o = typeof options === 'function' ? { onClose: options } : (options || {});
+        return showDialog(message, { okLabel: o.okLabel, onOk: o.onClose, onCancel: o.onClose }, false);
+    }
+
+    /* ---------- RETOUR ET NAVIGATION ---------- */
+    function goTo(url) {
+        global.location.href = url;
+    }
+
+    // goBack('parametres.html')            va à cette page
+    // goBack(null, { fallback })           page précédente de l'historique, sinon « fallback » (défaut : index.html)
+    // options : { confirmIf: fonction → true s'il faut demander, message, before: fonction appelée juste avant de partir }
+    function goBack(url, options) {
+        var o = options || {};
+        function go() {
+            if (typeof o.before === 'function') o.before();
+            if (url) goTo(url);
+            else if (global.history.length > 1) global.history.back();
+            else goTo(o.fallback || 'index.html');
+        }
+        if (typeof o.confirmIf === 'function' && o.confirmIf()) {
+            confirm(o.message || 'Modifications non enregistrées. Quitter sans enregistrer ?', go);
+        } else {
+            go();
+        }
+    }
+
+    // Boutons déclarés dans le HTML : data-nora-back="page.html" (retour) et data-nora-go="page.html" (lien).
+    doc.addEventListener('click', function (e) {
+        if (!e.target || typeof e.target.closest !== 'function') return;
+        var el = e.target.closest('[data-nora-back], [data-nora-go]');
+        if (!el) return;
+        if (el.hasAttribute('data-nora-back')) goBack(el.getAttribute('data-nora-back') || null);
+        else goTo(el.getAttribute('data-nora-go'));
+    });
+
+    /* ---------- PROBLÈMES DE STOCKAGE ---------- */
+    var STORE_MESSAGES = {
+        'stockage-plein': '⚠️ Stockage plein — Cette donnée n\'a pas pu être sauvegardée. Libère de l\'espace dans Paramètres → Réinitialiser.',
+        'ecriture-impossible': '⚠️ Cette donnée n\'a pas pu être sauvegardée.',
+        'indisponible': '⚠️ Le stockage de ce navigateur est indisponible : rien ne sera enregistré.',
+        'lecture-seule': '⚠️ Nora doit se mettre à jour : ferme puis rouvre l\'application. Rien n\'est enregistré pour l\'instant.',
+        'obsolete': '⚠️ Nora doit se mettre à jour : ferme puis rouvre l\'application. Rien n\'est enregistré pour l\'instant.',
+        'erreur-migration': '⚠️ Tes données n\'ont pas pu être mises à jour. Elles sont intactes, mais rien de nouveau n\'est enregistré. Fais une sauvegarde depuis Paramètres.'
+    };
+
+    function reportStore(code) {
+        if (STORE_MESSAGES[code]) toast(STORE_MESSAGES[code], { duration: 7000, type: 'alerte' });
+    }
+
+    ready(function () {
+        ensureToast();
+        var store = global.NoraStore;
+        if (!store) return;
+        store.onProblem(reportStore);
+        if (store.status !== 'ok') reportStore(store.status);
+    });
+
+    global.NoraUI = {
+        escapeHtml: escapeHtml,
+        toast: toast,
+        hideToast: hideToast,
+        trapFocus: trapFocus,
+        releaseFocus: releaseFocus,
+        openModal: openModal,
+        closeModal: closeModal,
+        isOpen: isOpen,
+        confirm: confirm,
+        alert: alert,
+        goBack: goBack,
+        goTo: goTo
+    };
+
+    // Les pages appellent escapeHtml() directement : on garde ce nom disponible partout.
+    if (typeof global.escapeHtml !== 'function') global.escapeHtml = escapeHtml;
+})(window);

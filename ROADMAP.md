@@ -1,6 +1,6 @@
 # Nora — Roadmap
 
-> Dernière mise à jour : mars 2026 — V2.16
+> Dernière mise à jour : novembre 2026 — V2.16.2 (ajout des chantiers issus de l'audit ; le reste du document date de mars 2026, V2.16)
 > Stack : HTML / CSS / JavaScript vanilla · PWA · GitHub Pages
 
 ---
@@ -86,6 +86,176 @@ Suppression d'entrées individuelles.
 #### 4. App Shortcuts V1
 Raccourcis Android via appui long sur l'icône.
 Livré : 4 raccourcis — Carte d'urgence · Communication · Exercices de respiration · Timer. Icônes SVG dédiées.
+
+---
+
+## Chantiers issus de l'audit de novembre 2026
+
+> Source : [audits/audit-2026-11-fable.md](audits/audit-2026-11-fable.md) — partie 10 pour le détail de chaque chantier (objectif, fichiers, critère de « terminé », risques), partie 12 pour les précisions de conception.
+> Ces chantiers passent **avant** la to-do « Avant présentation » ci-dessous.
+
+### Règles pour l'agent qui prend un chantier
+
+- Un chantier = une conversation. Un seul chantier à la fois.
+- Lire `CLAUDE.md`, puis la fiche du chantier dans l'audit (partie 10) et la partie 12.
+- Vérifier que le problème décrit existe encore avant de corriger.
+- Poser ses questions à Marine une par une, en français simple, avant de coder.
+- Aucune suppression de fichier sans accord explicite. Aucun commit ni push : Marine les fait.
+- **En fin de séance, remplir la ligne « Suivi » du chantier ci-dessous** : date, état (pas commencé / en cours / terminé), ce qui est fait, ce qui reste, ce que Marine doit vérifier sur son téléphone. Cocher la case seulement quand le critère de « terminé » de l'audit est atteint et que Marine a validé.
+- Pas de tableaux dans les fichiers : uniquement des listes.
+
+### Vue d'ensemble
+
+Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros** = quatre séances ou plus, à découper.
+
+#### Étape 1 — Fiabilité
+
+**Chantier 1 — Sauvegarde et restauration fiables**
+- [ ] Terminé
+- Taille : petit
+- Modèle : Opus
+- Dépend de : rien
+- Suivi : pas commencé
+
+**Chantier 2 — Hors-ligne sans trou** (page d'enregistrement introuvable hors ligne, téléchargement automatique de 69 Mo de sons)
+- [ ] Terminé
+- Taille : moyen
+- Modèle : Opus
+- Dépend de : rien
+- Suivi : pas commencé
+
+**Chantier 3 — Défilement fantôme** (flèche ▼ toujours affichée, vide en bas de page)
+- [ ] Terminé
+- Taille : petit
+- Modèle : Sonnet
+- Dépend de : rien
+- Suivi : pas commencé
+
+**Chantier 4 — Affichage sûr des données** (15 pages)
+- [ ] Terminé
+- Taille : moyen
+- Modèle : Sonnet
+- Dépend de : rien
+- Suivi : pas commencé
+
+#### Étape 2 — Socle
+
+**Chantier 6 — Filet de tests** (à faire avant le chantier 5)
+- [ ] Terminé
+- Taille : moyen
+- Modèle : Sonnet
+- Dépend de : chantier 1 (qui remet les tests existants en marche)
+- Suivi : pas commencé
+
+**Chantier 5a — Socle partagé : conception** (`nora-store.js`, `nora-ui.js`, compléments de `nora-common.css`, plan de migration page par page)
+- [ ] Terminé
+- Taille : moyen
+- Modèle : le plus capable disponible (Opus au minimum)
+- Dépend de : idéalement chantier 6
+- Suivi : 15 novembre 2026 — conception terminée, en attente de validation par Marine (case non cochée).
+  - Fait : `nora-store.js` (registre de toutes les clés, numéro de format, migrations, sauvegarde et restauration) ; `nora-ui.js` (toast, modale, confirmation, message, piège de focus, retour, échappement) ; proposition de styles dans `audits/socle-complements-nora-common.css` ; plan de migration en 17 lots dans [audits/plan-socle.md](audits/plan-socle.md) ; trois outils de vérification dans `tests/socle/`.
+  - Vérifié : 100 vérifications du store (`node tests/socle/verifier-store.js`), 27 vérifications de l'interface dans le navigateur de test à 375 px. Non vérifié : iPhone, vrai téléphone, lecteur d'écran.
+  - Aucune page existante modifiée par la conception (seule exception, ensuite : la correction de `contexte-detail.html` ci-dessous) ; les nouveaux fichiers ne sont chargés par aucune page.
+  - Reste : valider les choix listés en partie 8 du plan (restauration qui remplace tout, chantier 1 fait au lot 7, dessin unique du toast, fond de la confirmation, suppressions). Le chantier 6 n'étant pas fait, le plan s'appuie sur ses propres vérifications.
+  - Corrigé le 15 novembre 2026, à la demande de Marine : dans `contexte-detail.html`, les boutons de la boîte de confirmation ne fonctionnaient pas (bloc déplacé au-dessus du script). À vérifier sur le téléphone : Paramètres → contextes → ouvrir un contexte, modifier quelque chose, toucher Retour, puis « Confirmer ».
+  - Trouvé en passant, non corrigé (partie 9 du plan) : la page de confidentialité n'affiche jamais la ligne « Contextes personnalisés » ; les volumes du mixeur ne sont pas restaurés par l'import actuel.
+  - À vérifier sur le téléphone : uniquement la correction de `contexte-detail.html` décrite ci-dessus ; le reste de l'app est inchangé.
+
+**Chantier 5b — Socle partagé : migration des pages, une par une**
+- [ ] Terminé
+- Taille : gros (une séance par groupe de pages)
+- Modèle : Opus pour les six plus gros fichiers, Sonnet pour les petites pages
+- Dépend de : chantiers 5a et 6
+- Suivi : pas commencé
+
+#### Étape 3 — Conception, sans code
+
+**Conception du parcours de crise et du contenu** (décisions prises avec Marine, à partir des parties 1.3, 2 et 12 de l'audit ; résultat : un fichier de décisions)
+- [ ] Terminé
+- Taille : moyen
+- Modèle : le plus capable disponible (Opus au minimum)
+- Dépend de : rien — peut se faire à tout moment
+- Suivi : 16 novembre 2026 — en cours. Marine a relu le brouillon du 15 novembre et répondu aux questions. Une version 2 le remplace : [audits/conception-parcours-crise-v2.md](audits/conception-parcours-crise-v2.md). Le brouillon ([audits/conception-parcours-crise-brouillon.md](audits/conception-parcours-crise-brouillon.md)) est conservé.
+  - Décidé : l'entrée par l'état (« Où en es-tu ? », trois niveaux) est abandonnée, ainsi que les favoris et les familles de besoins. L'entrée reste les trois piliers (besoins, capacités, ressenti). La carte s'affiche en un geste et se complète ensuite. Les capacités gardent leurs 4 états. Les profils par lieu sont gardés, avec des réglages séparés. Un réglage pour les accords (féminin, masculin, non genré).
+  - Reste : répondre aux 8 questions de la partie 8 de la version 2, relire la maquette sur le téléphone, puis en tirer le fichier de décisions. Les textes marqués « à faire relire » attendent l'avis de pairs et d'un·e professionnel·le.
+  - À vérifier sur le téléphone : rien dans l'app, elle est inchangée. Seulement la maquette.
+
+#### Étape 4 — La crise
+
+**Chantier 7 — Parcours de crise raccourci**
+- [ ] Terminé
+- Taille : gros
+- Modèle : Opus
+- Dépend de : conception (étape 3), chantier 5
+- Suivi : pas commencé
+
+**Chantier 8 — Contenu : s'exprimer** (répondre oui / non, écrire pour montrer ou faire lire à voix haute, nouveaux besoins sans familles, capacités à 4 états visibles, ressenti, accords — voir la version 2 de la conception ; les favoris et le niveau « où j'en suis » sont abandonnés)
+- [ ] Terminé
+- Taille : gros
+- Modèle : Opus pour la conception, Sonnet pour l'intégration
+- Dépend de : conception (étape 3), chantier 5
+- Suivi : pas commencé
+
+**Chantier 9 — Pour les aidants** (proches et inconnus, traités séparément ; carte en image et imprimable)
+- [ ] Terminé
+- Taille : moyen
+- Modèle : Opus, puis Sonnet
+- Dépend de : conception (étape 3)
+- Suivi : pas commencé
+
+**Chantier 16 — Première prise en main** (ajouté le 16 novembre 2026, à la demande de Marine)
+- [ ] Terminé
+- Objectif : à la première ouverture, aider à prendre ses marques et poser seulement les questions dont l'app a besoin pour fonctionner — à minima le prénom et les accords (féminin, masculin, non genré), puis une relecture des consignes de la carte. Tout le reste est du réglage pour affiner, proposé plus tard. L'app doit fonctionner sans ces réglages fins.
+- Taille : moyen
+- Modèle : Opus pour la conception, Sonnet pour l'intégration
+- Dépend de : conception (étape 3), chantiers 7 et 8 (le tutoriel actuel décrit l'ancien parcours)
+- Suivi : pas commencé
+
+#### Étape 5 — Préparer la diffusion
+
+**Chantier 10 — Partage et confidentialité exacts** (QR codes, position GPS, page de confidentialité, mentions légales, licence, numéros d'urgence)
+- [ ] Terminé
+- Taille : moyen
+- Modèle : Sonnet ; textes à valider par Marine
+- Dépend de : rien
+- Suivi : pas commencé
+
+**Chantier 11 — Accessibilité**
+- [ ] Terminé
+- Taille : gros
+- Modèle : Sonnet
+- Dépend de : chantier 5
+- Suivi : pas commencé
+
+**Chantier 12 — Design mis au carré** (échelles, icônes, état sélectionné, couleurs hors charte)
+- [ ] Terminé
+- Taille : gros
+- Modèle : Opus pour définir le système, Sonnet pour l'appliquer
+- Dépend de : chantier 5
+- Suivi : pas commencé
+
+**Chantier 13 — Sons** (origine et licence, vignettes légères, décision sur les MP3)
+- [ ] Terminé
+- Taille : moyen
+- Modèle : Sonnet ; décisions de droits par Marine
+- Dépend de : chantier 2
+- Suivi : pas commencé
+
+**Chantier 14 — Stockage durable** (IndexedDB, persistance, sauvegarde chiffrée)
+- [ ] Terminé
+- Taille : moyen
+- Modèle : Opus
+- Dépend de : chantiers 1 et 5
+- Suivi : pas commencé
+
+**Chantier 15 — Docs à jour**
+- [ ] Terminé
+- Taille : petit
+- Modèle : Sonnet
+- Dépend de : rien
+- Suivi : pas commencé
+
+**Ensuite seulement** : tests alpha ([TESTS-ALPHA.md](TESTS-ALPHA.md)), puis version Play Store.
 
 ---
 
