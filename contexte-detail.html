@@ -884,6 +884,16 @@
         </div>
     </div>
 
+    <div id="confirmModal" role="dialog" aria-modal="true">
+        <div class="confirm-box">
+            <p class="confirm-msg" id="confirmMsg"></p>
+            <div class="confirm-actions">
+                <button class="btn-confirm-cancel" id="confirmCancel">Annuler</button>
+                <button class="btn-confirm-ok" id="confirmOk">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Les constantes CAPACITES, BESOINS, ETATS sont chargées depuis nora-data.js
 
@@ -1823,15 +1833,6 @@
         });
     </script>
     <script>        document.addEventListener("keydown", e => { if (e.key === "Escape") { closeEmojiModal(); closeAddItemModal(); closeDeleteModal(); } });</script>
-    <div id="confirmModal" role="dialog" aria-modal="true">
-        <div class="confirm-box">
-            <p class="confirm-msg" id="confirmMsg"></p>
-            <div class="confirm-actions">
-                <button class="btn-confirm-cancel" id="confirmCancel">Annuler</button>
-                <button class="btn-confirm-ok" id="confirmOk">Confirmer</button>
-            </div>
-        </div>
-    </div>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>

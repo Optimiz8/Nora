@@ -127,3 +127,6 @@ Les fichiers volumineux (ex. `timer.html` > 80 KB) peuvent provoquer une erreur 
 - Faire les modifications **une par une**, via l'outil `Edit` (diff seulement, pas réécriture complète)
 - Ne jamais réécrire un fichier entier avec `Write` si >300 lignes
 - Écrire des messages courts entre chaque modification, sans paraphraser chaque ligne de code
+
+## Suivi des tâches
+Les tâches et l'historique sont dans Notion (base Tâches). Lire les tâches du projet concerné avant de commencer. Une tâche finie : Statut = Fait + Fait le. Ne pas recréer de liste de tâches dans des fichiers.
