@@ -2,7 +2,7 @@
 
 > Document de référence pour comprendre les choix d'implémentation qui ne se lisent pas directement dans le code.
 > À mettre à jour à chaque décision technique significative.
-> Dernière mise à jour : 10 décembre 2026 — couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
+> Dernière mise à jour : 10 décembre 2026 — section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
 
 ---
 
@@ -105,64 +105,83 @@ Les icônes des deux boutons d'accueil et des checkboxes du tutoriel sont des SV
 
 ---
 
-## Service Worker — fonctionnement offline (V2.8)
+## Service Worker — fonctionnement offline (V2.8, refondu au chantier fiabilité de décembre 2026)
 
 ### Fichiers concernés
 - `sw.js` — le Service Worker
-- `sw-register.js` — enregistrement du SW, inclus dans les 37 pages HTML
+- `sw-register.js` — enregistrement du SW, mise à jour au bon moment, demande de stockage persistant ; inclus dans toutes les pages HTML
+- `tests/offline.spec.js` — tests avec le réseau vraiment coupé (voir plus bas)
 
 ### Pourquoi un Service Worker ?
-Nora est utilisée en situation de crise, potentiellement sans réseau (sous-sol, zone blanche, avion, panique avec téléphone en mode avion). L'objectif est que l'app soit **toujours disponible**, quelle que soit la connexion.
+Nora est utilisée en situation de crise, potentiellement sans réseau (sous-sol, zone blanche, avion, panique avec téléphone en mode avion). L'objectif est que l'app soit **toujours disponible**, quelle que soit la connexion, **et dans une seule version cohérente** pendant toute une crise.
 
 ### Ce qui se passe au premier lancement (avec réseau)
 
-1. Le SW s'installe silencieusement en arrière-plan
-2. Il pré-cache en parallèle toutes les ressources statiques :
-   - Les 37 pages HTML
-   - `nora-common.css` et `manifest.webmanifest`
-   - Toutes les images (`assets/images/`) — ~9 Mo
-   - Les animations Lottie/webm (`assets/*.json`, `assets/*.webm`)
-   - **Total : ~15 Mo**
-3. Si l'utilisatrice a des **préréglages enregistrés dans le mixeur**, `sw-register.js` lit le localStorage, extrait les sons utilisés dans ces préréglages et les envoie au SW via `postMessage` — ils sont mis en cache silencieusement
+1. Le SW s'installe en arrière-plan.
+2. Il pré-cache **toutes** les ressources de `STATIC_ASSETS` (pages HTML, CSS, JS partagés, manifest, images, animations — environ 15 Mo), avec `cache.addAll()` et des requêtes `cache: 'reload'` :
+   - `cache: 'reload'` contourne le cache HTTP du navigateur (GitHub Pages envoie des en-têtes de cache) : une nouvelle version ne peut pas être remplie avec des fichiers de l'ancienne ;
+   - `addAll` est « tout ou rien » : si un seul fichier manque, **l'installation échoue** et l'erreur apparaît dans la console. Il n'y a plus d'erreur avalée (l'ancien `.catch(() => {})` laissait un cache incomplet sans que personne le sache). Lors d'une mise à jour, l'ancienne version complète reste alors en place.
+3. Première installation seulement : le SW s'active tout de suite et prend la main sur la page ouverte (`clients.claim()`), pour que le hors ligne marche dès la première visite. Il n'y a pas d'ancienne version, donc pas de mélange possible.
+4. Si l'utilisatrice a des **préréglages enregistrés dans le mixeur**, `sw-register.js` envoie les sons utilisés au SW via `postMessage` (`CACHE_AUDIO`).
 
-> **Les sons sont pré-cachés au chargement de `sons.html`** : 3 secondes après l'ouverture de la page, tous les fichiers audio (69 Mo au total en Opus) sont envoyés au SW pour mise en cache en arrière-plan. Ce délai évite de concurrencer le chargement initial de la page. Les sons des préréglages mixeur enregistrés sont eux mis en cache dès le premier lancement de l'app (via `sw-register.js`).
-
-### Ce qui se passe lors des utilisations suivantes
-
-**En ligne :**
-- Les pages s'affichent **instantanément depuis le cache** (pas d'attente réseau)
-- En arrière-plan, le SW vérifie si une version plus récente existe et la télécharge pour la prochaine ouverture
-- C'est la stratégie **stale-while-revalidate** : "sers le cache, mets à jour en fond"
-
-**Hors-ligne :**
-- Tout fonctionne normalement : toutes les pages, le CSS, les images
-- Les sons fonctionnent tous : au chargement de `sons.html`, tous les fichiers audio sont mis en cache en arrière-plan (voir ci-dessous)
+> **Les sons sont pré-cachés au chargement de `sons.html`** : 3 secondes après l'ouverture de la page, tous les fichiers audio (69 Mo au total en Opus) sont envoyés au SW pour mise en cache en arrière-plan. Ce téléchargement sans prévenir est à revoir au chantier 13 (sons).
 
 ### Stratégies de cache par type de ressource
 
 | Ressource | Stratégie | Pourquoi |
 |---|---|---|
-| Pages HTML, CSS, manifest | **Stale-while-revalidate** | Se mettent à jour avec les nouvelles versions de l'app |
-| Images, animations | **Stale-while-revalidate** | Rarement modifiées mais peuvent évoluer |
-| Sons (`assets/audio/`) | **Cache-first** | Fichiers immuables, ne changent jamais |
+| Fichiers de `STATIC_ASSETS` (pages, CSS, JS, images, animations) | **Cache de la version d'abord** | Une version = un cache complet. Une page n'est jamais remplacée en arrière-plan par celle d'une autre version. |
+| Pages HTML | Recherche **sans tenir compte de « ?… »** (`ignoreSearch`) | `enregistrement-crise.html?mode=nouveau&retour=index`, `carte.html?s=…`, `contexte-detail.html?id=…` s'ouvrent hors ligne |
+| Fichier local absent du cache (non listé) | Réseau, puis gardé dans le cache de la version (sauf pages) | Ne bloque rien, mais le test signale tout fichier utilisé et non listé |
+| Page inconnue, hors ligne | `404.html` du cache | |
+| Sons (`assets/audio/`) | **Cache-first** dans `nora-audio-stable` | Fichiers immuables ; ce cache survit aux mises à jour |
 
-### Mise à jour de l'app
+> Avant décembre 2026, pages et images étaient en *stale-while-revalidate* : chaque page affichée était remplacée en arrière-plan par la version du serveur, **dans le cache de l'ancienne version**. Une page v2.17 pouvait donc apparaître au milieu de pages v2.16. C'est abandonné.
 
-Quand une nouvelle version est déployée sur GitHub Pages :
-1. Le nouveau SW est téléchargé mais **ne remplace pas l'ancien immédiatement**
-2. Il attend que toutes les fenêtres/onglets Nora soient fermés
-3. À la prochaine ouverture complète, le nouveau SW s'active et nettoie les anciens caches
+### Mise à jour de l'app — jamais en pleine crise
 
-> Ce comportement évite qu'une mise à jour interrompe une session en cours (ex : pendant une crise).
+Quand une nouvelle version est publiée sur GitHub Pages :
+1. Le navigateur voit que `sw.js` a changé (à une navigation, au plus tard toutes les 24 h). Le nouveau SW s'installe dans **son propre cache** (`nora-vX.Y.Z-static`) pendant que l'ancien continue de servir les pages.
+2. Le nouveau SW **attend** (plus de `skipWaiting()` automatique). Il s'active seulement dans l'un de ces deux cas :
+   - **ouverture de l'accueil (`index.html`) alors qu'aucune crise n'est en cours** (`criseEnCours` différent de `'true'`) : `sw-register.js` envoie `SKIP_WAITING` au SW qui attend, puis recharge l'accueil **une seule fois** (`controllerchange`). La vérification se fait au chargement de la page, jamais au milieu d'une visite : un choix en cours dans une modale n'est pas interrompu. Garde-fou : la page rechargée pour une mise à jour n'en déclenche pas d'autre (`sessionStorage` `noraMajRechargee`), pour qu'un accueil ne puisse jamais se recharger en boucle ;
+   - toutes les fenêtres de Nora sont fermées : la prochaine ouverture part directement sur la nouvelle version.
+3. À l'activation, les anciens caches de pages sont supprimés (le cache des sons est gardé).
 
-### Versioning du cache
+Conséquence : pendant une crise, toutes les pages viennent de la même version. Une mise à jour publiée pendant une crise s'installe au premier retour à l'accueil hors crise.
 
-La constante `CACHE_VERSION` dans `sw.js` (ex : `'nora-v2.8.0'`) détermine le nom des caches.
-**À mettre à jour à chaque nouvelle version déployée** pour forcer le rechargement des ressources mises à jour.
+> Premier passage depuis une version antérieure à ce chantier : l'ancien `sw-register.js` (en cache) n'envoie pas `SKIP_WAITING`. La nouvelle version s'installera donc quand toutes les fenêtres de Nora seront fermées, ou à l'ouverture suivante de l'accueil, une fois le nouveau `sw-register.js` chargé.
+
+### Versioning du cache — obligatoire à chaque version
+
+La constante `CACHE_VERSION` dans `sw.js` (format `'nora-vX.Y.Z'`) détermine le nom du cache de la version. **Elle doit changer à chaque version publiée, même corrective** (la commande `#ok` le fait) :
+- sans changement de `sw.js`, aucune mise à jour n'arrive sur les téléphones (les fichiers viennent toujours du cache) ;
+- si `sw.js` change mais pas `CACHE_VERSION`, la nouvelle version écrirait dans le cache de l'ancienne, encore utilisée : c'est le mélange de versions qu'on veut éviter.
 
 ```js
-const CACHE_VERSION = 'nora-v2.8.0';
+const CACHE_VERSION = 'nora-v2.17.0';
 ```
+
+**Toute nouvelle page ou ressource** doit être ajoutée à `STATIC_ASSETS`. Le test `tests/offline.spec.js` le vérifie (pages du dossier, fichiers utilisés par les pages, fichiers listés qui existent).
+
+### Mémoire vide et tutoriel
+
+`index.html` renvoie vers `tutoriel.html` quand ni `onboardingDone` ni `onboardingSkipped` n'existent. Nora ne peut pas distinguer une première ouverture d'une mémoire effacée par le téléphone. Le premier écran du tutoriel propose donc, dès la première ouverture, « Passer et aller à l'accueil » à côté de « Commencer » (décision du 10 décembre 2026) : une personne en crise arrive à l'accueil en un geste.
+
+### Stockage persistant (`navigator.storage.persist()`)
+
+`sw-register.js` demande au navigateur de ne pas effacer les données de Nora quand il fait de la place, **en silence** et **seulement depuis l'accueil hors crise** (Firefox peut afficher une question : jamais pendant une crise). Rien n'est affiché, quelle que soit la réponse (décision de Marine : pas de ligne dans les Paramètres). Cela ne protège pas d'un effacement fait à la main (« Effacer les données de navigation » avec les cookies, données de Chrome effacées) ni de la perte du téléphone : seule une sauvegarde protège de ça. Détail et cas iPhone : fiche Notion « Nora · Données et effacement ».
+
+### Réinitialiser et copie hors ligne
+
+« Réinitialiser toutes les données » (`parametres.html`) efface aussi les caches de pages et désinscrit le SW, **seulement si le téléphone est connecté** ; la page d'accueil réinstalle alors une copie neuve. Hors ligne, la copie est gardée, sinon Nora ne s'ouvrirait plus avant la reconnexion. Le cache des sons est gardé (pas de code dedans). But : un contenu piégé qui aurait modifié la copie hors ligne ne survit pas à une réinitialisation (suite du chantier sécurité).
+
+### Tests hors ligne (`tests/offline.spec.js`)
+
+- Le fichier lance **son propre serveur** (port 8095 et suivants), qui sert les adresses telles quelles, comme GitHub Pages. `npx serve` raccourcit `/index.html` en `/index`, ce qui fausse les tests du SW.
+- « Réseau coupé » = `context.setOffline(true)` (règle `navigator.onLine`) **et** serveur qui refuse les connexions. `setOffline` seul ne coupe pas le réseau du Service Worker : un test passait à tort avec l'ancien code.
+- Pour tester une mise à jour, le serveur publie une « version B » de `sw.js`. `context.route()` de Playwright n'intercepte pas le téléchargement du script du SW.
+- Vérifié le 10 décembre 2026 : avec l'ancien `sw.js` et l'ancien `sw-register.js`, 7 des 13 tests échouent ; avec les nouveaux, les 13 passent (tests de mise à jour : 24 fois de suite, 6 en parallèle).
+- Sous charge, le navigateur peut réinstaller une seconde fois la même nouvelle version : les tests vérifient donc que **le cache de l'ancienne version existe toujours** (une activation le supprimerait), et non l'état « en attente ».
 
 ### Cas particulier : sons des préréglages mixeur
 
@@ -255,6 +274,7 @@ enregistrement-crise.html?mode=edition&id=N&retour=journal → édition d'une en
 - `mode` : `nouveau` (création) ou `edition` (modification)
 - `id` : index dans `journalCrises` trié par date décroissante — la page trie elle-même avant d'indexer pour rester cohérente avec `journal.html`
 - `retour` : détermine la page de destination après sauvegarde (`index.html` ou `journal.html`)
+- Hors ligne : la page est dans `STATIC_ASSETS` et le SW cherche les pages sans tenir compte des paramètres (`ignoreSearch`) depuis le chantier fiabilité de décembre 2026. Avant, elle n'était pas en cache : une crise ne pouvait pas être enregistrée sans réseau.
 
 ### Données pré-remplies en mode nouveau
 

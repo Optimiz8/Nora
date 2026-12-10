@@ -1,59 +1,276 @@
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
 
-const CRITICAL_PAGES = [
-  { path: '/index.html', name: 'Accueil' },
-  { path: '/recap.html', name: 'Récap de crise' },
-  { path: '/carte.html', name: "Carte d'urgence" },
-  { path: '/coherence.html', name: 'Cohérence cardiaque' },
-];
+// Tests du mode hors ligne et des mises à jour.
+// Ce fichier lance son propre petit serveur, qui sert les fichiers comme GitHub Pages
+// (adresses inchangées) et peut publier une « version B » de sw.js pour tester les mises à jour.
+// Lancement : npx playwright test tests/offline.spec.js
 
-test.describe('Offline — Service Worker', () => {
-  test('le Service Worker s\'enregistre sans erreur', async ({ page }) => {
-    const errors = [];
-    page.on('pageerror', e => errors.push(e.message));
+/* ---------- Lecture de sw.js et des pages, côté disque ---------- */
+const ROOT = process.cwd();
+const SW_SOURCE = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+const STATIC_ASSETS = eval(SW_SOURCE.match(/const STATIC_ASSETS = (\[[\s\S]*?\]);/)[1])
+  .map(u => u.replace(/^\.\//, ''));
+const CACHE_VERSION = SW_SOURCE.match(/const CACHE_VERSION = '([^']+)'/)[1];
+const STATIC_CACHE = `${CACHE_VERSION}-static`;
+const SW_VERSION_B = SW_SOURCE.replace(`'${CACHE_VERSION}'`, `'nora-test-version-B'`);
+const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && f !== 'preview-logo.html');
+// Pages qui renvoient ailleurs quand il manque un paramètre dans l'adresse (comportement voulu)
+const PAGES_WITH_PARAMS = ['contexte-detail.html'];
 
-    await page.goto('/index.html');
-    await page.evaluate(() => navigator.serviceWorker.ready);
+function titleOf(page) {
+  return fs.readFileSync(path.join(ROOT, page), 'utf8').match(/<title>([^<]*)<\/title>/)[1].trim();
+}
 
-    const swRegistered = await page.evaluate(async () => {
-      const reg = await navigator.serviceWorker.getRegistration();
-      return !!reg;
+/* ---------- Serveur de test ---------- */
+const PORT = 8095 + Number(process.env.TEST_PARALLEL_INDEX || 0); // un port par copie du test
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
+  '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
+  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.opus': 'audio/ogg',
+};
+let swBody = null; // null = vrai sw.js ; sinon, version publiée par le test
+let networkDown = false; // true = le serveur refuse toute connexion (réseau coupé)
+let server;
+
+test.beforeAll(async () => {
+  server = http.createServer((req, res) => {
+    if (networkDown) return req.socket.destroy();
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p.endsWith('/')) p += 'index.html';
+    const headers = { 'Cache-Control': 'no-store' };
+    if (p === '/sw.js' && swBody !== null) {
+      res.writeHead(200, { ...headers, 'Content-Type': TYPES['.js'] });
+      return res.end(swBody);
+    }
+    const file = path.join(ROOT, p);
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      res.writeHead(404, { ...headers, 'Content-Type': TYPES['.html'] });
+      return res.end(fs.readFileSync(path.join(ROOT, '404.html')));
+    }
+    res.writeHead(200, { ...headers, 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(resolve => server.listen(PORT, resolve));
+});
+test.afterAll(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
+test.afterEach(() => { swBody = null; networkDown = false; });
+
+// Coupe vraiment le réseau : celui de la page (setOffline, qui règle navigator.onLine)
+// et celui du Service Worker (le serveur refuse les connexions).
+async function goOffline(context) {
+  await context.setOffline(true);
+  networkDown = true;
+}
+test.use({ baseURL: `http://localhost:${PORT}` });
+
+/* ---------- Installe Nora en ligne, comme une première visite ---------- */
+async function installNora(page, { onboarding = true } = {}) {
+  if (onboarding) {
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('onboardingDone')) localStorage.setItem('onboardingDone', 'true');
     });
+  }
+  await page.goto('/index.html');
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 60000 });
+}
 
-    expect(swRegistered).toBe(true);
-    expect(errors).toHaveLength(0);
+test.describe('Liste du pré-cache (sw.js)', () => {
+  test('chaque page de l\'app est dans la liste', () => {
+    const missing = PAGES.filter(p => !STATIC_ASSETS.includes(p));
+    expect(missing, 'pages absentes de STATIC_ASSETS').toEqual([]);
   });
 
-  test('les pages critiques se chargent correctement en ligne', async ({ page }) => {
-    for (const p of CRITICAL_PAGES) {
-      const errors = [];
-      page.removeAllListeners('pageerror');
-      page.on('pageerror', e => errors.push(e.message));
-
-      await page.goto(p.path);
-      await expect(page).not.toHaveTitle('', { timeout: 3000 });
-      expect(errors).toHaveLength(0);
-    }
+  test('chaque fichier de la liste existe', () => {
+    const absent = STATIC_ASSETS.filter(u => u && !fs.existsSync(path.join(ROOT, u)));
+    expect(absent, 'fichiers listés mais absents du dossier').toEqual([]);
   });
 
-  test('les pages critiques sont présentes dans le cache SW', async ({ page }) => {
-    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
-
-    // navigator.serviceWorker.ready se résout quand le SW est activé,
-    // ce qui garantit que l'install (et le pré-cache) est terminé
-    await page.evaluate(() => navigator.serviceWorker.ready);
-
-    const cached = await page.evaluate(async (paths) => {
-      const results = {};
-      for (const p of paths) {
-        const match = await caches.match(location.origin + p);
-        results[p] = !!match;
+  test('chaque fichier local utilisé par une page est dans la liste', () => {
+    const missing = new Set();
+    for (const p of PAGES) {
+      const html = fs.readFileSync(path.join(ROOT, p), 'utf8');
+      for (const m of html.matchAll(/(?:src|href)=["']([^"'#?]+)["']/g)) {
+        const u = m[1].replace(/^\.\//, '');
+        if (/^(https?:|mailto:|tel:|sms:|data:|javascript:|')/.test(u) || u.includes('${') || u.includes('+')) continue;
+        if (u.startsWith('assets/audio/')) continue; // sons : cache à part
+        if (!STATIC_ASSETS.includes(u)) missing.add(`${u} (dans ${p})`);
       }
-      return results;
-    }, CRITICAL_PAGES.map(p => p.path));
-
-    for (const p of CRITICAL_PAGES) {
-      expect(cached[p.path], `${p.name} doit être dans le cache SW`).toBe(true);
     }
-  }, { timeout: 30000 });
+    expect([...missing], 'fichiers utilisés mais pas mis en cache').toEqual([]);
+  });
+});
+
+test.describe('Hors ligne, réseau coupé', () => {
+  test.describe.configure({ timeout: 180000 });
+
+  test('toutes les pages s\'ouvrent hors ligne', async ({ page, context }) => {
+    await installNora(page);
+    await goOffline(context);
+
+    for (const p of PAGES.filter(p => p !== '404.html' && !PAGES_WITH_PARAMS.includes(p))) {
+      await page.goto('/' + p);
+      await expect(page, `${p} hors ligne`).toHaveTitle(titleOf(p));
+    }
+  });
+
+  test('les pages avec « ?… » dans l\'adresse s\'ouvrent hors ligne', async ({ page, context }) => {
+    await installNora(page);
+    await goOffline(context);
+
+    const cases = [
+      ['enregistrement-crise.html?mode=nouveau&retour=index', 'enregistrement-crise.html'],
+      ['enregistrement-crise.html?mode=nouveau&retour=journal', 'enregistrement-crise.html'],
+      ['carte.html?s=maison', 'carte.html'],
+      ['contexte-detail.html?id=maison', 'contexte-detail.html'],
+    ];
+    for (const [url, file] of cases) {
+      await page.goto('/' + url);
+      await expect(page, `${url} hors ligne`).toHaveTitle(titleOf(file));
+    }
+  });
+
+  test('une page inconnue affiche la page 404 hors ligne', async ({ page, context }) => {
+    await installNora(page);
+    await goOffline(context);
+    await page.goto('/page-qui-n-existe-pas.html');
+    await expect(page).toHaveTitle(titleOf('404.html'));
+  });
+});
+
+test.describe('Mise à jour', () => {
+  test.describe.configure({ timeout: 180000 });
+
+  test('une nouvelle version attend pendant une crise, puis s\'installe depuis l\'accueil hors crise', async ({ page, context }) => {
+    await installNora(page);
+
+    // Version B publiée : sw.js change de numéro de cache
+    swBody = SW_VERSION_B; // la version B est publiée
+
+    // Une crise est en cours
+    await page.evaluate(() => localStorage.setItem('criseEnCours', 'true'));
+    await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      await reg.update();
+    });
+    await page.waitForFunction(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      return !!reg.waiting;
+    }, null, { timeout: 60000, polling: 500 });
+
+    // Pendant la crise : l'accueil et les autres pages restent sur la version A
+    for (const p of ['index.html', 'recap.html', 'index.html']) {
+      await page.goto('/' + p);
+      await page.waitForTimeout(500);
+    }
+    // Si la version B s'était activée, elle aurait supprimé le cache de la version A.
+    // (On ne vérifie pas « en attente » : sous charge, le navigateur peut réinstaller
+    // la version B une seconde fois, ce qui ne change rien à la version qui sert les pages.)
+    const duringCrisis = await page.evaluate(() => caches.keys());
+    expect(duringCrisis, 'la version A doit rester active pendant la crise').toContain(STATIC_CACHE);
+
+    // Fin de crise : à l'ouverture de l'accueil, la version B s'active (un seul rechargement)
+    await page.evaluate(() => localStorage.removeItem('criseEnCours'));
+    let loads = 0;
+    page.on('load', () => { loads++; });
+    await page.goto('/index.html');
+    const keysNow = async () => {
+      try { return await page.evaluate(() => caches.keys()); } catch (e) { return null; } // page en train de recharger
+    };
+    await expect.poll(keysNow, { timeout: 30000 }).toContain('nora-test-version-B-static');
+    await expect.poll(keysNow, { timeout: 15000 }).not.toContain(STATIC_CACHE);
+    await page.waitForTimeout(3000);
+    expect(loads, 'au plus un rechargement pour la mise à jour').toBeLessThanOrEqual(2);
+  });
+
+  test('une mise à jour n\'est jamais appliquée depuis une autre page que l\'accueil', async ({ page, context }) => {
+    await installNora(page);
+    swBody = SW_VERSION_B; // la version B est publiée
+    await page.goto('/recap.html');
+    await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+    await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).waiting,
+      null, { timeout: 60000, polling: 500 });
+    await page.goto('/carte.html');
+    await page.waitForTimeout(1000);
+    const keys = await page.evaluate(() => caches.keys());
+    expect(keys, 'la version A doit rester active hors de l\'accueil').toContain(STATIC_CACHE);
+  });
+});
+
+test.describe('Mémoire vide', () => {
+  test('le tutoriel s\'affiche, avec « Passer » dès le premier écran', async ({ page }) => {
+    await page.goto('/index.html');
+    await expect(page).toHaveURL(/tutoriel\.html/);
+    const skip = page.getByRole('button', { name: 'Passer et aller à l\'accueil' });
+    await expect(skip).toBeVisible();
+    await skip.click();
+    await expect(page).toHaveURL(/index\.html/);
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(/index\.html/);
+  });
+});
+
+test.describe('Protection des données (navigator.storage.persist)', () => {
+  async function spyPersist(page) {
+    await page.addInitScript(() => {
+      window.__persistCalls = 0;
+      if (navigator.storage) {
+        navigator.storage.persisted = () => Promise.resolve(false);
+        navigator.storage.persist = () => { window.__persistCalls++; return Promise.resolve(true); };
+      }
+      if (!localStorage.getItem('onboardingDone')) localStorage.setItem('onboardingDone', 'true');
+    });
+  }
+
+  test('demandée à l\'ouverture de l\'accueil hors crise', async ({ page }) => {
+    await spyPersist(page);
+    await page.goto('/index.html');
+    await expect.poll(() => page.evaluate(() => window.__persistCalls)).toBe(1);
+  });
+
+  test('jamais demandée pendant une crise, ni sur une autre page', async ({ page }) => {
+    await spyPersist(page);
+    await page.addInitScript(() => localStorage.setItem('criseEnCours', 'true'));
+    await page.goto('/index.html');
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.__persistCalls)).toBe(0);
+    await page.goto('/carte.html');
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.__persistCalls)).toBe(0);
+  });
+});
+
+test.describe('Réinitialiser', () => {
+  test.describe.configure({ timeout: 180000 });
+
+  test('connecté : la copie hors ligne est effacée puis retéléchargée', async ({ page }) => {
+    await installNora(page);
+    await page.evaluate(async (name) => {
+      const c = await caches.open(name);
+      await c.put('/fichier-piege.js', new Response('piège'));
+    }, STATIC_CACHE);
+
+    await page.goto('/parametres.html');
+    await page.evaluate(() => resetAllData());
+    await page.waitForURL(/index\.html|tutoriel\.html/, { timeout: 15000 });
+
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 60000 });
+    const piege = await page.evaluate(() => caches.match('/fichier-piege.js').then(r => !!r));
+    expect(piege, 'le fichier piégé doit avoir disparu').toBe(false);
+    const hasIndex = await page.evaluate(() => caches.match('./index.html').then(r => !!r));
+    expect(hasIndex, 'la copie hors ligne est retéléchargée').toBe(true);
+  });
+
+  test('hors ligne : la copie hors ligne est gardée (Nora reste utilisable)', async ({ page, context }) => {
+    await installNora(page);
+    await page.goto('/parametres.html');
+    await goOffline(context);
+    await page.evaluate(() => resetAllData());
+    await page.waitForURL(/index\.html|tutoriel\.html/, { timeout: 15000 });
+    await expect(page).toHaveTitle(/Nora/);
+    const keys = await page.evaluate(() => caches.keys());
+    expect(keys).toContain(STATIC_CACHE);
+  });
 });
