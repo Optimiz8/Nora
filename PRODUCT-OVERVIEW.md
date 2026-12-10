@@ -1,7 +1,7 @@
 # Nora — Vision & Stratégie Produit
 
 > **Document vivant.** À mettre à jour à chaque évolution significative : nouvelle fonctionnalité aboutie, décision de déploiement, changement de cap. Demander à Claude Code de le mettre à jour en fin de session si nécessaire.
-> Dernière mise à jour : mars 2026 — couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
+> Dernière mise à jour : 10 décembre 2026 — ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
 
 ---
 
@@ -38,7 +38,7 @@ Si les retours des tests utilisateurs sont positifs, diffusion plus large auprè
 ### Ce qui définit Nora
 
 **Confidentialité totale**
-Aucun compte, aucun serveur, aucune donnée transmise. Tout reste sur l'appareil (localStorage). C'est un choix structurant non négociable : les données de crise sont intimes et sensibles.
+Aucun compte, aucun serveur. Tout reste sur l'appareil (localStorage) ; rien n'en sort sans que l'utilisatrice le partage elle-même. C'est un choix structurant non négociable : les données de crise sont intimes et sensibles.
 
 **Offline-first**
 L'app fonctionne sans connexion. Installable comme une vraie application (PWA). Une crise ne prévient pas — l'outil doit être là, tout le temps, même en sous-sol ou en zone blanche. Garanti depuis V2.8 par un Service Worker qui met toute l'app en cache local dès le premier lancement.
@@ -149,6 +149,7 @@ Comprendre les patterns pour mieux les anticiper.
 - Le questionnaire est en deux temps : ce qui précédait (énergie, charges, déclencheurs) et la crise elle-même (date, origine, type, intensité, durée).
 - Les déclencheurs sont catégorisés (Sensoriel, Social, Changement, Cadre, Cognitif, Divers) avec un niveau d'intensité par déclencheur.
 - Le récapitulatif est exportable / partageable avec les personnes de confiance ou un·e thérapeute.
+- Au partage, Nora ajoute la position (lien Google Maps) pour rassurer la personne et son proche ; réglage « Ajouter ma position » dans Paramètres, activé par défaut (v2.16.3).
 - L'analyse approfondie génère des insights automatiques (clusters, seuils critiques, capacités systématiquement impossibles…).
 
 ---

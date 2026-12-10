@@ -107,6 +107,15 @@ Ne pas lister les docs à mettre à jour à cette étape.
 **`#MAJ`** — Mise à jour complète
 → Mettre à jour tous les docs de support du projet dans l'ordre : `a-propos.html`, `CHANGELOG.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `PRODUCT-OVERVIEW.md`, `analyse-donnees.md` (si insights modifiés).
 
+**`#123`** — Les trois phases d'affilée (`#commit` → `#ok` → `#MAJ`), sans attendre entre chaque
+→ Choisir la version selon le schéma ci-dessous, l'appliquer (`a-propos.html` + `CACHE_VERSION` de `sw.js`), puis mettre à jour les docs de support.
+→ Terminer par un seul message récapitulatif, avec tout ce qu'il faut à Marine pour commiter :
+1. La version retenue (et pourquoi x.y ou x.y.z, en une ligne)
+2. Le message de commit final, prêt à copier-coller (il couvre le travail **et** les docs)
+3. La liste des fichiers à cocher dans VS Code, et ceux à **ne pas** cocher (dossier `audits/`, fichiers modifiés par une autre session ou non liés au travail)
+4. Ce qui a été mis à jour dans les docs, en quelques lignes
+→ Si Marine conteste la version, la corriger partout avant qu'elle commite.
+
 ### Schéma de versioning
 - `x.y` → nouvelle fonctionnalité ou changement UI significatif
 - `x.y.z` → correction de bug ou ajustement visuel mineur

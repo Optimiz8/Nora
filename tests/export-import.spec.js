@@ -135,10 +135,7 @@ test.describe('Export / Import', () => {
     const buffer = Buffer.from(JSON.stringify(exportData));
     const [fileChooser] = await Promise.all([
       page.waitForEvent('filechooser'),
-      page.evaluate(() => {
-        // Ouvrir directement importData() sans passer par la modale
-        importData();
-      }),
+      page.click('#cardImport'),
     ]);
 
     await fileChooser.setFiles({
@@ -146,6 +143,10 @@ test.describe('Export / Import', () => {
       mimeType: 'application/json',
       buffer,
     });
+
+    // L'import demande une confirmation avant de remplacer les données
+    await expect(page.locator('#importModal')).toBeVisible();
+    await page.click('#btnDoImport');
 
     // Attendre le toast de succès et le reload
     await expect(page.locator('#toast')).toContainText('importées avec succès', { timeout: 5000 });
@@ -172,9 +173,13 @@ test.describe('Export / Import', () => {
     await page.goto('/parametres.html');
 
     const badData = Buffer.from('{ pas du json valide !!!');
+    // Un fichier illisible est refusé dès sa lecture, par un message d'alerte
+    const message = new Promise(resolve => {
+      page.once('dialog', async dialog => { resolve(dialog.message()); await dialog.accept(); });
+    });
     const [fileChooser] = await Promise.all([
       page.waitForEvent('filechooser'),
-      page.evaluate(() => { importData(); }),
+      page.click('#cardImport'),
     ]);
     await fileChooser.setFiles({
       name: 'bad.json',
@@ -182,7 +187,8 @@ test.describe('Export / Import', () => {
       buffer: badData,
     });
 
-    await expect(page.locator('#toast')).toContainText('corrompu', { timeout: 5000 });
+    expect(await message).toContain('Fichier invalide');
+    await expect(page.locator('#importModal')).toBeHidden();
     // Les données précédentes doivent être intactes
     const prenom = await page.evaluate(() => localStorage.getItem('userPrenom'));
     expect(prenom).toBe('Alice');
@@ -209,13 +215,15 @@ test.describe('Export / Import', () => {
 
     const [fileChooser] = await Promise.all([
       page.waitForEvent('filechooser'),
-      page.evaluate(() => { importData(); }),
+      page.click('#cardImport'),
     ]);
     await fileChooser.setFiles({
       name: 'xss.json',
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(xssData)),
     });
+    await expect(page.locator('#importModal')).toBeVisible();
+    await page.click('#btnDoImport');
 
     await page.waitForFunction(() => {
       const p = localStorage.getItem('userPrenom');

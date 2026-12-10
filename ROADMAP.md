@@ -1,6 +1,6 @@
 # Nora — Roadmap
 
-> Dernière mise à jour : novembre 2026 — V2.16.2 (ajout des chantiers issus de l'audit ; le reste du document date de mars 2026, V2.16)
+> Dernière mise à jour : 10 décembre 2026 — couvre jusqu'à v2.16.4 (v2.16.3 : chantier sécurité et corrections de la revue ; v2.16.4 : tests d'import mis à jour) ; le reste du document date de novembre 2026. Le suivi des tâches se fait désormais dans Notion (base Tâches).
 > Stack : HTML / CSS / JavaScript vanilla · PWA · GitHub Pages
 
 ---
@@ -91,7 +91,7 @@ Livré : 4 raccourcis — Carte d'urgence · Communication · Exercices de respi
 
 ## Chantiers issus de l'audit de novembre 2026
 
-> Source : [audits/audit-2026-11-fable.md](audits/audit-2026-11-fable.md) — partie 10 pour le détail de chaque chantier (objectif, fichiers, critère de « terminé », risques), partie 12 pour les précisions de conception.
+> Source : `audits/audit-2026-11-fable.md` (non publié) — partie 10 pour le détail de chaque chantier (objectif, fichiers, critère de « terminé », risques), partie 12 pour les précisions de conception.
 > Ces chantiers passent **avant** la to-do « Avant présentation » ci-dessous.
 
 ### Règles pour l'agent qui prend un chantier
@@ -115,7 +115,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Taille : petit
 - Modèle : Opus
 - Dépend de : rien
-- Suivi : pas commencé
+- Suivi : en partie (v2.16.3) — l'import de `parametres.html` passe par `NoraStore.importBackup` (contrôle avant écriture, remplace tout, retour arrière si stockage plein). Reste : l'export garde l'ancien format. 10 décembre 2026 : les 3 tests d'import de `tests/export-import.spec.js` suivent maintenant le vrai parcours (choix du fichier puis confirmation) et réussissent.
 
 **Chantier 2 — Hors-ligne sans trou** (page d'enregistrement introuvable hors ligne, téléchargement automatique de 69 Mo de sons)
 - [ ] Terminé
@@ -136,7 +136,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Taille : moyen
 - Modèle : Sonnet
 - Dépend de : rien
-- Suivi : pas commencé
+- Suivi : 10 décembre 2026 — fait par le chantier sécurité (v2.16.3) : textes du stockage affichés en texte simple sur 19 pages, CSP, test `tests/securite.spec.js`. Case non cochée : comparer avec le critère « terminé » de l'audit et faire valider par Marine.
 
 #### Étape 2 — Socle
 
@@ -153,7 +153,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Modèle : le plus capable disponible (Opus au minimum)
 - Dépend de : idéalement chantier 6
 - Suivi : 15 novembre 2026 — conception terminée, en attente de validation par Marine (case non cochée).
-  - Fait : `nora-store.js` (registre de toutes les clés, numéro de format, migrations, sauvegarde et restauration) ; `nora-ui.js` (toast, modale, confirmation, message, piège de focus, retour, échappement) ; proposition de styles dans `audits/socle-complements-nora-common.css` ; plan de migration en 17 lots dans [audits/plan-socle.md](audits/plan-socle.md) ; trois outils de vérification dans `tests/socle/`.
+  - Fait : `nora-store.js` (registre de toutes les clés, numéro de format, migrations, sauvegarde et restauration) ; `nora-ui.js` (toast, modale, confirmation, message, piège de focus, retour, échappement) ; proposition de styles dans `audits/socle-complements-nora-common.css` ; plan de migration en 17 lots dans `audits/plan-socle.md` (non publié) ; trois outils de vérification dans `tests/socle/`.
   - Vérifié : 100 vérifications du store (`node tests/socle/verifier-store.js`), 27 vérifications de l'interface dans le navigateur de test à 375 px. Non vérifié : iPhone, vrai téléphone, lecteur d'écran.
   - Aucune page existante modifiée par la conception (seule exception, ensuite : la correction de `contexte-detail.html` ci-dessous) ; les nouveaux fichiers ne sont chargés par aucune page.
   - Reste : valider les choix listés en partie 8 du plan (restauration qui remplace tout, chantier 1 fait au lot 7, dessin unique du toast, fond de la confirmation, suppressions). Le chantier 6 n'étant pas fait, le plan s'appuie sur ses propres vérifications.
@@ -175,7 +175,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Taille : moyen
 - Modèle : le plus capable disponible (Opus au minimum)
 - Dépend de : rien — peut se faire à tout moment
-- Suivi : 16 novembre 2026 — en cours. Marine a relu le brouillon du 15 novembre et répondu aux questions. Une version 2 le remplace : [audits/conception-parcours-crise-v2.md](audits/conception-parcours-crise-v2.md). Le brouillon ([audits/conception-parcours-crise-brouillon.md](audits/conception-parcours-crise-brouillon.md)) est conservé.
+- Suivi : 16 novembre 2026 — en cours. Marine a relu le brouillon du 15 novembre et répondu aux questions. Une version 2 le remplace : `audits/conception-parcours-crise-v2.md` (non publié). Le brouillon (`audits/conception-parcours-crise-brouillon.md` (non publié)) est conservé.
   - Décidé : l'entrée par l'état (« Où en es-tu ? », trois niveaux) est abandonnée, ainsi que les favoris et les familles de besoins. L'entrée reste les trois piliers (besoins, capacités, ressenti). La carte s'affiche en un geste et se complète ensuite. Les capacités gardent leurs 4 états. Les profils par lieu sont gardés, avec des réglages séparés. Un réglage pour les accords (féminin, masculin, non genré).
   - Reste : répondre aux 8 questions de la partie 8 de la version 2, relire la maquette sur le téléphone, puis en tirer le fichier de décisions. Les textes marqués « à faire relire » attendent l'avis de pairs et d'un·e professionnel·le.
   - À vérifier sur le téléphone : rien dans l'app, elle est inchangée. Seulement la maquette.
@@ -362,7 +362,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 
 ### Audit de sécurité (avant publication large)
 
-- **Audit de sécurité de l'application** — Vérifier les vulnérabilités courantes avant diffusion large : injection de contenu via les champs utilisateur (localStorage → affichage HTML), politique CSP dans les headers GitHub Pages, intégrité du Service Worker face à une compromission du dépôt. Contexte : recrudescence des attaques sur GitHub depuis la généralisation des IA (+200% rapporté), qui facilitent autant la détection de bugs que leur exploitation.
+- **Audit de sécurité de l'application** — ✅ en grande partie fait en v2.16.3 (revue de décembre 2026) : textes affichés en texte simple partout, import contrôlé, liens https uniquement, CSP par balise `<meta>` (GitHub Pages ne permet pas d'en-têtes), test `tests/securite.spec.js`. Reste : intégrité du Service Worker face à une compromission du dépôt ; CSP stricte (sans `'unsafe-inline'`) à envisager au fil de la V2. Énoncé d'origine : vérifier les vulnérabilités courantes avant diffusion large : injection de contenu via les champs utilisateur (localStorage → affichage HTML), politique CSP dans les headers GitHub Pages, intégrité du Service Worker face à une compromission du dépôt. Contexte : recrudescence des attaques sur GitHub depuis la généralisation des IA (+200% rapporté), qui facilitent autant la détection de bugs que leur exploitation.
 
 ### Fonctionnalités envisagées (non engagées)
 

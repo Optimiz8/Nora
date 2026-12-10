@@ -2,7 +2,7 @@
 
 > Document de référence pour comprendre les choix d'implémentation qui ne se lisent pas directement dans le code.
 > À mettre à jour à chaque décision technique significative.
-> Dernière mise à jour : décembre 2026 — section « Sécurité » et import (v2.16.3) ; le reste du document couvre jusqu'à v2.16
+> Dernière mise à jour : 10 décembre 2026 — couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
 
 ---
 
@@ -221,6 +221,7 @@ Toutes les données sont stockées localement, jamais envoyées à un serveur.
 | `crisisStartTime` | Timestamp du début de crise |
 | `currentCapacites` / `currentBesoins` / `currentEtats` | Sélections faites pendant le flux de crise |
 | `criseATraiter` | Flag — crise précédente à enregistrer avant d'en démarrer une nouvelle |
+| `partageAvecPosition` | Réglage « Ajouter ma position » (Paramètres → Partage) — `'false'` = coupé ; absent = activé (v2.16.3) |
 
 Export géré dans `parametres.html` (ancien format « à plat », champ `version`). **Import** (v2.16.3) : passe par `NoraStore.importBackup` (`nora-store.js`), qui contrôle chaque clé avant d'écrire — voir la section « Sécurité ».
 
@@ -266,9 +267,31 @@ En mode `nouveau` depuis `index.html`, la page lit dans localStorage :
 
 En mode `nouveau`, après sauvegarde, la page appelle `cleanupCrisisData()` qui supprime les clés temporaires de crise : `criseEnCours`, `crisisStartTime`, `currentCapacites`, `currentBesoins`, `currentEtats`, `lastCrisisCheck`, `criseATraiter`.
 
+### Confirmation avant de quitter (v2.16.3 ; flèche retour : v2.16.4)
+
+« Annuler » et la flèche retour appellent `annuler()`. À la fin de l'initialisation, la page enregistre une empreinte du formulaire (`etatFormulaire()` : valeurs des champs de `<main>`, curseurs touchés, durée, déclencheurs, sélections des modales). Si l'empreinte n'a pas changé, on quitte directement ; sinon la fenêtre « Quitter sans enregistrer ? » s'ouvre (« Continuer à remplir » / « Quitter » en `--danger`). Ça marche aussi en mode `edition` : seules les vraies modifications comptent. Le geste retour du téléphone n'est pas intercepté.
+
 ### Section conditionnelle "Mon état pendant la crise"
 
 Cette section (capacités, besoins, états) n'est affichée qu'en mode `edition`. En mode `nouveau`, ces données proviennent du flux de crise (localStorage) — elles n'ont pas besoin d'être re-saisies.
+
+---
+
+## Effacements protégés (v2.16.3)
+
+### Appui long dans besoins, capacités, états
+Un appui long (600 ms) retire une sélection. Pour que faire défiler n'efface jamais une ligne :
+- le minuteur est annulé si le doigt bouge de plus de 10 px (`touchmove`) ou si le geste est interrompu (`touchcancel`) ;
+- le faux clic de souris que le téléphone envoie après un toucher (`mousedown` → `click`) est ignoré pendant 1 s (`lastTouch`). Sans ça, ce faux clic remettait `isLongPress` à `false` et re-sélectionnait la ligne : l'appui long immobile n'avait aucun effet.
+
+### Boutons qui effacent
+Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », « Non, l'effacer », « Quitter »), jamais en `--accent`. Concerne « Réinitialiser ? » (besoins, capacités, états) et « Une crise est déjà en cours » (`index.html`).
+
+---
+
+## Partage du récapitulatif et position (v2.16.3)
+
+`recap.html` → « Partager » : si `partageAvecPosition` ne vaut pas `'false'`, la page demande la position (`navigator.geolocation`, 5 s maximum) et ajoute un lien Google Maps au texte ; en cas de refus ou d'échec, le message part sans. Si le réglage est coupé, la position n'est pas demandée du tout. La clé est déclarée dans le registre de `nora-store.js` et incluse dans l'export de `parametres.html`.
 
 ---
 
