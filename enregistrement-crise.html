@@ -1195,7 +1195,7 @@ function closeModalWithHistory(id, closeFn) {
 
 /* ---------- LISTENERS ---------- */
 function setupListeners() {
-    document.getElementById('btnBack').onclick   = function() { history.back(); };
+    document.getElementById('btnBack').onclick   = annuler;
     document.getElementById('btnCancel').onclick = annuler;
     document.getElementById('btnQuitContinue').onclick = function() { document.getElementById('quitModal').classList.remove('visible'); };
     document.getElementById('btnQuitConfirm').onclick = function() { history.back(); };

@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : mars 2026 — couvre jusqu'à v2.16
+> Dernière mise à jour : 10 décembre 2026 — couvre jusqu'à v2.16.4
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,74 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.16.4] — 10 décembre 2026
+
+### Modifié
+- **`enregistrement-crise.html`** — la flèche retour demande la même confirmation que « Annuler » (« Quitter sans enregistrer ? »), seulement si le formulaire a été rempli ou modifié.
+
+### Tests
+- **`tests/export-import.spec.js`** — les 3 tests d'import suivent le parcours actuel : choix du fichier, puis fenêtre de confirmation (« Continuer »). Fichier illisible : message « ❌ Fichier invalide » et données intactes. Suite complète : 54 tests réussis.
+
+---
+
+## [2.16.3] — 10 décembre 2026 — Sécurité et corrections de la revue
+
+Objectif : rien de ce qui est écrit dans Nora (noms, textes, fichier de sauvegarde, lien de playlist) ne peut s'exécuter comme du code. Suite de la revue de sécurité de décembre 2026.
+
+### Corrigé
+- **Textes affichés en texte simple** (`escapeHtml` / `textContent`) sur 19 pages où des données de l'utilisatrice étaient insérées telles quelles : `besoins`, `etats`, `capacites`, `index`, `enregistrement-crise`, `recap`, `cartes-communication`, `carte-config`, `cartes-com-config`, `contexte-commun`, `contexte-detail`, `contextes-liste`, `sons`, `journal` (y compris la fenêtre d'impression), `stats`, `stats-approfondie`, `profil-crise`, `recap-exemple`, `coherence`. Rien ne change à l'écran pour un texte normal.
+- **`index.html`, `journal.html`** — curseurs d'intensité des déclencheurs : le nom n'est plus collé dans un `oninput="…"` (un guillemet ou une apostrophe en sortait) ; branchement par `addEventListener`.
+- **`playlist.html`** — n'enregistre et n'ouvre que des liens `https://` (refuse `javascript:`…), ouverture avec `noopener`.
+- **`profil-crise.html`** — `nora-data.js` chargé sans `defer` (nécessaire pour `escapeHtml` au chargement).
+
+### Modifié
+- **`parametres.html`** — l'import passe par `NoraStore.importBackup` (`nora-store.js`) : tout le fichier est vérifié avant d'écrire, retour à l'état d'avant si le stockage est plein. Les repères du tutoriel et de la carte sont conservés quand une ancienne sauvegarde ne les contient pas.
+- **`nora-store.js`** — `lienPlaylist` doit commencer par `https://` (sinon l'import est refusé) ; clés `contexte_…` et `mixer_…` limitées à lettres, chiffres, `_` et `-`.
+- **`sw.js`** — `nora-store.js` ajouté aux fichiers gardés hors ligne ; `CACHE_VERSION` aligné sur la version (`nora-v2.16.3`).
+- **`tutoriel.html`** — « Alerter les secours… » remplacé par « Montrer aux secours ou aux personnes autour ce dont tu as besoin… » (Nora n'alerte personne d'elle-même).
+- **`tests/socle/donnees-exemple.js`** — champ du contact corrigé (`tel` → `telephone`).
+- **Textes par défaut sans accord féminin** : `carte-config.html` (« Si je m'agite », « Je ne suis pas un danger », aussi dans l'exemple du champ) ; `cartes-communication.html` et `cartes-com-config.html` (« quand je pourrai »). Les textes déjà enregistrés sur les téléphones ne changent pas.
+- **Fautes** : « outil… prêt à l'emploi » (`carte-config.html`) ; « peux avoir du mal à parler » (`carte-config.html`, `carte.html`).
+- **`confidentialite.html`** — résumé, « Où sont stockées tes données ? » et liste « Nora n'utilise » rendus exacts ; nouveau paragraphe « Ta position ». Le paragraphe sur le QR code sera réécrit avec le futur générateur de QR interne.
+- **Effacements** :
+  - « Réinitialiser ? » (`besoins.html`, `capacites.html`, `etats.html`) : le bouton s'appelle « Effacer » et passe en `--danger`.
+  - Appui long (mêmes pages) : annulé si le doigt bouge de plus de 10 px ou si le geste est interrompu, donc faire défiler n'efface plus une ligne. Le faux clic de souris que le téléphone envoie après un toucher est ignoré (avant, il re-sélectionnait la ligne : l'appui long immobile n'avait aucun effet).
+  - « Annuler » du formulaire de crise (`enregistrement-crise.html`) : confirmation si quelque chose a été rempli.
+  - « Une crise est déjà en cours » (`index.html`) : « Oui, l'enregistrer » / « Non, l'effacer » (en `--danger`) et avertissement lisible « Si tu l'effaces, elle ne sera pas dans ton journal. »
+
+### Ajouté
+- **Réglage « Ajouter ma position »** (Paramètres → 📍 Partage, clé `partageAvecPosition`), activé par défaut. Coupé, le bouton « Partager » du récapitulatif ne demande plus la position. Déclaré dans `nora-store.js`, inclus dans la sauvegarde.
+- **CSP** (`<meta http-equiv="Content-Security-Policy">`) sur 37 pages : bloque l'envoi de données vers un autre serveur et les scripts extérieurs. Exception provisoire : `recap.html` autorise `api.qrserver.com` (QR code) jusqu'au chantier QR.
+- **`tests/securite.spec.js`** — test Playwright avec données piégées (« Bob <ami> », « a < b & c », balise piégée) sur 36 pages, playlist et import piégé (41 vérifications).
+- **`CLAUDE.md`**, **`ARCHITECTURE.md`** — règles de sécurité pour toute nouvelle page.
+
+---
+
+## [socle] — 10 décembre 2026 (commit 1379a9b, sans numéro de version)
+
+### Ajouté
+- **`nora-store.js`** (registre des clés de stockage, numéro de format, migrations, sauvegarde et restauration) et **`nora-ui.js`** (toast, modale, confirmation, échappement) — pas encore branchés sur les pages à cette date.
+- **`tests/socle/`** — `verifier-store.js`, `verifier-page.js`, `donnees-exemple.js`.
+
+### Modifié
+- **`contexte-detail.html`**, **`ROADMAP.md`** (chantiers issus de l'audit), **`CLAUDE.md`**, **`.gitignore`**.
+
+---
+
+## [2.16.2] — avril 2026
+
+### Corrigé
+- **`nora-common.css`** — en-tête invisible (d'après le message du commit 5851785).
+
+---
+
+## [2.16.1] — avril 2026
+
+### Corrigé
+- **`index.html`** — icônes invisibles dans l'en-tête (d'après le message du commit d77f0e7).
 
 ---
 
