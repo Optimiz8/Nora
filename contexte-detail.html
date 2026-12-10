@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -1233,11 +1234,11 @@
                 const isCustom = item.custom || false;
 
                 return `
-                    <div class="item-row" data-item-type="capacites" data-item-id="${item.id}">
+                    <div class="item-row" data-item-type="capacites" data-item-id="${escapeHtml(item.id)}">
                         <div class="item-checkbox item-toggle">
                             ${isChecked ? '✅' : '⚪'}
                         </div>
-                        <div class="item-emoji item-toggle">${item.emoji || ''}</div>
+                        <div class="item-emoji item-toggle">${escapeHtml(item.emoji || '')}</div>
                         <div class="item-text item-toggle">${escapeHtml(item.nom)}</div>
                         <div class="item-delete ${isCustom ? '' : 'hidden'}">
                             🗑️
@@ -1256,11 +1257,11 @@
                 const isCustom = item.custom || false;
 
                 return `
-                    <div class="item-row" data-item-type="besoins" data-item-id="${item.id}">
+                    <div class="item-row" data-item-type="besoins" data-item-id="${escapeHtml(item.id)}">
                         <div class="item-checkbox item-toggle">
                             ${isChecked ? '✅' : '⚪'}
                         </div>
-                        <div class="item-emoji item-toggle">${item.emoji || ''}</div>
+                        <div class="item-emoji item-toggle">${escapeHtml(item.emoji || '')}</div>
                         <div class="item-text item-toggle">${escapeHtml(item.nom)}</div>
                         <div class="item-delete ${isCustom ? '' : 'hidden'}">
                             🗑️
@@ -1279,11 +1280,11 @@
                 const isCustom = item.custom || false;
 
                 return `
-                    <div class="item-row" data-item-type="etats" data-item-id="${item.id}">
+                    <div class="item-row" data-item-type="etats" data-item-id="${escapeHtml(item.id)}">
                         <div class="item-checkbox item-toggle">
                             ${isChecked ? '✅' : '⚪'}
                         </div>
-                        <div class="item-emoji item-toggle">${item.emoji || ''}</div>
+                        <div class="item-emoji item-toggle">${escapeHtml(item.emoji || '')}</div>
                         <div class="item-text item-toggle">${escapeHtml(item.nom)}</div>
                         <div class="item-delete ${isCustom ? '' : 'hidden'}">
                             🗑️

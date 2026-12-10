@@ -18,6 +18,15 @@ Toute page HTML du projet doit se terminer par ces deux scripts, dans cet ordre 
 - `nora-scroll.js` — gestion du scroll natif
 - `sw-register.js` — enregistrement du Service Worker (offline)
 
+## Règle absolue — Sécurité (toute page nouvelle ou modifiée)
+Rien de ce que l'utilisatrice écrit (noms, textes, fichier importé, liens) ne doit pouvoir s'exécuter comme du code. Détails et raisons : `ARCHITECTURE.md`, section « Sécurité ».
+- **Affichage** : données du stockage via `textContent`, ou `escapeHtml()` si `innerHTML` (emojis, identifiants et attributs `data-…` compris). Si `nora-data.js` est en `defer`, `escapeHtml` n'existe pas pour un script qui s'exécute tout de suite.
+- **Jamais de donnée dans un `on…="…"`** : attribut `data-…` échappé + `addEventListener`.
+- **CSP** : copier la balise `<meta http-equiv="Content-Security-Policy">` d'une autre page, juste après `<meta charset>`. Aucune ressource extérieure sans en parler à Marine (il faudrait l'ajouter à la CSP).
+- **Stockage** : toute nouvelle clé est déclarée dans le registre de `nora-store.js` ; l'import passe uniquement par `NoraStore.importBackup`.
+- **Liens** saisis par l'utilisatrice : `https://` uniquement, ouverts avec `noopener`.
+- **Test** : ajouter la page à `PAGES` dans `tests/securite.spec.js`, puis lancer `npx playwright test tests/securite.spec.js`.
+
 ## Design system — Couleurs
 ```
 --bg:     #384657  (fond principal)

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -440,7 +441,7 @@
             { id: '5', emoji: '🆘', text: "J'ai besoin d'aide", sousTexte: "Je fais une crise autistique. Aidez-moi svp à trouver un endroit calme et sombre." },
             { id: '6', emoji: '🪪', text: 'Passage prioritaire CMI', sousTexte: "Je bénéficie d'une CMI mention priorité. Pourriez-vous me laisser passer en priorité svp ?" },
             { id: '7', emoji: '🙏', text: 'Ouvrir une caisse', sousTexte: "Pourriez-vous ouvrir une caisse prioritaire svp ? Je suis en situation de handicap." },
-            { id: '8', emoji: '✋', text: 'Laissez-moi', sousTexte: "J'ai besoin de temps. Je reviendrai vers vous quand je serai prête." },
+            { id: '8', emoji: '✋', text: 'Laissez-moi', sousTexte: "J'ai besoin de temps. Je reviendrai vers vous quand je pourrai." },
             { id: '9', emoji: '🧠', text: 'Je suis en surcharge', sousTexte: "Merci de me laisser tranquille et de m'aider à réduire au maximum les stimulations sensorielles." }
         ];
 
@@ -524,8 +525,8 @@
             }
 
             grid.innerHTML = cards.map(card => `
-                <div class="com-card" data-card-id="${card.id}" role="button" aria-label="${escapeHtml(card.text)}">
-                    ${iconsOn ? `<div class="card-emoji-small">${card.emoji}</div>` : ''}
+                <div class="com-card" data-card-id="${escapeHtml(card.id)}" role="button" aria-label="${escapeHtml(card.text)}">
+                    ${iconsOn ? `<div class="card-emoji-small">${escapeHtml(card.emoji)}</div>` : ''}
                     <div class="card-text">${escapeHtml(card.text)}</div>
                 </div>
             `).join('');

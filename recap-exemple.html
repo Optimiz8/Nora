@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -488,7 +489,7 @@
 
             if (texte.trim()) {
                 // Texte personnalisé : on le convertit en paragraphes
-                const paragraphs = texte.split('\n').filter(l => l.trim()).map(l => `<p>${l}</p>`).join('');
+                const paragraphs = texte.split('\n').filter(l => l.trim()).map(l => `<p>${escapeHtml(l)}</p>`).join('');
                 container.innerHTML = paragraphs;
             } else {
                 // Texte par défaut avec identité
@@ -543,7 +544,7 @@
                             <span class="item-status">${cat.emoji}</span> ${cat.label} :
                         </p>
                         <p class="capacity-inline-list" style="${items.length === 0 ? 'opacity: 0.5; font-style: italic;' : ''}">
-                            ${items.length > 0 ? items.join(', ') : '(Les capacités classées ici apparaîtront lors d\'une crise)'}
+                            ${items.length > 0 ? escapeHtml(items.join(', ')) : '(Les capacités classées ici apparaîtront lors d\'une crise)'}
                         </p>
                     </div>`;
             });
@@ -554,7 +555,7 @@
                 html += `
                     <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(46,58,89,0.15);">
                         <p style="font-weight: 600; margin-bottom: 6px;">Capacités à choisir lors d'une crise :</p>
-                        <p style="opacity: 0.7; font-size: 15px;">${visibleNames.join(', ')}</p>
+                        <p style="opacity: 0.7; font-size: 15px;">${escapeHtml(visibleNames.join(', '))}</p>
                     </div>`;
             }
 
@@ -573,8 +574,8 @@
             besoins.forEach(besoin => {
                 html += `
                     <div class="need-item">
-                        <span class="item-icon">${besoin.icon || '•'}</span>
-                        <span>${besoin.label || besoin}</span>
+                        <span class="item-icon">${escapeHtml(besoin.icon || '•')}</span>
+                        <span>${escapeHtml(besoin.label || besoin)}</span>
                     </div>`;
             });
             
@@ -593,8 +594,8 @@
             etats.forEach(etat => {
                 html += `
                     <div class="state-item">
-                        <span class="item-icon">${etat.icon || '😔'}</span>
-                        <span>${etat.label || etat}</span>
+                        <span class="item-icon">${escapeHtml(etat.icon || '😔')}</span>
+                        <span>${escapeHtml(etat.label || etat)}</span>
                     </div>`;
             });
             
@@ -611,13 +612,13 @@
 
             let html = '';
             contacts.forEach(contact => {
-                const lien = contact.lien ? ` (${contact.lien})` : '';
-                const remarque = contact.remarque ? `<p style="margin-bottom: 4px; font-style: italic; opacity: 0.6; font-size: 15px; color: var(--dark);">${contact.remarque}</p>` : '';
+                const lien = contact.lien ? ` (${escapeHtml(contact.lien)})` : '';
+                const remarque = contact.remarque ? `<p style="margin-bottom: 4px; font-style: italic; opacity: 0.6; font-size: 15px; color: var(--dark);">${escapeHtml(contact.remarque)}</p>` : '';
                 html += `
                     <div style="margin-bottom: 20px;">
-                        <p style="margin-bottom: 4px; font-size: 16px; color: var(--dark);"><strong>${contact.nom}</strong>${lien}</p>
+                        <p style="margin-bottom: 4px; font-size: 16px; color: var(--dark);"><strong>${escapeHtml(contact.nom)}</strong>${lien}</p>
                         ${remarque}
-                        ${contact.telephone ? `<p style="margin-bottom: 12px; color: var(--dark);">📞 ${contact.telephone}</p>` : ''}
+                        ${contact.telephone ? `<p style="margin-bottom: 12px; color: var(--dark);">📞 ${escapeHtml(contact.telephone)}</p>` : ''}
                         <div class="contact-buttons">
                             <button class="contact-btn btn-apercu-disabled">
                                 <span>📞</span>
@@ -657,12 +658,12 @@
 
             if (infosMed.groupeSanguin) {
                 html += `<p style="margin-bottom: 8px;"><strong>Groupe sanguin :</strong></p>
-                         <p style="margin-bottom: 16px;">${infosMed.groupeSanguin}</p>`;
+                         <p style="margin-bottom: 16px;">${escapeHtml(infosMed.groupeSanguin)}</p>`;
             }
 
             if (infosMed.traitements) {
                 html += `<p style="margin-bottom: 8px;"><strong>Traitements en cours :</strong></p>
-                         <p style="margin-bottom: 16px;">${infosMed.traitements}</p>`;
+                         <p style="margin-bottom: 16px;">${escapeHtml(infosMed.traitements)}</p>`;
             }
 
             const allergies = [];
@@ -670,17 +671,17 @@
             if (infosMed.autresAllergies) allergies.push(infosMed.autresAllergies);
             if (allergies.length > 0) {
                 html += `<p style="margin-bottom: 8px;"><strong>Allergies :</strong></p>
-                         <p style="margin-bottom: 16px;">${allergies.join(', ')}</p>`;
+                         <p style="margin-bottom: 16px;">${escapeHtml(allergies.join(', '))}</p>`;
             }
 
             if (infosMed.antecedents) {
                 html += `<p style="margin-bottom: 8px;"><strong>Antécédents :</strong></p>
-                         <p style="margin-bottom: 16px;">${infosMed.antecedents}</p>`;
+                         <p style="margin-bottom: 16px;">${escapeHtml(infosMed.antecedents)}</p>`;
             }
 
             if (infosMed.autresInfos) {
                 html += `<p style="margin-bottom: 8px;"><strong>Informations utiles :</strong></p>
-                         <p>${infosMed.autresInfos}</p>`;
+                         <p>${escapeHtml(infosMed.autresInfos)}</p>`;
             }
 
             if (!html) {

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -162,7 +163,7 @@
 
         <div class="summary-card">
             <div class="summary-icon">🛡️</div>
-            <div class="summary-text">Toutes tes données restent sur ton téléphone. Rien n'est envoyé à un serveur, ni partagé avec qui que ce soit.</div>
+            <div class="summary-text">Tes données restent sur ton téléphone. Elles n'en sortent que si tu les partages toi-même.</div>
         </div>
 
         <!-- 1. Données stockables -->
@@ -199,7 +200,7 @@
             </div>
             <div class="accordion-body">
                 <p class="acc-text">Toutes les données sont enregistrées dans la <strong>mémoire locale de ton navigateur</strong> (ce qu'on appelle le « stockage local »), directement sur ton téléphone ou tablette.</p>
-                <p class="acc-text">Il s'agit d'un espace de stockage intégré à ton navigateur, complètement isolé d'internet. Aucune donnée ne transite par un serveur ou un service extérieur.</p>
+                <p class="acc-text">Il s'agit d'un espace de stockage intégré à ton navigateur, complètement isolé d'internet. Tes données ne passent par aucun serveur.</p>
                 <div class="acc-note">⚠️ Si tu effaces les données de ton navigateur ou de l'application depuis les paramètres de ton téléphone, les données Nora seront supprimées. Pense à exporter avant si tu veux les conserver.</div>
             </div>
         </div>
@@ -215,7 +216,7 @@
                 <p class="acc-text"><strong>Personne d'autre que toi</strong> — et uniquement depuis ton téléphone.</p>
                 <p class="acc-text">Nora n'utilise :</p>
                 <ul class="acc-list">
-                    <li>Aucun serveur distant</li>
+                    <li>Aucun serveur qui reçoit tes données</li>
                     <li>Aucun outil de mesure d'utilisation ou de pistage</li>
                     <li>Aucune publicité</li>
                     <li>Aucun cookie de suivi</li>
@@ -265,6 +266,7 @@
             <div class="accordion-body">
                 <p class="acc-text"><strong>Export JSON :</strong> Nora peut créer un fichier contenant toutes tes données, que tu peux enregistrer sur ton téléphone ou envoyer à quelqu'un. Tu es seul·e responsable de ce fichier une fois exporté.</p>
                 <p class="acc-text"><strong>QR Code de la carte d'urgence :</strong> Si tu génères un QR Code à partir de ta carte d'urgence, les informations qu'elle contient seront lisibles par toute personne qui scanne ce code. Vérifie que tu es à l'aise avec ce qui y figure avant de le générer ou de l'afficher.</p>
+                <p class="acc-text"><strong>Ta position :</strong> quand tu touches « Partager » dans le récapitulatif, Nora ajoute ta position au message (un lien Google Maps), si ton téléphone l'autorise. La première fois, ton téléphone te demande la permission. Ta position n'est envoyée qu'avec le message, aux personnes que tu choisis. Si tu refuses, le message part sans ta position. Tu peux couper l'ajout de ta position dans Paramètres → Partage.</p>
             </div>
         </div>
 

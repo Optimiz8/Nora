@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -489,6 +490,10 @@
     </div>
 
     <script>
+        function escapeHtml(s) {
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
         const DEFAULT_CARDS = [
             { id: '1', emoji: '🚫', text: 'Ne me touchez pas svp', sousTexte: 'Ne me touchez pas, même pour aider. Merci.' },
             { id: '2', emoji: '🤫', text: 'Je ne peux pas parler', sousTexte: 'Je suis temporairement mutique. Je vous entends mais je ne peux pas répondre verbalement. C\'est involontaire et ça peut être transitoire.' },
@@ -497,7 +502,7 @@
             { id: '5', emoji: '🆘', text: "J'ai besoin d'aide", sousTexte: "Je fais une crise autistique. Aidez-moi svp à trouver un endroit calme et sombre." },
             { id: '6', emoji: '🪪', text: 'Passage prioritaire CMI', sousTexte: "Je bénéficie d'une CMI mention priorité. Pourriez-vous me laisser passer en priorité svp ?" },
             { id: '7', emoji: '🙏', text: 'Ouvrir une caisse', sousTexte: "Pourriez-vous ouvrir une caisse prioritaire svp ? Je suis en situation de handicap." },
-            { id: '8', emoji: '✋', text: 'Laissez-moi svp', sousTexte: "J'ai besoin de temps. Je reviendrai vers vous quand je serai prête." },
+            { id: '8', emoji: '✋', text: 'Laissez-moi svp', sousTexte: "J'ai besoin de temps. Je reviendrai vers vous quand je pourrai." },
             { id: '9', emoji: '🧠', text: 'Je suis en surcharge', sousTexte: "Merci de me laisser tranquille et de m'aider à réduire au maximum les stimulations sensorielles." }
         ];
 
@@ -551,16 +556,16 @@
             const iconsOn = showIcons();
             list.innerHTML = cards.map((card, index) => `
                 <div class="card-row">
-                    ${iconsOn ? `<div class="card-row-emoji">${card.emoji}</div>` : ''}
+                    ${iconsOn ? `<div class="card-row-emoji">${escapeHtml(card.emoji)}</div>` : ''}
                     <div class="card-row-texts">
-                        <div class="card-row-title">${card.text}</div>
-                        ${card.sousTexte ? `<div class="card-row-sub">${card.sousTexte}</div>` : ''}
+                        <div class="card-row-title">${escapeHtml(card.text)}</div>
+                        ${card.sousTexte ? `<div class="card-row-sub">${escapeHtml(card.sousTexte)}</div>` : ''}
                     </div>
                     <div class="card-row-actions">
-                        <button class="btn-icon btn-move btn-move-up" data-card-id="${card.id}" aria-label="Monter" ${index === 0 ? 'disabled' : ''}>▲</button>
-                        <button class="btn-icon btn-move btn-move-down" data-card-id="${card.id}" aria-label="Descendre" ${index === cards.length - 1 ? 'disabled' : ''}>▼</button>
-                        <button class="btn-icon btn-edit btn-edit-card" data-card-id="${card.id}" aria-label="Modifier">✏️</button>
-                        <button class="btn-icon btn-delete btn-delete-card" data-card-id="${card.id}" aria-label="Supprimer">🗑️</button>
+                        <button class="btn-icon btn-move btn-move-up" data-card-id="${escapeHtml(card.id)}" aria-label="Monter" ${index === 0 ? 'disabled' : ''}>▲</button>
+                        <button class="btn-icon btn-move btn-move-down" data-card-id="${escapeHtml(card.id)}" aria-label="Descendre" ${index === cards.length - 1 ? 'disabled' : ''}>▼</button>
+                        <button class="btn-icon btn-edit btn-edit-card" data-card-id="${escapeHtml(card.id)}" aria-label="Modifier">✏️</button>
+                        <button class="btn-icon btn-delete btn-delete-card" data-card-id="${escapeHtml(card.id)}" aria-label="Supprimer">🗑️</button>
                     </div>
                 </div>
             `).join('');

@@ -4,7 +4,7 @@
  */
 const DONNEES = {
     userPrenom: 'Alice', userNom: 'Dupont',
-    contactsUrgence: JSON.stringify([{ id: 1, nom: 'Bob <ami>', tel: '0600000000', relation: 'Ami' }]),
+    contactsUrgence: JSON.stringify([{ id: 1, nom: 'Bob <ami>', telephone: '0600000000', relation: 'Ami' }]),
     infosMedicales: JSON.stringify({ groupeSanguin: 'A+', allergiesMedic: '', autresAllergies: '', traitements: 'aucun', antecedents: '', autresInfos: '' }),
     carteContacts: JSON.stringify([1]),
     carteConsignes: '', carteInformations: 'Autiste', carteRemarques: 'a < b & c', cartePresentation: 'Bonjour',

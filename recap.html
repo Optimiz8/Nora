@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <!-- api.qrserver.com : exception provisoire pour le QR code, à retirer quand le QR sera généré dans Nora -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.qrserver.com; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -1090,7 +1092,7 @@
             besoins.forEach(besoin => {
                 html += `
                     <div class="need-item">
-                        <span class="item-icon">${besoin.icon || '•'}</span>
+                        <span class="item-icon">${escapeHtml(besoin.icon || '•')}</span>
                         <span>${escapeHtml(besoin.label || besoin)}</span>
                     </div>`;
             });
@@ -1111,7 +1113,7 @@
             etats.forEach(etat => {
                 html += `
                     <div class="state-item">
-                        <span class="item-icon">${etat.icon || '😔'}</span>
+                        <span class="item-icon">${escapeHtml(etat.icon || '😔')}</span>
                         <span>${escapeHtml(etat.label || etat)}</span>
                     </div>`;
             });
@@ -1174,7 +1176,8 @@
 
             const shareText = parts.join('\n\n');
 
-            if (navigator.geolocation) {
+            const avecPosition = localStorage.getItem('partageAvecPosition') !== 'false';
+            if (avecPosition && navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     function(position) {
                         const lat = position.coords.latitude;

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -782,7 +783,7 @@
                     var pAvg = stats.avgIntensityByContexte[pn.name];
                     if (pAvg !== null && pAvg !== undefined && pAvg >= stats.avgIntensity + 1 && stats.profileCounts[pc].count >= 2) {
                         insights.push({ priority: 1, icon: '📍',
-                            text: 'Les crises sont <strong>plus intenses dans le contexte ' + pn.name + '</strong> (' + pAvg + '/10 vs ' + stats.avgIntensity + '/10 en moyenne).' });
+                            text: 'Les crises sont <strong>plus intenses dans le contexte ' + escapeHtml(pn.name) + '</strong> (' + pAvg + '/10 vs ' + stats.avgIntensity + '/10 en moyenne).' });
                         break;
                     }
                 }
@@ -795,7 +796,7 @@
                     var pt = stats.percentTypeByContexte[pn2.name];
                     if (pt && pt.meltdown >= 70 && stats.profileCounts[pc2].count >= 3) {
                         insights.push({ priority: 1, icon: '🔴',
-                            text: 'Dans le contexte <strong>' + pn2.name + '</strong>, les crises sont majoritairement des meltdowns (' + pt.meltdown + '%).' });
+                            text: 'Dans le contexte <strong>' + escapeHtml(pn2.name) + '</strong>, les crises sont majoritairement des meltdowns (' + pt.meltdown + '%).' });
                         break;
                     }
                 }
@@ -824,7 +825,7 @@
                 var topT = stats.triggerStats[0];
                 if (topT.meltdownPct >= 70 && topT.count >= 3) {
                     insights.push({ priority: 2, icon: '🧨',
-                        text: 'Le déclencheur <strong>' + topT.name + '</strong> est principalement associé à des meltdowns (' + topT.meltdownPct + '%).' });
+                        text: 'Le déclencheur <strong>' + escapeHtml(topT.name) + '</strong> est principalement associé à des meltdowns (' + topT.meltdownPct + '%).' });
                 }
             }
 
@@ -834,7 +835,7 @@
                     var eAvg = stats.avgIntensityByEtat[stats.etatCounts[ei].name];
                     if (eAvg !== null && eAvg >= 7 && stats.etatCounts[ei].count >= 2) {
                         insights.push({ priority: 2, icon: '😰',
-                            text: 'L\'état <strong>' + stats.etatCounts[ei].name + '</strong> est souvent associé à des crises intenses (' + eAvg + '/10).' });
+                            text: 'L\'état <strong>' + escapeHtml(stats.etatCounts[ei].name) + '</strong> est souvent associé à des crises intenses (' + eAvg + '/10).' });
                         break;
                     }
                 }
@@ -901,7 +902,7 @@
             if (stats.triggerStats.length > 0 && stats.triggerStats[0].count / stats.total > 0.3) {
                 var topTrig = stats.triggerStats[0];
                 insights.push({ priority: 2, icon: '🎯',
-                    text: '<strong>' + topTrig.name + '</strong> est présent dans ' + Math.round((topTrig.count / stats.total) * 100) + '% des crises — c\'est le déclencheur le plus récurrent.' });
+                    text: '<strong>' + escapeHtml(topTrig.name) + '</strong> est présent dans ' + Math.round((topTrig.count / stats.total) * 100) + '% des crises — c\'est le déclencheur le plus récurrent.' });
             }
 
             if (!insights.length) return '';
@@ -925,7 +926,7 @@
             if (item.meltdownPct != null && item.meltdownPct > 0) meta += ' · ' + item.meltdownPct + '% melt.';
             return '<div class="rank-item">' + numEl +
                 '<div class="rank-bar-wrap">' +
-                '<div class="rank-header"><div class="rank-name">' + item.name + '</div>' +
+                '<div class="rank-header"><div class="rank-name">' + escapeHtml(item.name) + '</div>' +
                 '<div class="rank-meta">' + meta + '</div></div>' +
                 '<div class="rank-bar-bg"><div class="rank-bar-fill" style="width:' + barPct + '%"></div></div>' +
                 '</div></div>';
@@ -1223,7 +1224,7 @@
                         var barPct2 = Math.round((ti2.avgTrigIntensity / 10) * 100);
                         html += '<div class="rank-item"><div class="rank-number">' + (twi + 1) + '</div>' +
                             '<div class="rank-bar-wrap"><div class="rank-header">' +
-                            '<div class="rank-name">' + ti2.name + '</div>' +
+                            '<div class="rank-name">' + escapeHtml(ti2.name) + '</div>' +
                             '<div class="rank-meta">' + ti2.avgTrigIntensity + '/10</div></div>' +
                             '<div class="rank-bar-bg"><div class="rank-bar-fill" style="width:' + barPct2 + '%"></div></div>' +
                             '</div></div>';
@@ -1412,10 +1413,10 @@
             if (ps.triggerStats.length) {
                 html += '<div class="profile-section-title">Déclencheurs fréquents</div><div class="profile-card">';
                 if (ps.trigCatCounts.length > 1) {
-                    html += '<div class="profile-line" style="font-size:13px;opacity:0.6">Catégories : ' + ps.trigCatCounts.map(function(c) { return c.name; }).join(' · ') + '</div>';
+                    html += '<div class="profile-line" style="font-size:13px;opacity:0.6">Catégories : ' + escapeHtml(ps.trigCatCounts.map(function(c) { return c.name; }).join(' · ')) + '</div>';
                 }
                 for (var ti = 0; ti < Math.min(ps.triggerStats.length, 3); ti++) {
-                    html += '<div class="profile-line"><strong>' + (ti+1) + '.</strong> ' + ps.triggerStats[ti].name + '</div>';
+                    html += '<div class="profile-line"><strong>' + (ti+1) + '.</strong> ' + escapeHtml(ps.triggerStats[ti].name) + '</div>';
                 }
                 html += '</div>';
             }
@@ -1424,7 +1425,7 @@
             if (ps.besoinsCounts.length) {
                 html += '<div class="profile-section-title">Besoins pendant la crise</div><div class="profile-card">';
                 for (var bi = 0; bi < ps.besoinsCounts.length; bi++) {
-                    html += '<div class="profile-line"><strong>' + (bi+1) + '.</strong> ' + ps.besoinsCounts[bi].name + '</div>';
+                    html += '<div class="profile-line"><strong>' + (bi+1) + '.</strong> ' + escapeHtml(ps.besoinsCounts[bi].name) + '</div>';
                 }
                 html += '</div>';
             }

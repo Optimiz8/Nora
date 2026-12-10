@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Sons relaxants</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="only light">
@@ -711,6 +712,10 @@ input[type=range]::-moz-range-thumb {
 </div>
 
 <script>
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
 const _a = new Audio();
 const AUDIO_EXT = _a.canPlayType('audio/ogg; codecs=opus') !== '' ? 'opus' : 'mp3';
 
@@ -899,9 +904,9 @@ function renderPresets() {
     container.innerHTML = '<div class="presets-empty">Aucun préréglage — règle les curseurs puis enregistre ton mix</div>';
   } else {
     container.innerHTML = presets.map(p => `
-      <div class="preset-chip" data-id="${p.id}">
-        <span class="preset-chip-name" data-preset-id="${p.id}">${p.name}</span>
-        <span class="preset-chip-delete" data-preset-id="${p.id}">×</span>
+      <div class="preset-chip" data-id="${escapeHtml(p.id)}">
+        <span class="preset-chip-name" data-preset-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</span>
+        <span class="preset-chip-delete" data-preset-id="${escapeHtml(p.id)}">×</span>
       </div>
     `).join('');
   }
