@@ -160,6 +160,12 @@
             text-align: center;
         }
 
+        .btn-ghost-visible {
+            color: rgba(245, 228, 204, 0.85);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
         .pwa-btn {
             background: rgba(245, 228, 204, 0.08);
             border: 2px solid rgba(245, 228, 204, 0.2);
@@ -1008,7 +1014,7 @@
             if (n === 1) {
                 el.innerHTML =
                     '<button class="btn-primary" data-action="goToStep" data-step="2">Commencer\u00a0›</button>' +
-                    (isReviewMode ? '<button class="btn-ghost" data-action="skipOnboarding">Aller à l\'accueil</button>' : '');
+                    (isReviewMode ? '<button class="btn-ghost" data-action="skipOnboarding">Aller à l\'accueil</button>' : '<button class="btn-ghost btn-ghost-visible" data-action="skipOnboarding">Passer et aller à l\'accueil</button>');
             } else if (n === 2) {
                 el.innerHTML =
                     '<button class="btn-primary" data-action="savePrenomAndContinue">Continuer\u00a0›</button>' +

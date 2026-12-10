@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 10 décembre 2026 — couvre jusqu'à v2.16.4
+> Dernière mise à jour : 10 décembre 2026 — couvre jusqu'à v2.17
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,31 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.17] — 10 décembre 2026 — Fiabilité : hors ligne sans trou, pas de mise à jour en pleine crise
+
+Objectif : que Nora marche toujours, hors ligne et en pleine crise (chantier fiabilité, partie 1 ; suite de la revue de décembre 2026).
+
+### Corrigé
+- **`sw.js`** — `enregistrement-crise.html` est maintenant mise en cache : une crise peut être enregistrée sans réseau. Les pages sont cherchées sans tenir compte de « ?… » dans l'adresse (`ignoreSearch`) : `enregistrement-crise.html?mode=nouveau&retour=index`, `carte.html?s=…`, `contexte-detail.html?id=…` s'ouvrent hors ligne. Ajoutés aussi : `nora-ui.js`, `favicon-32.png`, `icon-180.png`, `icon-192.png`.
+- **`sw.js`** — l'installation n'avale plus les erreurs : elle télécharge des fichiers neufs (`cache: 'reload'`) et échoue si un seul fichier manque ; l'ancienne version complète reste alors en place.
+- **`enregistrement-crise.html`** — le lien vers `manifest.json` (fichier inexistant) pointe vers `manifest.webmanifest`.
+
+### Modifié
+- **Mises à jour : jamais en pleine crise.** Plus de `skipWaiting()` automatique : une nouvelle version attend, et s'active seulement à l'ouverture de l'accueil quand aucune crise n'est en cours (un seul rechargement), ou quand Nora a été fermée. Précaution : une page rechargée pour une mise à jour n'en déclenche pas d'autre (jamais de rechargement en boucle).
+- **Une version = un cache complet.** Les fichiers de l'app viennent toujours du cache de leur version (au lieu de « stale-while-revalidate », qui remplaçait les pages une par une en arrière-plan et pouvait mélanger deux versions).
+- **`sw-register.js`** — demande au navigateur, en silence et seulement depuis l'accueil hors crise, de ne pas effacer les données de Nora quand il fait de la place (`navigator.storage.persist()`).
+- **`tutoriel.html`** — dès la première ouverture, le premier écran propose « Passer et aller à l'accueil » sous « Commencer » : une personne dont les données ont été effacées arrive à l'accueil en un geste.
+- **`parametres.html`** — « Réinitialiser » efface aussi la copie hors ligne des pages et la retélécharge, seulement si le téléphone est connecté (le cache des sons est gardé).
+
+### Tests
+- **`tests/offline.spec.js`** réécrit (13 tests) : liste du cache comparée aux fichiers, toutes les pages avec le réseau vraiment coupé, adresses avec « ?… », mise à jour publiée pendant une crise, bouton « Passer », demande de stockage persistant, réinitialisation connectée et hors ligne. Le test lance son propre serveur (adresses comme GitHub Pages, réseau coupé côté serveur, « version B » de `sw.js`). Avec l'ancien code, 7 tests échouent. Suite complète : 64 tests réussis.
+
+### Docs
+- `CLAUDE.md` et `ROADMAP.md` : les tâches sont dans Notion ; ROADMAP garde le détail technique, sans cases à cocher. Chantier 2 détaillé (parties 1 et 2, ordre avec le socle).
+- `ARCHITECTURE.md` : section Service Worker réécrite (l'ancienne description des mises à jour était fausse).
 
 ---
 

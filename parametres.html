@@ -710,7 +710,17 @@
             // Recréer les contextes par défaut
             ensureDefaultContextes();
             showToast('✅ Toutes les données ont été supprimées');
-            setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+            const goHome = () => setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+            // Copie hors ligne des pages : effacée et retéléchargée seulement si le
+            // téléphone est connecté, sinon Nora ne s'ouvrirait plus hors ligne.
+            // Le cache des sons (nora-audio-stable) est gardé : il ne contient pas de code.
+            if (!navigator.onLine || !('caches' in window)) { goHome(); return; }
+            caches.keys()
+                .then(keys => Promise.all(keys.filter(k => k !== 'nora-audio-stable').map(k => caches.delete(k))))
+                .then(() => navigator.serviceWorker ? navigator.serviceWorker.getRegistrations() : [])
+                .then(regs => Promise.all(regs.map(r => r.unregister())))
+                .catch(err => console.error('Nora : copie hors ligne non effacée', err))
+                .then(goHome);
         }
 
         function confirmExport() {

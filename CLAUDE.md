@@ -60,7 +60,7 @@ Exception documentée : les 4 couleurs sémantiques d'état des capacités dans 
 
 Les fichiers `.md` du projet sont appelés **docs de support ou document du projet** (ou "project docs"). Ils couvrent :
 - `CHANGELOG.md` — historique des versions
-- `ROADMAP.md` — feuille de route **+ to-do list unique du projet**
+- `ROADMAP.md` — feuille de route et détail technique des chantiers (les tâches sont dans Notion)
 - `PRODUCT-OVERVIEW.md` — vision & stratégie produit
 - `ARCHITECTURE.md` — fonctionnement technique (Service Worker, localStorage, choix d'implémentation)
 - `README.md` — présentation générale
@@ -75,18 +75,17 @@ Les fichiers `.md` du projet sont appelés **docs de support ou document du proj
 Les docs doivent être mis à jour **en fin de session**, juste avant de signaler le commit à Marine.
 L'ordre : 1) `a-propos.html` (version), 2) `CHANGELOG.md`, 3) `ROADMAP.md` si nécessaire, 4) `ARCHITECTURE.md` si modification technique, 5) `PRODUCT-OVERVIEW.md` si nouvelle fonctionnalité majeure, 6) `analyse-donnees.md` si les insights stats ont changé.
 
-## To-do list — source unique
+## To-do list — source unique : Notion
 
-**`ROADMAP.md` est la seule to-do list du projet.** Elle contient :
-- Les tâches avant présentation (tests + relectures textes)
-- Les fonctionnalités V3 envisagées
-- Les nouvelles règles d'insights stats à implémenter
+**Depuis le 10 décembre 2026, les tâches sont dans Notion (base Tâches, projet Nora) : une tâche par chantier.** C'est la seule liste à suivre et à mettre à jour (Statut, « Fait le »).
 
-Les autres docs pointent vers ROADMAP.md sans dupliquer :
-- `PRODUCT-OVERVIEW.md` section 9 = to-do **stratégie produit** uniquement (tests utilisateurs, déploiement)
+`ROADMAP.md` garde seulement le **détail technique** de chaque chantier (taille, dépendances, ligne « Suivi », ordre) et les idées V3, **sans cases à cocher**. Ne pas y recréer de to-do.
+
+Les autres docs pointent vers ROADMAP.md pour le détail, sans dupliquer :
+- `PRODUCT-OVERVIEW.md` section 9 = stratégie produit (tests utilisateurs, déploiement)
 - `analyse-donnees.md` section 5 = lien vers ROADMAP.md
 
-**Quand Marine demande "qu'est-ce qu'il me reste à faire" ou "donne-moi ma to-do",** lire ROADMAP.md et PRODUCT-OVERVIEW.md section 9 et synthétiser en une liste unique.
+**Quand Marine demande "qu'est-ce qu'il me reste à faire" ou "donne-moi ma to-do",** lire les tâches Nora dans Notion (non faites) et synthétiser en une liste unique.
 
 ## Commits et versioning
 

@@ -1,6 +1,6 @@
 # Nora — Roadmap
 
-> Dernière mise à jour : 10 décembre 2026 — couvre jusqu'à v2.16.4 (v2.16.3 : chantier sécurité et corrections de la revue ; v2.16.4 : tests d'import mis à jour) ; le reste du document date de novembre 2026. Le suivi des tâches se fait désormais dans Notion (base Tâches).
+> Dernière mise à jour : 10 décembre 2026 — couvre jusqu'à v2.17 (v2.17 : chantier fiabilité partie 1, tâches dans Notion, plus de cases à cocher ; v2.16.3 : chantier sécurité et corrections de la revue ; v2.16.4 : tests d'import mis à jour) ; le reste du document date de novembre 2026. Le suivi des tâches se fait désormais dans Notion (base Tâches).
 > Stack : HTML / CSS / JavaScript vanilla · PWA · GitHub Pages
 
 ---
@@ -101,7 +101,8 @@ Livré : 4 raccourcis — Carte d'urgence · Communication · Exercices de respi
 - Vérifier que le problème décrit existe encore avant de corriger.
 - Poser ses questions à Marine une par une, en français simple, avant de coder.
 - Aucune suppression de fichier sans accord explicite. Aucun commit ni push : Marine les fait.
-- **En fin de séance, remplir la ligne « Suivi » du chantier ci-dessous** : date, état (pas commencé / en cours / terminé), ce qui est fait, ce qui reste, ce que Marine doit vérifier sur son téléphone. Cocher la case seulement quand le critère de « terminé » de l'audit est atteint et que Marine a validé.
+- **Les tâches sont dans Notion** (base Tâches, projet Nora, une tâche par chantier) depuis le 10 décembre 2026. Ce fichier ne contient plus de cases à cocher : l'état « fait » se note dans Notion (Statut = Fait + « Fait le »), seulement quand le critère de « terminé » de l'audit est atteint et que Marine a validé.
+- **En fin de séance, remplir la ligne « Suivi » du chantier ci-dessous** : date, état (pas commencé / en cours / terminé), ce qui est fait, ce qui reste, ce que Marine doit vérifier sur son téléphone.
 - Pas de tableaux dans les fichiers : uniquement des listes.
 
 ### Vue d'ensemble
@@ -111,28 +112,39 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 #### Étape 1 — Fiabilité
 
 **Chantier 1 — Sauvegarde et restauration fiables**
-- [ ] Terminé
 - Taille : petit
 - Modèle : Opus
 - Dépend de : rien
 - Suivi : en partie (v2.16.3) — l'import de `parametres.html` passe par `NoraStore.importBackup` (contrôle avant écriture, remplace tout, retour arrière si stockage plein). Reste : l'export garde l'ancien format. 10 décembre 2026 : les 3 tests d'import de `tests/export-import.spec.js` suivent maintenant le vrai parcours (choix du fichier puis confirmation) et réussissent.
 
-**Chantier 2 — Hors-ligne sans trou** (page d'enregistrement introuvable hors ligne, téléchargement automatique de 69 Mo de sons)
-- [ ] Terminé
+**Chantier 2 — Hors-ligne sans trou et fiabilité en crise** (tâche Notion « 1d Chantier fiabilité »)
 - Taille : moyen
 - Modèle : Opus
-- Dépend de : rien
-- Suivi : pas commencé
+- Dépend de : rien pour la partie 1 ; chantier 5b (socle) pour la partie 2
+- Ordre décidé le 10 décembre 2026 : **partie 1 → chantier 5b (socle) → partie 2 → V2.** Le plan du socle interdit de changer le format des données avant que toutes les pages passent par `NoraStore`.
+- Partie 1 :
+  - `sw.js` : mettre en cache `enregistrement-crise.html` et `nora-ui.js` ; `ignoreSearch` pour les pages (une adresse avec `?mode=…` ou `?s=…` s'ouvre hors ligne) ; installation qui échoue si un fichier manque (fichiers lus avec `cache: 'reload'`), au lieu d'avaler l'erreur.
+  - **Pas de mise à jour en pleine crise** : plus de `skipWaiting()` ni de `clients.claim()` automatiques ; la nouvelle version s'active seulement depuis l'accueil, quand aucune crise n'est en cours (`criseEnCours`), avec un rechargement unique.
+  - **Mémoire vide** (première ouverture, ou données effacées par le téléphone : Nora ne peut pas faire la différence) : on garde le tutoriel, mais avec « Commencer » et « Passer » dès le premier écran.
+  - `navigator.storage.persist()` demandé en silence depuis l'accueil, hors crise. Aucune ligne dans les Paramètres (décision de Marine : information potentiellement stressante).
+  - « Réinitialiser » (`parametres.html`) vide aussi les caches du Service Worker, seulement si le téléphone est connecté (suite du chantier sécurité, à faire avant de donner Nora à d'autres testeuses).
+  - Tests Playwright hors ligne réels (réseau coupé) et test qui compare la liste de pré-cache aux fichiers du dossier.
+- Partie 2 (après le socle) : le journal enregistre des **identifiants** (besoins, états, capacités, déclencheurs), plus le libellé d'origine qui n'est jamais effacé. Les statistiques regroupent par identifiant. Conversion des crises déjà enregistrées = **migration 2 de `nora-store.js`**, précédée d'une copie complète du journal ; un libellé non reconnu reste tel quel. Les accords (féminin, masculin, non genré) ne changent que l'affichage.
+- Retiré de ce chantier : les 69 Mo de sons téléchargés sans prévenir → chantier 13.
+- Voir aussi, dans Notion : la fiche « Nora · Données et effacement » (Base de connaissances : ce qui efface les données sur Android, points techniques iPhone, sauvegarde automatique) et la tâche « Décider comment protéger les données : rappel, serveur ou vraie app ».
+- Suivi : 10 décembre 2026 — **partie 1 terminée** (v2.17).
+  - Fait : `sw.js` (pré-cache complet ou rien avec `cache: 'reload'`, `enregistrement-crise.html`, `nora-ui.js` et 3 icônes ajoutés, cache de la version d'abord au lieu de stale-while-revalidate, `ignoreSearch` pour les pages, plus de `skipWaiting()` automatique) ; `sw-register.js` (mise à jour seulement à l'ouverture de l'accueil hors crise, `navigator.storage.persist()` en silence) ; `tutoriel.html` (« Passer et aller à l'accueil » dès le premier écran) ; `parametres.html` (Réinitialiser vide aussi la copie hors ligne si connecté) ; `enregistrement-crise.html` (lien vers `manifest.json` inexistant corrigé) ; `tests/offline.spec.js` réécrit (13 tests, réseau vraiment coupé, mise à jour simulée). Suite complète : 64 tests réussis, deux fois de suite.
+  - `CACHE_VERSION` passé à `nora-v2.17.0`. À chaque version : le changer (commande `#ok`), sinon la nouvelle version écrirait dans le cache de l'ancienne.
+  - À vérifier sur le téléphone, après publication : 1) ouvrir l'accueil deux fois (la nouvelle version s'installe au plus tard à la 2e ouverture, ou après avoir fermé Nora) ; 2) mode avion : ouvrir l'accueil, la carte, puis terminer une crise jusqu'à la page d'enregistrement ; 3) pendant une crise en cours, ne rien voir se recharger.
+  - Reste : la partie 2 (identifiants dans le journal), après le chantier 5b.
 
 **Chantier 3 — Défilement fantôme** (flèche ▼ toujours affichée, vide en bas de page)
-- [ ] Terminé
 - Taille : petit
 - Modèle : Sonnet
 - Dépend de : rien
 - Suivi : pas commencé
 
 **Chantier 4 — Affichage sûr des données** (15 pages)
-- [ ] Terminé
 - Taille : moyen
 - Modèle : Sonnet
 - Dépend de : rien
@@ -141,14 +153,12 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 #### Étape 2 — Socle
 
 **Chantier 6 — Filet de tests** (à faire avant le chantier 5)
-- [ ] Terminé
 - Taille : moyen
 - Modèle : Sonnet
 - Dépend de : chantier 1 (qui remet les tests existants en marche)
 - Suivi : pas commencé
 
 **Chantier 5a — Socle partagé : conception** (`nora-store.js`, `nora-ui.js`, compléments de `nora-common.css`, plan de migration page par page)
-- [ ] Terminé
 - Taille : moyen
 - Modèle : le plus capable disponible (Opus au minimum)
 - Dépend de : idéalement chantier 6
@@ -161,8 +171,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
   - Trouvé en passant, non corrigé (partie 9 du plan) : la page de confidentialité n'affiche jamais la ligne « Contextes personnalisés » ; les volumes du mixeur ne sont pas restaurés par l'import actuel.
   - À vérifier sur le téléphone : uniquement la correction de `contexte-detail.html` décrite ci-dessus ; le reste de l'app est inchangé.
 
-**Chantier 5b — Socle partagé : migration des pages, une par une**
-- [ ] Terminé
+**Chantier 5b — Socle partagé : migration des pages, une par une** (tâche Notion « 1e Chantier socle » ; ne pas y écrire la migration 2, réservée à la partie 2 du chantier 2)
 - Taille : gros (une séance par groupe de pages)
 - Modèle : Opus pour les six plus gros fichiers, Sonnet pour les petites pages
 - Dépend de : chantiers 5a et 6
@@ -171,7 +180,6 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 #### Étape 3 — Conception, sans code
 
 **Conception du parcours de crise et du contenu** (décisions prises avec Marine, à partir des parties 1.3, 2 et 12 de l'audit ; résultat : un fichier de décisions)
-- [ ] Terminé
 - Taille : moyen
 - Modèle : le plus capable disponible (Opus au minimum)
 - Dépend de : rien — peut se faire à tout moment
@@ -183,28 +191,24 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 #### Étape 4 — La crise
 
 **Chantier 7 — Parcours de crise raccourci**
-- [ ] Terminé
 - Taille : gros
 - Modèle : Opus
 - Dépend de : conception (étape 3), chantier 5
 - Suivi : pas commencé
 
 **Chantier 8 — Contenu : s'exprimer** (répondre oui / non, écrire pour montrer ou faire lire à voix haute, nouveaux besoins sans familles, capacités à 4 états visibles, ressenti, accords — voir la version 2 de la conception ; les favoris et le niveau « où j'en suis » sont abandonnés)
-- [ ] Terminé
 - Taille : gros
 - Modèle : Opus pour la conception, Sonnet pour l'intégration
 - Dépend de : conception (étape 3), chantier 5
 - Suivi : pas commencé
 
 **Chantier 9 — Pour les aidants** (proches et inconnus, traités séparément ; carte en image et imprimable)
-- [ ] Terminé
 - Taille : moyen
 - Modèle : Opus, puis Sonnet
 - Dépend de : conception (étape 3)
 - Suivi : pas commencé
 
 **Chantier 16 — Première prise en main** (ajouté le 16 novembre 2026, à la demande de Marine)
-- [ ] Terminé
 - Objectif : à la première ouverture, aider à prendre ses marques et poser seulement les questions dont l'app a besoin pour fonctionner — à minima le prénom et les accords (féminin, masculin, non genré), puis une relecture des consignes de la carte. Tout le reste est du réglage pour affiner, proposé plus tard. L'app doit fonctionner sans ces réglages fins.
 - Taille : moyen
 - Modèle : Opus pour la conception, Sonnet pour l'intégration
@@ -214,42 +218,36 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 #### Étape 5 — Préparer la diffusion
 
 **Chantier 10 — Partage et confidentialité exacts** (QR codes, position GPS, page de confidentialité, mentions légales, licence, numéros d'urgence)
-- [ ] Terminé
 - Taille : moyen
 - Modèle : Sonnet ; textes à valider par Marine
 - Dépend de : rien
 - Suivi : pas commencé
 
 **Chantier 11 — Accessibilité**
-- [ ] Terminé
 - Taille : gros
 - Modèle : Sonnet
 - Dépend de : chantier 5
 - Suivi : pas commencé
 
 **Chantier 12 — Design mis au carré** (échelles, icônes, état sélectionné, couleurs hors charte)
-- [ ] Terminé
 - Taille : gros
 - Modèle : Opus pour définir le système, Sonnet pour l'appliquer
 - Dépend de : chantier 5
 - Suivi : pas commencé
 
-**Chantier 13 — Sons** (origine et licence, vignettes légères, décision sur les MP3)
-- [ ] Terminé
+**Chantier 13 — Sons** (origine et licence, vignettes légères, décision sur les MP3 ; depuis le 10 décembre 2026 : les 69 Mo téléchargés sans prévenir à l'ouverture de `sons.html`, et le format mis en cache `.mp3` qui n'est pas celui joué sur Android `.opus`)
 - Taille : moyen
 - Modèle : Sonnet ; décisions de droits par Marine
 - Dépend de : chantier 2
 - Suivi : pas commencé
 
 **Chantier 14 — Stockage durable** (IndexedDB, persistance, sauvegarde chiffrée)
-- [ ] Terminé
 - Taille : moyen
 - Modèle : Opus
 - Dépend de : chantiers 1 et 5
 - Suivi : pas commencé
 
 **Chantier 15 — Docs à jour**
-- [ ] Terminé
 - Taille : petit
 - Modèle : Sonnet
 - Dépend de : rien
@@ -261,61 +259,63 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 
 ## To-do list — Avant présentation (mars 2026)
 
+> **À trier** (tâche Notion « Trier les to-do de mars 2026 ») : pour chaque ligne, garder (→ tâche Notion), remplacer par la V2 ou abandonner. Les lignes marquées « (fait) » étaient cochées.
+
 > Cette section couvre les tâches **fonctionnelles et techniques** (tests, relectures, features).
 > Pour les décisions **produit & stratégie** (tests utilisateurs, déploiement, communication), voir [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) — section 9.
 > Pour le protocole de tests alpha complet, voir [TESTS-ALPHA.md](TESTS-ALPHA.md).
 
 ### Restructuration accueil — communication
 
-- [ ] **Bug** : icônes de navigation (footer/header) qui ne s'affichent plus depuis le dernier commit — à investiguer
-- [ ] **Carte d'urgence** : sortir du flux "communiquer" → bouton flottant fixe en bas à droite (miroir symétrique du timer en bas à gauche), accès direct sans modale
-- [ ] **Bouton principal** : renommer → **"Communiquer"** avec sous-titre "quand parler devient difficile" (remplace "J'ai besoin d'aide et de communiquer")
-- [ ] **Modale derrière** : passer à 2 options seulement — cartes de communication + communiquer selon le contexte (libellés et éventuelles évolutions à affiner)
+- **Bug** : icônes de navigation (footer/header) qui ne s'affichent plus depuis le dernier commit — à investiguer
+- **Carte d'urgence** : sortir du flux "communiquer" → bouton flottant fixe en bas à droite (miroir symétrique du timer en bas à gauche), accès direct sans modale
+- **Bouton principal** : renommer → **"Communiquer"** avec sous-titre "quand parler devient difficile" (remplace "J'ai besoin d'aide et de communiquer")
+- **Modale derrière** : passer à 2 options seulement — cartes de communication + communiquer selon le contexte (libellés et éventuelles évolutions à affiner)
 
 ### Tests à valider
 
 #### Vérifications visuelles
-- [x] `faq.html` — Q11 et Q12 s'ouvrent/ferment correctement au tap ✅
-- [ ] `stats.html` — Texte chapeau "Ces observations…" s'affiche sous "À retenir" sans casser la mise en page (nécessite des données)
-- [x] `recap.html` — Modale "Qu'est-ce qu'une crise autistique ?" : définition lisible, meltdown/shutdown en gras ✅
-- [x] `enregistrement-crise.html` + `recap.html` — Type de crise : libellé "Meltdown (réaction extériorisée, involontaire)" ✅
-- [x] `coherence.html` — Modale ℹ️ : texte reformulé lisible et cohérent ✅
+- (fait) `faq.html` — Q11 et Q12 s'ouvrent/ferment correctement au tap ✅
+- `stats.html` — Texte chapeau "Ces observations…" s'affiche sous "À retenir" sans casser la mise en page (nécessite des données)
+- (fait) `recap.html` — Modale "Qu'est-ce qu'une crise autistique ?" : définition lisible, meltdown/shutdown en gras ✅
+- (fait) `enregistrement-crise.html` + `recap.html` — Type de crise : libellé "Meltdown (réaction extériorisée, involontaire)" ✅
+- (fait) `coherence.html` — Modale ℹ️ : texte reformulé lisible et cohérent ✅
 
 #### Tests fonctionnels
-- [ ] `tutoriel.html` (V2.16) — parcours complet (tester en navigation privée)
-  - [ ] Step 1 (Bienvenue) : logo, 4 bullets, bouton "Commencer" → step 2
-  - [ ] Step 2 (Prénom) : saisir prénom → vérifie qu'il apparaît en step 3 ("Bonjour [prénom] !")
-  - [ ] Step 3 : 4 cartes animées en cascade, indicateur "1/4" affiché
-  - [ ] Steps 4–6 : navigation, indicateur 1/4…4/4 s'incrémente correctement, bouton "Passer ›" visible
-  - [ ] Step 7 (hub) : les 3 items apparaissent sans coche au premier lancement
-  - [ ] Bouton hub sans rien configuré : libellé "Commencer ›" → va en step 8
-  - [ ] Bouton hub partiellement configuré : libellé "Continuer ›" → va au premier non-complété
-  - [ ] Bouton hub tout configuré : libellé "Voir le résumé ›" → va en step 11
-  - [ ] Step 8 → "Configurer ma carte" → carte-config.html → sauvegarder → retour automatique sur le hub (step 7), coche carte apparaît
-  - [ ] Step 8 → "Passer pour l'instant" → va en step 9
-  - [ ] Step 9 : basculer simplifié ↔ personnalisé, vérifier `contexte_messageUnique` en localStorage, bouton Continuer → retour hub
-  - [ ] Step 10 → "Voir mes cartes" → cartes-communication.html → retour → step 10 (pas hub), coche cartes com
-  - [ ] Step 11 : titre "Tout est en place, [prénom] !" si tout configuré, "C'est un bon début, [prénom] !" si partiel
-  - [ ] Bannière index.html : visible si rien configuré, disparaît après config carte
-- [x] Import ✅ testé V2.13.3 — données restaurées correctement, toast de confirmation OK (les entrées créées après l'export ne sont pas réimportées — comportement attendu)
-- [x] `enregistrement-crise.html` — parcours complet : nouveau + édition ✅
-- [x] `recap.html` — accordéon déclencheurs : ouverture/fermeture des catégories ✅
-- [x] `recap.html` — "Fin de crise ?" sur index après retour accueil : modale n'apparaît plus ✅
-- [x] `enregistrement-crise.html` (V2.13.1) — modale déclencheurs : accordéon, couleur, police, preview, bouton Annuler, sélection + slider intensité + sauvegarde ✅
-- [x] Export sélectif des crises (`journal.html`) ✅
-- [x] App Shortcuts Android — icônes SVG validées ✅
-- [x] Service Worker hors-ligne — testé en mode avion (Samsung S25) : navigation entre pages OK, création de crise OK ✅
+- `tutoriel.html` (V2.16) — parcours complet (tester en navigation privée)
+  - Step 1 (Bienvenue) : logo, 4 bullets, bouton "Commencer" → step 2
+  - Step 2 (Prénom) : saisir prénom → vérifie qu'il apparaît en step 3 ("Bonjour [prénom] !")
+  - Step 3 : 4 cartes animées en cascade, indicateur "1/4" affiché
+  - Steps 4–6 : navigation, indicateur 1/4…4/4 s'incrémente correctement, bouton "Passer ›" visible
+  - Step 7 (hub) : les 3 items apparaissent sans coche au premier lancement
+  - Bouton hub sans rien configuré : libellé "Commencer ›" → va en step 8
+  - Bouton hub partiellement configuré : libellé "Continuer ›" → va au premier non-complété
+  - Bouton hub tout configuré : libellé "Voir le résumé ›" → va en step 11
+  - Step 8 → "Configurer ma carte" → carte-config.html → sauvegarder → retour automatique sur le hub (step 7), coche carte apparaît
+  - Step 8 → "Passer pour l'instant" → va en step 9
+  - Step 9 : basculer simplifié ↔ personnalisé, vérifier `contexte_messageUnique` en localStorage, bouton Continuer → retour hub
+  - Step 10 → "Voir mes cartes" → cartes-communication.html → retour → step 10 (pas hub), coche cartes com
+  - Step 11 : titre "Tout est en place, [prénom] !" si tout configuré, "C'est un bon début, [prénom] !" si partiel
+  - Bannière index.html : visible si rien configuré, disparaît après config carte
+- (fait) Import ✅ testé V2.13.3 — données restaurées correctement, toast de confirmation OK (les entrées créées après l'export ne sont pas réimportées — comportement attendu)
+- (fait) `enregistrement-crise.html` — parcours complet : nouveau + édition ✅
+- (fait) `recap.html` — accordéon déclencheurs : ouverture/fermeture des catégories ✅
+- (fait) `recap.html` — "Fin de crise ?" sur index après retour accueil : modale n'apparaît plus ✅
+- (fait) `enregistrement-crise.html` (V2.13.1) — modale déclencheurs : accordéon, couleur, police, preview, bouton Annuler, sélection + slider intensité + sauvegarde ✅
+- (fait) Export sélectif des crises (`journal.html`) ✅
+- (fait) App Shortcuts Android — icônes SVG validées ✅
+- (fait) Service Worker hors-ligne — testé en mode avion (Samsung S25) : navigation entre pages OK, création de crise OK ✅
 - ~~Sons sur Safari iOS < 17~~ — différé à la phase alpha/bêta (pas de matériel dispo)
 
 ### Relecture des textes (generés par IA, pas encore relus par Marine)
 
 #### 🔴 Relecture de fond à faire
-- [ ] Relecture détaillée des catégories de déclencheurs et des déclencheurs eux-mêmes : pertinence des libellés, descriptions, cohérence des catégories, doublons sémantiques — dans `nora-data.js`, affiché dans `enregistrement-crise.html` et `journal.html`
+- Relecture détaillée des catégories de déclencheurs et des déclencheurs eux-mêmes : pertinence des libellés, descriptions, cohérence des catégories, doublons sémantiques — dans `nora-data.js`, affiché dans `enregistrement-crise.html` et `journal.html`
 
 #### 🟠 Priorité moyenne
-- [ ] `a-propos.html` — Relecture complète des textes
-- [ ] `recap.html` — Texte partageable passants : envisager d'ajouter une section "Ce que tu peux faire" (3 actions concrètes)
-- [x] `enregistrement-crise.html` — Vérifier manuellement la liste complète des déclencheurs (6 catégories, tous les libellés, doublons éventuels) ✅ audit complet + corrections V2.11.1
+- `a-propos.html` — Relecture complète des textes
+- `recap.html` — Texte partageable passants : envisager d'ajouter une section "Ce que tu peux faire" (3 actions concrètes)
+- (fait) `enregistrement-crise.html` — Vérifier manuellement la liste complète des déclencheurs (6 catégories, tous les libellés, doublons éventuels) ✅ audit complet + corrections V2.11.1
 
 #### ✅ Déjà relu / validé
 - `recap.html` — Modale "Qu'est-ce qu'une crise autistique ?" ✅ (définition réécrite : meltdown + shutdown distincts)
@@ -345,7 +345,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 
 ### Relecture stats à faire avant ou pendant V3
 
-- [ ] Relecture approfondie de `stats.html` et `stats-approfondie.html` — vérifier que les insights existants (règles A–Q) sont toujours pertinents, bien formulés et utiles avec des données réelles
+- Relecture approfondie de `stats.html` et `stats-approfondie.html` — vérifier que les insights existants (règles A–Q) sont toujours pertinents, bien formulés et utiles avec des données réelles
 
 ### Nouvelles règles d'insights stats à implémenter
 
