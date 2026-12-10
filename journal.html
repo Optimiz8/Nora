@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.5">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -1764,13 +1765,13 @@
 
             row.innerHTML = `
                 <td class="date-cell">${dateStr}<br>${timeStr}</td>
-                <td style="white-space: nowrap;"><div class="profile-cell">${profile.icon} ${profile.name}</div></td>
+                <td style="white-space: nowrap;"><div class="profile-cell">${escapeHtml(profile.icon)} ${escapeHtml(profile.name)}</div></td>
                 <td>${escapeHtml(entry.typeCrise || '-')}</td>
                 <td>${escapeHtml(entry.typeManifestation || '-')}</td>
-                <td>${intensityDisplay}</td>
-                <td>${entry.duree || '-'}</td>
-                <td style="min-width: 220px; max-width: 260px;">${triggersDisplay}</td>
-                <td style="min-width: 130px; font-size: 13px; color: var(--dark); opacity: 0.8;">${catsDisplay}</td>
+                <td>${escapeHtml(intensityDisplay)}</td>
+                <td>${escapeHtml(entry.duree || '-')}</td>
+                <td style="min-width: 220px; max-width: 260px;">${escapeHtml(triggersDisplay)}</td>
+                <td style="min-width: 130px; font-size: 13px; color: var(--dark); opacity: 0.8;">${escapeHtml(catsDisplay)}</td>
                 <td>${capsCount > 0 ? `<span class="count-badge" data-badge-type="caps" data-badge-index="${index}">${capsCount}</span>` : '—'}</td>
                 <td>${needsCount > 0 ? `<span class="count-badge" data-badge-type="besoins" data-badge-index="${index}">${needsCount}</span>` : '—'}</td>
                 <td>${statesCount > 0 ? `<span class="count-badge" data-badge-type="etats" data-badge-index="${index}">${statesCount}</span>` : '—'}</td>
@@ -1824,7 +1825,7 @@
                         html += `<div style="margin-top:8px;"></div>`;
                     }
                     prevCat = cat;
-                    var intLabel = d.intensite !== null && d.intensite !== undefined ? ` — ${d.intensite}/10` : '';
+                    var intLabel = d.intensite !== null && d.intensite !== undefined ? ` — ${escapeHtml(d.intensite)}/10` : '';
                     html += `<div class="modal-text">• ${escapeHtml(d.nom)}${intLabel}</div>`;
                 });
                 html += `</div>`;
@@ -1835,10 +1836,10 @@
                 <div class="modal-section">
                     <div class="modal-section-title">⚡ La crise</div>
                     <div class="modal-text"><strong>Date :</strong> ${dateStr} à ${timeStr}</div>
-                    <div class="modal-text"><strong>Contexte :</strong> ${profile.icon} ${escapeHtml(profile.name)}</div>
+                    <div class="modal-text"><strong>Contexte :</strong> ${escapeHtml(profile.icon)} ${escapeHtml(profile.name)}</div>
                     ${entry.typeCrise ? `<div class="modal-text"><strong>Origine :</strong> ${escapeHtml(entry.typeCrise)}</div>` : ''}
                     ${entry.typeManifestation ? `<div class="modal-text"><strong>Type :</strong> ${escapeHtml(entry.typeManifestation)}</div>` : ''}
-                    ${entry.intensite !== undefined && entry.intensite !== '' ? `<div class="modal-text"><strong>Intensité :</strong> ${entry.intensite}/10</div>` : ''}
+                    ${entry.intensite !== undefined && entry.intensite !== '' ? `<div class="modal-text"><strong>Intensité :</strong> ${escapeHtml(entry.intensite)}/10</div>` : ''}
                     ${entry.duree ? `<div class="modal-text"><strong>Durée :</strong> ${escapeHtml(entry.duree)}</div>` : ''}
                 </div>
             `;
@@ -1940,7 +1941,7 @@
                         const existing = selectedTriggers.find(t => t.startsWith('Divers \u2014 ') && t !== 'Divers \u2014 D\u00e9clencheur flou ou non identifi\u00e9');
                         const customValue = existing ? existing.replace('Divers \u2014 ', '') : '';
                         html += `<div class="trigger-custom-container" id="customTriggerContainer" style="${isChecked ? '' : 'display:none'}">
-                            <input type="text" id="customTriggerInput" class="trigger-custom-input" placeholder="D\u00e9cris le d\u00e9clencheur\u2026" value="${customValue.replace(/"/g, '&quot;')}">
+                            <input type="text" id="customTriggerInput" class="trigger-custom-input" placeholder="D\u00e9cris le d\u00e9clencheur\u2026" value="${escapeHtml(customValue)}">
                         </div>`;
                     }
                 });
@@ -2034,11 +2035,14 @@ function handleTriggerChange(checkbox) {
                     var isNull = triggerIntensities[t] === undefined || triggerIntensities[t] === null;
                     var val = isNull ? 5 : triggerIntensities[t];
                     return `<div class="trigger-intensity-row">
-                        <span class="trigger-name-label">• ${t.includes(' \u2014 ') ? t.split(' \u2014 ')[1] : t}</span>
-                        <input type="range" min="0" max="10" value="${val}" class="${isNull ? 'null-state' : ''}" oninput="setTriggerIntensity('${t.replace(/'/g, "\\'")}', this.value, this)">
-                        <span class="trigger-intensity-val ${isNull ? 'null-state' : ''}">${isNull ? '— /10' : val + '/10'}</span>
+                        <span class="trigger-name-label">• ${escapeHtml(t.includes(' \u2014 ') ? t.split(' \u2014 ')[1] : t)}</span>
+                        <input type="range" min="0" max="10" value="${escapeHtml(val)}" class="${isNull ? 'null-state' : ''}" data-trigger="${escapeHtml(t)}">
+                        <span class="trigger-intensity-val ${isNull ? 'null-state' : ''}">${isNull ? '— /10' : escapeHtml(val) + '/10'}</span>
                     </div>`;
                 }).join('');
+                preview.querySelectorAll('input[data-trigger]').forEach(input => {
+                    input.addEventListener('input', () => setTriggerIntensity(input.dataset.trigger, input.value, input));
+                });
             }
         }
 
@@ -2366,7 +2370,7 @@ function handleTriggerChange(checkbox) {
 
             const prenom = localStorage.getItem('userPrenom') || '';
             const nom = localStorage.getItem('userNom') || '';
-            const nomComplet = [prenom, nom].filter(Boolean).join(' ');
+            const nomComplet = escapeHtml([prenom, nom].filter(Boolean).join(' '));
             const exportDate = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
             journal.sort((a, b) => new Date(b.horodatage) - new Date(a.horodatage));
@@ -2390,21 +2394,21 @@ function handleTriggerChange(checkbox) {
                     if (chS !== null) avantParts.push(`Charge sociale ${chS}/10`);
                     lines.push(`<strong>Avant la crise :</strong> ${avantParts.join(' · ')}`);
                 }
-                if (entry.typeCrise) lines.push(`<strong>Origine :</strong> ${entry.typeCrise}`);
-                if (entry.typeManifestation) lines.push(`<strong>Type :</strong> ${entry.typeManifestation}`);
+                if (entry.typeCrise) lines.push(`<strong>Origine :</strong> ${escapeHtml(entry.typeCrise)}`);
+                if (entry.typeManifestation) lines.push(`<strong>Type :</strong> ${escapeHtml(entry.typeManifestation)}`);
                 const hasIntensity = entry.intensite !== undefined && entry.intensite !== '';
-                if (hasIntensity) lines.push(`<strong>Intensité :</strong> ${entry.intensite}/10`);
-                if (entry.duree) lines.push(`<strong>Durée :</strong> ${entry.duree}`);
+                if (hasIntensity) lines.push(`<strong>Intensité :</strong> ${escapeHtml(entry.intensite)}/10`);
+                if (entry.duree) lines.push(`<strong>Durée :</strong> ${escapeHtml(entry.duree)}`);
                 if (entry.declencheurs && entry.declencheurs.length > 0) {
                     var decl = normalizeDeclencheurs(entry.declencheurs);
                     var dParts = decl.map(function(d) { return d.intensite ? d.nom + ' (' + d.intensite + '/10)' : d.nom; });
-                    lines.push(`<strong>Déclencheurs :</strong> ${dParts.join(', ')}`);
+                    lines.push(`<strong>Déclencheurs :</strong> ${escapeHtml(dParts.join(', '))}`);
                 }
                 if (entry.etats && entry.etats.length > 0) {
-                    lines.push(`<strong>États :</strong> ${entry.etats.map(e => e.label || e).join(', ')}`);
+                    lines.push(`<strong>États :</strong> ${escapeHtml(entry.etats.map(e => e.label || e).join(', '))}`);
                 }
                 if (entry.besoins && entry.besoins.length > 0) {
-                    lines.push(`<strong>Besoins :</strong> ${entry.besoins.map(b => b.label || b).join(', ')}`);
+                    lines.push(`<strong>Besoins :</strong> ${escapeHtml(entry.besoins.map(b => b.label || b).join(', '))}`);
                 }
                 if (entry.capacites) {
                     const caps = [];
@@ -2412,14 +2416,14 @@ function handleTriggerChange(checkbox) {
                     if (entry.capacites.difficile && entry.capacites.difficile.length) caps.push(`difficile : ${entry.capacites.difficile.join(', ')}`);
                     if (entry.capacites.incertain && entry.capacites.incertain.length) caps.push(`incertain : ${entry.capacites.incertain.join(', ')}`);
                     if (entry.capacites.possible && entry.capacites.possible.length) caps.push(`possible : ${entry.capacites.possible.join(', ')}`);
-                    if (caps.length) lines.push(`<strong>Capacités :</strong> ${caps.join(' · ')}`);
+                    if (caps.length) lines.push(`<strong>Capacités :</strong> ${escapeHtml(caps.join(' · '))}`);
                 }
-                if (entry.remarques) lines.push(`<strong>Remarques :</strong> ${entry.remarques}`);
+                if (entry.remarques) lines.push(`<strong>Remarques :</strong> ${escapeHtml(entry.remarques)}`);
 
                 entriesHtml += `<div class="entry">
                     <div class="entry-header">
                         <span class="entry-date">${dateStr} à ${timeStr}</span>
-                        <span class="entry-context">${profile.name}</span>
+                        <span class="entry-context">${escapeHtml(profile.name)}</span>
                     </div>
                     ${lines.map(l => `<div class="entry-line">${l}</div>`).join('')}
                 </div>`;
@@ -2655,8 +2659,8 @@ ${entriesHtml}
             var items = allItems.filter(function(i) { return visibles.includes(i.id); });
             document.getElementById('jBesContent').innerHTML = items.map(function(item) {
                 var active = jFormBes && jFormBes.some(function(b) { return b.label === item.nom; });
-                return '<div class="j-item' + (active ? ' active' : '') + '" data-label="' + item.nom.replace(/"/g, '&quot;') + '" data-icon="' + item.emoji + '">' +
-                    '<div class="j-item-icon">' + item.emoji + '</div>' +
+                return '<div class="j-item' + (active ? ' active' : '') + '" data-label="' + escapeHtml(item.nom) + '" data-icon="' + escapeHtml(item.emoji) + '">' +
+                    '<div class="j-item-icon">' + escapeHtml(item.emoji) + '</div>' +
                     '<div class="j-item-text">' + escapeHtml(item.nom) + '</div></div>';
             }).join('');
             history.pushState({ noraModal: true }, '');
@@ -2686,8 +2690,8 @@ ${entriesHtml}
             var items = allItems.filter(function(i) { return visibles.includes(i.id); });
             document.getElementById('jEtatsContent').innerHTML = items.map(function(item) {
                 var active = jFormEtats && jFormEtats.some(function(e) { return e.label === item.nom; });
-                return '<div class="j-item' + (active ? ' active' : '') + '" data-label="' + item.nom.replace(/"/g, '&quot;') + '" data-icon="' + item.emoji + '">' +
-                    '<div class="j-item-icon">' + item.emoji + '</div>' +
+                return '<div class="j-item' + (active ? ' active' : '') + '" data-label="' + escapeHtml(item.nom) + '" data-icon="' + escapeHtml(item.emoji) + '">' +
+                    '<div class="j-item-icon">' + escapeHtml(item.emoji) + '</div>' +
                     '<div class="j-item-text">' + escapeHtml(item.nom) + '</div></div>';
             }).join('');
             history.pushState({ noraModal: true }, '');
@@ -2738,9 +2742,9 @@ ${entriesHtml}
                     else if (jFormCaps.possible && jFormCaps.possible.includes(item.nom)) state = 'possible';
                     else if (jFormCaps.incertain && jFormCaps.incertain.includes(item.nom)) state = 'unknown';
                 }
-                return '<div class="j-cap-item" data-state="' + state + '" data-label="' + item.nom.replace(/"/g, '&quot;') + '">' +
+                return '<div class="j-cap-item" data-state="' + state + '" data-label="' + escapeHtml(item.nom) + '">' +
                     '<div class="j-cap-state">' + J_CAP_STATES[state].emoji + '</div>' +
-                    '<div class="j-cap-icon">' + item.emoji + '</div>' +
+                    '<div class="j-cap-icon">' + escapeHtml(item.emoji) + '</div>' +
                     '<div class="j-cap-text">' + escapeHtml(item.nom) + '</div></div>';
             }).join('');
             history.pushState({ noraModal: true }, '');

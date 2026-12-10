@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -1787,12 +1788,12 @@
             if (stats.topProfile) {
                 var preps = { 'Maison': 'à la maison', 'Extérieur': 'en extérieur', 'Travail': 'au travail',
                     'Secours': 'en contexte secours', 'Profil commun': 'en contexte commun' };
-                var prep = preps[stats.topProfile.name] || 'en contexte ' + stats.topProfile.name;
+                var prep = preps[stats.topProfile.name] || 'en contexte ' + escapeHtml(stats.topProfile.name);
                 ctxParts.push('surtout <strong>' + prep + '</strong>');
             }
             if (stats.origineCounts && stats.origineCounts.length) {
                 var adj = { 'Anticipatoire': 'anticipatoires', 'Réactionnelle': 'réactionnelles', 'Mixte': 'mixtes' };
-                var typeAdj = adj[stats.origineCounts[0].name] || stats.origineCounts[0].name.toLowerCase();
+                var typeAdj = adj[stats.origineCounts[0].name] || escapeHtml(stats.origineCounts[0].name.toLowerCase());
                 ctxParts.push('majoritairement de type <strong>' + typeAdj + '</strong>');
             }
             if (ctxParts.length) {
@@ -1816,19 +1817,19 @@
 
             if (stats.triggerStats.length > 0) {
                 var top3t = stats.triggerStats.slice(0, 3);
-                var tnames = top3t.map(function(t) { return '<strong>' + t.name + '</strong>'; }).join(', ');
+                var tnames = top3t.map(function(t) { return '<strong>' + escapeHtml(t.name) + '</strong>'; }).join(', ');
                 var tnb = top3t.length;
                 parts.push((pl ? 'Tes' : 'Ton') + ' principal' + (tnb > 1 ? 'aux' : '') + ' déclencheur' + (tnb > 1 ? 's' : '') + ' : ' + tnames + '.');
                 var withInt = stats.triggerStats.filter(function(t) { return t.avgIntensity !== null; });
                 if (withInt.length > 0) {
                     var wt = withInt[0];
-                    parts.push((pl ? 'Les crises les plus intenses sont associées' : 'La crise la plus intense est associée') + ' à <strong>' + wt.name + '</strong> (' + wt.avgIntensity + '/10 en moyenne).');
+                    parts.push((pl ? 'Les crises les plus intenses sont associées' : 'La crise la plus intense est associée') + ' à <strong>' + escapeHtml(wt.name) + '</strong> (' + wt.avgIntensity + '/10 en moyenne).');
                 }
             }
 
             if (stats.besoinCounts.length > 0) {
                 var top3b = stats.besoinCounts.slice(0, 3);
-                var bnames = top3b.map(function(b) { return '<strong>' + b.name + '</strong>'; }).join(', ');
+                var bnames = top3b.map(function(b) { return '<strong>' + escapeHtml(b.name) + '</strong>'; }).join(', ');
                 var bnb = top3b.length;
                 parts.push((pl ? 'Tes' : 'Ton') + ' principal' + (bnb > 1 ? 'aux' : '') + ' besoin' + (bnb > 1 ? 's' : '') + ' : ' + bnames + '.');
             }
@@ -1848,7 +1849,7 @@
             if (item.meltdownPct != null && item.meltdownPct > 0) meta += ' · ' + item.meltdownPct + '% melt.';
             return '<div class="rank-item">' + numEl +
                 '<div class="rank-bar-wrap">' +
-                '<div class="rank-header"><div class="rank-name">' + item.name + '</div>' +
+                '<div class="rank-header"><div class="rank-name">' + escapeHtml(item.name) + '</div>' +
                 '<div class="rank-meta">' + meta + '</div></div>' +
                 '<div class="rank-bar-bg"><div class="rank-bar-fill" style="width:' + barPct + '%"></div></div>' +
                 '</div></div>';
@@ -1866,7 +1867,7 @@
             } else if (!isDetail) {
                 inner = '<div class="pills-list">';
                 for (var i = 0; i < items.length; i++) {
-                    inner += '<span class="pill">' + items[i].name + '</span>';
+                    inner += '<span class="pill">' + escapeHtml(items[i].name) + '</span>';
                 }
                 inner += '</div>';
             } else {
@@ -2112,11 +2113,11 @@
                 var tbl = '<table class="cross-table"><tr><th></th>';
                 for (var ch = 0; ch < contextes.length; ch++) {
                     var cInfo = getProfileName(contextes[ch]);
-                    tbl += '<th>' + cInfo.icon + '</th>';
+                    tbl += '<th>' + escapeHtml(cInfo.icon) + '</th>';
                 }
                 tbl += '</tr>';
                 for (var tr = 0; tr < topTriggers.length; tr++) {
-                    tbl += '<tr><td>' + topTriggers[tr].name + '</td>';
+                    tbl += '<tr><td>' + escapeHtml(topTriggers[tr].name) + '</td>';
                     var maxInRow = 0;
                     for (var cc = 0; cc < contextes.length; cc++) {
                         if (matrix[topTriggers[tr].name][contextes[cc]] > maxInRow) maxInRow = matrix[topTriggers[tr].name][contextes[cc]];
@@ -2140,7 +2141,7 @@
                 var tbl2 = '<table class="cross-table"><tr><th></th><th>% Melt.</th><th>% Shut.</th></tr>';
                 for (var t2 = 0; t2 < topT.length; t2++) {
                     var mPct = topT[t2].meltdownPct || 0;
-                    tbl2 += '<tr><td>' + topT[t2].name + '</td>' +
+                    tbl2 += '<tr><td>' + escapeHtml(topT[t2].name) + '</td>' +
                         '<td' + (mPct > 60 ? ' class="cell-highlight"' : '') + '>' + mPct + '%</td>' +
                         '<td' + (mPct < 40 ? ' class="cell-highlight"' : '') + '>' + (100 - mPct) + '%</td></tr>';
                 }
@@ -2158,7 +2159,7 @@
                 for (var e3 = 0; e3 < topE.length; e3++) {
                     var eAvg = stats.avgIntensityByEtat[topE[e3].name];
                     var isHigh = eAvg !== null && eAvg >= 7;
-                    tbl3 += '<tr><td>' + topE[e3].name + '</td>' +
+                    tbl3 += '<tr><td>' + escapeHtml(topE[e3].name) + '</td>' +
                         '<td>' + topE[e3].count + '×</td>' +
                         '<td' + (isHigh ? ' class="cell-highlight"' : '') + '>' + (eAvg !== null ? eAvg : '—') + '</td></tr>';
                 }
@@ -2176,7 +2177,7 @@
                 for (var c4 = 0; c4 < topCap.length; c4++) {
                     var ct = stats.capaciteByType[topCap[c4].name];
                     if (!ct) continue;
-                    tbl4 += '<tr><td>' + topCap[c4].name + '</td>' +
+                    tbl4 += '<tr><td>' + escapeHtml(topCap[c4].name) + '</td>' +
                         '<td>' + ct.meltdown + '%</td>' +
                         '<td>' + ct.shutdown + '%</td></tr>';
                 }
@@ -2221,7 +2222,7 @@
                     var trigLabel = row.topTrigger ? row.topTrigger.name : '—';
                     var ctxLabel = row.topContexte ? getProfileName(row.topContexte.name).name : '—';
                     tbl5 += '<tr><td>' + row.label + '</td><td>' + row.count + '</td>' +
-                        '<td>' + trigLabel + '</td><td>' + ctxLabel + '</td></tr>';
+                        '<td>' + escapeHtml(trigLabel) + '</td><td>' + escapeHtml(ctxLabel) + '</td></tr>';
                 }
                 tbl5 += '</table>';
 
@@ -2337,13 +2338,13 @@
 
             if (stats.topProfile) {
                 html += '<div class="stat-row"><span class="stat-label">Contexte le plus fréquent</span>' +
-                    '<span class="stat-value">' + stats.topProfile.icon + ' ' + stats.topProfile.name +
+                    '<span class="stat-value">' + escapeHtml(stats.topProfile.icon) + ' ' + escapeHtml(stats.topProfile.name) +
                     ' <span class="bilan-prev-val">(' + stats.topProfile.count + '×)</span></span></div>';
             }
 
             if (stats.origineCounts.length) {
                 html += '<div class="stat-row"><span class="stat-label">Origine la plus fréquente</span>' +
-                    '<span class="stat-value">' + stats.origineCounts[0].name +
+                    '<span class="stat-value">' + escapeHtml(stats.origineCounts[0].name) +
                     ' <span class="bilan-prev-val">(' + stats.origineCounts[0].count + '×)</span></span></div>';
             }
 
@@ -2761,7 +2762,7 @@
                     html += '<div class="rank-item">' +
                         '<div class="rank-number">' + (ci + 1) + '</div>' +
                         '<div class="rank-bar-wrap">' +
-                        '<div class="rank-header"><div class="rank-name">' + catArr[ci].name + '</div>' +
+                        '<div class="rank-header"><div class="rank-name">' + escapeHtml(catArr[ci].name) + '</div>' +
                         '<div class="rank-meta">' + catArr[ci].count + '×</div></div>' +
                         '<div class="rank-bar-bg"><div class="rank-bar-fill" style="width:' + bp + '%"></div></div>' +
                         '</div></div>';
@@ -2798,7 +2799,7 @@
                 html += '<div class="rank-item">' +
                     '<div class="rank-number">' + (ti + 1) + '</div>' +
                     '<div class="rank-bar-wrap">' +
-                    '<div class="rank-header"><div class="rank-name">' + t.name + '</div>' +
+                    '<div class="rank-header"><div class="rank-name">' + escapeHtml(t.name) + '</div>' +
                     '<div class="rank-meta">' + meta + '</div></div>' +
                     '<div class="rank-bar-bg"><div class="rank-bar-fill" style="width:' + bpct + '%"></div></div>' +
                     '</div></div>';
@@ -2821,7 +2822,7 @@
                     html += '<div class="rank-item">' +
                         '<div class="rank-number secondary">·</div>' +
                         '<div class="rank-bar-wrap">' +
-                        '<div class="rank-header"><div class="rank-name">' + rt.name + '</div>' +
+                        '<div class="rank-header"><div class="rank-name">' + escapeHtml(rt.name) + '</div>' +
                         '<div class="rank-meta">' + rm + '</div></div>' +
                         '<div class="rank-bar-bg"><div class="rank-bar-fill" style="width:' + rbp + '%"></div></div>' +
                         '</div></div>';
@@ -2958,7 +2959,7 @@
                 if (ctxPct >= 40) {
                     insights.push({ priority: 2, icon: '📍',
                         text: '<strong>' + ctxPct + '%</strong> des crises surviennent dans le contexte <strong>' +
-                            stats.topProfile.name + '</strong>.' });
+                            escapeHtml(stats.topProfile.name) + '</strong>.' });
                 }
             }
 
@@ -2985,7 +2986,7 @@
                 var tPct = Math.round((topT.count / stats.total) * 100);
                 if (tPct >= 30 && topT.count >= 3) {
                     insights.push({ priority: 2, icon: '🎯',
-                        text: 'Le déclencheur le plus fréquent est <strong>' + topT.name +
+                        text: 'Le déclencheur le plus fréquent est <strong>' + escapeHtml(topT.name) +
                             '</strong> (' + topT.count + ' fois, ' + tPct + '% des crises).' });
                 }
             }
@@ -3016,7 +3017,7 @@
                 var bPct = Math.round((topB.count / stats.total) * 100);
                 if (bPct >= 40) {
                     insights.push({ priority: 3, icon: '💬',
-                        text: 'Besoin le plus exprimé : <strong>' + topB.name +
+                        text: 'Besoin le plus exprimé : <strong>' + escapeHtml(topB.name) +
                             '</strong> (' + bPct + '% des crises).' });
                 }
             }
@@ -3062,7 +3063,7 @@
                     var mostFrequent = stats.triggerStats[0];
                     if (mostIntense.name !== mostFrequent.name && mostIntense.avgIntensity >= 6) {
                         insights.push({ priority: 2, icon: '🔥',
-                            text: 'Déclencheur le plus intense : <strong>' + mostIntense.name +
+                            text: 'Déclencheur le plus intense : <strong>' + escapeHtml(mostIntense.name) +
                                 '</strong> (' + mostIntense.avgIntensity + '/10 en moy.) — différent du plus fréquent.' });
                     }
                 }
@@ -3119,7 +3120,7 @@
                     var capPctQ = Math.round((topCapQ.count / crisisesWithCaps) * 100);
                     if (capPctQ >= 50) {
                         insights.push({ priority: 2, icon: '⛔',
-                            text: 'La capacité <strong>"' + topCapQ.name + '"</strong> est impossible dans <strong>' +
+                            text: 'La capacité <strong>"' + escapeHtml(topCapQ.name) + '"</strong> est impossible dans <strong>' +
                                 capPctQ + '% de tes crises</strong>.' });
                     }
                 }

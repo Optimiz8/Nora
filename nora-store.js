@@ -66,10 +66,13 @@
         cartesCommunication:      { type: J, forme: 'liste', cat: 'donnee' },
         cartesShowIcons:          { type: B, cat: 'reglage' },
 
+        // Partage du récapitulatif (absent = activé)
+        partageAvecPosition:      { type: B, cat: 'reglage' },
+
         // Outils d'apaisement
         mixerPresets:             { type: J, forme: 'liste', cat: 'donnee' },
         playlistName:             { type: S, cat: 'donnee' },
-        lienPlaylist:             { type: S, cat: 'donnee' },
+        lienPlaylist:             { type: S, cat: 'donnee', valide: lienHttps },
         breathingSessions:        { type: J, forme: 'liste', cat: 'donnee' },
         customInhale:             { type: S, cat: 'reglage' },
         customExhale:             { type: S, cat: 'reglage' },
@@ -115,12 +118,20 @@
 
     // Clés dont le nom se termine par un identifiant. Une clé exacte du registre
     // (ex. contexte_commun) passe toujours avant la famille.
+    // Le suffixe (identifiant) ne peut contenir que lettres, chiffres, « _ » et « - ».
     var FAMILIES = [
         { prefix: 'contexte_', type: J, forme: 'objet', cat: 'donnee' },
         { prefix: 'mixer_',    type: S, cat: 'reglage', valide: volumeValide }
     ];
 
     var BACKUP_CATS = { donnee: true, reglage: true, etat: true };
+
+    // Seuls les liens https:// sont acceptés : refuse javascript:, data:, http:…
+    function lienHttps(raw) {
+        return raw === '' || /^https:\/\/[^\s]+$/i.test(raw);
+    }
+
+    var SUFFIXE_VALIDE = /^[A-Za-z0-9_-]+$/;
 
     function volumeValide(raw) {
         var n = parseFloat(raw);
@@ -136,7 +147,9 @@
         if (has(KEYS, key)) return KEYS[key];
         for (var i = 0; i < FAMILIES.length; i++) {
             var f = FAMILIES[i];
-            if (key.length > f.prefix.length && key.indexOf(f.prefix) === 0) return f;
+            if (key.length > f.prefix.length && key.indexOf(f.prefix) === 0) {
+                return SUFFIXE_VALIDE.test(key.slice(f.prefix.length)) ? f : null;
+            }
         }
         return null;
     }
@@ -470,7 +483,7 @@
 
         ['carteShowIdentity', 'carteShowPresentation', 'carteShowConsignes', 'carteShowInformations',
          'carteShowContacts', 'carteShowRemarques', 'carteMedical', 'carteContactsInitialized',
-         'cartesShowIcons'].forEach(function (k) {
+         'cartesShowIcons', 'partageAvecPosition'].forEach(function (k) {
             if (file[k]) m[k] = bool(file[k]);
         });
 

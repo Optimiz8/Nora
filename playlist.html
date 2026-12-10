@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -354,6 +355,10 @@ document.addEventListener('DOMContentLoaded', () => {
   updateDisplay();
 });
 
+function isHttpsUrl(url) {
+  return typeof url === 'string' && /^https:\/\/[^\s]+$/i.test(url.trim());
+}
+
 function updateDisplay() {
   const name = localStorage.getItem('playlistName');
   const url = localStorage.getItem('lienPlaylist');
@@ -375,8 +380,8 @@ function updateDisplay() {
 
 function openPlaylist() {
   const url = localStorage.getItem('lienPlaylist');
-  if (url) {
-    window.open(url, '_blank');
+  if (isHttpsUrl(url)) {
+    window.open(url.trim(), '_blank', 'noopener,noreferrer');
   }
 }
 
@@ -405,7 +410,15 @@ function savePlaylist(event) {
   event.preventDefault();
 
   const name = document.getElementById('playlistName').value.trim();
-  const url = document.getElementById('playlistUrl').value.trim();
+  const urlInput = document.getElementById('playlistUrl');
+  const url = urlInput.value.trim();
+
+  if (!isHttpsUrl(url)) {
+    urlInput.setCustomValidity('Le lien doit commencer par https://');
+    urlInput.reportValidity();
+    urlInput.addEventListener('input', () => urlInput.setCustomValidity(''), { once: true });
+    return;
+  }
 
   if (name && url) {
     localStorage.setItem('playlistName', name);

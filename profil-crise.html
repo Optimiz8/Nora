@@ -2,10 +2,11 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="nora-common.css">
-    <script src="nora-data.js" defer></script>
+    <script src="nora-data.js"></script>
     <title>Nora – Mon profil de crise</title>
     <style>
         body {
@@ -307,10 +308,10 @@
             if (ps.triggerStats.length) {
                 html += '<div class="profile-section-title">Déclencheurs fréquents</div><div class="profile-card">';
                 if (ps.trigCatCounts.length > 1) {
-                    html += '<div class="profile-line" style="font-size:14px;opacity:0.6">Catégories : ' + ps.trigCatCounts.map(function(c) { return c.name; }).join(' · ') + '</div>';
+                    html += '<div class="profile-line" style="font-size:14px;opacity:0.6">Catégories : ' + escapeHtml(ps.trigCatCounts.map(function(c) { return c.name; }).join(' · ')) + '</div>';
                 }
                 for (var ti = 0; ti < Math.min(ps.triggerStats.length, 3); ti++) {
-                    html += '<div class="profile-line"><strong>' + (ti + 1) + '.</strong> ' + ps.triggerStats[ti].name + '</div>';
+                    html += '<div class="profile-line"><strong>' + (ti + 1) + '.</strong> ' + escapeHtml(ps.triggerStats[ti].name) + '</div>';
                 }
                 html += '</div>';
             }
@@ -319,7 +320,7 @@
             if (ps.besoinsCounts.length) {
                 html += '<div class="profile-section-title">Besoins pendant la crise</div><div class="profile-card">';
                 for (var bi = 0; bi < ps.besoinsCounts.length; bi++) {
-                    html += '<div class="profile-line"><strong>' + (bi + 1) + '.</strong> ' + ps.besoinsCounts[bi].name + '</div>';
+                    html += '<div class="profile-line"><strong>' + (bi + 1) + '.</strong> ' + escapeHtml(ps.besoinsCounts[bi].name) + '</div>';
                 }
                 html += '</div>';
             }

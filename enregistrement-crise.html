@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#384657">
     <title>Enregistrer la crise — Nora</title>
@@ -178,6 +179,21 @@
             background: var(--accent);
             color: var(--dark);
             font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* ---------- CONFIRMATION QUITTER ---------- */
+        .quit-text { color: var(--light); font-size: 16px; line-height: 1.4; }
+        .quit-actions { display: flex; gap: 10px; }
+        .btn-danger {
+            flex: 1;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            background: var(--danger);
+            color: var(--light);
+            font-size: 16px;
             font-weight: 700;
             cursor: pointer;
         }
@@ -557,6 +573,19 @@
 
 <div class="toast" id="toast"></div>
 
+<div class="modal" id="quitModal" role="dialog" aria-modal="true" aria-labelledby="quitTitle">
+    <div class="modal-sheet">
+        <div class="modal-header">
+            <div class="modal-title" id="quitTitle">Quitter sans enregistrer ?</div>
+        </div>
+        <div class="modal-body"><p class="quit-text">Ce que tu as rempli sera perdu.</p></div>
+        <div class="modal-footer quit-actions">
+            <button class="btn-secondary" id="btnQuitContinue">Continuer à remplir</button>
+            <button class="btn-danger" id="btnQuitConfirm">Quitter</button>
+        </div>
+    </div>
+</div>
+
 <!-- MODALE DÉCLENCHEURS -->
 <div class="modal" id="triggersModal" role="dialog" aria-modal="true" aria-label="Déclencheurs identifiés">
     <div class="modal-sheet">
@@ -653,7 +682,24 @@ document.addEventListener('DOMContentLoaded', function() {
     setupDuration();
     setupListeners();
     updateDurDisplay();
+    etatInitial = etatFormulaire();
 });
+
+/* ---------- FORMULAIRE MODIFIÉ ? ---------- */
+var etatInitial = null;
+function etatFormulaire() {
+    var champs = Array.prototype.map.call(
+        document.querySelectorAll('main input, main select, main textarea'),
+        function(el) { return el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; }
+    );
+    return JSON.stringify([champs, sliderTouched, durHeures, durMinutes, selectedTriggers,
+        triggerIntensities, customTriggerText, formBes, formEtats, formCaps]);
+}
+function annuler() {
+    if (etatInitial === null || etatFormulaire() === etatInitial) { history.back(); return; }
+    document.getElementById('quitModal').classList.add('visible');
+    document.getElementById('btnQuitContinue').focus();
+}
 
 /* ---------- PRÉFILL MODE NOUVEAU ---------- */
 function prefillFromCrisis() {
@@ -915,7 +961,7 @@ function updateTriggersPreview() {
         var n     = selectedTriggers.length;
         var noms  = selectedTriggers.map(function(t) { return t.split(' \u2014 ').pop(); }).join(' · ');
         prev.innerHTML = '<strong>' + n + ' déclencheur' + (n > 1 ? 's' : '') + ' sélectionné' + (n > 1 ? 's' : '') + '</strong>'
-                       + '<br><span style="font-size:13px;opacity:0.7;">' + noms + '</span>';
+                       + '<br><span style="font-size:13px;opacity:0.7;">' + escapeHtml(noms) + '</span>';
     }
 }
 
@@ -927,7 +973,7 @@ function openBesModal() {
     document.getElementById('besContent').innerHTML = items.map(function(item) {
         var active = formBes && formBes.some(function(b) { return b.label === item.nom; });
         return '<div class="sel-item' + (active ? ' active' : '') + '" data-id="' + escapeHtml(item.id) + '" data-nom="' + escapeHtml(item.nom) + '">' +
-               '<span class="sel-emoji">' + item.emoji + '</span>' +
+               '<span class="sel-emoji">' + escapeHtml(item.emoji) + '</span>' +
                '<span class="sel-text">' + escapeHtml(item.nom) + '</span></div>';
     }).join('');
     document.getElementById('besContent').onclick = function(e) {
@@ -956,7 +1002,7 @@ function openEtatsModal() {
     document.getElementById('etatsContent').innerHTML = items.map(function(item) {
         var active = formEtats && formEtats.some(function(e) { return e.label === item.nom; });
         return '<div class="sel-item' + (active ? ' active' : '') + '" data-id="' + escapeHtml(item.id) + '" data-nom="' + escapeHtml(item.nom) + '">' +
-               '<span class="sel-emoji">' + item.emoji + '</span>' +
+               '<span class="sel-emoji">' + escapeHtml(item.emoji) + '</span>' +
                '<span class="sel-text">' + escapeHtml(item.nom) + '</span></div>';
     }).join('');
     document.getElementById('etatsContent').onclick = function(e) {
@@ -992,7 +1038,7 @@ function openCapsModal() {
         });
         var statusLabel = status ? CAP_STATUTS.find(function(s) { return s.key === status; }).label : '';
         html += '<div class="cap-item' + (status ? ' ' + status : '') + '" data-nom="' + escapeHtml(item.nom) + '" data-status="' + (status || '') + '">' +
-                '<span class="cap-emoji">' + item.emoji + '</span>' +
+                '<span class="cap-emoji">' + escapeHtml(item.emoji) + '</span>' +
                 '<span class="cap-text">' + escapeHtml(item.nom) + '</span>' +
                 '<span class="cap-status">' + statusLabel + '</span></div>';
     });
@@ -1150,7 +1196,9 @@ function closeModalWithHistory(id, closeFn) {
 /* ---------- LISTENERS ---------- */
 function setupListeners() {
     document.getElementById('btnBack').onclick   = function() { history.back(); };
-    document.getElementById('btnCancel').onclick = function() { history.back(); };
+    document.getElementById('btnCancel').onclick = annuler;
+    document.getElementById('btnQuitContinue').onclick = function() { document.getElementById('quitModal').classList.remove('visible'); };
+    document.getElementById('btnQuitConfirm').onclick = function() { history.back(); };
     document.getElementById('btnSave').onclick   = saveEntry;
 
     document.getElementById('btnOpenTriggers').onclick   = openTriggersModal;

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -964,6 +965,10 @@ function loadCustomProgram() {
 
 loadCustomProgram();
 
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
 /* ---------- STATS SETUP ---------- */
 function fmtMin(m) {
   if (!m) return '0 min';
@@ -1041,7 +1046,7 @@ function openStatsModal() {
       return `<div class="stats-session-row">
         <span class="stats-session-date">${dateLabel}</span>
         <span>${f(s.dureeMin || 0)}</span>
-        <span class="stats-session-prog">${prog}</span>
+        <span class="stats-session-prog">${escapeHtml(prog)}</span>
       </div>`;
     }).join('');
   }

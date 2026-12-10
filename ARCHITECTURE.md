@@ -2,7 +2,7 @@
 
 > Document de référence pour comprendre les choix d'implémentation qui ne se lisent pas directement dans le code.
 > À mettre à jour à chaque décision technique significative.
-> Dernière mise à jour : mars 2026 — couvre jusqu'à v2.16
+> Dernière mise à jour : décembre 2026 — section « Sécurité » et import (v2.16.3) ; le reste du document couvre jusqu'à v2.16
 
 ---
 
@@ -222,7 +222,7 @@ Toutes les données sont stockées localement, jamais envoyées à un serveur.
 | `currentCapacites` / `currentBesoins` / `currentEtats` | Sélections faites pendant le flux de crise |
 | `criseATraiter` | Flag — crise précédente à enregistrer avant d'en démarrer une nouvelle |
 
-Export/import géré dans `parametres.html` (version du format : `'2.9'`).
+Export géré dans `parametres.html` (ancien format « à plat », champ `version`). **Import** (v2.16.3) : passe par `NoraStore.importBackup` (`nora-store.js`), qui contrôle chaque clé avant d'écrire — voir la section « Sécurité ».
 
 **Sauvegarde hors du téléphone** (V2.14, `parametres.html`) : bouton "Sauvegarder hors du téléphone" utilisant la **Web Share API** (`navigator.share({ files: [...] })`). Ouvre le panneau de partage natif du téléphone (iCloud Drive, Google Drive, Mail…). Affiché uniquement si `navigator.canShare` est disponible — invisible sur les navigateurs non supportés. La construction des données est factorisée dans `buildExportData()`, partagée avec l'export JSON classique.
 
@@ -281,6 +281,49 @@ Certaines pages utilisent des animations Lottie (format JSON + webm de fallback)
 - `Sunrise - Breathe in Breathe out` — animation de cohérence cardiaque
 
 > Note : les noms de fichiers JSON et webm sont légèrement inconsistants (`Search-Empty404.webm` vs `SearchEmpty404.json`). Ne pas renommer sans vérifier toutes les références.
+
+---
+
+## Sécurité — données de l'utilisatrice (v2.16.3)
+
+**Objectif :** rien de ce que l'utilisatrice écrit (noms, textes, fichier de sauvegarde, lien de playlist) ne doit pouvoir s'exécuter comme du code. Détail du chantier : revue de décembre 2026 (dossier `audits/`, non publié).
+
+### Affichage
+- Tout texte venant du stockage est inséré avec `textContent`, ou avec `escapeHtml()` s'il passe par `innerHTML` (y compris les emojis, identifiants et valeurs d'attributs `data-…`).
+- `escapeHtml` est défini dans `nora-data.js`. Les pages qui ne chargent pas ce fichier (`cartes-communication.html`, `cartes-com-config.html`, `contacts-urgence.html`, `sons.html`, `coherence.html`) en ont une copie locale identique.
+- **Piège du `defer` :** quand `nora-data.js` est chargé avec `defer`, `escapeHtml` n'existe pas encore pour un script qui s'exécute immédiatement à la lecture de la page. Dans ce cas, charger `nora-data.js` sans `defer` (cas de `profil-crise.html`) ou faire l'affichage dans `DOMContentLoaded`.
+- Jamais de donnée collée dans un attribut `on…="…"` : mettre la donnée dans un attribut `data-…` échappé, puis brancher l'événement avec `addEventListener` (cas des curseurs de déclencheurs dans `index.html` et `journal.html`).
+
+### Import de sauvegarde
+- `parametres.html` → `NoraStore.importBackup(fichier)`. Tout est vérifié avant la moindre écriture ; une donnée connue mais invalide annule tout l'import ; en cas de stockage plein, retour à l'état d'avant.
+- Règles ajoutées au registre : `lienPlaylist` doit commencer par `https://` ; les clés des familles `contexte_…` et `mixer_…` n'acceptent que lettres, chiffres, `_` et `-` après le préfixe (sinon ignorées).
+- `importBackup` efface les clés sauvegardables avant d'écrire. Les anciennes sauvegardes ne contiennent pas `onboardingDone` : `parametres.html` conserve donc les repères du tutoriel et de la carte (`ETATS_A_GARDER`) quand le fichier ne les fournit pas, sinon l'import renverrait vers le tutoriel.
+- L'import contrôle la forme (liste, objet, lien), pas le contenu des textes libres : la protection principale reste l'affichage échappé.
+
+### Liens
+`playlist.html` n'enregistre et n'ouvre que des liens `https://`, avec `noopener`.
+
+### CSP (Content Security Policy)
+Balise `<meta http-equiv="Content-Security-Policy">` placée juste après `<meta charset>` (avant tout script) dans chaque page :
+```
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'
+```
+- GitHub Pages ne permet pas d'en-têtes HTTP : la balise `<meta>` est le seul moyen.
+- Ce qu'elle bloque : l'envoi de données vers un autre serveur (requêtes, images), les scripts extérieurs, les plugins, le détournement des adresses (`<base>`).
+- Ce qu'elle ne bloque pas : un code injecté dans la page (`'unsafe-inline'` est nécessaire tant que les scripts et quelques `oninput` sont écrits dans les pages), ni une fuite par changement d'adresse (`location`, `window.open`).
+- Exception provisoire : `recap.html` autorise aussi `https://api.qrserver.com` (QR code), à retirer quand le QR sera généré dans Nora.
+- `preview-logo.html` (page de travail, polices Google) n'a pas de CSP.
+
+### Test automatique
+`tests/securite.spec.js` charge des données piégées (« Bob <ami> », « a < b & c », balise image piégée, guillemets, apostrophes) et vérifie sur chaque page : rien ne s'exécute, rien n'est bloqué par la CSP, les textes s'affichent tels quels, aucune erreur JavaScript. Il teste aussi la playlist et l'import piégé.
+- Lancement : `npx playwright test tests/securite.spec.js` (utilise le Google Chrome installé, aucun téléchargement).
+- Le serveur de test (`serve`) raccourcit les adresses en retirant `.html` et perd alors les paramètres : écrire les adresses à paramètres sans `.html` dans le test.
+
+### Pour toute nouvelle page
+1. Afficher les données avec `textContent` ou `escapeHtml` ; aucune donnée dans un `on…="…"`.
+2. Copier la balise CSP d'une autre page, juste après `<meta charset>`.
+3. Déclarer toute nouvelle clé de stockage dans le registre de `nora-store.js`.
+4. Ajouter la page à `PAGES` dans `tests/securite.spec.js` (avec les textes piégés qu'elle doit afficher) et lancer le test.
 
 ---
 

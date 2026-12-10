@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -454,7 +455,7 @@
     <main class="main-content">
 
         <p class="intro-text">
-            Configure ici le support qui parle pour toi quand cela devient trop difficile. Sélectionne tes informations clés pour disposer d'un outil d'aide à la communication prête à l'emploi.
+            Configure ici le support qui parle pour toi quand cela devient trop difficile. Sélectionne tes informations clés pour disposer d'un outil d'aide à la communication prêt à l'emploi.
         </p>
 
         <button class="conseils-btn" id="btnConseils">
@@ -538,7 +539,7 @@
                     <div class="section-help">
                         Ce texte apparaît dans la section "Informations" de ta carte.
                     </div>
-                    <textarea class="text-field" id="informationsField" placeholder="Ex : Je ne suis pas dangereuse...&#10;Normalement, je vous entends et comprends." oninput="markAsModified()"></textarea>
+                    <textarea class="text-field" id="informationsField" placeholder="Ex : Je ne suis pas un danger...&#10;Normalement, je vous entends et comprends." oninput="markAsModified()"></textarea>
                     <div class="text-actions">
                         <button class="text-action-btn" id="btnInsertDefaultInformations">📝 Message par défaut</button>
                         <button class="text-action-btn" id="btnClearInformations">🗑️ Effacer</button>
@@ -696,13 +697,13 @@
         const DEFAULT_CONSIGNES = `NE PAS ME TOUCHER
 METTEZ-MOI AU CALME (éteindre les lumières et réduire les bruits au maximum)
 NE PAS M'EMMENER AUX URGENCES (sauf blessure grave)
-Si agitée → endroit froid pour me calmer
+Si je m'agite → endroit froid pour me calmer
 Si calme → me couvrir si possible
 Si je porte un casque/écouteurs → ne pas les retirer, ils m'aident
 Patienter (la crise peut durer de 30 min à plusieurs heures)`;
 
-        const DEFAULT_INFORMATIONS = `Je ne suis pas dangereuse. Je peux me figer, pleurer, crier, faire des gestes involontaires.
-Normalement, je vous entends et vous comprends mais peut avoir du mal à parler.`;
+        const DEFAULT_INFORMATIONS = `Je ne suis pas un danger. Je peux me figer, pleurer, crier, faire des gestes involontaires.
+Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.`;
 
         const DEFAULT_CONTACTS_NOTE = `Si il y a une urgence ou si je vous le demande, contacter :`;
 
@@ -836,13 +837,13 @@ Normalement, je vous entends et vous comprends mais peut avoir du mal à parler.
 
             container.innerHTML = allContacts.map(contact => {
                 const isSelected = carteContacts.includes(contact.id);
-                const lien = contact.lien ? ` (${contact.lien})` : '';
+                const lien = contact.lien ? ` (${escapeHtml(contact.lien)})` : '';
                 return `
-                    <div class="contact-item ${isSelected ? 'selected' : ''}" data-contact-id="${contact.id}">
+                    <div class="contact-item ${isSelected ? 'selected' : ''}" data-contact-id="${escapeHtml(contact.id)}">
                         <div class="contact-check">${isSelected ? '✅' : '⚪'}</div>
                         <div class="contact-info">
-                            <div class="contact-name">${contact.nom}${lien}</div>
-                            <div class="contact-phone">${contact.telephone || ''}</div>
+                            <div class="contact-name">${escapeHtml(contact.nom)}${lien}</div>
+                            <div class="contact-phone">${escapeHtml(contact.telephone || '')}</div>
                         </div>
                     </div>
                 `;

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -9,6 +10,7 @@
     <link rel="icon" href="assets/images/favicone.png" type="image/png">
     <link rel="apple-touch-icon" href="assets/images/logo.png">
     <link rel="stylesheet" href="nora-common.css">
+    <script src="nora-store.js"></script>
     <script src="nora-data.js" defer></script>
     <title>Nora – Paramètres</title>
     <style>
@@ -341,6 +343,23 @@
             </div>
         </section>
 
+        <!-- PARTAGE -->
+        <section class="section">
+            <h2 class="section-title">📍 Partage</h2>
+            <p class="section-description">Ce qui est ajouté quand tu partages ton récapitulatif</p>
+
+            <div class="settings-card" id="cardPosition" role="switch" aria-checked="true" tabindex="0">
+                <div class="settings-card-content">
+                    <div class="settings-icon">📍</div>
+                    <div class="settings-text">
+                        <div class="settings-label">Ajouter ma position</div>
+                        <div class="settings-sublabel">Un lien vers l'endroit où tu es est ajouté au message.</div>
+                    </div>
+                </div>
+                <div class="toggle-switch" id="positionToggle"><div class="toggle-knob"></div></div>
+            </div>
+        </section>
+
         <!-- 3) DONNÉES -->
         <section class="section">
             <h2 class="section-title">📁 Données</h2>
@@ -561,6 +580,7 @@
                 journalCrises: JSON.parse(localStorage.getItem('journalCrises') || '[]'),
                 cartesCommunication: JSON.parse(localStorage.getItem('cartesCommunication') || '[]'),
                 cartesShowIcons: localStorage.getItem('cartesShowIcons') || 'true',
+                partageAvecPosition: localStorage.getItem('partageAvecPosition') || 'true',
                 mixerPresets: JSON.parse(localStorage.getItem('mixerPresets') || '[]'),
                 mixerVolumes: mixerVolumes,
                 playlistName: localStorage.getItem('playlistName') || '',
@@ -602,109 +622,43 @@
             el.textContent = `Dernière sauvegarde : ${formatted}`;
         }
 
-        // Import des données
+        // Import des données : tout passe par NoraStore.importBackup (nora-store.js),
+        // qui contrôle chaque clé et chaque valeur avant d'écrire quoi que ce soit.
+        const ETATS_A_GARDER = ['onboardingDone', 'onboardingSkipped', 'tutorielContextesFait', 'carteConfigured', 'carteContactsInitialized'];
+
         function importData() {
             const data = _pendingImportData;
             _pendingImportData = null;
             if (!data) return;
 
             try {
-                        const str  = v => typeof v === 'string' ? v.replace(/<[^>]*>/g, '') : '';
-                        const arr  = v => Array.isArray(v) ? v : [];
-                        const obj  = v => (v !== null && typeof v === 'object' && !Array.isArray(v)) ? v : {};
-                        const bool = v => (v === 'true' || v === 'false') ? v : 'false';
+                // Les anciennes sauvegardes ne contiennent pas ces repères : on garde ceux de l'appareil
+                // (sinon l'import renverrait vers le tutoriel).
+                const avant = {};
+                ETATS_A_GARDER.forEach(k => { avant[k] = localStorage.getItem(k); });
 
-                        // Profil
-                        localStorage.setItem('userPrenom', str(data.prenom));
-                        localStorage.setItem('userNom', str(data.nom));
-                        localStorage.setItem('contactsUrgence', JSON.stringify(arr(data.contacts)));
-                        localStorage.setItem('carteContacts', JSON.stringify(arr(data.carteContacts)));
-                        if (data.carteConsignes) localStorage.setItem('carteConsignes', str(data.carteConsignes));
-                        if (data.carteInformations) localStorage.setItem('carteInformations', str(data.carteInformations));
-                        if (data.carteRemarques) localStorage.setItem('carteRemarques', str(data.carteRemarques));
-                        if (data.cartePresentation) localStorage.setItem('cartePresentation', str(data.cartePresentation));
-                        if (data.carteShowIdentity) localStorage.setItem('carteShowIdentity', bool(data.carteShowIdentity));
-                        if (data.carteShowPresentation) localStorage.setItem('carteShowPresentation', bool(data.carteShowPresentation));
-                        if (data.carteShowConsignes) localStorage.setItem('carteShowConsignes', bool(data.carteShowConsignes));
-                        if (data.carteShowInformations) localStorage.setItem('carteShowInformations', bool(data.carteShowInformations));
-                        if (data.carteShowContacts) localStorage.setItem('carteShowContacts', bool(data.carteShowContacts));
-                        if (data.carteShowRemarques) localStorage.setItem('carteShowRemarques', bool(data.carteShowRemarques));
-                        if (data.carteMedical) localStorage.setItem('carteMedical', str(data.carteMedical));
-                        if (data.carteContactsInitialized) localStorage.setItem('carteContactsInitialized', bool(data.carteContactsInitialized));
-                        if (data.carteContactsNote !== undefined) localStorage.setItem('carteContactsNote', str(data.carteContactsNote));
-                        localStorage.setItem('infosMedicales', JSON.stringify(obj(data.infosMedicales)));
+                const res = NoraStore.importBackup(data);
+                if (!res.ok) {
+                    if (res.erreur === 'donnee-invalide' && res.detail === 'lienPlaylist') {
+                        showToast('❌ Import refusé : le lien de playlist du fichier doit commencer par https://');
+                    } else if (res.erreur === 'stockage-plein') {
+                        showToast('❌ Import impossible : stockage plein. Tes données n\'ont pas changé.');
+                    } else {
+                        showToast('❌ Erreur lors de l\'import : fichier corrompu');
+                    }
+                    console.error('Import refusé', res);
+                    return;
+                }
 
-                        // Contextes
-                        if (data.contextes && typeof data.contextes === 'object') {
-                            localStorage.setItem('contexte_messageUnique', data.contextes.messageUnique ? 'true' : 'false');
+                ETATS_A_GARDER.forEach(k => {
+                    if (localStorage.getItem(k) === null && avant[k] !== null) localStorage.setItem(k, avant[k]);
+                });
 
-                            if (data.version === '2.0') {
-                                // Nouveau format v2
-                                localStorage.setItem('contextes', JSON.stringify(arr(data.contextes.liste)));
-                                localStorage.setItem('contexte_commun', JSON.stringify(obj(data.contextes.commun)));
-                                // Configs individuelles
-                                const configs = obj(data.contextes.configs);
-                                Object.keys(configs).forEach(id => {
-                                    localStorage.setItem(`contexte_${id}`, JSON.stringify(configs[id]));
-                                });
-                            } else {
-                                // Ancien format v1 : migration
-                                const oldContextes = ['maison', 'exterieur', 'travail', 'secours'];
-                                oldContextes.forEach(id => {
-                                    if (data.contextes[id] && Object.keys(data.contextes[id]).length > 0) {
-                                        localStorage.setItem(`contexte_${id}`, JSON.stringify(data.contextes[id]));
-                                    }
-                                });
-                            }
-                        }
+                // Garantir que les 4 contextes par défaut existent
+                ensureDefaultContextes();
 
-                        localStorage.setItem('journalCrises', JSON.stringify(arr(data.journalCrises)));
-
-                        if (data.cartesCommunication) {
-                            localStorage.setItem('cartesCommunication', JSON.stringify(arr(data.cartesCommunication)));
-                        }
-                        if (data.cartesShowIcons) {
-                            localStorage.setItem('cartesShowIcons', bool(data.cartesShowIcons));
-                        }
-
-                        // Ambiances sonores du mixeur
-                        if (data.mixerPresets) {
-                            localStorage.setItem('mixerPresets', JSON.stringify(arr(data.mixerPresets)));
-                        }
-                        if (data.mixerVolumes && typeof data.mixerVolumes === 'object') {
-                            Object.keys(data.mixerVolumes).forEach(key => {
-                                if (key.startsWith('mixer_')) {
-                                    const vol = parseFloat(data.mixerVolumes[key]);
-                                    if (!isNaN(vol) && vol >= 0 && vol <= 1) {
-                                        localStorage.setItem(key, vol);
-                                    }
-                                }
-                            });
-                        }
-
-                        // Playlist
-                        if (data.playlistName) localStorage.setItem('playlistName', str(data.playlistName));
-                        if (data.lienPlaylist) localStorage.setItem('lienPlaylist', str(data.lienPlaylist));
-
-                        // Cohérence cardiaque
-                        if (data.breathingSessions) localStorage.setItem('breathingSessions', JSON.stringify(arr(data.breathingSessions)));
-                        if (data.customInhale) localStorage.setItem('customInhale', str(data.customInhale));
-                        if (data.customExhale) localStorage.setItem('customExhale', str(data.customExhale));
-
-                        // Conseils personnalisés
-                        if (data.listeConseils) localStorage.setItem('listeConseils', JSON.stringify(arr(data.listeConseils)));
-
-                        // Préférences timer
-                        if (data.timerLastDuration) localStorage.setItem('timerLastDuration', str(data.timerLastDuration));
-                        if (data.timerSonMode) localStorage.setItem('timerSonMode', str(data.timerSonMode));
-                        if (data.timerFinMode) localStorage.setItem('timerFinMode', str(data.timerFinMode));
-                        if (data.timerStyle) localStorage.setItem('timerStyle', str(data.timerStyle));
-
-                        // Garantir que les 4 contextes par défaut existent
-                        ensureDefaultContextes();
-
-                        showToast('✅ Données importées avec succès !');
-                        setTimeout(() => location.reload(), 2000);
+                showToast('✅ Données importées avec succès !');
+                setTimeout(() => location.reload(), 2000);
             } catch (err) {
                 showToast('❌ Erreur lors de l\'import : fichier corrompu');
                 console.error(err);
@@ -784,7 +738,7 @@
                 reader.onload = event => {
                     try {
                         const data = JSON.parse(event.target.result);
-                        if (!data.version) { alert('❌ Fichier invalide'); return; }
+                        if (!data || typeof data !== 'object' || (!data.version && data.app !== 'nora')) { alert('❌ Fichier invalide'); return; }
                         _pendingImportData = data;
                         const dateInfo = document.getElementById('importDateInfo');
                         if (data.dateExport) {
@@ -827,6 +781,24 @@
             document.getElementById('btnDoExport').addEventListener('click', function() { closeExportModal(); exportData(); });
             document.getElementById('btnCloseImportModal').addEventListener('click', closeImportModal);
             document.getElementById('btnDoImport').addEventListener('click', function() { importData(); closeImportModal(); });
+
+            const cardPosition = document.getElementById('cardPosition');
+            function afficherPosition() {
+                const actif = localStorage.getItem('partageAvecPosition') !== 'false';
+                document.getElementById('positionToggle').classList.toggle('active', actif);
+                cardPosition.setAttribute('aria-checked', actif ? 'true' : 'false');
+            }
+            function basculerPosition() {
+                const actif = localStorage.getItem('partageAvecPosition') === 'false';
+                localStorage.setItem('partageAvecPosition', actif ? 'true' : 'false');
+                afficherPosition();
+                showToast(actif ? 'Ta position sera ajoutée au partage' : 'Ta position ne sera plus ajoutée au partage');
+            }
+            afficherPosition();
+            cardPosition.addEventListener('click', basculerPosition);
+            cardPosition.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerPosition(); }
+            });
 
             document.querySelector('.main-content').addEventListener('click', function(e) {
                 var card = e.target.closest('.settings-card[data-page]');

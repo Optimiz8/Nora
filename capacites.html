@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -136,7 +137,7 @@ body{
   cursor:pointer;
 }
 
-.confirm{background:var(--accent)}
+.confirm{background:var(--danger);color:var(--light)}
 .cancel{background:#ddd}
 </style>
 </head>
@@ -179,7 +180,7 @@ body{
     <p>Toutes les capacités seront effacées.</p>
     <div class="confirm-buttons">
       <button class="confirm-btn cancel" id="btnHideConfirm">Annuler</button>
-      <button class="confirm-btn confirm" id="btnConfirmReset">OK</button>
+      <button class="confirm-btn confirm" id="btnConfirmReset">Effacer</button>
     </div>
   </div>
 </div>
@@ -193,7 +194,7 @@ const STATES={
   unknown:{emoji:'❓',next:'empty'}
 };
 
-let longPressTimer,isLongPress=false;
+let longPressTimer,isLongPress=false,touchX=0,touchY=0,lastTouch=0;
 let profileConfig = null;
 
 function cycleState(el){
@@ -206,11 +207,16 @@ function cycleState(el){
 
 function attachLongPress(items){
   items.forEach(i=>{
-    i.addEventListener('mousedown',()=>startLong(i));
+    // Après un toucher, le téléphone imite un clic de souris : on l'ignore
+    i.addEventListener('mousedown',()=>{if(Date.now()-lastTouch>1000)startLong(i);});
     i.addEventListener('mouseup',clear);
     i.addEventListener('mouseleave',clear);
-    i.addEventListener('touchstart',()=>startLong(i));
-    i.addEventListener('touchend',clear);
+    i.addEventListener('touchstart',e=>{lastTouch=Date.now();touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;startLong(i);},{passive:true});
+    i.addEventListener('touchmove',e=>{
+      if(Math.abs(e.touches[0].clientX-touchX)>10||Math.abs(e.touches[0].clientY-touchY)>10)clear();
+    },{passive:true});
+    i.addEventListener('touchend',()=>{lastTouch=Date.now();clear();});
+    i.addEventListener('touchcancel',clear);
   });
 }
 
@@ -254,10 +260,10 @@ function buildCapacityItems(){
   const visibleItems = allItems.filter(item => visibles.includes(item.id));
 
   container.innerHTML = visibleItems.map(item =>
-    `<div class="capacity-item" data-state="empty" data-label="${item.nom}">
+    `<div class="capacity-item" data-state="empty" data-label="${escapeHtml(item.nom)}">
       <div class="capacity-state"></div>
-      <div class="capacity-icon">${item.emoji}</div>
-      <div class="capacity-text">${item.nom}</div>
+      <div class="capacity-icon">${escapeHtml(item.emoji)}</div>
+      <div class="capacity-text">${escapeHtml(item.nom)}</div>
     </div>`
   ).join('');
 

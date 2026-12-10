@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -177,6 +178,11 @@
 
         .crisis-btn.secondary {
             background-color: rgba(245, 228, 204, 0.15);
+            color: var(--light);
+        }
+
+        .crisis-btn.danger {
+            background-color: var(--danger);
             color: var(--light);
         }
 
@@ -837,10 +843,10 @@
             <div class="modal-title">Une crise est déjà en cours</div>
             <div class="crisis-modal-text">Veux-tu enregistrer la précédente ?</div>
             <div class="crisis-modal-actions">
-                <button class="crisis-btn secondary" id="btnNewCrisisSave">Oui</button>
-                <button class="crisis-btn secondary" id="btnNewCrisisDiscard">Non</button>
+                <button class="crisis-btn secondary" id="btnNewCrisisSave">Oui, l'enregistrer</button>
+                <button class="crisis-btn danger" id="btnNewCrisisDiscard">Non, l'effacer</button>
             </div>
-            <div style="text-align:center;font-size:13px;color:rgba(245,228,204,0.55);margin-top:10px">Sans enregistrement, les données de la crise précédente seront perdues.</div>
+            <div style="text-align:center;font-size:15px;color:var(--light);margin-top:12px">Si tu l'effaces, elle ne sera pas dans ton journal.</div>
         </div>
     </div>
 
@@ -1060,7 +1066,7 @@
 
         grid.innerHTML = contextes
             .filter(ctx => ctx.visible !== false)
-            .map(ctx => `<div class="modal-option" data-profile="${ctx.id}"><div class="option-icon">${ctx.emoji}</div><div class="option-text">${ctx.nom}</div></div>`)
+            .map(ctx => `<div class="modal-option" data-profile="${escapeHtml(ctx.id)}"><div class="option-icon">${escapeHtml(ctx.emoji)}</div><div class="option-text">${escapeHtml(ctx.nom)}</div></div>`)
             .join('');
 
         grid.querySelectorAll('[data-profile]').forEach(el =>
@@ -1213,11 +1219,14 @@
                 var isNull = pcmTriggerIntensities[t] === undefined || pcmTriggerIntensities[t] === null;
                 var val = isNull ? 5 : pcmTriggerIntensities[t];
                 return '<div class="trigger-intensity-row">' +
-                    '<span class="trigger-name-label">• ' + t + '</span>' +
-                    '<input type="range" min="0" max="10" value="' + val + '" class="' + (isNull ? 'null-state' : '') + '" oninput="setPcmTriggerIntensity(\'' + t.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\', this.value, this)">' +
+                    '<span class="trigger-name-label">• ' + escapeHtml(t) + '</span>' +
+                    '<input type="range" min="0" max="10" value="' + val + '" class="' + (isNull ? 'null-state' : '') + '" data-trigger="' + escapeHtml(t) + '">' +
                     '<span class="trigger-intensity-val ' + (isNull ? 'null-state' : '') + '">' + (isNull ? '— /10' : val + '/10') + '</span>' +
                     '</div>';
             }).join('');
+            preview.querySelectorAll('input[data-trigger]').forEach(function(input) {
+                input.addEventListener('input', function() { setPcmTriggerIntensity(input.dataset.trigger, input.value, input); });
+            });
         }
     }
 
