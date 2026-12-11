@@ -1240,8 +1240,7 @@
             document.body.removeChild(textarea);
         }
 
-        // Contenu du QR : ce que le récap affiche, avec le prénom seul (jamais le nom de famille).
-        // Les infos médicales n'y sont que si le contexte choisi est « Secours ». Format : voir nora-qr.js.
+        // Contenu du QR : exactement ce que le récap affiche. Format : voir nora-qr.js.
         function donneesQR() {
             const visible = (id) => { const e = document.getElementById(id); return e && e.style.display !== 'none'; };
             const d = { s: [] };
@@ -1254,7 +1253,9 @@
                     d.x = texte.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
                 } else {
                     const prenom = (localStorage.getItem('userPrenom') || '').trim();
-                    if (prenom) d.n = prenom;
+                    const nom = (localStorage.getItem('userNom') || '').trim();
+                    const nomComplet = [prenom, nom].filter(Boolean).join(' ');
+                    if (nomComplet) d.n = nomComplet;
                     const blocs = Array.from(document.getElementById('presentationText').children).slice(1);
                     d.x = blocs.map(b => b.innerText.trim()).filter(Boolean).join('\n\n');
                 }
@@ -1291,7 +1292,7 @@
                 }
             }
 
-            if (visible('medicalSection') && localStorage.getItem('profilActuel') === 'secours') {
+            if (visible('medicalSection')) {
                 const infos = JSON.parse(localStorage.getItem('infosMedicales') || '{}');
                 const m = [];
                 if (infos.groupeSanguin) m.push(['Groupe sanguin', infos.groupeSanguin]);

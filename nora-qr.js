@@ -1,9 +1,9 @@
-// QR code de Nora : fabrique le lien vers lire.html, l'aperçu « Ce code contient » et le dessin.
+// QR code de Nora : fabrique le lien vers lire.html et le dessin.
 // Le dessin utilise la brique de Project Nayuki (assets/js/qrcodegen.js), à charger avant ce fichier.
 // Rien ne sort du téléphone : le contenu voyage après le « # » du lien, que le navigateur n'envoie jamais au serveur.
 //
 // Format du contenu (version 1), un objet JSON aux clés courtes :
-//   t : titre principal          n : prénom (jamais le nom de famille)
+//   t : titre principal          n : prénom et nom, comme sur la page
 //   x : présentation (texte)     s : parties [[titre, [lignes], 'l' (liste) ou 't' (texte)]]
 //   k : contacts [note, [[nom, lien, téléphone, remarque]]]
 //   m : infos médicales [[libellé, valeur]]      f : phrase finale
@@ -65,62 +65,28 @@ var NoraQR = (function () {
         return qr.version;
     }
 
-    // Liste lisible de ce que contient le QR (pour l'aperçu).
-    function resume(donnees) {
-        var lignes = [];
-        if (donnees.n) lignes.push('Ton prénom : ' + donnees.n + ' (pas ton nom de famille)');
-        if (donnees.x) lignes.push('Ta présentation');
-        (donnees.s || []).forEach(function (p) { lignes.push(p[0] || 'Un texte'); });
-        if (donnees.k && donnees.k[1] && donnees.k[1].length) {
-            var noms = donnees.k[1].map(function (c) { return c[0] + (c[2] ? ' (avec son numéro)' : ''); });
-            lignes.push((noms.length > 1 ? 'Tes contacts : ' : 'Ton contact : ') + noms.join(', '));
-        }
-        if (donnees.m && donnees.m.length) lignes.push('Tes informations médicales (contexte Secours)');
-        return lignes;
-    }
-
-    // Remplit une zone avec l'aperçu, puis le QR quand on touche « Afficher le QR code ».
-    function ouvrir(zone, donnees) {
+    // Remplit une zone avec la consigne et le QR, tout de suite.
+    var appel = 0;
+    async function ouvrir(zone, donnees) {
+        var numero = ++appel;
         zone.textContent = '';
-        var titre = document.createElement('p');
-        titre.className = 'nqr-titre';
-        titre.textContent = 'Ce code contient :';
-        var liste = document.createElement('ul');
-        liste.className = 'nqr-liste';
-        resume(donnees).forEach(function (l) {
-            var li = document.createElement('li');
-            li.textContent = l;
-            liste.appendChild(li);
-        });
-        var note = document.createElement('p');
-        note.className = 'nqr-note';
-        note.textContent = 'Exactement ce qui est affiché sur cette page. La personne qui scanne pourra le garder.';
-        var bouton = document.createElement('button');
-        bouton.type = 'button';
-        bouton.className = 'nqr-bouton';
-        bouton.textContent = 'Afficher le QR code';
-        zone.append(titre, liste, note, bouton);
-
-        bouton.addEventListener('click', async function () {
-            bouton.disabled = true;
-            var adresse = await lien(donnees);
-            zone.textContent = '';
-            var consigne = document.createElement('p');
-            consigne.className = 'nqr-consigne';
-            consigne.textContent = 'Scannez ce code : vous verrez cette même carte sur votre téléphone.';
-            var canvas = document.createElement('canvas');
-            canvas.className = 'nqr-canvas';
-            canvas.setAttribute('role', 'img');
-            canvas.setAttribute('aria-label', 'QR code de la carte');
-            zone.append(consigne, canvas);
-            try {
-                dessiner(canvas, adresse);
-            } catch (e) {
-                canvas.remove();
-                consigne.textContent = 'Cette page contient trop de texte pour un QR code. Raccourcis les textes les plus longs (remarques, présentation), puis réessaie.';
-            }
-        });
+        var adresse = await lien(donnees);
+        if (numero !== appel) return;
+        var consigne = document.createElement('p');
+        consigne.className = 'nqr-consigne';
+        consigne.textContent = 'Scannez avec l\'appareil photo, puis touchez le lien pour voir la carte.';
+        var canvas = document.createElement('canvas');
+        canvas.className = 'nqr-canvas';
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', 'QR code de la carte');
+        zone.append(consigne, canvas);
+        try {
+            dessiner(canvas, adresse);
+        } catch (e) {
+            canvas.remove();
+            consigne.textContent = 'Cette page contient trop de texte pour un QR code. Raccourcis les textes les plus longs (remarques, présentation), puis réessaie.';
+        }
     }
 
-    return { lien: lien, dessiner: dessiner, resume: resume, ouvrir: ouvrir };
+    return { lien: lien, dessiner: dessiner, ouvrir: ouvrir };
 })();

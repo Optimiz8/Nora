@@ -764,15 +764,17 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
         m.classList.remove("visible");
       }
 
-      // Contenu du QR : ce que la carte affiche, avec le prénom seul (jamais le nom de famille)
-      // et sans les infos médicales (la carte n'a pas de contexte Secours). Format : voir nora-qr.js.
+      // Contenu du QR : exactement ce que la carte affiche. Les infos médicales n'y sont pas :
+      // elles ne sont pas sur la carte, mais derrière un bouton à part. Format : voir nora-qr.js.
       function donneesQR() {
         const montre = (cle) => localStorage.getItem(cle) !== "false";
         const lignes = (texte) => texte.split("\n").map((l) => l.trim()).filter(Boolean);
         const d = { t: "URGENCE : CRISE AUTISTIQUE", s: [] };
 
         const prenom = (localStorage.getItem("userPrenom") || "").trim();
-        if (montre("carteShowIdentity") && prenom) d.n = prenom;
+        const nom = (localStorage.getItem("userNom") || "").trim();
+        const nomComplet = [prenom, nom.toUpperCase()].filter(Boolean).join(" ");
+        if (montre("carteShowIdentity") && nomComplet) d.n = nomComplet;
 
         const presentation = localStorage.getItem("cartePresentation") || "";
         if (montre("carteShowPresentation") && presentation.trim()) d.x = presentation;

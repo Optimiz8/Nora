@@ -2,7 +2,7 @@
 
 > Document de référence pour comprendre les choix d'implémentation qui ne se lisent pas directement dans le code.
 > À mettre à jour à chaque décision technique significative.
-> Dernière mise à jour : 11 décembre 2026 — nouvelle section « QR code » (v2.18) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
+> Dernière mise à jour : 11 décembre 2026 — nouvelle section « QR code » (v2.18, contenu revu en v2.18.1) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
 
 ---
 
@@ -319,7 +319,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 
 ### Fichiers
 - `assets/js/qrcodegen.js` : brique « QR Code generator library » de Project Nayuki, licence MIT, **v1.8.0** traduite de TypeScript en JavaScript le 10/12/2026 (fiche de traçabilité en tête du fichier : commit, empreinte, commande). Seule exception à la règle « aucune bibliothèque externe » (voir `CLAUDE.md`), créditée dans `a-propos.html`. Calcul seul, aucun appel réseau.
-- `nora-qr.js` : fabrique le lien, l'aperçu « Ce code contient » et le dessin (canvas, `--dark` sur `--light`, marge de 4 modules, correction M).
+- `nora-qr.js` : fabrique le lien et le dessin, affiché dès l'ouverture de la fenêtre avec la consigne « Scannez avec l'appareil photo, puis touchez le lien pour voir la carte. » (canvas, `--dark` sur `--light`, marge de 4 modules, correction M).
 - `lire.html` + `lire.js` + `lire.css` : page qui s'ouvre chez la personne qui scanne, même sans Nora.
 - Remplace `qrcode.min.js` (qrcodejs, abandonné) et `api.qrserver.com` (qui recevait le texte). L'ancien QR ne contenait que l'adresse de la page : la personne qui scannait voyait sa propre carte, ou une carte vide.
 
@@ -329,11 +329,12 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - Le numéro de format (`1`) permet de changer le format plus tard : `lire.js` doit continuer à lire tous les formats déjà publiés.
 - Le contenu reste dans l'historique du téléphone qui a scanné : c'est une copie que la personne peut garder ou transmettre.
 
-### Ce que contient le QR (décision de Marine du 11/12/2026)
-- Exactement ce que la page affiche (la carte telle que réglée, ou le récap du contexte choisi), **sauf le nom de famille** : prénom seul.
+### Ce que contient le QR (décision de Marine du 11/12/2026, revue après le premier test sur téléphone)
+- **Exactement ce que la page affiche** : la carte telle que réglée, ou le récap du contexte choisi, nom de famille compris. Pour retirer une information du QR, on la masque dans les réglages de la page (carte ou contexte) : elle disparaît de la page et du QR.
 - Les contacts avec leurs numéros, s'ils sont affichés.
-- Les infos médicales **seulement dans le récap du contexte « Secours »** (`profilActuel === 'secours'`). `carte.html` n'a pas de contexte : son QR ne les contient jamais.
-- Avant le QR, un aperçu « Ce code contient : … ». Si la page est longue, le QR est dense (choix de Marine) ; au-delà de la capacité maximale (version 40), message demandant de raccourcir.
+- Les infos médicales du récap si sa section est affichée, quel que soit le contexte. `carte.html` ne les met jamais : sur la carte, elles sont derrière un bouton à part, pas affichées.
+- Plus d'aperçu « Ce code contient » ni de bouton intermédiaire : la page elle-même sert d'aperçu. Si la page est longue, le QR est dense ; au-delà de la capacité maximale (version 40), message demandant de raccourcir.
+- Le lien est long (il contient la carte) : certains lecteurs de QR l'affichent en entier, d'où la consigne « touchez le lien ». Un raccourcisseur de lien est exclu : il recevrait le contenu.
 
 ### Règles de `lire.html` (le contenu peut être fabriqué par n'importe qui)
 - Ne charge aucun script de Nora, ne lit ni n'écrit le stockage, n'enregistre pas le Service Worker, n'a pas `nora-scroll.js` ni `sw-register.js` (exception notée dans `CLAUDE.md`). Elle est quand même pré-cachée par `sw.js`, pour s'ouvrir hors ligne chez une personne qui a Nora.

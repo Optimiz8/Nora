@@ -367,31 +367,27 @@ test.describe('QR code : contenu fabriqué par Nora', () => {
     return page.locator('#carte').textContent();
   }
 
-  test('carte : aperçu, dessin, prénom seul, contacts avec numéros, pas de médical', async ({ page }) => {
+  test('carte : QR affiché tout de suite, nom complet, contacts avec numéros, pas de médical', async ({ page }) => {
     await preparer(page, AVEC_NOM);
     await page.goto('/carte.html');
     await page.click('#btnQR');
-    await expect(page.locator('#qrcode')).toContainText('Ce code contient');
-    await expect(page.locator('#qrcode')).toContainText('Alice');
-    await page.click('#qrcode .nqr-bouton');
     await expect(page.locator('#qrcode canvas')).toBeVisible();
+    await expect(page.locator('#qrcode')).toContainText('touchez le lien');
     expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
 
     const texte = await lireLeQR(page);
-    for (const t of ['Alice', AMI, ET, '06 00 00 00 00', 'Merci pour votre aide bienveillante']) expect(texte).toContain(t);
-    expect(texte).not.toContain('DUPONT');
+    for (const t of ['Alice', 'DUPONT', AMI, ET, '06 00 00 00 00', 'Merci pour votre aide bienveillante']) expect(texte).toContain(t);
     expect(texte).not.toContain('A+');
     expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
   });
 
-  test('récap hors contexte Secours : prénom seul, pas de médical', async ({ page }) => {
+  test('récap hors contexte Secours : nom complet, infos médicales affichées aussi dans le QR', async ({ page }) => {
     await preparer(page, AVEC_NOM);
     await page.goto('/recap.html');
     await page.waitForTimeout(600);
+    await expect(page.locator('#medicalSection')).toBeVisible();
     const texte = await lireLeQR(page);
-    for (const t of ['Alice', ET, AMI, '06 00 00 00 00']) expect(texte).toContain(t);
-    expect(texte).not.toContain('DUPONT');
-    expect(texte).not.toContain('A+');
+    for (const t of ['Alice', 'DUPONT', ET, AMI, '06 00 00 00 00', 'A+']) expect(texte).toContain(t);
   });
 
   test('récap du contexte Secours : les infos médicales sont dans le QR', async ({ page }) => {
@@ -399,25 +395,33 @@ test.describe('QR code : contenu fabriqué par Nora', () => {
     await page.goto('/recap.html');
     await page.waitForTimeout(600);
     await page.click('#btnShowQRCode');
-    await expect(page.locator('.nqr-zone')).toContainText('informations médicales');
+    await expect(page.locator('.nqr-zone canvas')).toBeVisible();
     const texte = await lireLeQR(page);
     expect(texte).toContain('A+');
     expect(texte).toContain(IMG);
-    expect(texte).not.toContain('DUPONT');
+    expect(texte).toContain('DUPONT');
+  });
+
+  test('récap avec infos médicales masquées dans le contexte : pas dans le QR', async ({ page }) => {
+    await preparer(page, { ...AVEC_NOM, profilActuel: 'secours', contexte_secours: JSON.stringify({ ...PERSO, medical: { inclure: false } }) });
+    await page.goto('/recap.html');
+    await page.waitForTimeout(600);
+    await expect(page.locator('#medicalSection')).toBeHidden();
+    const texte = await lireLeQR(page);
+    expect(texte).toContain('DUPONT');
+    expect(texte).not.toContain('A+');
   });
 
   test('texte long : QR dense ; texte énorme : message au lieu du QR', async ({ page }) => {
     await preparer(page, { ...DONNEES, carteRemarques: 'Phrase de test assez longue, avec accents éàù et emojis 😊🎧. '.repeat(25) });
     await page.goto('/carte.html');
     await page.click('#btnQR');
-    await page.click('#qrcode .nqr-bouton');
     await expect(page.locator('#qrcode canvas')).toBeVisible();
 
     const aleatoire = Array.from({ length: 6000 }, (_, i) => String.fromCharCode(0x4e00 + ((i * 7919) % 20000))).join('');
     await preparer(page, { ...DONNEES, carteRemarques: aleatoire });
     await page.goto('/carte.html');
     await page.click('#btnQR');
-    await page.click('#qrcode .nqr-bouton');
     await expect(page.locator('#qrcode')).toContainText('trop de texte');
     await expect(page.locator('#qrcode canvas')).toHaveCount(0);
   });
