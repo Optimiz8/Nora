@@ -1,6 +1,6 @@
 # Nora — Roadmap
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.4 (v2.18.4 : cartes de communication sans défilement dans le vide ; v2.18.3 : chantier 3, défilement fantôme ; v2.18.2 : QR lisible en mode sombre, infos médicales repliées sur la page de lecture ; v2.18.1 : QR affiché tout de suite, contenu = exactement la page ; v2.18 : QR code fabriqué dans Nora et page de lecture ; v2.17 : chantier fiabilité partie 1, tâches dans Notion, plus de cases à cocher ; v2.16.3 : chantier sécurité et corrections de la revue ; v2.16.4 : tests d'import mis à jour) ; le reste du document date de novembre 2026. Le suivi des tâches se fait désormais dans Notion (base Tâches).
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.5 (v2.18.5 : mode sombre, textes peu lisibles corrigés sur toutes les pages ; v2.18.4 : cartes de communication sans défilement dans le vide ; v2.18.3 : chantier 3, défilement fantôme ; v2.18.2 : QR lisible en mode sombre, infos médicales repliées sur la page de lecture ; v2.18.1 : QR affiché tout de suite, contenu = exactement la page ; v2.18 : QR code fabriqué dans Nora et page de lecture ; v2.17 : chantier fiabilité partie 1, tâches dans Notion, plus de cases à cocher ; v2.16.3 : chantier sécurité et corrections de la revue ; v2.16.4 : tests d'import mis à jour) ; le reste du document date de novembre 2026. Le suivi des tâches se fait désormais dans Notion (base Tâches).
 > Stack : HTML / CSS / JavaScript vanilla · PWA · GitHub Pages
 
 ---

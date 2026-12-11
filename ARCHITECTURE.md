@@ -2,7 +2,7 @@
 
 > Document de référence pour comprendre les choix d'implémentation qui ne se lisent pas directement dans le code.
 > À mettre à jour à chaque décision technique significative.
-> Dernière mise à jour : 11 décembre 2026 — nouvelle section « Défilement » (v2.18.3) ; section « QR code » (v2.18, contenu revu en v2.18.1, mode sombre et repli médical en v2.18.2) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
+> Dernière mise à jour : 11 décembre 2026 — règles de lisibilité des textes (v2.18.5) ; nouvelle section « Défilement » (v2.18.3) ; section « QR code » (v2.18, contenu revu en v2.18.1, mode sombre et repli médical en v2.18.2) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
 
 ---
 
@@ -335,6 +335,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - Les infos médicales du récap si sa section est affichée, quel que soit le contexte. `carte.html` ne les met jamais : sur la carte, elles sont derrière un bouton à part, pas affichées.
 - Plus d'aperçu « Ce code contient » ni de bouton intermédiaire : la page elle-même sert d'aperçu. Si la page est longue, le QR est dense ; au-delà de la capacité maximale (version 40), message demandant de raccourcir.
 - Mode sombre : `nora-common.css` force le texte des pages en `--light` (`!important`). Toute fenêtre à fond `--light` doit donc fixer sa couleur de texte (`recap.html` : `.modal-content { color: var(--dark) }`), sinon le texte devient invisible.
+- Lisibilité des textes (v2.18.5, vérifiée sur toutes les pages en mode sombre à 375 px) : texte secondaire en `rgba(--light ou --dark, 0.8)` au minimum, jamais en dessous ; jamais `--accent` comme couleur de texte sur fond `--light` (contraste 1,4), utiliser `--dark` et souligner les liens ; texte d'un bouton rouge (`--danger`) en `--dark` sur une fenêtre crème, en `--light` sur fond bleu foncé. Seule exception : la roulette du minuteur (`.carousel-item`), dont l'effet pâle est voulu.
 - Le lien est long (il contient la carte) : certains lecteurs de QR l'affichent en entier, d'où la consigne « touchez le lien ». Un raccourcisseur de lien est exclu : il recevrait le contenu.
 
 ### Règles de `lire.html` (le contenu peut être fabriqué par n'importe qui)

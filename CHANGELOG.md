@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.4
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.5
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,23 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18.5] — 11 décembre 2026 — Mode sombre : textes peu lisibles
+
+Vérification de toutes les pages en mode sombre (captures automatiques à 375 px, fenêtres ouvertes une à une, contraste de chaque texte mesuré contre son vrai fond). Aucun texte crème sur crème en dehors du récap (déjà corrigé en v2.18.2). Les défauts trouvés existaient aussi en mode clair : textes pâles et couleurs mal choisies sur fond crème.
+
+### Corrigé
+- **Liens pêche sur crème** (contraste 1,4) : « nayuki.io » (`a-propos.html`), « fidget numérique » et « harmonie visuelle » (`conseils.html`), « sauvegarder tes données » (`parametres.html`) passent en `--dark`, soulignés.
+- **Boutons rouges sur fenêtre crème** (contraste 2,3 → 3,9) : texte en `--dark` pour « Effacer » (`besoins.html`, `capacites.html`, `etats.html`), « Supprimer » (`journal.html`), « Tout supprimer » et « Continuer » (`parametres.html`, dont le blanc `#FFF` codé en dur).
+- **Bouton « Réinit. »** (`besoins.html`, `capacites.html`, `etats.html`) : `--light` au lieu de `--accent` sur gris.
+- **« Réinitialiser les cartes »** (`cartes-com-config.html`) : texte `--light`, bordure `--danger` (le rouge `rgba(220, 80, 80)` n'était pas dans la charte).
+- **Textes secondaires pâles** (opacité 0,3 à 0,7, contraste 2 à 4) remontés à 0,8 sur 21 pages : `404`, `a-propos`, `carte`, `carte-config`, `cartes-com-config`, `cartes-communication`, `coherence`, `confidentialite`, `contacts-urgence`, `contextes-liste`, `enregistrement-crise`, `index`, `infos-medicales`, `journal`, `mon-profil`, `profil-crise`, `sons`, `stats`, `stats-approfondie`, `timer`, `tutoriel`.
+- Laissés tels quels : la roulette du minuteur (`.carousel-item`, effet pâle voulu), les textes d'exemple des champs (placeholders), « Zone de danger » (`parametres.html`, contraste 3,8 en gras) et les boutons rouges sur fond bleu foncé (« Quitter », « Non, l'effacer », « Supprimer » de `sons.html`, contraste 3,5 à 4).
+
+### Test
+- Aucun test ajouté (la vérification est un scan ponctuel, hors dépôt). 154 tests OK.
 
 ---
 
