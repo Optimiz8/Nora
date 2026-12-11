@@ -117,7 +117,7 @@
 </head>
 <body>
     <header class="header">
-        <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
+        <button class="back-button" id="btnRetour" data-nora-back aria-label="Retour">⬅️</button>
         <h1 class="page-title">Mon profil de crise</h1>
     </header>
 
@@ -129,20 +129,11 @@
         <button class="profile-btn secondary" id="btnExport">📥 Exporter ce profil</button>
     </div>
 
-    <div class="toast" id="toast"></div>
-
     <script>
-        function showToast(msg, duration) {
-            var t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.add('visible');
-            setTimeout(function() { t.classList.remove('visible'); }, duration || 3000);
-        }
-
         /* ---------- UTILITAIRES ---------- */
 
         function getJournal() {
-            try { return JSON.parse(localStorage.getItem('journalCrises') || '[]'); } catch(e) { return []; }
+            return NoraStore.get('journalCrises', []);
         }
 
         function pct(part, total) { return total > 0 ? Math.round((part / total) * 100) : 0; }
@@ -377,7 +368,7 @@
             if (navigator.share) {
                 navigator.share({ title: 'Mon profil de crise — Nora', text: text }).catch(function() {});
             } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(function() { showToast('Profil copié !'); }).catch(function() {});
+                navigator.clipboard.writeText(text).then(function() { NoraUI.toast('Profil copié !'); }).catch(function() {});
             }
         }
 
@@ -396,7 +387,6 @@
 
         /* ---------- INIT ---------- */
 
-        document.getElementById('btnRetour').addEventListener('click', function() { if (history.length > 1) { history.back(); } else { location.href = 'index.html'; } });
         document.getElementById('btnShare').addEventListener('click', shareProfile);
         document.getElementById('btnExport').addEventListener('click', exportProfile);
 

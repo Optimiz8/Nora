@@ -425,16 +425,7 @@
         </button>
     </div>
 
-    <div class="toast" id="toast"></div>
-
     <script>
-        function showToast(msg, duration) {
-            var t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.add('visible');
-            setTimeout(function() { t.classList.remove('visible'); }, duration || 3000);
-        }
-
         function toggleSection(button) {
             const content = button.nextElementSibling;
             const chevron = button.querySelector('.chevron');
@@ -448,10 +439,11 @@
         }
 
         function loadExempleData() {
-            const exempleDonnees = localStorage.getItem('exempleCrise');
-            
+            // Texte brut : un exemple absent et un exemple illisible n'ont pas le même message.
+            const exempleDonnees = NoraStore.getRaw('exempleCrise');
+
             if (!exempleDonnees) {
-                showToast('❌ Aucune donnée d\'exemple trouvée');
+                NoraUI.toast('❌ Aucune donnée d\'exemple trouvée');
                 return;
             }
 
@@ -481,7 +473,7 @@
                 
             } catch (error) {
                 console.error('Erreur chargement exemple:', error);
-                showToast('❌ Erreur lors du chargement de l\'exemple');
+                NoraUI.toast('❌ Erreur lors du chargement de l\'exemple');
             }
         }
 
@@ -651,9 +643,9 @@
                 return;
             }
 
-            // Si les données médicales ne sont pas passées, les lire depuis localStorage
+            // Si les données médicales ne sont pas passées, les lire dans le stockage
             if (!infosMed || Object.keys(infosMed).length === 0) {
-                infosMed = JSON.parse(localStorage.getItem('infosMedicales') || '{}');
+                infosMed = NoraStore.get('infosMedicales', {});
             }
 
             let html = '';
@@ -734,7 +726,7 @@
 
             document.getElementById('contactContent').addEventListener('click', function(e) {
                 var btn = e.target.closest('.btn-apercu-disabled');
-                if (btn) showToast('Fonction désactivée en mode aperçu');
+                if (btn) NoraUI.toast('Fonction désactivée en mode aperçu');
             });
         });
     </script>

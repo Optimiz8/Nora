@@ -133,7 +133,7 @@ cursor:pointer;
 
 <header class="header">
 <h1 class="header-context-name" id="headerContextName" style="flex:1">Contexte</h1>
-<button id="btnAccueil" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px;">🏠</button>
+<button id="btnAccueil" data-nora-go="index.html" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px;">🏠</button>
 </header>
 
 <main class="main-content">
@@ -227,11 +227,11 @@ function buildNeedItems(){
 }
 
 function resetAllNeeds(){
-  document.getElementById('confirmOverlay').classList.add('show');
+  NoraUI.openModal('confirmOverlay', { visibleClass: 'show' });
 }
 
 function hideConfirm(){
-  document.getElementById('confirmOverlay').classList.remove('show');
+  NoraUI.closeModal('confirmOverlay');
 }
 
 function confirmReset(){
@@ -248,14 +248,13 @@ function saveBesoins(){
       icon: item.dataset.icon || item.querySelector('.need-icon').textContent
     });
   });
-  localStorage.setItem('currentBesoins', JSON.stringify(besoins));
+  NoraStore.set('currentBesoins', besoins);
 }
 
 function loadBesoins(){
   try {
-    const saved = localStorage.getItem('currentBesoins');
-    if(!saved) return;
-    const besoins = JSON.parse(saved);
+    const besoins = NoraStore.get('currentBesoins');
+    if(!besoins) return;
     document.querySelectorAll('.need-item').forEach(item => {
       const label = item.dataset.need || item.querySelector('.need-text').textContent;
       if(besoins.some(b => b.label === label)) item.classList.add('active');
@@ -267,7 +266,7 @@ function loadBesoins(){
 
 function goBack(){
   saveBesoins();
-  location.href = getPrevPage('besoins.html', profileConfig);
+  NoraUI.goBack(getPrevPage('besoins.html', profileConfig));
 }
 
 function goNext(){
@@ -280,7 +279,6 @@ function finish(){
   location.href = 'recap.html';
 }
 
-document.getElementById('btnAccueil').addEventListener('click', function() { window.location.href = 'index.html'; });
 document.getElementById('btnReset').addEventListener('click', resetAllNeeds);
 document.getElementById('btnBack').addEventListener('click', goBack);
 document.getElementById('btnFinish').addEventListener('click', finish);
@@ -293,7 +291,7 @@ document.getElementById('needsContainer').addEventListener('click', function(e) 
 });
 
 document.addEventListener('DOMContentLoaded', function() {
-  const profilId = localStorage.getItem('profilActuel') || 'maison';
+  const profilId = NoraStore.get('profilActuel') || 'maison';
   profileConfig = getProfileConfig(profilId);
 
   const info = getContexteInfo(profilId);
