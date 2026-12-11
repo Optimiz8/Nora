@@ -196,3 +196,22 @@ html, body, .header-icon, .back-button {
   justify-content: center;
 }
 .scroll-indicator.above-footer { bottom: calc(var(--footer-height) + 12px); }
+/* ---------- QR CODE (nora-qr.js : carte.html, recap.html) ---------- */
+.nqr-zone { text-align: left; color: inherit; }
+.nqr-titre { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
+.nqr-liste { margin: 0 0 12px; padding-left: 22px; font-size: 16px; line-height: 1.5; }
+.nqr-note { font-size: 14px; opacity: 0.8; margin: 0 0 16px; line-height: 1.4; }
+.nqr-bouton {
+  width: 100%;
+  background: var(--accent);
+  color: var(--dark);
+  border: none;
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nqr-bouton:disabled { opacity: 0.6; }
+.nqr-consigne { font-size: 16px; line-height: 1.4; text-align: center; margin: 0 0 14px; }
+.nqr-canvas { display: block; margin: 0 auto; border-radius: 8px; }

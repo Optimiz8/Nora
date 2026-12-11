@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
+import zlib from 'zlib';
 
 // Sécurité : rien de ce qui est écrit dans Nora ne doit s'exécuter comme du code.
 // Les données piégées doivent s'afficher telles quelles, sur toutes les pages.
@@ -129,6 +130,7 @@ const PAGES = {
   'cliqueur.html': [],
   'Pop-it.html': [],
   'Slider.html': [],
+  'lire.html': [],
 };
 
 async function preparer(page, donnees = DONNEES) {
@@ -272,5 +274,151 @@ test.describe('import de sauvegarde', () => {
     await page.waitForTimeout(500);
     expect(await texteDeLaPage(page)).toContain(AMI);
     expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
+  });
+});
+
+// ---------- QR CODE ----------
+// lire.html affiche un contenu que n'importe qui peut fabriquer : il doit rester du texte,
+// et la page ne doit jamais toucher au stockage du téléphone qui scanne.
+
+function lienQR(objet, compresse = true) {
+  const octets = Buffer.from(JSON.stringify(objet), 'utf8');
+  return compresse
+    ? '/lire.html#1z.' + zlib.deflateRawSync(octets).toString('base64url')
+    : '/lire.html#1j.' + octets.toString('base64url');
+}
+
+// Compte tout accès au stockage fait par la page.
+async function espionnerStockage(page) {
+  await page.addInitScript(() => {
+    window.__acces = 0;
+    for (const m of ['getItem', 'setItem', 'removeItem', 'clear', 'key']) {
+      const orig = Storage.prototype[m];
+      Storage.prototype[m] = function (...a) { window.__acces++; return orig.apply(this, a); };
+    }
+  });
+}
+
+const QR_PIEGE = {
+  t: IMG, n: ATTR, x: JS, f: AMI,
+  s: [[IMG, [AMI, 'NE PAS ' + IMG + ' (' + ATTR + ')', ET], 'l'], [ATTR, [IMG], 't']],
+  k: [IMG, [[AMI, ATTR, 'javascript:window.__pirate=1', IMG]]],
+  m: [[IMG, ATTR]],
+};
+
+test.describe('QR code : page de lecture', () => {
+  for (const compresse of [true, false]) {
+    test(`affiche un contenu piégé en texte simple, sans toucher au stockage (${compresse ? 'compressé' : 'non compressé'})`, async ({ page }) => {
+      const erreurs = [];
+      page.on('pageerror', e => erreurs.push(e.message));
+      await preparer(page);
+      const avant = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+      await espionnerStockage(page);
+      await page.goto(lienQR(QR_PIEGE, compresse));
+      await page.waitForTimeout(800);
+
+      expect(await page.evaluate(() => window.__pirate), 'du code piégé s\'est exécuté').toBeUndefined();
+      expect(await page.evaluate(() => window.__csp), 'la CSP a bloqué quelque chose').toEqual([]);
+      expect(await page.evaluate(() => window.__acces), 'la page a touché au stockage').toBe(0);
+      expect(await page.locator('#carte img, #carte a, ami').count(), 'une balise ou un lien a été créé').toBe(0);
+      const texte = await page.locator('body').textContent();
+      for (const t of [IMG, ATTR, JS, AMI, ET, 'javascript:window.__pirate=1']) expect(texte).toContain(t);
+      expect(texte).toContain('Ces informations viennent de la personne qui vous a montré ce QR code.');
+      expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))).toBe(avant);
+      expect(erreurs, 'erreur JavaScript').toEqual([]);
+    });
+  }
+
+  const bombe = zlib.deflateRawSync(Buffer.from(JSON.stringify({ x: ' '.repeat(200000) }))).toString('base64url');
+  const MAUVAIS = {
+    'sans contenu': '/lire.html',
+    'format inconnu': '/lire.html#2z.abc',
+    'caractères interdits': '/lire.html#1j.<img src=x onerror=window.__pirate=1>',
+    'pas un objet': lienQR([IMG]),
+    'champ du mauvais type': lienQR({ t: { a: IMG } }),
+    'style inconnu': lienQR({ s: [['Titre', [IMG], 'html']] }),
+    'texte trop long': lienQR({ x: 'a'.repeat(5000) }),
+    'énorme une fois décompressé': '/lire.html#1z.' + bombe,
+  };
+  for (const [nom, url] of Object.entries(MAUVAIS)) {
+    test(`refuse un code mal formé : ${nom}`, async ({ page }) => {
+      await preparer(page);
+      await espionnerStockage(page);
+      await page.goto(url);
+      await page.waitForTimeout(600);
+      await expect(page.locator('#erreur')).toContainText("Ce code n'est pas lisible");
+      await expect(page.locator('#carte')).toBeHidden();
+      expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
+      expect(await page.evaluate(() => window.__acces)).toBe(0);
+    });
+  }
+});
+
+test.describe('QR code : contenu fabriqué par Nora', () => {
+  const AVEC_NOM = { ...DONNEES, userNom: 'DUPONT' };
+
+  // Fabrique le lien comme le bouton de la page, puis l'ouvre comme le ferait la personne qui scanne.
+  async function lireLeQR(page) {
+    const lien = await page.evaluate(() => NoraQR.lien(donneesQR()));
+    expect(lien).toContain('/lire.html#1z.');
+    await page.goto(lien.replace(/^https?:\/\/[^/]+/, ''));
+    await page.waitForTimeout(600);
+    await expect(page.locator('#carte')).toBeVisible();
+    return page.locator('#carte').textContent();
+  }
+
+  test('carte : aperçu, dessin, prénom seul, contacts avec numéros, pas de médical', async ({ page }) => {
+    await preparer(page, AVEC_NOM);
+    await page.goto('/carte.html');
+    await page.click('#btnQR');
+    await expect(page.locator('#qrcode')).toContainText('Ce code contient');
+    await expect(page.locator('#qrcode')).toContainText('Alice');
+    await page.click('#qrcode .nqr-bouton');
+    await expect(page.locator('#qrcode canvas')).toBeVisible();
+    expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
+
+    const texte = await lireLeQR(page);
+    for (const t of ['Alice', AMI, ET, '06 00 00 00 00', 'Merci pour votre aide bienveillante']) expect(texte).toContain(t);
+    expect(texte).not.toContain('DUPONT');
+    expect(texte).not.toContain('A+');
+    expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
+  });
+
+  test('récap hors contexte Secours : prénom seul, pas de médical', async ({ page }) => {
+    await preparer(page, AVEC_NOM);
+    await page.goto('/recap.html');
+    await page.waitForTimeout(600);
+    const texte = await lireLeQR(page);
+    for (const t of ['Alice', ET, AMI, '06 00 00 00 00']) expect(texte).toContain(t);
+    expect(texte).not.toContain('DUPONT');
+    expect(texte).not.toContain('A+');
+  });
+
+  test('récap du contexte Secours : les infos médicales sont dans le QR', async ({ page }) => {
+    await preparer(page, { ...AVEC_NOM, profilActuel: 'secours', contexte_secours: JSON.stringify(PERSO) });
+    await page.goto('/recap.html');
+    await page.waitForTimeout(600);
+    await page.click('#btnShowQRCode');
+    await expect(page.locator('.nqr-zone')).toContainText('informations médicales');
+    const texte = await lireLeQR(page);
+    expect(texte).toContain('A+');
+    expect(texte).toContain(IMG);
+    expect(texte).not.toContain('DUPONT');
+  });
+
+  test('texte long : QR dense ; texte énorme : message au lieu du QR', async ({ page }) => {
+    await preparer(page, { ...DONNEES, carteRemarques: 'Phrase de test assez longue, avec accents éàù et emojis 😊🎧. '.repeat(25) });
+    await page.goto('/carte.html');
+    await page.click('#btnQR');
+    await page.click('#qrcode .nqr-bouton');
+    await expect(page.locator('#qrcode canvas')).toBeVisible();
+
+    const aleatoire = Array.from({ length: 6000 }, (_, i) => String.fromCharCode(0x4e00 + ((i * 7919) % 20000))).join('');
+    await preparer(page, { ...DONNEES, carteRemarques: aleatoire });
+    await page.goto('/carte.html');
+    await page.click('#btnQR');
+    await page.click('#qrcode .nqr-bouton');
+    await expect(page.locator('#qrcode')).toContainText('trop de texte');
+    await expect(page.locator('#qrcode canvas')).toHaveCount(0);
   });
 });

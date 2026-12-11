@@ -8,6 +8,7 @@ Application mobile de soutien en crise autistique, utilisée sur téléphone. In
 - Chaque page est un fichier HTML autonome avec `<style>` et `<script>` embarqués
 - Les styles partagés sont dans `nora-common.css` (variables CSS, header, footer, back-button)
 - Ne jamais introduire de framework, bibliothèque externe ou bundler
+- Exception : un petit fichier open source peut être copié une fois dans assets/js/, s'il est récupéré à sa source officielle, lu, crédité dans a-propos.html et qu'il ne fait aucun appel réseau. Seul cas actuel : la brique QR de Nayuki.
 
 ## Scripts systématiquement présents en fin de `<body>`
 Toute page HTML du projet doit se terminer par ces deux scripts, dans cet ordre :
@@ -17,6 +18,8 @@ Toute page HTML du projet doit se terminer par ces deux scripts, dans cet ordre 
 ```
 - `nora-scroll.js` — gestion du scroll natif
 - `sw-register.js` — enregistrement du Service Worker (offline)
+
+Exception : `lire.html` (page de lecture du QR code, ouverte chez la personne qui scanne). Elle n'a ni ces deux scripts ni `<script>`/`<style>` écrits dans la page : son code est dans `lire.js`, son style dans `lire.css`, avec une CSP stricte sans `'unsafe-inline'`. Elle ne charge aucun script de Nora et ne touche jamais au stockage. Détails : `ARCHITECTURE.md`, section « QR code ».
 
 ## Règle absolue — Sécurité (toute page nouvelle ou modifiée)
 Rien de ce que l'utilisatrice écrit (noms, textes, fichier importé, liens) ne doit pouvoir s'exécuter comme du code. Détails et raisons : `ARCHITECTURE.md`, section « Sécurité ».

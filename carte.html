@@ -320,11 +320,7 @@
 
       /* QR CODE MODAL */
       #qrcode {
-        background: white;
-        padding: 16px;
-        border-radius: 12px;
-        margin: 0 auto 24px;
-        display: inline-block;
+        margin: 0 auto 20px;
       }
 
       .qr-close-btn {
@@ -446,18 +442,16 @@
         <button class="modal-close" id="btnCloseQR" aria-label="Fermer">
           ×
         </button>
-        <div class="modal-title">Scannez ce QR Code</div>
-        <div id="qrcode"></div>
+        <div class="modal-title">QR code de ta carte</div>
+        <div id="qrcode" class="nqr-zone"></div>
         <button class="qr-close-btn" id="btnQRFermer">Fermer</button>
       </div>
     </div>
 
-    <!-- Bibliothèque QR Code -->
-    <script src="assets/js/qrcode.min.js"></script>
+    <script src="assets/js/qrcodegen.js"></script>
+    <script src="nora-qr.js"></script>
 
     <script>
-      let qrCodeInstance = null;
-
       const DEFAULT_CONSIGNES = `NE PAS ME TOUCHER
 METTEZ-MOI AU CALME (éteindre les lumières et réduire les bruits au maximum)
 NE PAS M'EMMENER AUX URGENCES (sauf blessure grave)
@@ -770,23 +764,50 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
         m.classList.remove("visible");
       }
 
+      // Contenu du QR : ce que la carte affiche, avec le prénom seul (jamais le nom de famille)
+      // et sans les infos médicales (la carte n'a pas de contexte Secours). Format : voir nora-qr.js.
+      function donneesQR() {
+        const montre = (cle) => localStorage.getItem(cle) !== "false";
+        const lignes = (texte) => texte.split("\n").map((l) => l.trim()).filter(Boolean);
+        const d = { t: "URGENCE : CRISE AUTISTIQUE", s: [] };
+
+        const prenom = (localStorage.getItem("userPrenom") || "").trim();
+        if (montre("carteShowIdentity") && prenom) d.n = prenom;
+
+        const presentation = localStorage.getItem("cartePresentation") || "";
+        if (montre("carteShowPresentation") && presentation.trim()) d.x = presentation;
+
+        if (montre("carteShowConsignes")) {
+          d.s.push(["Consignes", lignes(localStorage.getItem("carteConsignes") || DEFAULT_CONSIGNES), "l"]);
+        }
+        if (montre("carteShowInformations")) {
+          d.s.push(["Informations", lignes(localStorage.getItem("carteInformations") || DEFAULT_INFORMATIONS), "t"]);
+        }
+        const remarques = localStorage.getItem("carteRemarques") || "";
+        if (montre("carteShowRemarques") && remarques.trim()) {
+          d.s.push(["Remarques", [remarques.trim()], "t"]);
+        }
+
+        if (montre("carteShowContacts")) {
+          let tous = [];
+          let selection = [];
+          try { tous = JSON.parse(localStorage.getItem("contactsUrgence") || "[]"); } catch (e) {}
+          try { selection = JSON.parse(localStorage.getItem("carteContacts") || "[]"); } catch (e) {}
+          const choisis = selection.map((id) => tous.find((c) => c.id === id)).filter(Boolean);
+          if (choisis.length) {
+            const noteRaw = localStorage.getItem("carteContactsNote");
+            const note = noteRaw !== null && noteRaw !== "" ? noteRaw : DEFAULT_CONTACTS_NOTE;
+            d.k = [note.trim(), choisis.map((c) => [c.nom || "", c.lien || "", c.telephone || "", c.remarque || ""])];
+          }
+        }
+
+        d.f = "Merci pour votre aide bienveillante 💙";
+        return d;
+      }
+
       function generateQR() {
         const modal = document.getElementById("qrModal");
-        const qrContainer = document.getElementById("qrcode");
-
-        qrContainer.innerHTML = "";
-
-        const pageUrl = window.location.href;
-
-        qrCodeInstance = new QRCode(qrContainer, {
-          text: pageUrl,
-          width: 256,
-          height: 256,
-          colorDark: "#000000",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M,
-        });
-
+        NoraQR.ouvrir(document.getElementById("qrcode"), donneesQR());
         modal.classList.add("visible");
         trapFocus(modal);
       }

@@ -2,8 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <!-- api.qrserver.com : exception provisoire pour le QR code, à retirer quand le QR sera généré dans Nora -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.qrserver.com; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
@@ -1241,22 +1240,81 @@
             document.body.removeChild(textarea);
         }
 
+        // Contenu du QR : ce que le récap affiche, avec le prénom seul (jamais le nom de famille).
+        // Les infos médicales n'y sont que si le contexte choisi est « Secours ». Format : voir nora-qr.js.
+        function donneesQR() {
+            const visible = (id) => { const e = document.getElementById(id); return e && e.style.display !== 'none'; };
+            const d = { s: [] };
+
+            if (visible('presentationSection')) {
+                d.t = '🚨 JE SUIS EN CRISE AUTISTIQUE';
+                const config = profileConfig || getProfileConfig(localStorage.getItem('profilActuel') || 'commun');
+                const texte = config.presentation?.texte || '';
+                if (texte.trim()) {
+                    d.x = texte.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
+                } else {
+                    const prenom = (localStorage.getItem('userPrenom') || '').trim();
+                    if (prenom) d.n = prenom;
+                    const blocs = Array.from(document.getElementById('presentationText').children).slice(1);
+                    d.x = blocs.map(b => b.innerText.trim()).filter(Boolean).join('\n\n');
+                }
+            }
+
+            const capacites = JSON.parse(localStorage.getItem('currentCapacites') || '{}');
+            const besoins = JSON.parse(localStorage.getItem('currentBesoins') || '[]');
+            const etats = JSON.parse(localStorage.getItem('currentEtats') || '[]');
+
+            if (visible('capacitesSection')) {
+                const groupes = [
+                    ['impossible', "⛔ Ce qui m'est impossible actuellement : "],
+                    ['difficile', "⚠️ Ce qui m'est difficile actuellement : "],
+                    ['possible', "✅ Ce qui m'est actuellement possible : "],
+                    ['incertain', '❓ Ce que je ne sais pas si je suis en capacité : ']
+                ];
+                const lignes = groupes.filter(g => capacites[g[0]]?.length > 0).map(g => g[1] + capacites[g[0]].join(', '));
+                if (lignes.length) d.s.push(['Mes capacités actuelles', lignes, 't']);
+            }
+            if (visible('besoinsSection') && besoins.length) {
+                d.s.push(["Ce qui va m'aider", besoins.map(b => ((b.icon || '•') + ' ' + (b.label || b))), 't']);
+            }
+            if (visible('etatsSection') && etats.length) {
+                d.s.push(['Comment je me sens', etats.map(e => ((e.icon || '😔') + ' ' + (e.label || e))), 't']);
+            }
+
+            if (visible('contactsSection')) {
+                const config = profileConfig || getProfileConfig(localStorage.getItem('profilActuel') || 'commun');
+                const tous = JSON.parse(localStorage.getItem('contactsUrgence') || '[]');
+                const selection = config.contacts?.selection || [];
+                const choisis = selection.length > 0 ? tous.filter(c => selection.includes(c.id || c.nom)) : tous;
+                if (choisis.length) {
+                    d.k = ['', choisis.map(c => [c.nom || 'Contact', c.lien || c.relation || '', c.telephone || c.tel || '', c.remarque || ''])];
+                }
+            }
+
+            if (visible('medicalSection') && localStorage.getItem('profilActuel') === 'secours') {
+                const infos = JSON.parse(localStorage.getItem('infosMedicales') || '{}');
+                const m = [];
+                if (infos.groupeSanguin) m.push(['Groupe sanguin', infos.groupeSanguin]);
+                if (infos.traitements) m.push(['Traitements en cours', infos.traitements]);
+                const allergies = [infos.allergiesMedic, infos.autresAllergies].filter(Boolean);
+                if (allergies.length) m.push(['Allergies', allergies.join(', ')]);
+                if (infos.antecedents) m.push(['Antécédents', infos.antecedents]);
+                if (infos.autresInfos) m.push(['Informations utiles', infos.autresInfos]);
+                if (m.length) d.m = m;
+            }
+            return d;
+        }
+
         function showQRCode() {
-            const qrData = encodeURIComponent(window.location.href);
-            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${qrData}`;
-            
             const qrModal = document.createElement('div');
             qrModal.className = 'modal open';
             qrModal.innerHTML = `
                 <div class="modal-content qr-modal-content">
                     <div class="modal-header">
-                        <div class="modal-title">QR Code du récapitulatif</div>
+                        <div class="modal-title">QR code du récapitulatif</div>
                         <button class="close-modal btn-close-qr-modal" aria-label="Fermer">×</button>
                     </div>
-                    <div style="text-align: center; padding: 20px;">
-                        <img src="${qrCodeUrl}" alt="QR Code" style="max-width: 100%; height: auto; border-radius: 8px;">
-                        <p style="margin-top: 16px; color: #2E3A59;">Scannez ce code pour accéder au récapitulatif</p>
-                    </div>
+                    <div class="nqr-zone"></div>
                 </div>
             `;
             qrModal.addEventListener('click', function(e) {
@@ -1265,6 +1323,7 @@
                 if (closeBtn) qrModal.remove();
             });
             document.body.appendChild(qrModal);
+            NoraQR.ouvrir(qrModal.querySelector('.nqr-zone'), donneesQR());
         }
 
         function formatDuration(h, m) {
@@ -1488,6 +1547,8 @@
             </div>
         </div>
     </div>
+    <script src="assets/js/qrcodegen.js"></script>
+    <script src="nora-qr.js"></script>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>

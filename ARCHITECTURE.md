@@ -2,7 +2,7 @@
 
 > Document de référence pour comprendre les choix d'implémentation qui ne se lisent pas directement dans le code.
 > À mettre à jour à chaque décision technique significative.
-> Dernière mise à jour : 10 décembre 2026 — section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
+> Dernière mise à jour : 11 décembre 2026 — nouvelle section « QR code » (v2.18) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
 
 ---
 
@@ -315,6 +315,33 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 
 ---
 
+## QR code de la carte et du récapitulatif (décembre 2026)
+
+### Fichiers
+- `assets/js/qrcodegen.js` : brique « QR Code generator library » de Project Nayuki, licence MIT, **v1.8.0** traduite de TypeScript en JavaScript le 10/12/2026 (fiche de traçabilité en tête du fichier : commit, empreinte, commande). Seule exception à la règle « aucune bibliothèque externe » (voir `CLAUDE.md`), créditée dans `a-propos.html`. Calcul seul, aucun appel réseau.
+- `nora-qr.js` : fabrique le lien, l'aperçu « Ce code contient » et le dessin (canvas, `--dark` sur `--light`, marge de 4 modules, correction M).
+- `lire.html` + `lire.js` + `lire.css` : page qui s'ouvre chez la personne qui scanne, même sans Nora.
+- Remplace `qrcode.min.js` (qrcodejs, abandonné) et `api.qrserver.com` (qui recevait le texte). L'ancien QR ne contenait que l'adresse de la page : la personne qui scannait voyait sa propre carte, ou une carte vide.
+
+### Le contenu voyage après le « # »
+- Lien : `lire.html#1z.<contenu>`. Le contenu est un petit objet JSON (format décrit en tête de `nora-qr.js`), compressé par le navigateur (`CompressionStream('deflate-raw')`, sans bibliothèque) puis écrit en base64url. Sans compression possible : `#1j.` (non compressé).
+- Ce qui suit `#` n'est jamais envoyé au serveur : GitHub voit seulement qu'on a ouvert `lire.html`. Ne **jamais** utiliser `?` (envoyé au serveur).
+- Le numéro de format (`1`) permet de changer le format plus tard : `lire.js` doit continuer à lire tous les formats déjà publiés.
+- Le contenu reste dans l'historique du téléphone qui a scanné : c'est une copie que la personne peut garder ou transmettre.
+
+### Ce que contient le QR (décision de Marine du 11/12/2026)
+- Exactement ce que la page affiche (la carte telle que réglée, ou le récap du contexte choisi), **sauf le nom de famille** : prénom seul.
+- Les contacts avec leurs numéros, s'ils sont affichés.
+- Les infos médicales **seulement dans le récap du contexte « Secours »** (`profilActuel === 'secours'`). `carte.html` n'a pas de contexte : son QR ne les contient jamais.
+- Avant le QR, un aperçu « Ce code contient : … ». Si la page est longue, le QR est dense (choix de Marine) ; au-delà de la capacité maximale (version 40), message demandant de raccourcir.
+
+### Règles de `lire.html` (le contenu peut être fabriqué par n'importe qui)
+- Ne charge aucun script de Nora, ne lit ni n'écrit le stockage, n'enregistre pas le Service Worker, n'a pas `nora-scroll.js` ni `sw-register.js` (exception notée dans `CLAUDE.md`). Elle est quand même pré-cachée par `sw.js`, pour s'ouvrir hors ligne chez une personne qui a Nora.
+- Affichage uniquement avec `textContent` ; aucun lien fabriqué à partir du contenu (les numéros restent du texte).
+- Format strict : champs connus, longueurs plafonnées, taille limitée avant et après décompression ; sinon « Ce code n'est pas lisible ».
+- Phrase fixe en haut : « Ces informations viennent de la personne qui vous a montré ce QR code. L'application Nora ne les vérifie pas. »
+- C'est une photo de la carte au moment où le QR a été fabriqué : elle ne se met pas à jour.
+
 ## Animations Lottie
 
 Certaines pages utilisent des animations Lottie (format JSON + webm de fallback) :
@@ -354,7 +381,7 @@ default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-
 - GitHub Pages ne permet pas d'en-têtes HTTP : la balise `<meta>` est le seul moyen.
 - Ce qu'elle bloque : l'envoi de données vers un autre serveur (requêtes, images), les scripts extérieurs, les plugins, le détournement des adresses (`<base>`).
 - Ce qu'elle ne bloque pas : un code injecté dans la page (`'unsafe-inline'` est nécessaire tant que les scripts et quelques `oninput` sont écrits dans les pages), ni une fuite par changement d'adresse (`location`, `window.open`).
-- Exception provisoire : `recap.html` autorise aussi `https://api.qrserver.com` (QR code), à retirer quand le QR sera généré dans Nora.
+- `lire.html` (page de lecture du QR code) a une CSP stricte, sans `'unsafe-inline'` : `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'`. C'est le premier pas de la réflexion « CSP stricte ».
 - `preview-logo.html` (page de travail, polices Google) n'a pas de CSP.
 
 ### Test automatique
