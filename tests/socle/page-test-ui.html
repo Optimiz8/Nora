@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../../nora-common.css">
+    <script src="../../nora-store.js"></script>
+    <script src="../../nora-ui.js"></script>
+    <title>Page de test — NoraUI</title>
+</head>
+<body>
+    <button id="avant" type="button">Avant</button>
+    <button id="ouvrir" type="button">Ouvrir</button>
+
+    <div class="nora-modal" id="modaleA">
+        <div class="nora-modal-box">
+            <button id="a1" type="button">Premier</button>
+            <input id="a2" type="text">
+            <button id="a3" type="button">Dernier</button>
+        </div>
+    </div>
+
+    <div class="nora-modal" id="modaleB">
+        <div class="nora-modal-box">
+            <button id="b1" type="button">B</button>
+        </div>
+    </div>
+
+    <header class="header">
+        <button id="retour" class="back-button" data-nora-back="a-propos.html" aria-label="Retour"></button>
+    </header>
+
+    <script src="../../nora-scroll.js"></script>
+</body>
+</html>

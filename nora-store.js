@@ -107,6 +107,7 @@
         statsNavFrom:             { type: S, cat: 'navigation' },
         statsNavTo:               { type: S, cat: 'navigation' },
         statsNavFilters:          { type: J, forme: 'objet', cat: 'navigation', session: true },
+        noraMajRechargee:         { type: S, cat: 'navigation', session: true },
         timerRunningState:        { type: J, forme: 'objet', cat: 'navigation' },
 
         // Propre à cet appareil
