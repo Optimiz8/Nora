@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.7
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.8
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,23 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18.8] — 11 décembre 2026 — Chantier socle, lot 2 (parcours de crise)
+
+Aucun changement visible au doigt.
+
+### Modifié
+- `capacites.html`, `besoins.html`, `etats.html` : choix de la crise en cours et heure de début lus et enregistrés par `NoraStore` ; bouton Précédent par `NoraUI.goBack` ; Accueil en `data-nora-go` ; fenêtre « Réinitialiser ? » ouverte et fermée par `NoraUI.openModal` / `closeModal` (classe `show` conservée) : la touche Échap la ferme et le focus reste dedans.
+- `profil-crise.html` : journal lu par `NoraStore` ; message « Profil copié ! » par le toast partagé (même pastille) ; Retour en `data-nora-back` (page précédente, sinon accueil).
+- `recap-exemple.html` : exemple et informations médicales lus par `NoraStore` ; messages par le toast partagé.
+
+### Retiré
+- Fonctions `showToast` et éléments `#toast` locaux de `profil-crise.html` et `recap-exemple.html`.
+
+### Test
+- 165 tests OK (hors ligne compris) ; 100 vérifications du store ; 38 pages sans erreur ; 5 pages vérifiées sans accès direct au stockage (`--migree`).
 
 ---
 

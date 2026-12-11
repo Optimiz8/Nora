@@ -148,7 +148,7 @@ body{
 
 <header class="header">
   <h1 class="header-context-name" id="headerContextName" style="flex:1">Contexte</h1>
-  <button id="btnHome" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px;">🏠</button>
+  <button id="btnHome" data-nora-go="index.html" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px;">🏠</button>
 </header>
 
 <main class="main-content">
@@ -235,11 +235,11 @@ function startLong(i){
 function clear(){clearTimeout(longPressTimer)}
 
 function resetAllCapacities(){
-  document.getElementById('confirmOverlay').classList.add('show');
+  NoraUI.openModal('confirmOverlay', { visibleClass: 'show' });
 }
 
 function hideConfirm(){
-  document.getElementById('confirmOverlay').classList.remove('show');
+  NoraUI.closeModal('confirmOverlay');
 }
 
 function confirmReset(){
@@ -282,14 +282,13 @@ function saveCapacities(){
     else if(state === 'possible') capacites.possible.push(label);
     else if(state === 'unknown') capacites.incertain.push(label);
   });
-  localStorage.setItem('currentCapacites', JSON.stringify(capacites));
+  NoraStore.set('currentCapacites', capacites);
 }
 
 function loadCapacities(){
   try {
-    const saved = localStorage.getItem('currentCapacites');
-    if(!saved) return;
-    const capacites = JSON.parse(saved);
+    const capacites = NoraStore.get('currentCapacites');
+    if(!capacites) return;
     document.querySelectorAll('.capacity-item').forEach(item => {
       const label = item.dataset.label || item.querySelector('.capacity-text').textContent;
       if(capacites.impossible.includes(label)){
@@ -313,7 +312,7 @@ function loadCapacities(){
 
 function goBack(){
   saveCapacities();
-  location.href = getPrevPage('capacites.html', profileConfig);
+  NoraUI.goBack(getPrevPage('capacites.html', profileConfig));
 }
 
 function goNext(){
@@ -327,7 +326,7 @@ function finish(){
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-  const profilId = localStorage.getItem('profilActuel') || 'maison';
+  const profilId = NoraStore.get('profilActuel') || 'maison';
   profileConfig = getProfileConfig(profilId);
 
   // Header dynamique
@@ -338,11 +337,10 @@ document.addEventListener('DOMContentLoaded', function() {
   buildCapacityItems();
   loadCapacities();
 
-  if (!localStorage.getItem('crisisStartTime')) {
-    localStorage.setItem('crisisStartTime', Date.now().toString());
+  if (!NoraStore.get('crisisStartTime')) {
+    NoraStore.set('crisisStartTime', Date.now().toString());
   }
 
-  document.getElementById('btnHome').addEventListener('click', function() { window.location.href = 'index.html'; });
   document.getElementById('btnReset').addEventListener('click', resetAllCapacities);
   document.getElementById('btnGoBack').addEventListener('click', goBack);
   document.getElementById('btnFinish').addEventListener('click', finish);
