@@ -2,7 +2,7 @@
 
 > Document de référence pour comprendre les choix d'implémentation qui ne se lisent pas directement dans le code.
 > À mettre à jour à chaque décision technique significative.
-> Dernière mise à jour : 11 décembre 2026 — nouvelle section « QR code » (v2.18, contenu revu en v2.18.1, mode sombre et repli médical en v2.18.2) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
+> Dernière mise à jour : 11 décembre 2026 — nouvelle section « Défilement » (v2.18.3) ; section « QR code » (v2.18, contenu revu en v2.18.1, mode sombre et repli médical en v2.18.2) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
 
 ---
 
@@ -344,6 +344,13 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - Format strict : champs connus, longueurs plafonnées, taille limitée avant et après décompression ; sinon « Ce code n'est pas lisible ».
 - Phrase fixe en haut : « Ces informations viennent de la personne qui vous a montré ce QR code. L'application Nora ne les vérifie pas. »
 - C'est une photo de la carte au moment où le QR a été fabriqué : elle ne se met pas à jour.
+
+## Défilement et flèche ▼ (v2.18.3)
+
+- `nora-scroll.js` ajoute à chaque page une flèche ▼ (`.scroll-indicator`) et lui met la classe `hidden` quand la page ne défile pas ou qu'on est en bas. Le masquage lui-même est fait par `nora-common.css` (`.scroll-indicator.hidden { display: none; }`) : sans cette règle, la flèche reste affichée.
+- Espacement bas d'une page avec le pied de page commun : `padding-bottom: calc(var(--footer-height) + 16px)` ; sans pied de page : 16 px. Une page avec sa propre barre fixée en bas (ex. `carte.html`, barre du QR) réserve exactement la hauteur de cette barre.
+- Hauteur d'écran : écrire `100vh` puis `100dvh` à la ligne suivante (les anciens navigateurs gardent la première). `100vh` seul compte la barre d'adresse d'un navigateur mobile et fait défiler une page courte.
+- Test : `tests/defilement.spec.js` (flèche, vide de 24 px au plus, contenu jamais caché sous la barre du bas). Toute nouvelle page est à ajouter à sa liste `PAGES`. Lancer avec `--workers=2` : davantage surcharge le serveur de test (fichiers audio de `sons.html`).
 
 ## Animations Lottie
 

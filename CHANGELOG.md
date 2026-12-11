@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.2
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.3
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,18 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18.3] — 11 décembre 2026 — Défilement fantôme (chantier 3)
+
+### Corrigé
+- **`nora-common.css`** — la flèche ▼ « il y a une suite » ne se masquait jamais (la règle `.scroll-indicator.hidden` manquait) : elle s'affichait sur 35 pages sur 37, même sans rien à faire défiler, et recouvrait des boutons. Elle disparaît maintenant quand la page ne défile pas ou qu'on est en bas.
+- **Vide en bas de page** — espacement bas réduit sur `a-propos.html`, `faq.html`, `confidentialite.html`, `carte.html`, `carte-config.html`, `capacites.html`, `contexte-commun.html` : on ne fait plus défiler 30 à 40 px de vide. Il reste 16 px sous le dernier élément, au-dessus du pied de page.
+- **Hauteur d'écran dans un navigateur mobile** — `100dvh` ajouté après `100vh` (`nora-common.css`, `Pop-it.html`, `Slider.html`, `cliqueur.html`, `timer.html`, `coherence.html`) : la barre d'adresse n'est plus comptée dans la hauteur. Sans effet dans l'app installée.
+
+### Tests
+- **`tests/defilement.spec.js`** (nouveau) — 37 pages à 375×667 et 412×915 : flèche masquée quand rien ne défile ou en bas, au plus 24 px de vide, fin du contenu jamais cachée sous la barre fixée en bas. Lancer avec `--workers=2`. Suite complète : 154 tests réussis.
 
 ---
 
