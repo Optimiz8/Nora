@@ -124,7 +124,7 @@
   </head>
   <body>
     <header class="header">
-      <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
+      <button class="back-button" id="btnRetour" data-nora-back="fidgets.html" aria-label="Retour">⬅️</button>
       <h1 class="page-title">Pop-it</h1>
     </header>
 
@@ -149,7 +149,6 @@
         currentTarget = null;
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
 
-      document.getElementById('btnRetour').addEventListener('click', function() { location.href = 'fidgets.html'; });
       document.getElementById('sTgl').addEventListener('click', tglSound);
       document.getElementById('mTgl').addEventListener('click', cycleMode);
       document.getElementById('cTgl').addEventListener('click', cycleTheme);

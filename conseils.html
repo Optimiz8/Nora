@@ -92,7 +92,7 @@
         <header class="header">
             <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
             <h1 class="page-title">Conseils</h1>
-            <button class="header-icon" id="btnAccueil" style="margin-left: auto;" aria-label="Accueil">🏠</button>
+            <button class="header-icon" id="btnAccueil" style="margin-left: auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
         </header>
 
         <main class="main-content">
@@ -127,8 +127,8 @@
         ];
 
         function loadAdvice() {
-            const saved = localStorage.getItem('listeConseils');
-            const advice = saved ? JSON.parse(saved) : DEFAULT_ADVICE;
+            const saved = NoraStore.get('listeConseils');
+            const advice = saved || DEFAULT_ADVICE;
 
             const list = document.getElementById('adviceList');
             list.innerHTML = '';
@@ -143,23 +143,18 @@
             });
         }
 
-        function goBack() {
-            window.location.href = 'index.html';
-        }
-
         function openBreathing() {
             window.location.href = 'coherence.html';
         }
 
         document.getElementById('btnRetour').addEventListener('click', function() {
-            if (localStorage.getItem('calmSource') === 'recap') {
-                localStorage.removeItem('calmSource');
-                location.href = 'recap.html';
+            if (NoraStore.get('calmSource') === 'recap') {
+                NoraStore.remove('calmSource');
+                NoraUI.goBack('recap.html');
             } else {
-                location.href = 'index.html#calm';
+                NoraUI.goBack('index.html#calm');
             }
         });
-        document.getElementById('btnAccueil').addEventListener('click', function() { location.href = 'index.html'; });
         document.getElementById('linkBreathing').addEventListener('click', openBreathing);
 
         // Initialisation

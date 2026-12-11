@@ -225,7 +225,7 @@
 <header class="header">
   <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
   <h1 class="page-title">Ma playlist apaisante</h1>
-  <button class="header-icon" id="btnAccueil" style="margin-left: auto;" aria-label="Accueil">🏠</button>
+  <button class="header-icon" id="btnAccueil" style="margin-left: auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
 </header>
 
 <main class="main">
@@ -339,14 +339,13 @@
 
 <script>
 document.getElementById('btnRetour').addEventListener('click', function() {
-  if (localStorage.getItem('calmSource') === 'recap') {
-    localStorage.removeItem('calmSource');
-    location.href = 'recap.html';
+  if (NoraStore.get('calmSource') === 'recap') {
+    NoraStore.remove('calmSource');
+    NoraUI.goBack('recap.html');
   } else {
-    location.href = 'index.html#calm';
+    NoraUI.goBack('index.html#calm');
   }
 });
-document.getElementById('btnAccueil').addEventListener('click', function() { location.href = 'index.html'; });
 document.getElementById('btnOpen').addEventListener('click', openPlaylist);
 document.getElementById('btnEdit').addEventListener('click', editPlaylist);
 document.getElementById('btnAdd').addEventListener('click', showForm);
@@ -362,8 +361,8 @@ function isHttpsUrl(url) {
 }
 
 function updateDisplay() {
-  const name = localStorage.getItem('playlistName');
-  const url = localStorage.getItem('lienPlaylist');
+  const name = NoraStore.get('playlistName');
+  const url = NoraStore.get('lienPlaylist');
 
   if (name && url) {
     // Afficher la playlist configurée
@@ -381,7 +380,7 @@ function updateDisplay() {
 }
 
 function openPlaylist() {
-  const url = localStorage.getItem('lienPlaylist');
+  const url = NoraStore.get('lienPlaylist');
   if (isHttpsUrl(url)) {
     window.open(url.trim(), '_blank', 'noopener,noreferrer');
   }
@@ -390,8 +389,8 @@ function openPlaylist() {
 function editPlaylist() {
   showForm();
   // Pré-remplir le formulaire
-  const name = localStorage.getItem('playlistName');
-  const url = localStorage.getItem('lienPlaylist');
+  const name = NoraStore.get('playlistName');
+  const url = NoraStore.get('lienPlaylist');
   if (name) document.getElementById('playlistName').value = name;
   if (url) document.getElementById('playlistUrl').value = url;
 }
@@ -423,8 +422,8 @@ function savePlaylist(event) {
   }
 
   if (name && url) {
-    localStorage.setItem('playlistName', name);
-    localStorage.setItem('lienPlaylist', url);
+    NoraStore.set('playlistName', name);
+    NoraStore.set('lienPlaylist', url);
 
     // Afficher le message de confirmation
     document.getElementById('successMessage').classList.add('visible');

@@ -190,9 +190,9 @@
 </head>
 <body>
     <header class="header">
-        <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
+        <button class="back-button" id="btnRetour" data-nora-back="parametres.html" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">À propos</h1>
-        <button class="back-button" id="btnAccueil" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnAccueil" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -205,7 +205,7 @@
                         <img src="assets/images/logo.png" alt="Nora">
                     </div>
                 </div>
-                <div class="app-version">Version 2.18.6</div>
+                <div class="app-version">Version 2.18.7</div>
                 <div class="app-description">
                     Ton compagnon discret pour les moments difficiles — communication, régulation et contacts d'urgence réunis en un seul endroit.
                 </div>
@@ -269,13 +269,6 @@
     </div>
 
     <script>
-        function goBack() {
-            window.location.href = 'parametres.html';
-        }
-
-        document.getElementById('btnRetour').addEventListener('click', goBack);
-        document.getElementById('btnAccueil').addEventListener('click', function() { window.location.href = 'index.html'; });
-
         var mentionsModal = document.getElementById('mentionsModal');
         document.getElementById('btnMentions').addEventListener('click', function() {
             mentionsModal.style.display = 'flex';

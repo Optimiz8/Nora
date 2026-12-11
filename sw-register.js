@@ -5,7 +5,7 @@
   function isSafeMoment() {
     var onHome = /\/(index\.html)?$/.test(location.pathname);
     var inCrisis = false;
-    try { inCrisis = localStorage.getItem('criseEnCours') === 'true'; } catch (e) {}
+    try { inCrisis = NoraStore.get('criseEnCours', false); } catch (e) {}
     return onHome && !inCrisis;
   }
 
@@ -38,14 +38,14 @@
   // n'en déclenche pas d'autre ; la suivante ouverture de l'accueil le pourra.
   var justReloaded = false;
   try {
-    justReloaded = sessionStorage.getItem('noraMajRechargee') === '1';
-    sessionStorage.removeItem('noraMajRechargee');
+    justReloaded = NoraStore.get('noraMajRechargee') === '1';
+    NoraStore.remove('noraMajRechargee');
   } catch (e) {}
 
   navigator.serviceWorker.register('./sw.js').then(function (reg) {
     if (reg.waiting && navigator.serviceWorker.controller && isSafeMoment() && !justReloaded) {
       updateRequested = true;
-      try { sessionStorage.setItem('noraMajRechargee', '1'); } catch (e) {}
+      try { NoraStore.set('noraMajRechargee', '1'); } catch (e) {}
       reg.waiting.postMessage({ type: 'SKIP_WAITING' });
     }
 
@@ -54,7 +54,7 @@
       if (!readyReg.active) return;
 
       var presets = [];
-      try { presets = JSON.parse(localStorage.getItem('mixerPresets') || '[]'); } catch (e) {}
+      try { presets = NoraStore.get('mixerPresets', []); } catch (e) {}
       var soundNames = new Set();
 
       presets.forEach(function (preset) {
