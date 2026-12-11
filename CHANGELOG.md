@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.3
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.4
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,15 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18.4] — 11 décembre 2026 — Défilement fantôme : cartes de communication
+
+Suite du chantier 3, après vérification sur le téléphone (le reste du chantier est validé).
+
+### Corrigé
+- **`cartes-communication.html`** — la page défilait encore un peu dans le vide (20 px de marge en plus du pied de page). La marge du bas est ramenée à la hauteur du pied de page : la page ne défile plus que si des cartes sont cachées sous « + Ajouter une carte ». Test `tests/defilement.spec.js` réussi pour cette page.
 
 ---
 
