@@ -1,6 +1,6 @@
 # Nora — Roadmap
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.5 (v2.18.5 : mode sombre, textes peu lisibles corrigés sur toutes les pages ; v2.18.4 : cartes de communication sans défilement dans le vide ; v2.18.3 : chantier 3, défilement fantôme ; v2.18.2 : QR lisible en mode sombre, infos médicales repliées sur la page de lecture ; v2.18.1 : QR affiché tout de suite, contenu = exactement la page ; v2.18 : QR code fabriqué dans Nora et page de lecture ; v2.17 : chantier fiabilité partie 1, tâches dans Notion, plus de cases à cocher ; v2.16.3 : chantier sécurité et corrections de la revue ; v2.16.4 : tests d'import mis à jour) ; le reste du document date de novembre 2026. Le suivi des tâches se fait désormais dans Notion (base Tâches).
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.6 (v2.18.6 : chantier socle, lot 0, socle chargé dans les pages sans rien changer ; v2.18.5 : mode sombre, textes peu lisibles corrigés sur toutes les pages ; v2.18.4 : cartes de communication sans défilement dans le vide ; v2.18.3 : chantier 3, défilement fantôme ; v2.18.2 : QR lisible en mode sombre, infos médicales repliées sur la page de lecture ; v2.18.1 : QR affiché tout de suite, contenu = exactement la page ; v2.18 : QR code fabriqué dans Nora et page de lecture ; v2.17 : chantier fiabilité partie 1, tâches dans Notion, plus de cases à cocher ; v2.16.3 : chantier sécurité et corrections de la revue ; v2.16.4 : tests d'import mis à jour) ; le reste du document date de novembre 2026. Le suivi des tâches se fait désormais dans Notion (base Tâches).
 > Stack : HTML / CSS / JavaScript vanilla · PWA · GitHub Pages
 
 ---
@@ -180,7 +180,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Taille : gros (une séance par groupe de pages)
 - Modèle : Opus pour les six plus gros fichiers, Sonnet pour les petites pages
 - Dépend de : chantiers 5a et 6
-- Suivi : pas commencé
+- Suivi : 11 décembre 2026 — lot 0 fait (v2.18.6). Les 37 pages (toutes sauf `lire.html` et `preview-logo.html`) chargent `nora-store.js` et `nora-ui.js` dans le `<head>` ; aucune ne s'en sert encore. Compléments de styles ajoutés à la fin de `nora-common.css` (classes `nora-…`, rien ne change à l'écran). Clé de session `noraMajRechargee` (ajoutée par `sw-register.js` en 1d) déclarée dans le registre : 100 vérifications du store OK. Nouveau test `tests/socle-ui.spec.js` (11 tests, page de test `tests/socle/page-test-ui.html`). Suite complète : 165 tests OK. `sw.js` contenait déjà les deux fichiers. À faire au commit : `#ok` pour `CACHE_VERSION`. À essayer sur le téléphone : l'app s'ouvre, une crise s'enregistre, l'app s'ouvre en mode avion. Prochain : lot 1. Lots 1 à 16 : voir `audits/plan-socle.md` (fiches par page à comparer avec le code, qui a changé depuis la 2.16.2 ; `parametres.html` utilise déjà `NoraStore.importBackup`).
 
 #### Étape 3 — Conception, sans code
 

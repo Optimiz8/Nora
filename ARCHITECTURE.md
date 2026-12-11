@@ -2,7 +2,7 @@
 
 > Document de référence pour comprendre les choix d'implémentation qui ne se lisent pas directement dans le code.
 > À mettre à jour à chaque décision technique significative.
-> Dernière mise à jour : 11 décembre 2026 — règles de lisibilité des textes (v2.18.5) ; nouvelle section « Défilement » (v2.18.3) ; section « QR code » (v2.18, contenu revu en v2.18.1, mode sombre et repli médical en v2.18.2) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
+> Dernière mise à jour : 11 décembre 2026 — nouvelle section « Socle partagé » (v2.18.6, chantier socle lot 0) ; règles de lisibilité des textes (v2.18.5) ; nouvelle section « Défilement » (v2.18.3) ; section « QR code » (v2.18, contenu revu en v2.18.1, mode sombre et repli médical en v2.18.2) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
 
 ---
 
@@ -352,6 +352,16 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - Espacement bas d'une page avec le pied de page commun : `padding-bottom: calc(var(--footer-height) + 16px)` ; sans pied de page : 16 px. Une page avec sa propre barre fixée en bas (ex. `carte.html`, barre du QR) réserve exactement la hauteur de cette barre.
 - Hauteur d'écran : écrire `100vh` puis `100dvh` à la ligne suivante (les anciens navigateurs gardent la première). `100vh` seul compte la barre d'adresse d'un navigateur mobile et fait défiler une page courte.
 - Test : `tests/defilement.spec.js` (flèche, vide de 24 px au plus, contenu jamais caché sous la barre du bas). Toute nouvelle page est à ajouter à sa liste `PAGES`. Lancer avec `--workers=2` : davantage surcharge le serveur de test (fichiers audio de `sons.html`).
+
+## Socle partagé — `nora-store.js` et `nora-ui.js` (chantier socle, en cours)
+
+- Depuis la v2.18.6 (lot 0), toutes les pages sauf `lire.html` et `preview-logo.html` chargent les deux fichiers dans le `<head>`, sans `defer`, juste après `nora-common.css` (dans `index.html`, avant le petit script qui lit `onboardingDone`). Les deux fichiers sont dans la liste de pré-cache de `sw.js`.
+- `nora-store.js` : registre fermé des clés (une clé inconnue provoque une erreur volontaire), numéro de format (`noraFormatVersion`, format 1 = disposition historique inchangée), migrations, sauvegarde et restauration. Toute nouvelle clé, y compris de `sessionStorage`, est déclarée dans son registre, sinon `node tests/socle/verifier-store.js` échoue (cas de `noraMajRechargee`).
+- `nora-ui.js` : toast, modale avec piège de focus, confirmation, message, retour. Styles dans la fin de `nora-common.css` (classes `.nora-…`, sans conflit avec les `.modal` et `.toast` locales des pages).
+- État : les deux fichiers sont chargés mais les pages se migrent lot par lot (plan dans `audits/plan-socle.md`, non publié ; suivi dans `ROADMAP.md`, chantier 5b). Une page non migrée lit et écrit toujours directement le stockage, au même format. Ne pas écrire la migration 2 de format avant la fin du chantier.
+- Tests : `node tests/socle/verifier-store.js`, `node tests/socle/verifier-page.js [--migree page.html]`, et `tests/socle-ui.spec.js` (page `tests/socle/page-test-ui.html`).
+
+---
 
 ## Animations Lottie
 

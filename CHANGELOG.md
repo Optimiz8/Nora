@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.5
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.6
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,21 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18.6] — 11 décembre 2026 — Chantier socle, lot 0 (mise en place)
+
+Aucun changement visible. Les pages se préparent à passer par un point d'accès unique aux données (`NoraStore`) et par des fenêtres et messages partagés (`NoraUI`) ; la migration se fera page par page dans les prochaines versions.
+
+### Ajouté
+- `nora-store.js` et `nora-ui.js` chargés dans le `<head>` de 37 pages (toutes sauf `lire.html` et `preview-logo.html`) ; aucune page ne s'en sert encore.
+- Styles partagés (`.nora-toast`, `.nora-modal`, `.nora-btn`…) à la fin de `nora-common.css`.
+- Clé de session `noraMajRechargee` (utilisée par `sw-register.js` depuis la v2.17) déclarée dans le registre du store.
+
+### Test
+- Nouveau `tests/socle-ui.spec.js` (11 tests : toast, modale, focus, confirmation, message, stockage plein, retour) sur `tests/socle/page-test-ui.html`.
+- 165 tests OK ; 100 vérifications du store OK ; 38 pages sans erreur JavaScript.
 
 ---
 

@@ -19,6 +19,15 @@ Toute page HTML du projet doit se terminer par ces deux scripts, dans cet ordre 
 - `nora-scroll.js` — gestion du scroll natif
 - `sw-register.js` — enregistrement du Service Worker (offline)
 
+Dans le `<head>`, juste après le lien `nora-common.css` (sans `defer`), toute page (sauf `lire.html`) charge aussi le socle partagé :
+```html
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+```
+- `nora-store.js` — seul point d'accès prévu au stockage (registre des clés, format, sauvegarde)
+- `nora-ui.js` — toast, modale, confirmation, retour
+- Chantier socle en cours (5b) : les pages sont migrées lot par lot. La règle « aucune page n'appelle le stockage directement, tout passe par `NoraStore` » s'appliquera quand le lot 16 sera terminé ; d'ici là, une page non migrée garde ses appels actuels.
+
 Exception : `lire.html` (page de lecture du QR code, ouverte chez la personne qui scanne). Elle n'a ni ces deux scripts ni `<script>`/`<style>` écrits dans la page : son code est dans `lire.js`, son style dans `lire.css`, avec une CSP stricte sans `'unsafe-inline'`. Elle ne charge aucun script de Nora et ne touche jamais au stockage. Détails : `ARCHITECTURE.md`, section « QR code ».
 
 ## Règle absolue — Sécurité (toute page nouvelle ou modifiée)
