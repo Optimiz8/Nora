@@ -156,9 +156,9 @@
 </head>
 <body>
     <header class="header">
-        <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
+        <button class="back-button" id="btnRetour" data-nora-back="parametres.html" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Confidentialité</h1>
-        <button class="back-button" id="btnAccueil" style="margin-left:auto" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnAccueil" style="margin-left:auto" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -275,9 +275,6 @@
     </main>
 
     <script>
-        document.getElementById('btnRetour').addEventListener('click', function() { window.location.href = 'parametres.html'; });
-        document.getElementById('btnAccueil').addEventListener('click', function() { window.location.href = 'index.html'; });
-
         // Accordéons
         document.querySelectorAll('.accordion-header').forEach(function(header) {
             header.addEventListener('click', function() {
@@ -289,14 +286,20 @@
         });
 
         // Données dynamiques
+        // Un contexte créé par l'utilisatrice n'a pas la marque « default » des 4 contextes fournis.
+        function hasCustomContextes() {
+            var contextes = NoraStore.get('contextes', []);
+            return Array.isArray(contextes) && contextes.some(function(c) { return c && !c.default; });
+        }
+
         function renderDynamicData() {
             var checks = [
                 { key: 'userPrenom', label: 'Prénom / nom' },
                 { key: 'carteConsignes', label: 'Carte d\'urgence' },
                 { key: 'contactsUrgence', label: 'Contacts d\'urgence' },
-                { key: 'carteInformations', label: 'Informations médicales' },
+                { key: 'infosMedicales', label: 'Informations médicales' },
                 { key: 'cartesCommunication', label: 'Cartes de communication' },
-                { key: 'noraContextes', label: 'Contextes personnalisés' },
+                { label: 'Contextes personnalisés', test: hasCustomContextes },
                 { key: 'journalCrises', label: 'Journal de crises' },
                 { key: 'breathingSessions', label: 'Sessions de respiration' },
                 { key: 'mixerPresets', label: 'Ambiances sonores (préréglages)' },
@@ -304,10 +307,10 @@
                 { key: 'listeConseils', label: 'Conseils personnalisés' },
             ];
 
-            var present = checks.filter(function(c) { return !!localStorage.getItem(c.key); });
+            var present = checks.filter(function(c) { return c.test ? c.test() : !!NoraStore.getRaw(c.key); });
 
             // Clés mixer_* individuelles
-            var hasMixerVolumes = Object.keys(localStorage).some(function(k) { return k.startsWith('mixer_'); });
+            var hasMixerVolumes = NoraStore.listFamily('mixer_').length > 0;
             if (hasMixerVolumes && !present.some(function(c) { return c.label === 'Ambiances sonores (préréglages)'; })) {
                 present.push({ label: 'Volumes du mixeur sonore' });
             }

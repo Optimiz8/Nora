@@ -118,7 +118,7 @@
     <header class="header">
         <button class="back-button" id="btnBack" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Informations médicales</h1>
-        <button class="back-button" id="btnHome" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnHome" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -211,11 +211,9 @@
         });
 
         function loadInfos() {
-            const saved = localStorage.getItem('infosMedicales');
-            if (!saved) return;
+            const infos = NoraStore.get('infosMedicales');
+            if (!infos) return;
 
-            const infos = JSON.parse(saved);
-            
             document.getElementById('groupeSanguin').value = infos.groupeSanguin || '';
             document.getElementById('allergiesMedic').value = infos.allergiesMedic || '';
             document.getElementById('autresAllergies').value = infos.autresAllergies || '';
@@ -234,7 +232,7 @@
                 autresInfos: document.getElementById('autresInfos').value.trim()
             };
 
-            localStorage.setItem('infosMedicales', JSON.stringify(infos));
+            NoraStore.set('infosMedicales', infos);
             
             // Afficher le toast en bas de l'écran
             const toast = document.getElementById('successToast');
@@ -246,24 +244,23 @@
         }
 
         document.getElementById('btnBack').addEventListener('click', goBack);
-        document.getElementById('btnHome').addEventListener('click', function() { window.location.href = 'index.html'; });
         document.getElementById('btnSave').addEventListener('click', saveInfos);
 
         function goBack() {
-            const returnTo = localStorage.getItem('returnTo');
+            const returnTo = NoraStore.get('returnTo');
+            let destination = 'parametres.html';
             if (returnTo) {
-                localStorage.removeItem('returnTo');
+                NoraStore.remove('returnTo');
                 // Convertir le returnTo en URL valide
                 if (returnTo.includes('?')) {
                     // Ex: contexte-detail?id=xxx → contexte-detail.html?id=xxx
-                    window.location.href = returnTo.replace('?', '.html?');
+                    destination = returnTo.replace('?', '.html?');
                 } else {
                     // Ex: carte-config → carte-config.html
-                    window.location.href = returnTo + '.html';
+                    destination = returnTo + '.html';
                 }
-            } else {
-                window.location.href = 'parametres.html';
             }
+            NoraUI.goBack(destination);
         }
     </script>
     <script src="nora-scroll.js"></script>

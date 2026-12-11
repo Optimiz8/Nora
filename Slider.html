@@ -98,7 +98,7 @@
   </head>
   <body>
     <header class="header">
-      <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
+      <button class="back-button" id="btnRetour" data-nora-back="fidgets.html" aria-label="Retour">⬅️</button>
       <span class="page-title">Slider</span>
     </header>
 
@@ -123,7 +123,6 @@
 
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
 
-      document.getElementById('btnRetour').addEventListener('click', function() { location.href = 'fidgets.html'; });
       document.getElementById('vTgl').addEventListener('click', function() { tgl('vibrate'); });
       document.getElementById('mBtn').addEventListener('click', nextMode);
       document.getElementById('sTgl').addEventListener('click', function() { tgl('sound'); });

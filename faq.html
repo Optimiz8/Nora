@@ -91,9 +91,9 @@
 </head>
 <body>
     <header class="header">
-        <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
+        <button class="back-button" id="btnRetour" data-nora-back="parametres.html" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">FAQ</h1>
-        <button class="back-button" id="btnAccueil" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnAccueil" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content" id="faqMain">
@@ -322,8 +322,6 @@
             }
         }
 
-        document.getElementById('btnRetour').addEventListener('click', function() { window.location.href = 'parametres.html'; });
-        document.getElementById('btnAccueil').addEventListener('click', function() { window.location.href = 'index.html'; });
         document.getElementById('faqMain').addEventListener('click', function(e) {
             var q = e.target.closest('.faq-question');
             if (q && q.dataset.faqIndex !== undefined) toggleFaq(Number(q.dataset.faqIndex));

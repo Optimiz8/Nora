@@ -117,9 +117,9 @@
 </head>
 <body>
     <header class="header">
-        <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
+        <button class="back-button" id="btnRetour" data-nora-back="parametres.html" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Mon profil</h1>
-        <button class="back-button" id="btnAccueil" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnAccueil" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -158,8 +158,8 @@
     <script>
         // Charger les données au démarrage
         window.addEventListener('DOMContentLoaded', () => {
-            const prenom = localStorage.getItem('userPrenom') || '';
-            const nom = localStorage.getItem('userNom') || '';
+            const prenom = NoraStore.get('userPrenom') || '';
+            const nom = NoraStore.get('userNom') || '';
             document.getElementById('prenomInput').value = prenom;
             document.getElementById('nomInput').value = nom;
         });
@@ -168,8 +168,8 @@
         function saveProfil() {
             const prenom = document.getElementById('prenomInput').value.trim();
             const nom = document.getElementById('nomInput').value.trim();
-            localStorage.setItem('userPrenom', prenom);
-            localStorage.setItem('userNom', nom);
+            NoraStore.set('userPrenom', prenom);
+            NoraStore.set('userNom', nom);
             
             // Afficher toast de succès en bas de l'écran
             const toast = document.getElementById('successToast');
@@ -180,12 +180,6 @@
             }, 2500);
         }
 
-        function goBack() {
-            window.location.href = 'parametres.html';
-        }
-
-        document.getElementById('btnRetour').addEventListener('click', goBack);
-        document.getElementById('btnAccueil').addEventListener('click', function() { window.location.href = 'index.html'; });
         document.getElementById('btnSave').addEventListener('click', saveProfil);
     </script>
     <script src="nora-scroll.js"></script>

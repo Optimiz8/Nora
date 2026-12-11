@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.6
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.7
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,26 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18.7] — 11 décembre 2026 — Chantier socle, lot 1 (scripts partagés et petites pages)
+
+Rien ne change à l'écran, sauf la liste « Ce qui est enregistré » de la page Confidentialité, corrigée.
+
+### Modifié
+- Passent par `NoraStore` pour lire et écrire les données : `nora-data.js`, `sw-register.js`, `fidgets.html`, `harmonie-visuelle.html`, `conseils.html`, `mon-profil.html`, `playlist.html`, `infos-medicales.html`, `confidentialite.html`.
+- Boutons Retour et Accueil simples déclarés dans le HTML (`data-nora-back`, `data-nora-go`, gérés par `NoraUI`) : `mon-profil`, `a-propos`, `confidentialite`, `faq`, `cliqueur`, `Slider`, `Pop-it`, et Accueil des pages d'apaisement. Les retours avec une logique propre (venue du récapitulatif, page de retour mémorisée) gardent leur code, qui passe par `NoraUI.goBack`.
+- `getProfileConfig` : un identifiant de contexte inattendu donne les réglages par défaut au lieu d'une erreur.
+
+### Corrigé
+- **Confidentialité** : la ligne « Contextes personnalisés » ne s'affichait jamais (elle cherchait une clé inexistante) ; elle apparaît maintenant dès qu'un contexte a été créé. La ligne « Informations médicales » regarde les informations médicales (`infosMedicales`) et non plus le texte « Informations » de la carte.
+
+### Retiré
+- Fonctions `goBack()` inutilisées ou remplacées (`conseils`, `mon-profil`, `a-propos`).
+
+### Test
+- 165 tests OK (hors ligne et sécurité compris) ; 100 vérifications du store ; 38 pages sans erreur ; 13 pages vérifiées sans accès direct au stockage (`--migree`).
 
 ---
 

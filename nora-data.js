@@ -96,10 +96,9 @@ const DEFAULT_CONTEXTES = [
     { id: 'secours', emoji: '🚑', nom: 'Secours', default: true }
 ];
 
-// Garantit que les 4 contextes par défaut existent dans localStorage
+// Garantit que les 4 contextes par défaut existent dans le stockage
 function ensureDefaultContextes() {
-    let contextes;
-    try { contextes = JSON.parse(localStorage.getItem('contextes') || '[]'); } catch(e) { contextes = []; }
+    const contextes = NoraStore.get('contextes', []);
 
     let modified = false;
     DEFAULT_CONTEXTES.forEach(def => {
@@ -110,7 +109,7 @@ function ensureDefaultContextes() {
     });
 
     if (modified) {
-        localStorage.setItem('contextes', JSON.stringify(contextes));
+        NoraStore.set('contextes', contextes);
     }
     return contextes;
 }
@@ -121,14 +120,16 @@ function ensureDefaultContextes() {
 
 // Retourne la config du profil actif (commun ou individuel)
 function getProfileConfig(profilId) {
-    const isCommun = localStorage.getItem('contexte_messageUnique') === 'true';
+    const isCommun = NoraStore.get('contexte_messageUnique', false);
     const key = isCommun ? 'contexte_commun' : `contexte_${profilId}`;
-    const saved = localStorage.getItem(key);
+    // Identifiant de contexte inattendu (refusé par le registre) : réglages par défaut, comme si rien n'était enregistré.
+    let saved = null;
+    try { saved = NoraStore.getRaw(key); } catch(e) { saved = null; }
 
     if (saved) {
         let data;
         try { data = JSON.parse(saved); } catch(e) {
-            localStorage.removeItem(key);
+            NoraStore.remove(key);
             return getProfileConfig(profilId);
         }
         // Fallbacks de sécurité (gère aussi l'ancien format où capacites/besoins/etats sont des booléens)
@@ -176,8 +177,7 @@ function getContexteInfo(profilId) {
     if (profilId === 'commun') {
         return { emoji: '🌐', nom: 'Profil commun' };
     }
-    let contextes;
-    try { contextes = JSON.parse(localStorage.getItem('contextes') || '[]'); } catch(e) { contextes = []; }
+    const contextes = NoraStore.get('contextes', []);
     const ctx = contextes.find(c => c.id === profilId);
     if (ctx) return { emoji: ctx.emoji, nom: ctx.nom };
     return { emoji: '📍', nom: 'Contexte' };
@@ -195,8 +195,8 @@ function getFlowPages(config) {
 
 // Retourne le texte de présentation par défaut avec prénom/nom
 function getDefaultPresentationText() {
-    const prenom = localStorage.getItem('userPrenom') || '';
-    const nom = localStorage.getItem('userNom') || '';
+    const prenom = NoraStore.get('userPrenom') || '';
+    const nom = NoraStore.get('userNom') || '';
     const prenomAffiche = prenom || '[Prénom]';
     const nomAffiche = nom || '[Nom]';
 
@@ -220,8 +220,8 @@ N'essayez pas de m'empêcher de bouger, cela m'aide à me réguler.`;
 
 // Retourne le texte d'intro "Bonjour, je m'appelle..." pour le récap
 function getIdentiteLine() {
-    const prenom = localStorage.getItem('userPrenom') || '';
-    const nom = localStorage.getItem('userNom') || '';
+    const prenom = NoraStore.get('userPrenom') || '';
+    const nom = NoraStore.get('userNom') || '';
     const prenomAffiche = prenom || '[Prénom]';
     const nomAffiche = nom || '[Nom]';
     return `Bonjour,<br>Je m'appelle ${escapeHtml(prenomAffiche)} ${escapeHtml(nomAffiche)}.`;
