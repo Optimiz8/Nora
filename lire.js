@@ -159,8 +159,8 @@
         }
 
         if (c.m.length) {
-            var sm = el('section', 'section medical');
-            sm.appendChild(el('div', 'section-title', 'Informations médicales (pour les secours)'));
+            var sm = el('details', 'section medical');
+            sm.appendChild(el('summary', 'section-title', 'Informations médicales (pour les secours)'));
             c.m.forEach(function (r) {
                 var row = el('div', 'medical-info-row');
                 row.append(el('div', 'medical-info-label', r.libelle), el('div', 'medical-info-value', r.valeur));
