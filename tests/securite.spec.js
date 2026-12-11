@@ -390,7 +390,7 @@ test.describe('QR code : contenu fabriqué par Nora', () => {
     for (const t of ['Alice', 'DUPONT', ET, AMI, '06 00 00 00 00', 'A+']) expect(texte).toContain(t);
   });
 
-  test('récap du contexte Secours : les infos médicales sont dans le QR', async ({ page }) => {
+  test('récap du contexte Secours : les infos médicales sont dans le QR, repliées', async ({ page }) => {
     await preparer(page, { ...AVEC_NOM, profilActuel: 'secours', contexte_secours: JSON.stringify(PERSO) });
     await page.goto('/recap.html');
     await page.waitForTimeout(600);
@@ -400,6 +400,11 @@ test.describe('QR code : contenu fabriqué par Nora', () => {
     expect(texte).toContain('A+');
     expect(texte).toContain(IMG);
     expect(texte).toContain('DUPONT');
+    const groupe = page.locator('.medical-info-value', { hasText: 'A+' });
+    await expect(groupe).toBeHidden();
+    await page.click('.medical summary');
+    await expect(groupe).toBeVisible();
+    expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
   });
 
   test('récap avec infos médicales masquées dans le contexte : pas dans le QR', async ({ page }) => {

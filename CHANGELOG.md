@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.1
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.2
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,21 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18.2] — 11 décembre 2026 — QR code : lisible en mode sombre, infos médicales repliées
+
+Ajustements après le deuxième test sur téléphone (deux Android : scan OK).
+
+### Corrigé
+- **`recap.html`** — en mode sombre, la règle commune de `nora-common.css` force le texte en crème : dans les fenêtres du récap (fond crème), la consigne du QR était invisible (ce qui cachait aussi l'aperçu en v2.18). Les fenêtres du récap écrivent maintenant toujours en `--dark`.
+
+### Modifié
+- **`lire.js`, `lire.css`** — sur la page de lecture, les infos médicales sont repliées sous « Informations médicales (pour les secours) » : on touche le titre pour les voir (élément `<details>` du navigateur, sans script ajouté). Dans le récap, toutes les sections étaient déjà repliées au départ.
+
+### Tests
+- **`tests/securite.spec.js`** — le test du contexte Secours vérifie que les infos médicales sont cachées au départ et s'ouvrent au toucher. Suite complète : 80 tests réussis.
 
 ---
 
