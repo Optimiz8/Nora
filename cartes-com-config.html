@@ -405,23 +405,13 @@
 
         .empty-icon { font-size: 40px; margin-bottom: 12px; }
         .empty-text { font-size: 15px; }
-
-        /* ---------- MODALE CONFIRM ---------- */
-        #confirmModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
-        #confirmModal.visible { display: flex; }
-        #confirmModal .confirm-box { background: var(--bg); border-radius: 16px; padding: 24px; max-width: 320px; width: 100%; }
-        #confirmModal .confirm-msg { color: var(--light); font-size: 16px; margin-bottom: 20px; line-height: 1.5; }
-        #confirmModal .confirm-actions { display: flex; gap: 12px; }
-        #confirmModal .confirm-actions button { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
-        #confirmModal .btn-confirm-cancel { background: rgba(245,228,204,0.15); color: var(--light); }
-        #confirmModal .btn-confirm-ok { background: var(--accent); color: var(--dark); }
     </style>
 </head>
 <body>
     <header class="header">
         <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Cartes de communication</h1>
-        <button class="back-button" id="btnAccueil" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnAccueil" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -479,23 +469,7 @@
         </div>
     </div>
 
-    <div class="toast" id="toast"></div>
-
-    <div id="confirmModal" role="dialog" aria-modal="true">
-        <div class="confirm-box">
-            <p class="confirm-msg" id="confirmMsg"></p>
-            <div class="confirm-actions">
-                <button class="btn-confirm-cancel" id="confirmCancel">Annuler</button>
-                <button class="btn-confirm-ok" id="confirmOk">Confirmer</button>
-            </div>
-        </div>
-    </div>
-
     <script>
-        function escapeHtml(s) {
-            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-        }
-
         const DEFAULT_CARDS = [
             { id: '1', emoji: '🚫', text: 'Ne me touchez pas svp', sousTexte: 'Ne me touchez pas, même pour aider. Merci.' },
             { id: '2', emoji: '🤫', text: 'Je ne peux pas parler', sousTexte: 'Je suis temporairement mutique. Je vous entends mais je ne peux pas répondre verbalement. C\'est involontaire et ça peut être transitoire.' },
@@ -512,29 +486,28 @@
 
         /* ---------- STORAGE ---------- */
         function getCards() {
-            const stored = localStorage.getItem('cartesCommunication');
-            if (!stored) {
-                localStorage.setItem('cartesCommunication', JSON.stringify(DEFAULT_CARDS));
+            if (!NoraStore.getRaw('cartesCommunication')) {
+                NoraStore.set('cartesCommunication', DEFAULT_CARDS);
                 return DEFAULT_CARDS;
             }
-            return JSON.parse(stored);
+            return NoraStore.get('cartesCommunication', []);
         }
 
         function saveCards(cards) {
-            localStorage.setItem('cartesCommunication', JSON.stringify(cards));
+            NoraStore.set('cartesCommunication', cards);
         }
 
         /* ---------- ICONS TOGGLE ---------- */
         function showIcons() {
-            return localStorage.getItem('cartesShowIcons') !== 'false';
+            return NoraStore.get('cartesShowIcons', true);
         }
 
         function toggleIcons() {
             const isActive = !showIcons();
-            localStorage.setItem('cartesShowIcons', isActive ? 'true' : 'false');
+            NoraStore.set('cartesShowIcons', !!isActive);
             document.getElementById('iconsToggle').classList.toggle('active', isActive);
             renderCards();
-            showToast(isActive ? 'Icônes affichées sur les cartes' : 'Icônes masquées sur les cartes');
+            NoraUI.toast(isActive ? 'Icônes affichées sur les cartes' : 'Icônes masquées sur les cartes', 2500);
         }
 
         function initToggle() {
@@ -586,34 +559,6 @@
             renderCards();
         }
 
-        function trapFocus(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-            const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-            const focusables = [...modal.querySelectorAll(sel)];
-            if (!focusables.length) return;
-            focusables[0].focus();
-            function handler(e) {
-                if (e.key !== 'Tab') return;
-                const idx = focusables.indexOf(document.activeElement);
-                if (e.shiftKey) {
-                    if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-                } else {
-                    if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-                }
-            }
-            modal._trapHandler = handler;
-            modal.addEventListener('keydown', handler);
-        }
-        function releaseTrap(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-        }
-
         /* ---------- MODAL ---------- */
         function openModal(id) {
             editingId = id;
@@ -636,20 +581,14 @@
             }
 
             updateCardPreview();
-            const m = document.getElementById('modalBackdrop');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('modalBackdrop', {
+                closeOnBackdrop: true,
+                onClose: function () { editingId = null; }
+            });
         }
 
         function closeModal() {
-            const m = document.getElementById('modalBackdrop');
-            releaseTrap(m);
-            m.classList.remove('visible');
-            editingId = null;
-        }
-
-        function handleBackdropClick(e) {
-            if (e.target === document.getElementById('modalBackdrop')) closeModal();
+            NoraUI.closeModal('modalBackdrop');
         }
 
         function updateEmojiPreview() {
@@ -705,47 +644,37 @@
             saveCards(cards);
             closeModal();
             renderCards();
-            showToast(editingId ? 'Carte modifiée' : 'Carte ajoutée');
+            NoraUI.toast(editingId ? 'Carte modifiée' : 'Carte ajoutée', 2500);
         }
 
         /* ---------- DELETE ---------- */
         function deleteCard(id) {
-            showConfirm('Supprimer cette carte ?', function() {
+            NoraUI.confirm('Supprimer cette carte ?', function() {
                 saveCards(getCards().filter(c => c.id !== id));
                 renderCards();
-                showToast('Carte supprimée');
+                NoraUI.toast('Carte supprimée', 2500);
             });
         }
 
         /* ---------- RESET ---------- */
         function confirmReset() {
-            showConfirm('Remettre toutes les cartes par défaut ? Tes modifications seront perdues.', function() {
-                localStorage.setItem('cartesCommunication', JSON.stringify(DEFAULT_CARDS));
+            NoraUI.confirm('Remettre toutes les cartes par défaut ? Tes modifications seront perdues.', function() {
+                NoraStore.set('cartesCommunication', DEFAULT_CARDS);
                 renderCards();
-                showToast('Cartes réinitialisées');
+                NoraUI.toast('Cartes réinitialisées', 2500);
             });
         }
 
-        /* ---------- TOAST ---------- */
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.add('visible');
-            setTimeout(() => toast.classList.remove('visible'), 2500);
-        }
-
         function goBack() {
-            var tutorielRetour = localStorage.getItem('tutorielRetour');
-            if (tutorielRetour) { localStorage.removeItem('tutorielRetour'); window.location.href = 'tutoriel.html'; }
-            else { window.location.href = 'parametres.html'; }
+            var tutorielRetour = NoraStore.get('tutorielRetour');
+            if (tutorielRetour) { NoraStore.remove('tutorielRetour'); NoraUI.goBack('tutoriel.html'); }
+            else { NoraUI.goBack('parametres.html'); }
         }
 
         document.getElementById('btnRetour').addEventListener('click', goBack);
-        document.getElementById('btnAccueil').addEventListener('click', function() { window.location.href = 'index.html'; });
         document.getElementById('iconsToggle').addEventListener('click', toggleIcons);
         document.getElementById('btnAddCard').addEventListener('click', function() { openModal(null); });
         document.getElementById('btnReset').addEventListener('click', confirmReset);
-        document.getElementById('modalBackdrop').addEventListener('click', handleBackdropClick);
         document.getElementById('modalSheet').addEventListener('click', function(e) { e.stopPropagation(); });
         document.getElementById('emojiInput').addEventListener('input', updateEmojiPreview);
         document.getElementById('textInput').addEventListener('input', updateCardPreview);
@@ -765,22 +694,6 @@
         window.addEventListener('DOMContentLoaded', () => {
             initToggle();
             renderCards();
-        });
-
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-        var _confirmCb = null;
-        function showConfirm(msg, onOk) {
-            document.getElementById('confirmMsg').textContent = msg;
-            _confirmCb = onOk;
-            document.getElementById('confirmModal').classList.add('visible');
-        }
-        document.getElementById('confirmCancel').addEventListener('click', function() {
-            document.getElementById('confirmModal').classList.remove('visible');
-            _confirmCb = null;
-        });
-        document.getElementById('confirmOk').addEventListener('click', function() {
-            document.getElementById('confirmModal').classList.remove('visible');
-            if (_confirmCb) { _confirmCb(); _confirmCb = null; }
         });
     </script>
     <script src="nora-scroll.js"></script>

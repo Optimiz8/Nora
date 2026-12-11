@@ -260,7 +260,7 @@
     <header class="header">
         <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Contacts d'urgence</h1>
-        <button class="back-button" id="btnAccueil" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnAccueil" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -344,20 +344,7 @@
         </div>
     </div>
 
-    <div class="toast" id="toast"></div>
-
     <script>
-        function escapeHtml(str) {
-            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-        }
-
-        function showToast(msg, duration) {
-            var t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.add('visible');
-            setTimeout(function() { t.classList.remove('visible'); }, duration || 3000);
-        }
-
         let contacts = [];
         let editingIndex = null;
         const MAX_CONTACTS = 10;
@@ -382,7 +369,7 @@
         // Importer un contact depuis le téléphone
         async function importFromContacts() {
             if (!('contacts' in navigator)) {
-                showToast('Cette fonctionnalité n\'est pas disponible sur votre navigateur');
+                NoraUI.toast('Cette fonctionnalité n\'est pas disponible sur votre navigateur');
                 return;
             }
 
@@ -411,14 +398,13 @@
                 // L'utilisateur a annulé ou une erreur s'est produite
                 if (error.name !== 'AbortError') {
                     console.error('Erreur lors de l\'import du contact:', error);
-                    showToast('Impossible d\'importer le contact');
+                    NoraUI.toast('Impossible d\'importer le contact');
                 }
             }
         }
 
         function loadContacts() {
-            const saved = localStorage.getItem('contactsUrgence');
-            contacts = saved ? JSON.parse(saved) : [];
+            contacts = NoraStore.get('contactsUrgence', []);
 
             // Migration : ajouter un ID aux contacts qui n'en ont pas
             let needsSave = false;
@@ -435,7 +421,7 @@
         }
 
         function saveToStorage() {
-            localStorage.setItem('contactsUrgence', JSON.stringify(contacts));
+            NoraStore.set('contactsUrgence', contacts);
         }
 
         function updateAddButton() {
@@ -509,9 +495,7 @@
             document.getElementById('inputLien').value = '';
             document.getElementById('inputTelephone').value = '';
             document.getElementById('inputRemarque').value = '';
-            const m = document.getElementById('contactModal');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('contactModal');
         }
 
         function editContact(index) {
@@ -522,18 +506,20 @@
             document.getElementById('inputLien').value = contact.lien || '';
             document.getElementById('inputTelephone').value = contact.telephone || '';
             document.getElementById('inputRemarque').value = contact.remarque || '';
-            const m = document.getElementById('contactModal');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('contactModal');
         }
 
         function deleteContact(index) {
-            if (confirm('Supprimer ce contact ?')) {
-                contacts.splice(index, 1);
-                saveToStorage();
-                renderContacts();
-                updateAddButton();
-            }
+            NoraUI.confirm('Supprimer ce contact ?', {
+                danger: true,
+                okLabel: 'Supprimer',
+                onOk: function () {
+                    contacts.splice(index, 1);
+                    saveToStorage();
+                    renderContacts();
+                    updateAddButton();
+                }
+            });
         }
 
         function saveContact() {
@@ -544,12 +530,12 @@
 
             // Validation : Nom/Prénom ET Téléphone obligatoires
             if (!nom) {
-                showToast('Veuillez renseigner un nom ou un prénom');
+                NoraUI.toast('Veuillez renseigner un nom ou un prénom');
                 return;
             }
 
             if (!telephone) {
-                showToast('Veuillez renseigner un numéro de téléphone');
+                NoraUI.toast('Veuillez renseigner un numéro de téléphone');
                 return;
             }
 
@@ -564,16 +550,16 @@
             // Pour un numéro français normal : exactement 10 chiffres
             if (!isInternational && digitsOnly.length !== 10) {
                 if (digitsOnly.length < 10) {
-                    showToast('Le numéro de téléphone est incomplet. Un numéro français doit contenir exactement 10 chiffres. Tu as saisi ' + digitsOnly.length + ' chiffres.');
+                    NoraUI.toast('Le numéro de téléphone est incomplet. Un numéro français doit contenir exactement 10 chiffres. Tu as saisi ' + digitsOnly.length + ' chiffres.');
                 } else {
-                    showToast('Le numéro de téléphone est trop long. Un numéro français doit contenir exactement 10 chiffres. Tu as saisi ' + digitsOnly.length + ' chiffres.');
+                    NoraUI.toast('Le numéro de téléphone est trop long. Un numéro français doit contenir exactement 10 chiffres. Tu as saisi ' + digitsOnly.length + ' chiffres.');
                 }
                 return;
             }
 
             // Pour un numéro international : au moins 10 chiffres (après 00 ou +33)
             if (isInternational && digitsOnly.length < 10) {
-                showToast('Le numéro de téléphone international est incomplet. Tu as saisi ' + digitsOnly.length + ' chiffres.');
+                NoraUI.toast('Le numéro de téléphone international est incomplet. Tu as saisi ' + digitsOnly.length + ' chiffres.');
                 return;
             }
 
@@ -599,55 +585,19 @@
             saveToStorage();
             renderContacts();
             updateAddButton();
-            closeModal();
-        }
-
-        function trapFocus(modal) {
-            const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-            const focusables = [...modal.querySelectorAll(sel)];
-            if (!focusables.length) return;
-            focusables[0].focus();
-            function handler(e) {
-                if (e.key !== 'Tab') return;
-                const idx = focusables.indexOf(document.activeElement);
-                if (e.shiftKey) {
-                    if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-                } else {
-                    if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-                }
-            }
-            modal._trapHandler = handler;
-            modal.addEventListener('keydown', handler);
-        }
-        function releaseTrap(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-        }
-
-        function closeModal() {
-            const m = document.getElementById('contactModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('contactModal');
         }
 
         function goBack() {
-            const returnTo = localStorage.getItem('returnTo');
-            if (returnTo === 'carte-config') {
-                localStorage.removeItem('returnTo');
-                window.location.href = 'carte-config.html';
-            } else {
-                localStorage.removeItem('returnTo');
-                window.location.href = 'parametres.html';
-            }
+            const returnTo = NoraStore.get('returnTo');
+            NoraStore.remove('returnTo');
+            NoraUI.goBack(returnTo === 'carte-config' ? 'carte-config.html' : 'parametres.html');
         }
 
         document.getElementById('btnRetour').addEventListener('click', goBack);
-        document.getElementById('btnAccueil').addEventListener('click', function() { window.location.href = 'index.html'; });
         document.getElementById('btnAddContact').addEventListener('click', openAddModal);
         document.getElementById('importContactBtn').addEventListener('click', importFromContacts);
-        document.getElementById('btnModalCancel').addEventListener('click', closeModal);
+        document.getElementById('btnModalCancel').addEventListener('click', function() { NoraUI.closeModal('contactModal'); });
         document.getElementById('btnModalSave').addEventListener('click', saveContact);
         document.getElementById('contactsList').addEventListener('click', function(e) {
             var editBtn = e.target.closest('.btn-edit-contact');
@@ -656,7 +606,6 @@
             if (deleteBtn) deleteContact(Number(deleteBtn.dataset.index));
         });
     </script>
-    <script>        document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });</script>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>

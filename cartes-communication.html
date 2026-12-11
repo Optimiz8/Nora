@@ -369,9 +369,9 @@
 </head>
 <body>
     <header class="header">
-        <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
+        <button class="back-button" id="btnRetour" data-nora-back aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Cartes de communication</h1>
-        <button class="back-button" id="btnAccueil" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnAccueil" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -428,13 +428,7 @@
         <div class="overlay-subtext" id="overlaySubtext"></div>
     </div>
 
-    <div class="toast" id="toast"></div>
-
     <script>
-        function escapeHtml(s) {
-            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-        }
-
         const DEFAULT_CARDS = [
             { id: '1', emoji: '🚫', text: 'Ne me touchez pas', sousTexte: 'Ne me touchez pas, même pour aider. Merci.' },
             { id: '2', emoji: '🤫', text: 'Je ne peux pas parler', sousTexte: 'Je suis temporairement mutique. Je vous entends mais je ne peux pas répondre verbalement. C\'est involontaire' },
@@ -449,29 +443,28 @@
 
         /* ---------- STORAGE ---------- */
         function getCards() {
-            const stored = localStorage.getItem('cartesCommunication');
-            if (!stored) {
-                localStorage.setItem('cartesCommunication', JSON.stringify(DEFAULT_CARDS));
+            if (!NoraStore.getRaw('cartesCommunication')) {
+                NoraStore.set('cartesCommunication', DEFAULT_CARDS);
                 return DEFAULT_CARDS;
             }
-            return JSON.parse(stored);
+            return NoraStore.get('cartesCommunication', []);
         }
 
         function saveCards(cards) {
-            localStorage.setItem('cartesCommunication', JSON.stringify(cards));
+            NoraStore.set('cartesCommunication', cards);
         }
 
         /* ---------- ICONS TOGGLE ---------- */
         function showIcons() {
-            return localStorage.getItem('cartesShowIcons') !== 'false';
+            return NoraStore.get('cartesShowIcons', true);
         }
 
         function toggleIcons() {
             const isActive = !showIcons();
-            localStorage.setItem('cartesShowIcons', isActive ? 'true' : 'false');
+            NoraStore.set('cartesShowIcons', !!isActive);
             document.getElementById('iconsToggle').classList.toggle('active', isActive);
             renderCards();
-            showToast(isActive ? 'Icônes affichées sur les cartes' : 'Icônes masquées sur les cartes');
+            NoraUI.toast(isActive ? 'Icônes affichées sur les cartes' : 'Icônes masquées sur les cartes', 2500);
         }
 
         function initToggle() {
@@ -536,34 +529,6 @@
             adjustCardFonts();
         }
 
-        function trapFocus(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-            const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-            const focusables = [...modal.querySelectorAll(sel)];
-            if (!focusables.length) return;
-            focusables[0].focus();
-            function handler(e) {
-                if (e.key !== 'Tab') return;
-                const idx = focusables.indexOf(document.activeElement);
-                if (e.shiftKey) {
-                    if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-                } else {
-                    if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-                }
-            }
-            modal._trapHandler = handler;
-            modal.addEventListener('keydown', handler);
-        }
-        function releaseTrap(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-        }
-
         /* ---------- OPEN CARD ---------- */
         function openCard(id) {
             const cards = getCards();
@@ -587,15 +552,11 @@
                 subEl.style.display = 'none';
             }
 
-            const ov = document.getElementById('fullscreenOverlay');
-            ov.classList.add('visible');
-            trapFocus(ov);
+            NoraUI.openModal('fullscreenOverlay');
         }
 
         function closeOverlay() {
-            const ov = document.getElementById('fullscreenOverlay');
-            releaseTrap(ov);
-            ov.classList.remove('visible');
+            NoraUI.closeModal('fullscreenOverlay');
         }
 
         /* ---------- MODAL ---------- */
@@ -604,19 +565,11 @@
             document.getElementById('emojiPreview').textContent = '💬';
             document.getElementById('textInput').value = '';
             document.getElementById('sousTexteInput').value = '';
-            const m = document.getElementById('modalBackdrop');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('modalBackdrop', { closeOnBackdrop: true });
         }
 
         function closeModal() {
-            const m = document.getElementById('modalBackdrop');
-            releaseTrap(m);
-            m.classList.remove('visible');
-        }
-
-        function handleBackdropClick(e) {
-            if (e.target === document.getElementById('modalBackdrop')) closeModal();
+            NoraUI.closeModal('modalBackdrop');
         }
 
         function updateEmojiPreview() {
@@ -636,31 +589,11 @@
             saveCards(cards);
             closeModal();
             renderCards();
-            showToast('Carte ajoutée');
+            NoraUI.toast('Carte ajoutée', 2500);
         }
 
-        /* ---------- TOAST ---------- */
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.add('visible');
-            setTimeout(() => toast.classList.remove('visible'), 2500);
-        }
-
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') {
-                closeOverlay();
-                closeModal();
-            }
-        });
-
-        function goBack() { if (history.length > 1) { history.back(); } else { location.href = 'index.html'; } }
-
-        document.getElementById('btnRetour').addEventListener('click', goBack);
-        document.getElementById('btnAccueil').addEventListener('click', function() { window.location.href = 'index.html'; });
         document.getElementById('iconsToggle').addEventListener('click', toggleIcons);
         document.getElementById('btnAddCard').addEventListener('click', openModal);
-        document.getElementById('modalBackdrop').addEventListener('click', handleBackdropClick);
         document.getElementById('modalSheet').addEventListener('click', function(e) { e.stopPropagation(); });
         document.getElementById('btnModalCancel').addEventListener('click', closeModal);
         document.getElementById('btnModalSave').addEventListener('click', saveCard);

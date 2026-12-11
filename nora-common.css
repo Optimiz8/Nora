@@ -225,7 +225,7 @@ html, body, .header-icon, .back-button {
 
   --touch-min: 44px;
 
-  --overlay: rgba(46, 58, 89, 0.9);
+  --overlay: rgba(46, 58, 89, 0.5);
   --shadow-selected: 0 4px 8px rgba(0, 0, 0, 0.2);
 
   --z-header: 100;

@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.8
+> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.18.9
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,25 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18.9] — 12 décembre 2026 — Chantier socle, lot 3 (contacts et cartes de communication)
+
+### Modifié
+- `contacts-urgence.html`, `cartes-communication.html`, `cartes-com-config.html` : données lues et enregistrées par `NoraStore` ; fenêtres ouvertes et fermées par `NoraUI.openModal` / `closeModal` (Échap, toucher le fond pour l'ajout de carte, focus gardé dans la fenêtre) ; messages par le toast partagé (2,5 s pour les cartes) ; boutons Accueil en `data-nora-go`, Retour des cartes en `data-nora-back`.
+- **Fenêtre de confirmation partagée** (`NoraUI.confirm`), même dessin que l'ancienne boîte : suppression et réinitialisation des cartes ; suppression d'un contact (remplace la boîte grise du navigateur, bouton rouge « Supprimer »).
+- Fond derrière la fenêtre de confirmation : bleu marine à 50 % (`--overlay` dans `nora-common.css`, au lieu du noir à 50 % de l'ancienne boîte).
+- Cartes enregistrées illisibles : « Aucune carte » au lieu d'une page bloquée, sans écraser ce qui est stocké.
+
+### Retiré
+- Fonctions recopiées `showToast`, `trapFocus`, `releaseTrap`, `escapeHtml`, `showConfirm`, la boîte `#confirmModal` et ses styles, les écouteurs Échap locaux de ces trois pages.
+
+### Connu, non corrigé
+- `cartes-com-config.html` : après la modification d'une carte, le message dit « Carte ajoutée » au lieu de « Carte modifiée » (défaut antérieur, en attente de décision).
+
+### Test
+- 165 tests OK (hors ligne compris) ; 100 vérifications du store ; 38 pages sans erreur ; 3 pages vérifiées sans accès direct au stockage (`--migree`).
 
 ---
 
