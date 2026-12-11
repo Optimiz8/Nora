@@ -1,7 +1,7 @@
 # Nora — Vision & Stratégie Produit
 
 > **Document vivant.** À mettre à jour à chaque évolution significative : nouvelle fonctionnalité aboutie, décision de déploiement, changement de cap. Demander à Claude Code de le mettre à jour en fin de session si nécessaire.
-> Dernière mise à jour : 10 décembre 2026 — ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
+> Dernière mise à jour : 11 décembre 2026 — brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
 
 ---
 
@@ -215,7 +215,7 @@ Police système (pas de font externe chargée — cohérent avec l'approche offl
 Choix non-négociable. Données de crise = données intimes. Aucun serveur ne doit les voir. Contrepartie assumée : pas de sync multi-appareils.
 
 **Vanilla HTML/CSS/JS sans framework**
-Zéro dépendance externe, zéro build step. L'app peut être ouverte sur n'importe quel appareil avec un navigateur. Simple à maintenir sur le long terme par une seule personne.
+Zéro dépendance chargée depuis Internet, zéro build step. Seule exception : la brique QR de Project Nayuki (licence MIT), copiée une fois dans `assets/js/`, créditée dans À propos et sans aucun appel réseau. L'app peut être ouverte sur n'importe quel appareil avec un navigateur. Simple à maintenir sur le long terme par une seule personne.
 
 **PWA plutôt qu'app native**
 Installable sur iOS et Android depuis le navigateur, sans passer par un store. Pas besoin de compte développeur, déploiement immédiat. Fonctionnalités limitées (pas de notifications push sur iOS, par ex.) mais suffisantes pour les besoins actuels.

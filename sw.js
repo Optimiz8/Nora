@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nora-v2.17.0';
+const CACHE_VERSION = 'nora-v2.18.0';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const AUDIO_CACHE  = 'nora-audio-stable'; // Indépendant de la version — survit aux mises à jour
 
@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   // Pages HTML
   './',
   './index.html',
+  './lire.html',
   './a-propos.html',
   './besoins.html',
   './capacites.html',
@@ -45,13 +46,16 @@ const STATIC_ASSETS = [
   './404.html',
   // CSS, JS partagés & manifest
   './nora-common.css',
+  './lire.css',
+  './lire.js',
+  './nora-qr.js',
   './nora-data.js',
   './nora-scroll.js',
   './nora-store.js',
   './nora-ui.js',
   './sw-register.js',
   './manifest.webmanifest',
-  './assets/js/qrcode.min.js',
+  './assets/js/qrcodegen.js',
   // Images
   './assets/images/logo.png',
   './assets/images/favicone.png',

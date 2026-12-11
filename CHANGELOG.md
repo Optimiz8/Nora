@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 10 décembre 2026 — couvre jusqu'à v2.17
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,36 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18] — 11 décembre 2026 — QR code fabriqué dans Nora, page de lecture sécurisée
+
+Objectif : un QR code qui montre vraiment la carte à la personne qui scanne, sans service extérieur (tâche « 1b » de la revue de décembre 2026).
+
+### Ajouté
+- **`assets/js/qrcodegen.js`** — brique « QR Code generator library » de Project Nayuki, v1.8.0, licence MIT, traduite de TypeScript en JavaScript le 10/12/2026. Fiche de traçabilité en tête du fichier (commit, empreinte, commande). Créditée dans `a-propos.html`. Aucun appel réseau.
+- **`nora-qr.js`** — fabrique le lien, l'aperçu « Ce code contient : … » et le dessin du QR (bleu marine sur crème), pour `carte.html` et `recap.html`.
+- **`lire.html` + `lire.js` + `lire.css`** — page qui s'ouvre chez la personne qui scanne, même sans Nora. Elle reprend l'aspect de la carte, avec en haut : « Ces informations viennent de la personne qui vous a montré ce QR code. L'application Nora ne les vérifie pas. » CSP stricte sans `'unsafe-inline'`, affichage en texte simple, format contrôlé, aucun accès au stockage.
+
+### Modifié
+- **Contenu du QR** (décision de Marine) : ce que la page affiche, avec le prénom seul ; les contacts avec leurs numéros ; les infos médicales seulement dans le récap du contexte « Secours ». Le contenu voyage après le « # » du lien : il n'est jamais envoyé au serveur.
+- **`carte.html`, `recap.html`** — aperçu du contenu puis bouton « Afficher le QR code » ; consigne « Scannez ce code : vous verrez cette même carte sur votre téléphone. »
+- **`confidentialite.html`** — paragraphe QR code réécrit, court.
+- **`sw.js`** — `lire.html`, `lire.css`, `lire.js`, `nora-qr.js` et `qrcodegen.js` mis en cache.
+
+### Corrigé
+- L'ancien QR ne contenait que l'adresse de la page : la personne qui scannait voyait une carte vide, ou la sienne si elle avait Nora.
+
+### Retiré
+- `assets/js/qrcode.min.js` (qrcodejs, abandonné) et `api.qrserver.com` (service extérieur qui recevait le texte de la carte), y compris dans la CSP de `recap.html`.
+
+### Tests
+- **`tests/securite.spec.js`** — 15 tests ajoutés : contenu piégé, codes mal formés, prénom seul, médical seulement en contexte Secours, texte très long. QR décodés par un vrai lecteur (court, accents, emojis, long). Suite complète : 79 tests réussis.
+
+### Docs
+- `CLAUDE.md` : exception pour une petite brique open source copiée dans `assets/js/`, exception de `lire.html` aux scripts de fin de page.
+- `ARCHITECTURE.md` : nouvelle section « QR code ». `README.md`, `PRODUCT-OVERVIEW.md` : dépendances mises à jour.
 
 ---
 

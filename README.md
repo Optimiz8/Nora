@@ -36,7 +36,7 @@ L'app est installable sur Android et iOS via le navigateur (option "Ajouter à l
 | Données | localStorage (100% local, aucun serveur) |
 | PWA | manifest.webmanifest, Service Worker, installable |
 | Hébergement | GitHub Pages (statique, gratuit) |
-| Dépendances | Aucune bibliothèque externe |
+| Dépendances | Aucune bibliothèque externe chargée depuis Internet. Une seule brique open source copiée dans le projet : « QR Code generator library » de Project Nayuki (v1.8.0, licence MIT), dans `assets/js/qrcodegen.js` |
 
 ---
 
