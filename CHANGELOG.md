@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18
+> Dernière mise à jour : 11 décembre 2026 — couvre jusqu'à v2.18.1
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,24 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18.1] — 11 décembre 2026 — QR code : affiché tout de suite, exactement la page
+
+Ajustements après le premier test sur téléphone.
+
+### Modifié
+- **`nora-qr.js`** — le QR s'affiche dès l'ouverture de la fenêtre : plus d'aperçu « Ce code contient » ni de bouton « Afficher le QR code ». Consigne raccourcie : « Scannez avec l'appareil photo, puis touchez le lien pour voir la carte. » (certains lecteurs affichent le lien en entier ; il ne peut pas être raccourci sans service extérieur).
+- **Contenu du QR** (nouvelle décision de Marine) : exactement ce que la page affiche. Le nom de famille y est s'il est affiché ; les infos médicales du récap y sont dans tous les contextes où elles sont affichées. Pour retirer une information, on la masque dans les réglages de la page. La carte ne met toujours pas les infos médicales (derrière un bouton à part, pas affichées sur la carte).
+- **`confidentialite.html`** — paragraphe QR adapté à cette règle.
+- **`nora-common.css`** — styles de l'aperçu retirés.
+
+### Tests
+- **`tests/securite.spec.js`** — tests du QR adaptés (affichage direct, nom complet, médical selon l'affichage) ; 1 test ajouté : infos médicales masquées dans le contexte, absentes du QR. Suite complète : 80 tests réussis.
+
+### Docs
+- `ARCHITECTURE.md` : section « QR code », contenu et consigne mis à jour.
 
 ---
 
