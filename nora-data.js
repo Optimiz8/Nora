@@ -10,10 +10,6 @@
  * À inclure dans les pages avec : <script src="nora-data.js"></script>
  */
 
-function escapeHtml(s) {
-    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
 const NORA_DATA = {
     // CAPACITÉS PAR DÉFAUT (18 items)
     CAPACITES: [

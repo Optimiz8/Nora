@@ -167,21 +167,7 @@ html, body, .header-icon, .back-button {
   -webkit-text-fill-color: initial !important;
 }
 
-/* ===== TOAST & INDICATORS ===== */
-.toast {
-  position: fixed;
-  bottom: calc(var(--footer-height) + 16px);
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--dark);
-  color: var(--light);
-  padding: 14px 24px;
-  border-radius: 24px;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 1000;
-}
-.toast.visible { opacity: 1; }
+/* ===== INDICATORS ===== */
 
 .scroll-indicator {
   position: fixed;

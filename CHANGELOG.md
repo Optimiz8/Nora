@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.20.1
+> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.20.2
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,22 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.20.2] — 12 décembre 2026 — Fin du chantier socle (lot 16)
+
+### Corrigé
+- **Une crise n'est plus perdue si le téléphone est plein** : si l'enregistrement échoue, le formulaire de crise reste ouvert, la crise en cours n'est pas effacée, et un message le dit (« Ta crise n'a pas pu être enregistrée : le stockage est plein… »). Avant, la page partait quand même et, en fin de crise, effaçait la crise en cours. Cette sécurité existait dans l'ancien formulaire du journal.
+
+### Retiré
+- Ancien filet « stockage plein » de `nora-scroll.js` (doublon : le stockage commun prévient lui-même), copie de la fonction qui protège les textes dans `nora-data.js` (la version commune, un peu plus sûre, reste), style `.toast` commun que plus aucune page n'utilisait.
+
+### Modifié
+- Chantier socle terminé : toutes les pages passent par `NoraStore` et `NoraUI` ; la règle est écrite dans `CLAUDE.md`. L'ancien formulaire du journal et la fenêtre « profil » de l'analyse sont gardés exprès, pour inspirer la V2.
+
+### Test
+- 183 tests OK (hors ligne compris), dont un nouveau test « stockage plein » dans `tests/journal.spec.js` ; 125 vérifications du store ; 37 pages vérifiées en mode strict.
 
 ---
 

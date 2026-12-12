@@ -1073,6 +1073,14 @@ function updateBesEtaCapsPreview() {
 }
 
 /* ---------- SAUVEGARDE ---------- */
+// Si le journal n'a pas pu être écrit (stockage plein), on reste sur le formulaire :
+// rien n'est effacé, la personne peut libérer de la place et réessayer.
+function enregistrerJournal(journal) {
+    if (NoraStore.set('journalCrises', journal)) return true;
+    NoraUI.toast('⚠️ Ta crise n\'a pas pu être enregistrée : le stockage est plein. Libère de l\'espace dans Paramètres, puis réessaie.', { duration: 8000, type: 'alerte' });
+    return false;
+}
+
 function saveEntry() {
     var dateInput = document.getElementById('crisisDate').value;
     if (!dateInput) { NoraUI.toast('La date est obligatoire.', 3000); return; }
@@ -1115,7 +1123,7 @@ function saveEntry() {
         if (formEtats !== null) e.etats     = formEtats;
         if (formCaps  !== null) e.capacites = formCaps;
         journal.sort(function(a, b) { return new Date(b.horodatage) - new Date(a.horodatage); });
-        NoraStore.set('journalCrises', journal);
+        if (!enregistrerJournal(journal)) return;
         location.href = 'journal.html';
     } else {
         var profil     = NoraStore.get('profilActuel') || 'commun';
@@ -1148,7 +1156,7 @@ function saveEntry() {
             manual:           RETOUR !== 'index'
         };
         journal.unshift(entry);
-        NoraStore.set('journalCrises', journal);
+        if (!enregistrerJournal(journal)) return;
         cleanupCrisisData();
         location.href = RETOUR === 'journal' ? 'journal.html' : 'index.html';
     }
