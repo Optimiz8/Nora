@@ -493,6 +493,171 @@ function sansIdentifiants(v) {
     });
 }
 
+/* ---------- 12. Migration 3 : situations V2 (écrite, activée seulement à la bascule) ---------- */
+// Répétition de la bascule : le même code, avec FORMAT_VERSION à 3.
+function loadV3(initial, quota) {
+    const win = { localStorage: fakeStorage(initial, quota), sessionStorage: fakeStorage() };
+    win.window = win;
+    vm.runInNewContext(SOURCE.replace(/var FORMAT_VERSION = \d+;/, 'var FORMAT_VERSION = 3;'), win);
+    return { store: win.NoraStore, local: win.localStorage };
+}
+const NOUVEAUX_BESOINS = ['ne-pas-toucher', 'ne-pas-parler', 'questions-fermees', 'parler-doucement', 'sortir', 'annuler-prevu',
+    'gestes-stimming', 'odeur-forte', 'retirer-gene', 'traitement', 'prendre-air', 'rentrer-chez-soi', 'ne-pas-deplacer',
+    'rester-distance', 'serrer-fort'];
+const ctx = (id, emoji, nom, def) => ({ id, emoji, nom, default: def });
+const ANCIENNE_EXTERIEUR = JSON.stringify({ besoins: { inclure: true, visibles: ['manger'], personnalisees: [] }, medical: { inclure: true } });
+function situationsV1() {
+    return {
+        userPrenom: 'Alice',
+        journalCrises: JSON.stringify([{ horodatage: 'x', profil: 'commun' }]),
+        contextes: JSON.stringify([ctx('maison', '🏠', 'Maison', true), ctx('exterieur', '🌍', 'Extérieur', true),
+            ctx('travail', '💼', 'Travail', true), ctx('secours', '🚑', 'Secours', true), ctx('custom_17', '🚆', 'Train', false)]),
+        contexte_messageUnique: 'true',
+        contexte_commun: JSON.stringify({
+            presentation: { inclure: true, texte: 'Bonjour' },
+            besoins: { inclure: true, visibles: ['boire', 'comprendre-situation'], personnalisees: [{ id: 'custom_1', nom: 'Mon doudou' }] },
+            etats: { inclure: true, visibles: ['triste'], personnalisees: [] },
+            capacites: { inclure: true, visibles: ['parler'], personnalisees: [] },
+            contacts: { inclure: true, selection: [1] }, medical: { inclure: false } }),
+        contexte_exterieur: ANCIENNE_EXTERIEUR,
+        contexte_maison: JSON.stringify({ besoins: { inclure: true, visibles: ['boire', 'dormir'] }, etats: { inclure: true, visibles: [] }, medical: { inclure: false } }),
+        contexte_travail: JSON.stringify({ _userConfigured: true, besoins: { inclure: true, visibles: [] }, medical: { inclure: true } }),
+        contexte_custom_17: JSON.stringify({ capacites: { inclure: true, visibles: ['parler'] } }),
+        carteConsignes: 'Rester calme',
+        carteShowConsignes: 'false'
+    };
+}
+{
+    // Aujourd'hui (format 2) : la migration 3 existe mais ne tourne pas.
+    const avant = Object.assign({ noraFormatVersion: '2' }, situationsV1());
+    const { store, local } = load(avant);
+    check('m3 : pas activée (format toujours 2)', FV === 2 && store.status === 'ok' && local.getItem('noraFormatVersion') === '2');
+    check('m3 : écrite (fonction présente)', typeof store._migrations[3] === 'function');
+    check('m3 : pas activée, données identiques au caractère près', same(local.dump(), avant));
+    const v1 = load({ noraFormatVersion: '1', contexte_messageUnique: 'true', contexte_exterieur: ANCIENNE_EXTERIEUR });
+    check('m3 : pas lancée par une conversion depuis le format 1', v1.local.getItem('contexte_exterieur') === ANCIENNE_EXTERIEUR &&
+        v1.local.getItem('uneSeuleCarte') === null && v1.local.getItem('situationsAvantMigration3') === null);
+}
+{
+    const { store } = load();
+    const origine = situationsV1();
+    const t = Object.assign({}, origine);
+    store._migrations[3](t);
+    const lire = k => JSON.parse(t[k]);
+    const copie = lire('situationsAvantMigration3');
+
+    check('m3 : copie de tout ce qui est touché, avant conversion', copie.contexte_exterieur === ANCIENNE_EXTERIEUR &&
+        copie.contexte_commun === origine.contexte_commun && copie.contextes === origine.contextes &&
+        copie.carteConsignes === 'Rester calme' && copie.carteShowConsignes === 'false' && copie.contexte_maison === origine.contexte_maison);
+    check('m3 : copie hors journal et identité', !('journalCrises' in copie) && !('userPrenom' in copie));
+    const ordre = Object.keys(t);
+    check('m3 : copie placée avant toute clé changée', ['contexte_exterieur', 'contexte_maison', 'contextes', 'uneSeuleCarte']
+        .every(k => ordre.indexOf('situationsAvantMigration3') < ordre.indexOf(k)));
+    check('m3 : rien d\'effacé', Object.keys(origine).every(k => k in t));
+    check('m3 : journal et identité intacts', t.journalCrises === origine.journalCrises && t.userPrenom === 'Alice');
+
+    // Mode simplifié
+    check('m3 : ancienne Extérieur gardée à part', t.contexteExterieurAvantV2 === ANCIENNE_EXTERIEUR);
+    check('m3 : interrupteur « Une seule carte » allumé', t.uneSeuleCarte === 'true');
+    check('m3 : contenu commun et ancien interrupteur gardés', t.contexte_commun === origine.contexte_commun && t.contexte_messageUnique === 'true');
+    const ext = lire('contexte_exterieur');
+    check('m3 : Extérieur = contenu commun (présentation, contacts, personnalisés)', ext.presentation.texte === 'Bonjour' &&
+        same(ext.contacts, { inclure: true, selection: [1] }) && same(ext.besoins.personnalisees, [{ id: 'custom_1', nom: 'Mon doudou' }]));
+    check('m3 : Extérieur : anciens besoins gardés + fusion + 15 nouveaux', same(ext.besoins.visibles,
+        ['boire', 'comprendre-situation', 'expliquer-situation'].concat(NOUVEAUX_BESOINS)));
+    check('m3 : Extérieur : 19 nouveaux états', ext.etats.visibles.length === 20 && ext.etats.visibles[0] === 'triste' &&
+        ext.etats.visibles.includes('ressenti-inconnu') && ext.etats.visibles.includes('difficulte-respirer') && ext.etats.visibles.includes('besoin-bouger'));
+    check('m3 : Extérieur : 2 nouvelles capacités', same(ext.capacites.visibles, ['parler', 'supporter-bruit', 'supporter-lumiere']));
+    check('m3 : médical caché → replié, ancien réglage gardé', ext.carte.medical === 'replie' && ext.medical.inclure === false);
+    check('m3 : consignes écrites recopiées', ext.carte.consignes === 'Rester calme');
+    check('m3 : situation de départ sans modèle', ext.carte.modele === undefined);
+
+    const maison = lire('contexte_maison');
+    check('m3 : Maison : ses propres réglages, besoins complétés', same(maison.besoins.visibles, ['boire', 'dormir'].concat(NOUVEAUX_BESOINS)));
+    check('m3 : liste vide jamais réglée laissée vide (la V1 y montre tout)', same(maison.etats.visibles, []));
+    check('m3 : Maison : médical caché → replié', maison.carte.medical === 'replie');
+    const travail = lire('contexte_travail');
+    check('m3 : liste vidée par la personne : nouveaux ajoutés, pas de fusion', same(travail.besoins.visibles, NOUVEAUX_BESOINS));
+    check('m3 : médical montré : rien de forcé', travail.carte.medical === undefined);
+    const secours = lire('contexte_secours');
+    check('m3 : Secours jamais réglé : créé avec les consignes seulement', same(secours, { carte: { consignes: 'Rester calme' } }));
+    const train = lire('contexte_custom_17');
+    check('m3 : situation créée : modèle Extérieur, consignes, capacités', train.carte.modele === 'exterieur' &&
+        train.carte.consignes === 'Rester calme' && same(train.capacites.visibles, ['parler', 'supporter-bruit', 'supporter-lumiere']));
+    check('m3 : ordre Extérieur, Travail, Secours, Maison, puis les siennes',
+        same(lire('contextes').map(c => c.id), ['exterieur', 'travail', 'secours', 'maison', 'custom_17']) &&
+        same(lire('contextes')[4], ctx('custom_17', '🚆', 'Train', false)));
+    check('m3 : signalement unique (médical, consignes masquées)', same(lire('signalementBasculeV2'), { medical: ['exterieur', 'maison'], consignesMasquees: true }));
+
+    // Rejouée (migration interrompue puis relancée) : même résultat, copie et ancienne Extérieur inchangées.
+    const une = JSON.stringify(t);
+    store._migrations[3](t);
+    check('m3 : rejouée = même résultat', same(JSON.parse(JSON.stringify(t)), JSON.parse(une)));
+    check('m3 : rejouée = copie d\'origine gardée', JSON.parse(t.situationsAvantMigration3).contexte_exterieur === ANCIENNE_EXTERIEUR);
+}
+{
+    const { store } = load();
+    // Mode simplifié jamais rempli, consignes jamais écrites : Extérieur repart de ses réglages de départ.
+    const t = { contexte_messageUnique: 'true', contexte_exterieur: ANCIENNE_EXTERIEUR, carteConsignes: '' };
+    store._migrations[3](t);
+    check('m3 : commun vide → Extérieur aux réglages de départ, ancienne gardée', !('contexte_exterieur' in t) &&
+        t.contexteExterieurAvantV2 === ANCIENNE_EXTERIEUR && JSON.parse(t.situationsAvantMigration3).contexte_exterieur === ANCIENNE_EXTERIEUR);
+    check('m3 : consignes jamais écrites → consignes de départ V2, pas de signalement', !('signalementBasculeV2' in t) && t.carteConsignes === '');
+    check('m3 : liste des situations absente → laissée absente', !('contextes' in t));
+
+    // Sans Mode simplifié : Extérieur garde ses réglages.
+    const u = { contexte_messageUnique: 'false', contexte_exterieur: ANCIENNE_EXTERIEUR,
+        contextes: JSON.stringify([ctx('maison', '🏠', 'Maison', true), ctx('custom_2', '📚', 'Fac', false)]), contexte_bizarre: '{pas du json' };
+    store._migrations[3](u);
+    check('m3 : sans Mode simplifié : pas d\'interrupteur, rien mis à part', !('uneSeuleCarte' in u) && !('contexteExterieurAvantV2' in u));
+    check('m3 : sans Mode simplifié : Extérieur complétée', JSON.parse(u.contexte_exterieur).besoins.visibles.length === 16);
+    check('m3 : situations de départ manquantes ajoutées à leur place', same(JSON.parse(u.contextes).map(c => c.id),
+        ['exterieur', 'travail', 'secours', 'maison', 'custom_2']));
+    check('m3 : situation créée jamais réglée : modèle Extérieur', same(JSON.parse(u.contexte_custom_2), { carte: { modele: 'exterieur' } }));
+    check('m3 : situation illisible laissée telle quelle', u.contexte_bizarre === '{pas du json');
+    const vide = {};
+    store._migrations[3](vide);
+    check('m3 : installation vide : seulement la copie (vide)', same(vide, { situationsAvantMigration3: '{}' }));
+}
+{
+    // Répétition de la bascule sur le téléphone : format 2 → 3 au démarrage.
+    const { store, local } = loadV3(Object.assign({ noraFormatVersion: '2' }, situationsV1()));
+    check('bascule : format passé à 3', store.status === 'ok' && local.getItem('noraFormatVersion') === '3');
+    check('bascule : copie écrite', JSON.parse(local.getItem('situationsAvantMigration3')).contexte_exterieur === ANCIENNE_EXTERIEUR);
+    check('bascule : nouvelles clés lisibles par le store', store.get('uneSeuleCarte') === true &&
+        store.get('signalementBasculeV2').medical.length === 2 && store.get('contexteExterieurAvantV2').medical.inclure === true);
+    check('bascule : aucune clé inconnue', store.unknownKeys().length === 0);
+    const s = store.exportBackup().stockage;
+    check('bascule : sauvegarde avec interrupteur, ancienne Extérieur et signalement, sans la copie',
+        'uneSeuleCarte' in s && 'contexteExterieurAvantV2' in s && 'signalementBasculeV2' in s && !('situationsAvantMigration3' in s));
+
+    // Téléphone trop plein pour la copie : rien de converti, lecture seule.
+    const initial = Object.assign({ noraFormatVersion: '2' }, situationsV1());
+    const taille = Object.entries(initial).reduce((n, [k, v]) => n + k.length + v.length, 0);
+    const plein = loadV3(initial, taille + 100);
+    check('bascule + plein : lecture seule, rien converti', plein.store.status === 'erreur-migration' &&
+        plein.local.getItem('contexte_exterieur') === ANCIENNE_EXTERIEUR && plein.local.getItem('noraFormatVersion') === '2');
+
+    // Les anciennes sauvegardes passent par la même conversion.
+    const a = loadV3({ noraFormatVersion: '3' });
+    const ra = a.store.importBackup(legacyFile('2.5'));
+    const la = a.store.get('contextes', []);
+    check('bascule : import ancien 2.5 converti', ra.ok && same(la.map(c => c.id), ['exterieur', 'travail', 'secours', 'maison', 'custom_17']) &&
+        a.store.get('contexte_custom_17').carte.modele === 'exterieur' && a.store.get('contexte_custom_17').carte.consignes === 'Rester calme');
+    check('bascule : import ancien 2.5 : journal aussi converti (migration 2)', ra.ok && Array.isArray(a.store.get('journalCrises')));
+    const b = loadV3({ noraFormatVersion: '3' });
+    const rb = b.store.importBackup({ app: 'nora', type: 'sauvegarde', formatVersion: 1, stockage: situationsV1() });
+    check('bascule : import format 1 converti', rb.ok && b.store.get('uneSeuleCarte') === true &&
+        b.store.get('contexte_exterieur').carte.medical === 'replie' && b.local.getItem('situationsAvantMigration3') === null);
+    const c = loadV3({ noraFormatVersion: '3' });
+    const rc = c.store.importBackup({ app: 'nora', type: 'sauvegarde', formatVersion: 2, stockage: situationsV1() });
+    check('bascule : import format 2 converti', rc.ok && c.store.get('contexteExterieurAvantV2').besoins.visibles[0] === 'manger' &&
+        c.store.get('contexte_exterieur').besoins.visibles.includes('serrer-fort'));
+    // Une page V1 restée en cache après la bascule : lecture seule, rien d'abîmé.
+    const ancienne = load({ noraFormatVersion: '3', contexte_exterieur: '{}' });
+    check('bascule : page V1 en cache → lecture seule', ancienne.store.status === 'obsolete' && ancienne.store.set('userPrenom', 'X') === false);
+}
+
 console.log(failed === 0
     ? 'nora-store.js : ' + passed + ' vérifications réussies.'
     : 'nora-store.js : ' + failed + ' échec(s) sur ' + (passed + failed) + '.');

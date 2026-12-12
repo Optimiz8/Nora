@@ -9,6 +9,9 @@
  *   migrées et les pages migrées lisent et écrivent exactement les mêmes valeurs.
  *   Format 2 (chantier 1f) = le journal porte aussi des identifiants, à côté des textes
  *   (voir « IDENTIFIANTS DU JOURNAL » et la migration 2).
+ *   Format 3 (bascule V2) = situations au modèle V2 (voir « SITUATIONS V2 » et la migration 3).
+ *   La migration 3 est écrite et testée mais PAS ACTIVÉE : FORMAT_VERSION reste à 2 jusqu'au
+ *   lot de bascule, qui le passera à 3.
  * - Les migrations sont des fonctions qui transforment une table { clé: texte brut }.
  *   Elles servent au démarrage ET à l'import d'une ancienne sauvegarde.
  *
@@ -60,6 +63,10 @@
         contextes:                { type: J, forme: 'liste', cat: 'donnee' },
         contexte_messageUnique:   { type: B, cat: 'reglage' },
         contexte_commun:          { type: J, forme: 'objet', cat: 'donnee' },
+        // Posées par la migration 3 (bascule V2), lues seulement par les pages V2.
+        uneSeuleCarte:            { type: B, cat: 'reglage' },   // « Une seule carte pour toutes les situations »
+        contexteExterieurAvantV2: { type: J, forme: 'objet', cat: 'donnee' },  // ancienne Extérieur du Mode simplifié, non affichée
+        signalementBasculeV2:     { type: J, forme: 'objet', cat: 'etat' },    // message à montrer une fois, puis à effacer
 
         // Journal
         journalCrises:            { type: J, forme: 'liste', cat: 'donnee' },
@@ -122,6 +129,8 @@
         // Copie du journal faite par la migration 2, avant d'y ajouter les identifiants.
         // Gardée sur le téléphone, hors sauvegardes (elle en doublerait la taille).
         journalCrisesAvantMigration2: { type: J, forme: 'liste', cat: 'local' },
+        // Copie des situations faite par la migration 3, avant toute conversion. Même règle.
+        situationsAvantMigration3: { type: J, forme: 'objet', cat: 'local' },
 
         // Ancienne clé, convertie par la migration 1
         medicalData:              { type: J, forme: 'objet', cat: 'herite' }
@@ -531,6 +540,81 @@
 
     var COPIE_JOURNAL = 'journalCrisesAvantMigration2';
 
+    /* ---------- SITUATIONS V2 (migration 3, activée à la bascule) ---------- */
+    // Décisions de Marine du 11 et du 12/12/2026 (audits/revue-postures-2026-12/decisions-2026-12-11.md).
+    // Listes figées ici, et non lues dans nora-data.js : une conversion doit donner le même
+    // résultat le jour où elle tourne, quelles que soient les listes de ce moment-là.
+    var NOUVEAUX = {
+        besoins: ['ne-pas-toucher', 'ne-pas-parler', 'questions-fermees', 'parler-doucement', 'sortir',
+                  'annuler-prevu', 'gestes-stimming', 'odeur-forte', 'retirer-gene', 'traitement',
+                  'prendre-air', 'rentrer-chez-soi', 'ne-pas-deplacer', 'rester-distance', 'serrer-fort'],
+        etats: ['ressenti-inconnu', 'coeur-rapide', 'ventre-noue', 'chaud', 'froid', 'souffle-court',
+                'tremble', 'fourmillements', 'besoin-bouger', 'besoin-pleurer', 'difficulte-respirer',
+                'saturation-sociale', 'saturation-cognitive', 'ne-sais-plus-quoi-faire', 'epuise',
+                'vide-deconnecte', 'peur', 'honte', 'envie-fuir'],
+        capacites: ['supporter-bruit', 'supporter-lumiere']
+    };
+    // Besoin fusionné : ajouté si l'un des deux anciens était coché.
+    var FUSION = { id: 'expliquer-situation', anciens: ['comprendre-situation', 'expliquer-calmement'] };
+    // Situations de départ, dans l'ordre de l'accueil V2 (atelier 2b).
+    var SITUATIONS_DEPART = [
+        { id: 'exterieur', emoji: '🌍', nom: 'Extérieur', default: true },
+        { id: 'travail', emoji: '💼', nom: 'Travail', default: true },
+        { id: 'secours', emoji: '🚑', nom: 'Secours', default: true },
+        { id: 'maison', emoji: '🏠', nom: 'Maison', default: true }
+    ];
+    var COPIE_SITUATIONS = 'situationsAvantMigration3';
+
+    function lireObjet(raw) {
+        if (typeof raw !== 'string') return null;
+        try { var v = JSON.parse(raw); return estObjet(v) ? v : null; } catch (e) { return null; }
+    }
+
+    function estDepart(id) {
+        return SITUATIONS_DEPART.some(function (s) { return s.id === id; });
+    }
+
+    // Ajoute les identifiants manquants à section.visibles. Rien n'est retiré.
+    // Section absente, ancien booléen, ou liste vide jamais réglée : la V1 y montre déjà
+    // tout (voir getProfileConfig), la V2 fera pareil ; on n'y touche pas, sinon la liste
+    // ne montrerait plus que les nouveaux éléments.
+    function completer(section, ajouts, configuree) {
+        if (!estObjet(section) || !Array.isArray(section.visibles)) return;
+        if (section.visibles.length === 0 && !configuree) return;
+        ajouts.forEach(function (id) {
+            if (section.visibles.indexOf(id) === -1) section.visibles.push(id);
+        });
+    }
+
+    function medicalCache(cfg) {
+        if (estObjet(cfg.medical)) return cfg.medical.inclure === false;
+        return cfg.medical === false || cfg.afficherMedical === false;
+    }
+
+    // Convertit une situation (objet modifié et renvoyé). Les anciens champs restent tels quels :
+    // la V2 lit « carte » ; la V1, si une ancienne page tourne encore, n'y voit aucune différence.
+    function convertirSituation(cfg, id, consignes, signal) {
+        var configuree = !!cfg._userConfigured;
+        if (estObjet(cfg.besoins) && Array.isArray(cfg.besoins.visibles) &&
+            FUSION.anciens.some(function (a) { return cfg.besoins.visibles.indexOf(a) !== -1; })) {
+            completer(cfg.besoins, [FUSION.id], configuree);
+        }
+        completer(cfg.besoins, NOUVEAUX.besoins, configuree);
+        completer(cfg.etats, NOUVEAUX.etats, configuree);
+        completer(cfg.capacites, NOUVEAUX.capacites, configuree);
+
+        if (!estObjet(cfg.carte)) cfg.carte = {};
+        // Infos médicales cachées : repliées en V2 (« cachées » n'existe plus), et signalées une fois.
+        if (medicalCache(cfg)) {
+            if (cfg.carte.medical === undefined) cfg.carte.medical = 'replie';
+            if (signal.medical.indexOf(id) === -1) signal.medical.push(id);
+        }
+        if (consignes !== null && cfg.carte.consignes === undefined) cfg.carte.consignes = consignes;
+        // Situation créée par la personne : réglages de départ d'Extérieur.
+        if (!estDepart(id) && cfg.carte.modele === undefined) cfg.carte.modele = 'exterieur';
+        return cfg;
+    }
+
     /* ---------- MIGRATIONS ---------- */
     // MIGRATIONS[n] fait passer une table { clé: texte brut } du format n-1 au format n.
     // Règles : modifier la table reçue, ne jamais toucher au stockage directement,
@@ -565,6 +649,95 @@
             // la copie est donc enregistrée avant le journal converti.
             delete data.journalCrises;
             data.journalCrises = converti;
+        },
+        // 2 → 3 (bascule V2) : situations au modèle V2. ÉCRITE ET TESTÉE, PAS ACTIVÉE :
+        // elle ne tourne que lorsque FORMAT_VERSION passe à 3, au lot de bascule (choix B de
+        // Marine, 12/12/2026). Les tests l'appellent directement (NoraStore._migrations[3]).
+        3: function (data) {
+            var k, i, changes = {}, suppressions = [];
+
+            // 1. Copie de tout ce qui va être touché, une seule fois, avant toute conversion.
+            var copie = null;
+            if (!has(data, COPIE_SITUATIONS)) {
+                var avant = {};
+                for (k in data) {
+                    if (has(data, k) && (k === 'contextes' || k.indexOf('contexte_') === 0 ||
+                        k === 'carteConsignes' || k === 'carteShowConsignes')) avant[k] = data[k];
+                }
+                copie = JSON.stringify(avant);
+            }
+
+            // 2. Mode simplifié → Extérieur, et interrupteur « Une seule carte » allumé.
+            //    L'ancienne Extérieur est gardée à part ; les autres situations ne bougent pas.
+            //    contexte_commun et contexte_messageUnique restent stockés (plus lus en V2).
+            var lus = {};
+            if (data.contexte_messageUnique === 'true') {
+                if (!has(data, 'contexteExterieurAvantV2') && lireObjet(data.contexte_exterieur)) {
+                    changes.contexteExterieurAvantV2 = data.contexte_exterieur;
+                }
+                var commun = lireObjet(data.contexte_commun);
+                // Contenu commun jamais réglé : Extérieur repart de ses réglages de départ.
+                if (commun) lus.exterieur = commun;
+                else if (has(data, 'contexte_exterieur')) suppressions.push('contexte_exterieur');
+                changes.uneSeuleCarte = 'true';
+            }
+
+            // 3. Liste et ordre des situations : Extérieur, Travail, Secours, Maison, puis les autres.
+            var liste = null;
+            try { liste = JSON.parse(data.contextes); } catch (e) { liste = null; }
+            var ids;
+            if (Array.isArray(liste)) {
+                var depart = SITUATIONS_DEPART.map(function (s) {
+                    var trouve = null;
+                    liste.forEach(function (c) { if (!trouve && estObjet(c) && c.id === s.id) trouve = c; });
+                    return trouve || { id: s.id, emoji: s.emoji, nom: s.nom, default: true };
+                });
+                var autres = liste.filter(function (c) { return !(estObjet(c) && estDepart(c.id)); });
+                var ordonnee = depart.concat(autres);
+                var rawListe = JSON.stringify(ordonnee);
+                if (rawListe !== data.contextes) changes.contextes = rawListe;
+                ids = ordonnee.filter(estObjet).map(function (c) { return c.id; });
+            } else {
+                ids = SITUATIONS_DEPART.map(function (s) { return s.id; });
+            }
+
+            // 4. Chaque situation : nouveaux éléments, médical, consignes, modèle.
+            //    Consignes : seulement celles que la personne a écrites ; sinon, consignes
+            //    de départ de la V2 (« NE PAS M'EMMENER AUX URGENCES » n'en fait plus partie).
+            var consignes = (typeof data.carteConsignes === 'string' && data.carteConsignes.trim() !== '')
+                ? data.carteConsignes : null;
+            var signal = { medical: [], consignesMasquees: consignes !== null && data.carteShowConsignes === 'false' };
+            ids.forEach(function (id) {
+                if (typeof id !== 'string' || !SUFFIXE_VALIDE.test(id)) return;
+                var cle = 'contexte_' + id;
+                var cfg = has(lus, id) ? lus[id]
+                        : suppressions.indexOf(cle) !== -1 ? null
+                        : has(data, cle) ? lireObjet(data[cle]) : null;
+                if (cfg === null && has(data, cle) && suppressions.indexOf(cle) === -1) return; // illisible : laissé tel quel
+                if (cfg === null) {
+                    // Rien d'enregistré : les réglages de départ suffisent, sauf s'il y a à écrire.
+                    if (consignes === null && estDepart(id)) return;
+                    cfg = {};
+                }
+                var raw = JSON.stringify(convertirSituation(cfg, id, consignes, signal));
+                if (raw !== data[cle]) changes[cle] = raw;
+                i = suppressions.indexOf(cle);
+                if (i !== -1) suppressions.splice(i, 1);
+            });
+            if (signal.medical.length > 0 || signal.consignesMasquees) {
+                changes.signalementBasculeV2 = JSON.stringify(signal);
+            }
+
+            // 5. Application. La copie est posée en premier, puis chaque clé changée est remise
+            //    en fin de table : init() écrit dans l'ordre de la table et s'arrête à la
+            //    première écriture ratée, la copie est donc toujours enregistrée avant le reste.
+            if (copie !== null) data[COPIE_SITUATIONS] = copie;
+            for (k in changes) {
+                if (!has(changes, k)) continue;
+                delete data[k];
+                data[k] = changes[k];
+            }
+            suppressions.forEach(function (cle) { delete data[cle]; });
         }
     };
 
@@ -849,6 +1022,9 @@
         contextes: "La liste de tes contextes n'a pas pu être reprise.",
         contexte_messageUnique: "Ton choix « un seul message pour tous les contextes » n'a pas pu être repris.",
         contexte_commun: "Ton profil commun n'a pas pu être repris.",
+        uneSeuleCarte: "Ton choix « une seule carte pour toutes les situations » n'a pas pu être repris.",
+        contexteExterieurAvantV2: "L'ancienne version de ta situation Extérieur n'a pas pu être reprise.",
+        signalementBasculeV2: "Un message prévu pour le passage à la nouvelle version n'a pas pu être repris.",
         journalCrises: "Ton journal des crises n'a pas pu être repris.",
         cartesCommunication: "Tes cartes de communication n'ont pas pu être reprises.",
         partageAvecPosition: "Ton réglage du partage de position n'a pas pu être repris.",
