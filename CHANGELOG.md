@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.21
+> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.21.1
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,21 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.1] — 12 décembre 2026 — Conversion des situations pour la V2, prête mais pas activée
+
+### Ajouté
+- **Conversion des situations au modèle V2** (migration 3 de `nora-store.js`), écrite et testée, **pas activée** : elle tournera le jour de la bascule vers la V2. Rien ne change dans l'appli d'ici là.
+  - Copie complète des situations d'abord, gardée sur le téléphone (hors sauvegardes) ; rien n'est effacé.
+  - Nouveaux besoins, états et capacités de la V2 ajoutés d'office aux situations ; ce qui était décoché le reste.
+  - Mode simplifié → son contenu devient la situation Extérieur, et le nouvel interrupteur « Une seule carte pour toutes les situations » est allumé ; l'ancienne Extérieur est gardée, non affichée.
+  - Infos médicales cachées → repliées, avec un message unique ; consignes écrites par l'utilisatrice recopiées dans chaque situation (sinon, consignes de départ de la V2) ; situations créées → réglages de départ d'Extérieur ; ordre Extérieur, Travail, Secours, Maison, puis les autres.
+- 4 nouvelles clés déclarées dans le registre : `uneSeuleCarte`, `contexteExterieurAvantV2`, `signalementBasculeV2`, `situationsAvantMigration3`.
+
+### Test
+- 219 vérifications du store (50 nouvelles, dont une répétition de la bascule : téléphone, téléphone plein, sauvegardes 2.5, format 1 et format 2) ; 188 tests OK.
 
 ---
 
