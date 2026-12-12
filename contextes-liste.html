@@ -395,9 +395,9 @@
 </head>
 <body>
     <header class="header">
-        <button class="back-button" id="btnBack" aria-label="Retour">⬅️</button>
+        <button class="back-button" id="btnBack" data-nora-back="parametres.html" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Paramètres des contextes</h1>
-        <button class="back-button" id="btnHome" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnHome" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -505,16 +505,7 @@
         </div>
     </div>
 
-    <div class="toast" id="toast"></div>
-
     <script>
-        function showToast(msg, duration) {
-            var t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.add('visible');
-            setTimeout(function() { t.classList.remove('visible'); }, duration || 3000);
-        }
-
         // DEFAULT_CONTEXTES est défini dans nora-data.js
 
         const MAX_CONTEXTES = 6;
@@ -525,7 +516,7 @@
             let contextes = ensureDefaultContextes();
 
             // Charger l'état du mode simplifié
-            const modeSimple = localStorage.getItem('contexte_messageUnique') === 'true';
+            const modeSimple = NoraStore.get('contexte_messageUnique', false);
             if (modeSimple) {
                 document.getElementById('toggleSimple').classList.add('active');
                 document.getElementById('btnConfigCommun').classList.remove('hidden');
@@ -537,9 +528,9 @@
 
         // RENDER CONTEXTES
         function renderContextes() {
-            const contextes = (function(){ try { return JSON.parse(localStorage.getItem('contextes')) || []; } catch(e) { return []; } })();
+            const contextes = NoraStore.get('contextes', []);
             const grid = document.getElementById('contextesGrid');
-            const modeSimple = localStorage.getItem('contexte_messageUnique') === 'true';
+            const modeSimple = NoraStore.get('contexte_messageUnique', false);
 
             grid.innerHTML = contextes.map(ctx => `
                 <div class="contexte-card ${modeSimple ? 'disabled' : ''}"
@@ -557,7 +548,7 @@
             const btn = document.getElementById('btnConfigCommun');
             const isActive = toggle.classList.toggle('active');
 
-            localStorage.setItem('contexte_messageUnique', isActive ? 'true' : 'false');
+            NoraStore.set('contexte_messageUnique', !!isActive);
 
             if (isActive) {
                 btn.classList.remove('hidden');
@@ -569,10 +560,6 @@
         }
 
         // NAVIGATION
-        function goBack() {
-            window.location.href = 'parametres.html';
-        }
-
         function goToConfigCommun() {
             window.location.href = 'contexte-commun.html';
         }
@@ -581,47 +568,19 @@
             window.location.href = `contexte-detail.html?id=${id}`;
         }
 
-        function trapFocus(modal) {
-            const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-            const focusables = [...modal.querySelectorAll(sel)];
-            if (!focusables.length) return;
-            focusables[0].focus();
-            function handler(e) {
-                if (e.key !== 'Tab') return;
-                const idx = focusables.indexOf(document.activeElement);
-                if (e.shiftKey) {
-                    if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-                } else {
-                    if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-                }
-            }
-            modal._trapHandler = handler;
-            modal.addEventListener('keydown', handler);
-        }
-        function releaseTrap(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-        }
-
         // MODAL AJOUT
         function openAddContexteModal() {
-            const contextes = (function(){ try { return JSON.parse(localStorage.getItem('contextes')) || []; } catch(e) { return []; } })();
+            const contextes = NoraStore.get('contextes', []);
             if (contextes.length >= MAX_CONTEXTES) return;
 
-            const m = document.getElementById('addContexteModal');
-            m.classList.add('visible');
             document.getElementById('emojiDisplay').textContent = '📍';
             document.getElementById('emojiInput').value = '📍';
             document.getElementById('contexteNameInput').value = '';
-            trapFocus(m);
+            NoraUI.openModal('addContexteModal');
         }
 
         function closeAddContexteModal() {
-            const m = document.getElementById('addContexteModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('addContexteModal');
         }
 
         // GESTION EMOJI
@@ -646,14 +605,14 @@
             const nom = document.getElementById('contexteNameInput').value.trim();
 
             if (!nom) {
-                showToast('⚠️ Veuillez entrer un nom pour le contexte');
+                NoraUI.toast('⚠️ Veuillez entrer un nom pour le contexte');
                 return;
             }
 
-            const contextes = (function(){ try { return JSON.parse(localStorage.getItem('contextes')) || []; } catch(e) { return []; } })();
+            const contextes = NoraStore.get('contextes', []);
 
             if (contextes.length >= MAX_CONTEXTES) {
-                showToast('⚠️ Nombre maximum de contextes atteint (6)');
+                NoraUI.toast('⚠️ Nombre maximum de contextes atteint (6)');
                 return;
             }
 
@@ -667,9 +626,9 @@
                 default: false
             });
 
-            localStorage.setItem('contextes', JSON.stringify(contextes));
+            NoraStore.set('contextes', contextes);
 
-            // Créer un contexte vide dans localStorage avec la nouvelle structure
+            // Créer un contexte vide dans le stockage avec la nouvelle structure
             const newContexteData = {
                 id: id,
                 emoji: emoji,
@@ -702,7 +661,7 @@
                 }
             };
 
-            localStorage.setItem(`contexte_${id}`, JSON.stringify(newContexteData));
+            NoraStore.set(`contexte_${id}`, newContexteData);
 
             closeAddContexteModal();
             renderContextes();
@@ -711,7 +670,7 @@
 
         // UPDATE BOUTON AJOUTER
         function updateAddButton() {
-            const contextes = (function(){ try { return JSON.parse(localStorage.getItem('contextes')) || []; } catch(e) { return []; } })();
+            const contextes = NoraStore.get('contextes', []);
             const btn = document.getElementById('btnAddContexte');
             const message = document.getElementById('maxContextesMessage');
 
@@ -730,8 +689,6 @@
         window.addEventListener('DOMContentLoaded', function() {
             init();
 
-            document.getElementById('btnBack').addEventListener('click', goBack);
-            document.getElementById('btnHome').addEventListener('click', function() { window.location.href = 'index.html'; });
             document.getElementById('toggleSimple').addEventListener('click', toggleModeSimple);
             document.getElementById('btnConfigCommun').addEventListener('click', goToConfigCommun);
             document.getElementById('btnAddContexte').addEventListener('click', openAddContexteModal);
@@ -752,7 +709,6 @@
             });
         });
     </script>
-    <script>        document.addEventListener("keydown", e => { if (e.key === "Escape") closeAddContexteModal(); });</script>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>

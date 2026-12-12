@@ -443,23 +443,13 @@
             border: 2px solid rgba(244, 67, 54, 0.3) !important;
             font-size: 15px;
         }
-
-        /* ---------- MODALE CONFIRM ---------- */
-        #confirmModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
-        #confirmModal.visible { display: flex; }
-        #confirmModal .confirm-box { background: var(--bg); border-radius: 16px; padding: 24px; max-width: 320px; width: 100%; }
-        #confirmModal .confirm-msg { color: var(--light); font-size: 16px; margin-bottom: 20px; line-height: 1.5; }
-        #confirmModal .confirm-actions { display: flex; gap: 12px; }
-        #confirmModal .confirm-actions button { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
-        #confirmModal .btn-confirm-cancel { background: rgba(245,228,204,0.15); color: var(--light); }
-        #confirmModal .btn-confirm-ok { background: var(--accent); color: var(--dark); }
     </style>
 </head>
 <body>
     <header class="header">
         <button class="back-button" id="btnBack" aria-label="Retour">⬅️</button>
         <h1 class="page-title">Profil commun</h1>
-        <button class="back-button" id="btnHome" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnHome" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -645,7 +635,6 @@
     </footer>
 
     <!-- TOAST -->
-    <div class="toast" id="toast">✅ Modifications enregistrées</div>
 
     <!-- MODAL AJOUT ITEM -->
     <div class="modal" id="addItemModal" role="dialog" aria-modal="true" aria-label="Ajouter un élément">
@@ -678,16 +667,6 @@
             <div class="modal-actions">
                 <button class="modal-button secondary" id="btnCloseAddItemModal">Annuler</button>
                 <button class="modal-button primary" id="btnAddCustomItem">Ajouter</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="confirmModal" role="dialog" aria-modal="true">
-        <div class="confirm-box">
-            <p class="confirm-msg" id="confirmMsg"></p>
-            <div class="confirm-actions">
-                <button class="btn-confirm-cancel" id="confirmCancel">Annuler</button>
-                <button class="btn-confirm-ok" id="confirmOk">Confirmer</button>
             </div>
         </div>
     </div>
@@ -741,10 +720,10 @@
 
         // CHARGER DONNÉES
         function loadData() {
-            const saved = localStorage.getItem('contexte_commun');
+            const saved = NoraStore.get('contexte_commun');
 
             if (saved) {
-                contextData = JSON.parse(saved);
+                contextData = saved;
 
                 // Fallbacks de sécurité pour les propriétés manquantes
                 // Note : l'ancien format utilise des booléens (capacites: true), le nouveau utilise des objets
@@ -952,7 +931,7 @@
         }
 
         function renderContacts() {
-            const contacts = JSON.parse(localStorage.getItem('contactsUrgence') || '[]');
+            const contacts = NoraStore.get('contactsUrgence', []);
             const container = document.getElementById('contactsContainer');
             container.innerHTML = '';
 
@@ -970,7 +949,7 @@
                 }
             });
             if (needsSave) {
-                localStorage.setItem('contactsUrgence', JSON.stringify(contacts));
+                NoraStore.set('contactsUrgence', contacts);
             }
 
             // Par défaut : sélectionner tous les contacts (jusqu'à 3) si aucun n'a encore été choisi
@@ -1070,7 +1049,7 @@
             } else {
                 // Limite de 3 contacts
                 if (contextData.contacts.selection.length >= 3) {
-                    showToast('3 contacts maximum');
+                    NoraUI.toast('3 contacts maximum');
                     return;
                 }
                 contextData.contacts.selection.push(contactId);
@@ -1095,34 +1074,6 @@
             document.getElementById('countEtats').textContent = `(${etaCount}/${etaTotal})`;
         }
 
-        function trapFocus(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-            const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-            const focusables = [...modal.querySelectorAll(sel)];
-            if (!focusables.length) return;
-            focusables[0].focus();
-            function handler(e) {
-                if (e.key !== 'Tab') return;
-                const idx = focusables.indexOf(document.activeElement);
-                if (e.shiftKey) {
-                    if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-                } else {
-                    if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-                }
-            }
-            modal._trapHandler = handler;
-            modal.addEventListener('keydown', handler);
-        }
-        function releaseTrap(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-        }
-
         // MODAL AJOUT ITEM
         function openAddItemModal(type) {
             currentItemType = type;
@@ -1141,9 +1092,7 @@
             document.getElementById('modalTitle').textContent = titles[type];
             document.getElementById('itemNameInput').value = '';
             document.getElementById('itemEmojiInput').value = defaultEmojis[type];
-            const m = document.getElementById('addItemModal');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('addItemModal');
         }
 
         function selectItemEmoji(emoji) {
@@ -1151,9 +1100,7 @@
         }
 
         function closeAddItemModal() {
-            const m = document.getElementById('addItemModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('addItemModal');
         }
 
         function addCustomItem() {
@@ -1161,7 +1108,7 @@
             const emoji = document.getElementById('itemEmojiInput').value.trim() || '🎯';
 
             if (!name) {
-                showToast('Veuillez entrer un nom');
+                NoraUI.toast('Veuillez entrer un nom');
                 return;
             }
 
@@ -1197,19 +1144,12 @@
             closeAddItemModal();
 
             // Afficher un toast de confirmation
-            const toast = document.getElementById('toast');
-            const oldText = toast.textContent;
-            toast.textContent = '✅ Item ajouté';
-            toast.classList.add('visible');
-            setTimeout(() => {
-                toast.classList.remove('visible');
-                toast.textContent = oldText;
-            }, 1500);
+            NoraUI.toast('✅ Item ajouté', 1500);
         }
 
         // SUPPRIMER ITEM PERSONNALISÉ
         function deleteCustomItem(type, id) {
-            showConfirm('Supprimer cet item personnalisé ?', function() {
+            NoraUI.confirm('Supprimer cet item personnalisé ?', function() {
                 const index = contextData[type].personnalisees.findIndex(item => item.id === id);
                 if (index > -1) {
                     contextData[type].personnalisees.splice(index, 1);
@@ -1246,21 +1186,14 @@
         function saveData() {
             contextData.presentation.texte = getPresentationTexteToSave();
             contextData._userConfigured = true;
-            localStorage.setItem('contexte_commun', JSON.stringify(contextData));
+            NoraStore.set('contexte_commun', contextData);
             hasUnsavedChanges = false;
-            showToast();
-        }
-
-        function showToast(msg, duration) {
-            const toast = document.getElementById('toast');
-            if (msg) toast.textContent = msg;
-            toast.classList.add('visible');
-            setTimeout(() => { toast.classList.remove('visible'); }, duration || 3000);
+            NoraUI.toast('✅ Modifications enregistrées');
         }
 
         // RÉINITIALISER
         function confirmReset() {
-            showConfirm('Réinitialiser le profil commun ? Toutes les modifications seront perdues et les paramètres par défaut seront restaurés.', function() {
+            NoraUI.confirm('Réinitialiser le profil commun ? Toutes les modifications seront perdues et les paramètres par défaut seront restaurés.', function() {
                 resetToDefaults();
             });
         }
@@ -1295,9 +1228,9 @@
                 }
             };
 
-            localStorage.setItem('contexte_commun', JSON.stringify(contextData));
+            NoraStore.set('contexte_commun', contextData);
             hasUnsavedChanges = false;
-            showToast();
+            NoraUI.toast('✅ Modifications enregistrées');
             setTimeout(() => {
                 location.reload();
             }, 500);
@@ -1305,18 +1238,15 @@
 
         // NAVIGATION
         function goBack() {
-            if (hasUnsavedChanges) {
-                showConfirm('Modifications non enregistrées. Quitter sans enregistrer ?', function() {
-                    window.location.href = 'contextes-liste.html';
-                });
-            } else {
-                window.location.href = 'contextes-liste.html';
-            }
+            NoraUI.goBack('contextes-liste.html', {
+                confirmIf: function () { return hasUnsavedChanges; },
+                message: 'Modifications non enregistrées. Quitter sans enregistrer ?'
+            });
         }
 
         function goToInfosMedicales() {
             // Sauvegarder d'où on vient
-            localStorage.setItem('returnTo', 'contexte-commun');
+            NoraStore.set('returnTo', 'contexte-commun');
             window.location.href = 'infos-medicales.html';
         }
 
@@ -1335,7 +1265,7 @@
             markAsModified();
 
             // Récupérer les vraies données
-            const allContacts = JSON.parse(localStorage.getItem('contactsUrgence') || '[]');
+            const allContacts = NoraStore.get('contactsUrgence', []);
             // Migration locale si nécessaire
             allContacts.forEach(c => {
                 if (!c.id) c.id = 'contact_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
@@ -1343,7 +1273,7 @@
             const selectedContactIds = contextData.contacts.selection || [];
             const contactsToShow = allContacts.filter(c => selectedContactIds.includes(c.id) || selectedContactIds.includes(c.nom));
 
-            const infosMed = JSON.parse(localStorage.getItem('infosMedicales') || '{}');
+            const infosMed = NoraStore.get('infosMedicales', {});
 
             // Générer un récap avec vraies données
             const exempleDonnees = {
@@ -1382,8 +1312,8 @@
                 inclureMedical: contextData.medical.inclure
             };
 
-            // Sauvegarder dans localStorage temporaire
-            localStorage.setItem('exempleCrise', JSON.stringify(exempleDonnees));
+            // Sauvegarder dans le stockage, le temps de l'aperçu
+            NoraStore.set('exempleCrise', exempleDonnees);
 
             // Ouvrir recap-exemple.html
             window.open('recap-exemple.html', '_blank');
@@ -1394,7 +1324,6 @@
             init();
 
             document.getElementById('btnBack').addEventListener('click', goBack);
-            document.getElementById('btnHome').addEventListener('click', function() { window.location.href = 'index.html'; });
             document.getElementById('btnInsertDefaultPresentation').addEventListener('click', insertDefaultPresentation);
             document.getElementById('btnClearPresentation').addEventListener('click', clearPresentation);
             document.getElementById('btnGoInfosMedicales').addEventListener('click', goToInfosMedicales);
@@ -1444,24 +1373,6 @@
                 e.preventDefault();
                 e.returnValue = '';
             }
-        });
-
-        var _confirmCb = null;
-        function showConfirm(msg, onOk) {
-            document.getElementById('confirmMsg').textContent = msg;
-            _confirmCb = onOk;
-            document.getElementById('confirmModal').classList.add('visible');
-        }
-    </script>
-    <script>
-        document.addEventListener("keydown", e => { if (e.key === "Escape") closeAddItemModal(); });
-        document.getElementById('confirmCancel').addEventListener('click', function() {
-            document.getElementById('confirmModal').classList.remove('visible');
-            _confirmCb = null;
-        });
-        document.getElementById('confirmOk').addEventListener('click', function() {
-            document.getElementById('confirmModal').classList.remove('visible');
-            if (_confirmCb) { _confirmCb(); _confirmCb = null; }
         });
     </script>
     <script src="nora-scroll.js"></script>

@@ -110,6 +110,21 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     try { store.get('mixer_'); } catch (e) { threw = true; }
     check('famille sans identifiant → erreur', threw);
 
+    // Les volumes du mixeur portent le nom du son tel quel (espaces, accents, apostrophes).
+    store.set('mixer_pluie sur la fenêtre', 40);
+    store.set("mixer_nuit d'été", 20);
+    store.set('mixer_l\u2019appel lointain', 10);
+    check('mixer_ : vrais noms de sons', store.get('mixer_pluie sur la fenêtre') === '40' && store.get("mixer_nuit d'été") === '20' && store.get('mixer_l\u2019appel lointain') === '10');
+    check('mixer_ : listFamily voit les vrais noms', store.listFamily('mixer_').length === 4);
+    check('mixer_ : export garde les vrais noms', store.exportBackup().stockage["mixer_nuit d'été"] === '20');
+    threw = false;
+    try { store.get('mixer_<b>'); } catch (e) { threw = true; }
+    check('mixer_ : caractère interdit → erreur', threw);
+    threw = false;
+    try { store.get('contexte_a b'); } catch (e) { threw = true; }
+    check('contexte_ reste strict (pas d\'espace)', threw);
+    store.remove(['mixer_pluie sur la fenêtre', "mixer_nuit d'été", 'mixer_l\u2019appel lointain']);
+
     local.setItem('cleEtrangere', 'x');
     check('unknownKeys', same(store.unknownKeys(), ['cleEtrangere']));
 }
@@ -241,7 +256,7 @@ function legacyFile(version) {
         },
         journalCrises: [{ horodatage: '2026-03-10T14:30:00', profil: 'custom_17' }],
         cartesCommunication: [{ id: 'c1', text: 'Stop' }], cartesShowIcons: 'true',
-        mixerPresets: [{ id: 'p' }], mixerVolumes: { mixer_pluie: '60', mixer_orage: '0', autre: '5' },
+        mixerPresets: [{ id: 'p' }], mixerVolumes: { mixer_pluie: '60', mixer_orage: '0', "mixer_nuit d'été": '30', autre: '5' },
         playlistName: 'Calme', lienPlaylist: '', breathingSessions: [{ duree: 300 }],
         customInhale: '4', customExhale: '', listeConseils: null,
         timerLastDuration: '900', timerSonMode: '', timerFinMode: '', timerStyle: ''
@@ -254,7 +269,7 @@ function legacyFile(version) {
     check('ancien ' + version + ' : liste des contextes restaurée', same(store.get('contextes', []).map(c => c.id), ['maison', 'custom_17']));
     check('ancien ' + version + ' : profil commun restauré', same(store.get('contexte_commun'), { besoins: { inclure: true } }));
     check('ancien ' + version + ' : réglages par contexte restaurés', same(store.get('contexte_custom_17'), { capacites: { inclure: true } }) && same(store.get('contexte_maison'), { etats: { inclure: false } }));
-    check('ancien ' + version + ' : volumes 0–100 restaurés', local.getItem('mixer_pluie') === '60' && local.getItem('mixer_orage') === '0' && local.getItem('autre') === null);
+    check('ancien ' + version + ' : volumes 0–100 restaurés', local.getItem('mixer_pluie') === '60' && local.getItem('mixer_orage') === '0' && local.getItem("mixer_nuit d'été") === '30' && local.getItem('autre') === null);
     check('ancien ' + version + ' : identité et journal', store.get('userPrenom') === 'Alice' && store.get('journalCrises', []).length === 1);
     check('ancien ' + version + ' : champs vides non écrits (comme avant)', !store.has('carteInformations') && !store.has('customExhale') && !store.has('listeConseils'));
     check('ancien ' + version + ' : note de contacts vide écrite (comme avant)', store.get('carteContactsNote') === '');

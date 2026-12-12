@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.18.9
+> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.18.10
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,33 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.18.10] — 12 décembre 2026 — Chantier socle, groupe A (lots 4 à 6 : carte, contextes, respiration, sons)
+
+Presque rien de visible ; aucune donnée déplacée ni renommée.
+
+### Modifié
+- `carte.html`, `carte-config.html` (lot 4) : réglages et textes de la carte lus et enregistrés par `NoraStore` ; fenêtres médicale, QR et conseils par `NoraUI.openModal` ; « Modifications non enregistrées » par la fenêtre de confirmation partagée ; toasts partagés.
+- `contextes-liste.html`, `contexte-commun.html` (lot 5) : contextes et profil commun par `NoraStore` ; fenêtres d'ajout par `NoraUI.openModal` ; suppression d'un élément personnalisé, réinitialisation et sortie sans enregistrer par la fenêtre de confirmation partagée. Après « Enregistrer », le message dit toujours « ✅ Modifications enregistrées » (il pouvait réafficher un ancien message). Un profil commun illisible n'empêche plus d'ouvrir la page (réglages par défaut).
+- `coherence.html`, `sons.html` (lot 6) : programme personnalisé, sessions, ambiances et volumes du mixeur par `NoraStore` ; fenêtres par `NoraUI.openModal`. Échap ferme seulement la fenêtre du dessus (avant : tout d'un coup) ; la fenêtre de fin d'exercice ne se ferme toujours pas par Échap. Chargement et mise en cache des sons inchangés.
+- Boutons Accueil en `data-nora-go`, Retour de `contextes-liste` en `data-nora-back`.
+
+### Corrigé
+- `nora-store.js` : les volumes du mixeur portent le nom du son tel quel (« mixer_nuit d'été ») et 14 sons sur 19 étaient refusés par le registre. La famille `mixer_` accepte désormais lettres accentuées, espaces et apostrophes. Sans cela, le mixeur aurait planté une fois migré et la future sauvegarde aurait oublié ces volumes. Corrige aussi la page Confidentialité, qui pouvait ne pas signaler ces volumes (depuis la v2.18.7).
+- `sons.html` : Entrée dans « Nom du mix » enregistre et ferme la fenêtre sans la rouvrir.
+- `carte.html` : l'ancien bloc de conversion `medicalData` est retiré (le store fait la même conversion à l'ouverture, vérifié).
+
+### Retiré
+- Copies locales de `showToast`, `showConfirm`, `trapFocus`, `releaseTrap`, `escapeHtml`, boîtes `#confirmModal` et écouteurs Échap locaux de ces six pages.
+
+### Connu, non corrigé
+- `carte.html` : le bouton « Informations médicales » est caché quand aucun contact n'est choisi pour la carte (défaut antérieur).
+- `carte-config.html`, `contexte-commun.html` : après « Quitter sans enregistrer », le navigateur peut redemander « Quitter la page ? » (défaut antérieur).
+
+### Test
+- 165 tests OK (hors ligne compris) ; 105 vérifications du store (dont vrais noms de sons, sauvegarde, ancien fichier) ; 38 pages sans erreur ; 6 pages vérifiées sans accès direct au stockage (`--migree`).
 
 ---
 

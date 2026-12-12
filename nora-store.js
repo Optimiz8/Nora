@@ -120,9 +120,11 @@
     // Clés dont le nom se termine par un identifiant. Une clé exacte du registre
     // (ex. contexte_commun) passe toujours avant la famille.
     // Le suffixe (identifiant) ne peut contenir que lettres, chiffres, « _ » et « - ».
+    // Exception : mixer_ suit le nom du son tel quel (« mixer_nuit d'été ») :
+    // lettres accentuées, espaces et apostrophes y sont aussi acceptés.
     var FAMILIES = [
         { prefix: 'contexte_', type: J, forme: 'objet', cat: 'donnee' },
-        { prefix: 'mixer_',    type: S, cat: 'reglage', valide: volumeValide }
+        { prefix: 'mixer_',    type: S, cat: 'reglage', valide: volumeValide, suffixe: /^[\p{L}\p{N} '\u2019_-]+$/u }
     ];
 
     var BACKUP_CATS = { donnee: true, reglage: true, etat: true };
@@ -149,7 +151,7 @@
         for (var i = 0; i < FAMILIES.length; i++) {
             var f = FAMILIES[i];
             if (key.length > f.prefix.length && key.indexOf(f.prefix) === 0) {
-                return SUFFIXE_VALIDE.test(key.slice(f.prefix.length)) ? f : null;
+                return (f.suffixe || SUFFIXE_VALIDE).test(key.slice(f.prefix.length)) ? f : null;
             }
         }
         return null;
