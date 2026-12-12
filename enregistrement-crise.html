@@ -953,7 +953,7 @@ function openBesModal() {
     var visibles = config.besoins.visibles || [];
     var items    = BESOINS.concat(config.besoins.personnalisees || []).filter(function(i) { return visibles.includes(i.id); });
     document.getElementById('besContent').innerHTML = items.map(function(item) {
-        var active = formBes && formBes.some(function(b) { return b.label === item.nom; });
+        var active = formBes && formBes.some(function(b) { return b.label === item.nom || (b.id && b.id === item.id); });
         return '<div class="sel-item' + (active ? ' active' : '') + '" data-id="' + escapeHtml(item.id) + '" data-nom="' + escapeHtml(item.nom) + '">' +
                '<span class="sel-emoji">' + escapeHtml(item.emoji) + '</span>' +
                '<span class="sel-text">' + escapeHtml(item.nom) + '</span></div>';
@@ -982,7 +982,7 @@ function openEtatsModal() {
     var visibles = config.etats.visibles || [];
     var items    = ETATS.concat(config.etats.personnalisees || []).filter(function(i) { return visibles.includes(i.id); });
     document.getElementById('etatsContent').innerHTML = items.map(function(item) {
-        var active = formEtats && formEtats.some(function(e) { return e.label === item.nom; });
+        var active = formEtats && formEtats.some(function(e) { return e.label === item.nom || (e.id && e.id === item.id); });
         return '<div class="sel-item' + (active ? ' active' : '') + '" data-id="' + escapeHtml(item.id) + '" data-nom="' + escapeHtml(item.nom) + '">' +
                '<span class="sel-emoji">' + escapeHtml(item.emoji) + '</span>' +
                '<span class="sel-text">' + escapeHtml(item.nom) + '</span></div>';
@@ -1122,6 +1122,7 @@ function saveEntry() {
         if (formBes   !== null) e.besoins   = formBes;
         if (formEtats !== null) e.etats     = formEtats;
         if (formCaps  !== null) e.capacites = formCaps;
+        NoraStore.identifierCrise(e);
         journal.sort(function(a, b) { return new Date(b.horodatage) - new Date(a.horodatage); });
         if (!enregistrerJournal(journal)) return;
         location.href = 'journal.html';
@@ -1155,6 +1156,7 @@ function saveEntry() {
             chargeSociale:    sliderTouched.sociale  ? document.getElementById('sliderSociale').value  : '',
             manual:           RETOUR !== 'index'
         };
+        NoraStore.identifierCrise(entry);
         journal.unshift(entry);
         if (!enregistrerJournal(journal)) return;
         cleanupCrisisData();

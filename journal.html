@@ -1722,7 +1722,9 @@
                             (entry.capacites?.possible?.length || 0) + 
                             (entry.capacites?.incertain?.length || 0);
             const needsCount = entry.besoins?.length || 0;
-            const statesCount = entry.etats?.length || 0;
+            const etatsListe = entry.etats || [];
+            // « Je ne sais pas ce que je ressens » seul : « — » (décision du 12/12/2026), le détail le montre toujours.
+            const statesCount = etatsListe.every(horsStats) ? 0 : etatsListe.length;
 
             const row = document.createElement('tr');
             row.onclick = (e) => {
@@ -2100,6 +2102,7 @@ function handleTriggerChange(checkbox) {
                     manual: true
                 };
 
+                NoraStore.identifierCrise(entry);
                 try {
                     const journal = NoraStore.get('journalCrises', []);
                     journal.push(entry);
@@ -2142,6 +2145,7 @@ function handleTriggerChange(checkbox) {
                 if (jFormEtats !== null) sorted[currentEntryIndex].etats = jFormEtats;
                 if (jFormCaps !== null) sorted[currentEntryIndex].capacites = jFormCaps;
                 delete sorted[currentEntryIndex].precrisis;
+                NoraStore.identifierCrise(sorted[currentEntryIndex]);
 
                 try {
                     if (!NoraStore.set('journalCrises', sorted)) throw new Error('stockage');
@@ -2615,7 +2619,7 @@ ${entriesHtml}
             var allItems = BESOINS.concat(config.besoins.personnalisees || []);
             var items = allItems.filter(function(i) { return visibles.includes(i.id); });
             document.getElementById('jBesContent').innerHTML = items.map(function(item) {
-                var active = jFormBes && jFormBes.some(function(b) { return b.label === item.nom; });
+                var active = jFormBes && jFormBes.some(function(b) { return b.label === item.nom || (b.id && b.id === item.id); });
                 return '<div class="j-item' + (active ? ' active' : '') + '" data-label="' + escapeHtml(item.nom) + '" data-icon="' + escapeHtml(item.emoji) + '">' +
                     '<div class="j-item-icon">' + escapeHtml(item.emoji) + '</div>' +
                     '<div class="j-item-text">' + escapeHtml(item.nom) + '</div></div>';
@@ -2642,7 +2646,7 @@ ${entriesHtml}
             var allItems = ETATS.concat(config.etats.personnalisees || []);
             var items = allItems.filter(function(i) { return visibles.includes(i.id); });
             document.getElementById('jEtatsContent').innerHTML = items.map(function(item) {
-                var active = jFormEtats && jFormEtats.some(function(e) { return e.label === item.nom; });
+                var active = jFormEtats && jFormEtats.some(function(e) { return e.label === item.nom || (e.id && e.id === item.id); });
                 return '<div class="j-item' + (active ? ' active' : '') + '" data-label="' + escapeHtml(item.nom) + '" data-icon="' + escapeHtml(item.emoji) + '">' +
                     '<div class="j-item-icon">' + escapeHtml(item.emoji) + '</div>' +
                     '<div class="j-item-text">' + escapeHtml(item.nom) + '</div></div>';

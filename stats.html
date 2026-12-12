@@ -1236,7 +1236,8 @@
         /* ---------- DONNÉES ---------- */
 
         function getJournal() {
-            return NoraStore.get('journalCrises', []);
+            // Chaque crise est lue avec ses noms de comptage (identifiants, chantier 1f).
+            return NoraStore.get('journalCrises', []).map(vueStats);
         }
 
         function getProfileName(profileId) {
@@ -2511,7 +2512,7 @@
                         'Déclencheurs', 'Besoins', 'États', 'Remarques'];
             var rows = [cols.join(';')];
             for (var i = 0; i < entries.length; i++) {
-                var e = entries[i];
+                var e = entries[i]._origine || entries[i];   // textes d'origine, pas les noms de comptage
                 var d = new Date(e.horodatage);
                 var decl = normDeclencheurs(e.declencheurs || []);
                 var declStr = decl.map(function(x) { return x.nom + (x.intensite ? ' (' + x.intensite + '/10)' : ''); }).join(' | ');

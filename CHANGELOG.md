@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.20.3
+> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.21
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,26 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21] — 12 décembre 2026 — Identifiants dans le journal (chantier fiabilité, partie 2 : 1f)
+
+### Ajouté
+- **Chaque besoin, état, capacité et déclencheur du journal porte un identifiant**, un nom court et invisible qui ne change jamais (par exemple `etre-seule`), à côté du texte enregistré. Le texte n'est jamais effacé ni modifié. Prépare la V2 : les accords (féminin, masculin, « (e) ») ne changeront que l'affichage.
+- **Conversion des crises déjà enregistrées** (format de données 2) à la première ouverture : copie complète du journal d'abord, gardée sur le téléphone (hors sauvegardes), puis ajout des identifiants. Un texte non reconnu reste tel quel. Une ancienne sauvegarde restaurée passe par la même conversion.
+- Identifiants des 28 déclencheurs, et des besoins et états prévus pour la V2 (choisis par Marine le 12/12).
+
+### Modifié
+- **Les statistiques comptent par identifiant** (statistiques, analyse approfondie, profil de crise) : deux textes d'un même élément sont comptés ensemble. « Comprendre ce qui se passe » et « Qu'on m'explique calmement » sont réunis sous « M'expliquer ce qui se passe et ce qui va se passer » ; les anciens « Être seule » et « Être accompagnée » comptent avec « Être seul(e) » et « Être accompagné(e) » ; les déclencheurs renommés ou déplacés en mars 2026 comptent avec leur équivalent actuel. L'export CSV garde les textes d'origine.
+- « Je ne sais pas ce que je ressens » (état prévu pour la V2) n'entre jamais dans les classements d'états ; dans le journal, la colonne « États » affiche « — » s'il est le seul choix.
+- Formulaires de modification d'une crise : une case est aussi cochée quand l'ancien texte correspond au même élément (ex. « Être seule » coche « Être seul(e) »).
+
+### Corrigé
+- Au démarrage, une conversion de données s'arrête à la première écriture ratée (téléphone plein) : rien n'est écrit après, Nora passe en lecture seule et réessaie à l'ouverture suivante.
+
+### Test
+- 188 tests OK, dont 5 nouveaux (`tests/identifiants.spec.js`) ; 169 vérifications du store (44 nouvelles : conversion rejouée, aucun texte effacé, copie, téléphone plein, anciennes sauvegardes) ; 37 pages en mode strict.
 
 ---
 

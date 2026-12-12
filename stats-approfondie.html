@@ -457,7 +457,8 @@
         /* ---------- DONNÉES ---------- */
 
         function getJournal() {
-            return NoraStore.get('journalCrises', []);
+            // Chaque crise est lue avec ses noms de comptage (identifiants, chantier 1f).
+            return NoraStore.get('journalCrises', []).map(vueStats);
         }
 
         function getProfileName(profileId) {

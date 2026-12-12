@@ -1371,6 +1371,7 @@
                 typeCrise: '', typeManifestation: '', intensite: '', duree: duree, declencheurs: [], remarques: '',
                 energie: '', chargeMentale: '', chargeSociale: '', manual: false
             };
+            NoraStore.identifierCrise(entry);
             try {
                 var journal = NoraStore.get('journalCrises', []);
                 journal.unshift(entry);
