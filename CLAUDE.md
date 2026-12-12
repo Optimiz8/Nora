@@ -26,13 +26,13 @@ Dans le `<head>`, juste après le lien `nora-common.css` (sans `defer`), toute p
 ```
 - `nora-store.js` — seul point d'accès prévu au stockage (registre des clés, format, sauvegarde)
 - `nora-ui.js` — toast, modale, confirmation, retour
-- Chantier socle en cours (5b) : les pages sont migrées lot par lot. La règle « aucune page n'appelle le stockage directement, tout passe par `NoraStore` » s'appliquera quand le lot 16 sera terminé ; d'ici là, une page non migrée garde ses appels actuels.
+- **Règle (chantier socle terminé, v2.20.2)** : aucune page n'appelle `localStorage` ni `sessionStorage` directement ; tout passe par `NoraStore` (`get`, `set`, `remove`, `has`). Messages, fenêtres, confirmations et retours passent par `NoraUI` (`toast`, `openModal`/`closeModal`, `confirm`, `alert`, `goBack`/`goTo`, attributs `data-nora-back`/`data-nora-go`). Ne jamais recopier dans une page une fonction locale `showToast`, `trapFocus`, `releaseTrap`, `showConfirm` ou `escapeHtml`. Vérifier avec `node tests/socle/verifier-page.js --migree page.html`.
 
 Exception : `lire.html` (page de lecture du QR code, ouverte chez la personne qui scanne). Elle n'a ni ces deux scripts ni `<script>`/`<style>` écrits dans la page : son code est dans `lire.js`, son style dans `lire.css`, avec une CSP stricte sans `'unsafe-inline'`. Elle ne charge aucun script de Nora et ne touche jamais au stockage. Détails : `ARCHITECTURE.md`, section « QR code ».
 
 ## Règle absolue — Sécurité (toute page nouvelle ou modifiée)
 Rien de ce que l'utilisatrice écrit (noms, textes, fichier importé, liens) ne doit pouvoir s'exécuter comme du code. Détails et raisons : `ARCHITECTURE.md`, section « Sécurité ».
-- **Affichage** : données du stockage via `textContent`, ou `escapeHtml()` si `innerHTML` (emojis, identifiants et attributs `data-…` compris). Si `nora-data.js` est en `defer`, `escapeHtml` n'existe pas pour un script qui s'exécute tout de suite.
+- **Affichage** : données du stockage via `textContent`, ou `escapeHtml()` si `innerHTML` (emojis, identifiants et attributs `data-…` compris). `escapeHtml` vient de `nora-ui.js` (chargé dans le `<head>`), il existe donc partout.
 - **Jamais de donnée dans un `on…="…"`** : attribut `data-…` échappé + `addEventListener`.
 - **CSP** : copier la balise `<meta http-equiv="Content-Security-Policy">` d'une autre page, juste après `<meta charset>`. Aucune ressource extérieure sans en parler à Marine (il faudrait l'ajouter à la CSP).
 - **Stockage** : toute nouvelle clé est déclarée dans le registre de `nora-store.js` ; l'import passe uniquement par `NoraStore.importBackup`.

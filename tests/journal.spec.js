@@ -73,3 +73,34 @@ test.describe('Journal', () => {
     expect(errors).toHaveLength(0);
   });
 });
+
+// Stockage plein au moment d'enregistrer une crise : on reste sur le formulaire, rien n'est effacé.
+test.describe('Formulaire de crise — stockage plein', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('fin de crise : la crise en cours est gardée et un message s\'affiche', async ({ page }) => {
+    await page.goto('/lire.html');
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('onboardingDone', 'true');
+      localStorage.setItem('criseEnCours', 'true');
+      localStorage.setItem('crisisStartTime', String(Date.now() - 600000));
+      localStorage.setItem('currentBesoins', JSON.stringify([{ label: 'Silence', icon: '🤫' }]));
+      localStorage.setItem('journalCrises', '[]');
+    });
+    await page.addInitScript(() => {
+      const ecrire = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (k === 'journalCrises') { const e = new Error('plein'); e.name = 'QuotaExceededError'; throw e; }
+        return ecrire.call(this, k, v);
+      };
+    });
+    await page.goto('/enregistrement-crise.html?mode=nouveau&retour=index');
+    await page.click('#btnSave');
+    await expect(page.locator('.nora-toast')).toContainText('n\'a pas pu être enregistrée');
+    await page.waitForTimeout(500);
+    expect(page.url()).toContain('enregistrement-crise');
+    const etat = await page.evaluate(() => ({ c: localStorage.getItem('criseEnCours'), b: localStorage.getItem('currentBesoins'), j: localStorage.getItem('journalCrises') }));
+    expect(etat).toEqual({ c: 'true', b: JSON.stringify([{ label: 'Silence', icon: '🤫' }]), j: '[]' });
+  });
+});
