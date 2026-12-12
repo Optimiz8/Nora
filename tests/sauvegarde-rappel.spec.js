@@ -163,3 +163,58 @@ test.describe('Envoi hors du téléphone', () => {
     expect(await page.evaluate(() => localStorage.getItem('userPrenom'))).toBe('Après');
   });
 });
+
+// Le serveur de test renvoie /index.html vers / : sans service worker, la redirection est suivie normalement.
+test.describe('Restauration', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('après une restauration depuis le tutoriel, pas de rappel « pas encore de sauvegarde »', async ({ page }) => {
+    await page.goto('/lire.html');
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('/tutoriel.html');
+    const choix = page.waitForEvent('filechooser');
+    await page.click('[data-action="restaurerSauvegarde"]');
+    const vieilles = [crise(40), crise(35), crise(30), crise(25)];
+    await (await choix).setFiles({ name: 'nora-sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'nora', formatVersion: 1, dateExport: ilYa(20), stockage: { userPrenom: 'Léa', carteConfigured: 'true', journalCrises: JSON.stringify(vieilles), carteConsignes: 'Pouls < 60 ou > 120 : appeler le 15' } })) });
+    await expect(page.locator('#noraDialog')).toBeVisible();
+    await page.click('#noraDialog .nora-btn--primary');
+    await page.waitForSelector('#rappelSauvegarde', { state: 'attached', timeout: 8000 });
+    await page.waitForTimeout(300);
+    await expect(bandeau(page)).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem('carteConsignes'))).toBe('Pouls < 60 ou > 120 : appeler le 15');
+  });
+
+  test('une donnée abîmée et un lien en http:// sont mis de côté, le reste est restauré (Paramètres)', async ({ page }) => {
+    await preparer(page, { userPrenom: 'Avant', lienPlaylist: 'https://example.org/avant' });
+    await page.goto('/parametres.html');
+    const choix = page.waitForEvent('filechooser');
+    await page.click('#cardImport');
+    await (await choix).setFiles({ name: 'nora-sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'nora', formatVersion: 1, stockage: { userPrenom: 'Après', onboardingDone: 'true', playlistName: 'Calme', lienPlaylist: 'http://exemple.fr/liste', journalCrises: '{abîmé', contactsUrgence: JSON.stringify([{ nom: 'Ana', telephone: '06' }]) } })) });
+    await page.locator('#importModal.visible').waitFor();
+    await page.click('#btnDoImport');
+    const msg = page.locator('#noraDialogMsg');
+    await expect(msg).toContainText('Ta sauvegarde est restaurée, sauf');
+    await expect(msg).toContainText('Le lien de ta playlist n\'a pas pu être repris (il doit commencer par https://).');
+    await expect(msg).toContainText('Ton journal des crises n\'a pas pu être repris.');
+    await expect(msg).not.toContainText('journalCrises');
+    const etat = await page.evaluate(() => ({ p: localStorage.getItem('userPrenom'), n: localStorage.getItem('playlistName'), l: localStorage.getItem('lienPlaylist'), j: localStorage.getItem('journalCrises'), c: localStorage.getItem('contactsUrgence') }));
+    expect(etat).toEqual({ p: 'Après', n: 'Calme', l: null, j: null, c: JSON.stringify([{ nom: 'Ana', telephone: '06' }]) });
+    await page.click('#noraDialog .nora-btn--primary');
+    await page.waitForLoadState('load');
+    await expect(page.locator('#noraDialog.visible')).toHaveCount(0);
+  });
+
+  test('donnée mise de côté depuis le tutoriel : message, puis accueil', async ({ page }) => {
+    await page.goto('/lire.html');
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('/tutoriel.html');
+    const choix = page.waitForEvent('filechooser');
+    await page.click('[data-action="restaurerSauvegarde"]');
+    await (await choix).setFiles({ name: 'nora-sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'nora', formatVersion: 1, stockage: { userPrenom: 'Léa', carteConfigured: 'true', lienPlaylist: 'http://exemple.fr/liste' } })) });
+    await page.click('#noraDialog .nora-btn--primary');
+    await expect(page.locator('#noraDialogMsg')).toContainText('Le lien de ta playlist n\'a pas pu être repris');
+    expect(await page.evaluate(() => localStorage.getItem('userPrenom'))).toBe('Léa');
+    await page.click('#noraDialog .nora-btn--primary');
+    await page.waitForSelector('#rappelSauvegarde', { state: 'attached', timeout: 8000 });
+  });
+});

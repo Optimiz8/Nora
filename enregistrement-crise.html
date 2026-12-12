@@ -393,25 +393,6 @@
             margin-bottom: 12px;
         }
 
-        /* ---------- TOAST ---------- */
-        .toast {
-            position: fixed;
-            bottom: calc(var(--footer-height) + 16px);
-            left: 50%;
-            transform: translateX(-50%) translateY(20px);
-            background: var(--dark);
-            color: var(--light);
-            border: 1px solid rgba(245,228,204,0.2);
-            border-radius: 20px;
-            padding: 10px 20px;
-            font-size: 15px;
-            opacity: 0;
-            transition: all 0.3s ease;
-            z-index: 9999;
-            white-space: nowrap;
-            pointer-events: none;
-        }
-        .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
@@ -573,7 +554,6 @@
     <button class="btn-primary" id="btnSave">💾 Enregistrer</button>
 </footer>
 
-<div class="toast" id="toast"></div>
 
 <div class="modal" id="quitModal" role="dialog" aria-modal="true" aria-labelledby="quitTitle">
     <div class="modal-sheet">
@@ -705,7 +685,7 @@ function annuler() {
 
 /* ---------- PRÉFILL MODE NOUVEAU ---------- */
 function prefillFromCrisis() {
-    var startTime = localStorage.getItem('crisisStartTime');
+    var startTime = NoraStore.get('crisisStartTime');
     if (startTime) {
         var start = new Date(parseInt(startTime));
         var now   = new Date();
@@ -726,7 +706,7 @@ function prefillFromCrisis() {
 
 /* ---------- CHARGEMENT MODE EDITION ---------- */
 function loadEntryForEdit() {
-    var journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+    var journal = NoraStore.get('journalCrises', []);
     journal.sort(function(a, b) { return new Date(b.horodatage) - new Date(a.horodatage); });
     if (ENTRY_ID < 0 || ENTRY_ID >= journal.length) { history.back(); return; }
     var e = journal[ENTRY_ID];
@@ -934,11 +914,11 @@ function openTriggersModal() {
     if (!document.getElementById('triggersModal').classList.contains('visible')) {
         history.pushState({ noraModal: true }, '');
     }
-    document.getElementById('triggersModal').classList.add('visible');
+    NoraUI.openModal('triggersModal');
 }
 
 function closeTriggersModal() {
-    document.getElementById('triggersModal').classList.remove('visible');
+    NoraUI.closeModal('triggersModal');
 }
 
 function validateTriggers() {
@@ -969,7 +949,7 @@ function updateTriggersPreview() {
 
 /* ---------- BESOINS ---------- */
 function openBesModal() {
-    var config   = getProfileConfig(localStorage.getItem('profilActuel') || 'maison');
+    var config   = getProfileConfig(NoraStore.get('profilActuel') || 'maison');
     var visibles = config.besoins.visibles || [];
     var items    = BESOINS.concat(config.besoins.personnalisees || []).filter(function(i) { return visibles.includes(i.id); });
     document.getElementById('besContent').innerHTML = items.map(function(item) {
@@ -983,10 +963,10 @@ function openBesModal() {
         if (it) it.classList.toggle('active');
     };
     history.pushState({ noraModal: true }, '');
-    document.getElementById('besModal').classList.add('visible');
+    NoraUI.openModal('besModal');
 }
 
-function closeBesModal() { document.getElementById('besModal').classList.remove('visible'); }
+function closeBesModal() { NoraUI.closeModal('besModal'); }
 
 function validateBes() {
     formBes = Array.from(document.querySelectorAll('#besContent .sel-item.active')).map(function(el) {
@@ -998,7 +978,7 @@ function validateBes() {
 
 /* ---------- ÉTATS ---------- */
 function openEtatsModal() {
-    var config   = getProfileConfig(localStorage.getItem('profilActuel') || 'maison');
+    var config   = getProfileConfig(NoraStore.get('profilActuel') || 'maison');
     var visibles = config.etats.visibles || [];
     var items    = ETATS.concat(config.etats.personnalisees || []).filter(function(i) { return visibles.includes(i.id); });
     document.getElementById('etatsContent').innerHTML = items.map(function(item) {
@@ -1012,10 +992,10 @@ function openEtatsModal() {
         if (it) it.classList.toggle('active');
     };
     history.pushState({ noraModal: true }, '');
-    document.getElementById('etatsModal').classList.add('visible');
+    NoraUI.openModal('etatsModal');
 }
 
-function closeEtatsModal() { document.getElementById('etatsModal').classList.remove('visible'); }
+function closeEtatsModal() { NoraUI.closeModal('etatsModal'); }
 
 function validateEtats() {
     formEtats = Array.from(document.querySelectorAll('#etatsContent .sel-item.active')).map(function(el) {
@@ -1027,7 +1007,7 @@ function validateEtats() {
 
 /* ---------- CAPACITÉS ---------- */
 function openCapsModal() {
-    var config   = getProfileConfig(localStorage.getItem('profilActuel') || 'maison');
+    var config   = getProfileConfig(NoraStore.get('profilActuel') || 'maison');
     var visibles = config.capacites.visibles || [];
     var items    = CAPACITES.concat(config.capacites.personnalisees || []).filter(function(i) { return visibles.includes(i.id); });
     var currCaps = formCaps || {};
@@ -1058,10 +1038,10 @@ function openCapsModal() {
     };
 
     history.pushState({ noraModal: true }, '');
-    document.getElementById('capsModal').classList.add('visible');
+    NoraUI.openModal('capsModal');
 }
 
-function closeCapsModal() { document.getElementById('capsModal').classList.remove('visible'); }
+function closeCapsModal() { NoraUI.closeModal('capsModal'); }
 
 function validateCaps() {
     var result = { impossible: [], difficile: [], possible: [], incertain: [] };
@@ -1095,7 +1075,7 @@ function updateBesEtaCapsPreview() {
 /* ---------- SAUVEGARDE ---------- */
 function saveEntry() {
     var dateInput = document.getElementById('crisisDate').value;
-    if (!dateInput) { showToast('La date est obligatoire.'); return; }
+    if (!dateInput) { NoraUI.toast('La date est obligatoire.', 3000); return; }
 
     var timeInput  = document.getElementById('crisisTime').value;
     var horodatage;
@@ -1110,13 +1090,13 @@ function saveEntry() {
     var tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     tomorrow.setHours(0, 0, 0, 0);
-    if (new Date(horodatage) > tomorrow) { showToast('Tu ne peux pas enregistrer une crise dans le futur.'); return; }
+    if (new Date(horodatage) > tomorrow) { NoraUI.toast('Tu ne peux pas enregistrer une crise dans le futur.', 3000); return; }
 
     var declencheurs = selectedTriggers.map(function(t) {
         return { nom: t, intensite: triggerIntensities[t] != null ? triggerIntensities[t] : null };
     });
 
-    var journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+    var journal = NoraStore.get('journalCrises', []);
 
     if (MODE === 'edition' && ENTRY_ID >= 0 && ENTRY_ID < journal.length) {
         journal.sort(function(a, b) { return new Date(b.horodatage) - new Date(a.horodatage); });
@@ -1135,18 +1115,18 @@ function saveEntry() {
         if (formEtats !== null) e.etats     = formEtats;
         if (formCaps  !== null) e.capacites = formCaps;
         journal.sort(function(a, b) { return new Date(b.horodatage) - new Date(a.horodatage); });
-        localStorage.setItem('journalCrises', JSON.stringify(journal));
+        NoraStore.set('journalCrises', journal);
         location.href = 'journal.html';
     } else {
-        var profil     = localStorage.getItem('profilActuel') || 'commun';
+        var profil     = NoraStore.get('profilActuel') || 'commun';
         var profilInfo = getContexteInfo(profil);
         var capacites  = {};
         var besoins    = [];
         var etats      = [];
         if (RETOUR === 'index') {
-            capacites = JSON.parse(localStorage.getItem('currentCapacites') || '{}');
-            besoins   = JSON.parse(localStorage.getItem('currentBesoins')   || '[]');
-            etats     = JSON.parse(localStorage.getItem('currentEtats')     || '[]');
+            capacites = NoraStore.get('currentCapacites', {});
+            besoins   = NoraStore.get('currentBesoins', []);
+            etats     = NoraStore.get('currentEtats', []);
         }
         var entry = {
             horodatage:       horodatage,
@@ -1168,7 +1148,7 @@ function saveEntry() {
             manual:           RETOUR !== 'index'
         };
         journal.unshift(entry);
-        localStorage.setItem('journalCrises', JSON.stringify(journal));
+        NoraStore.set('journalCrises', journal);
         cleanupCrisisData();
         location.href = RETOUR === 'journal' ? 'journal.html' : 'index.html';
     }
@@ -1176,17 +1156,7 @@ function saveEntry() {
 
 /* ---------- CLEANUP ---------- */
 function cleanupCrisisData() {
-    ['criseEnCours','crisisStartTime','currentCapacites','currentBesoins','currentEtats','lastCrisisCheck','criseATraiter'].forEach(function(k) {
-        localStorage.removeItem(k);
-    });
-}
-
-/* ---------- TOAST ---------- */
-function showToast(msg) {
-    var t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('visible');
-    setTimeout(function() { t.classList.remove('visible'); }, 3000);
+    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'lastCrisisCheck', 'criseATraiter']);
 }
 
 /* ---------- HELPER POPSTATE ---------- */
@@ -1230,13 +1200,6 @@ function setupListeners() {
             var el = document.getElementById(order[i].id);
             if (el && el.classList.contains('visible')) { order[i].close(); return; }
         }
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key !== 'Escape') return;
-        ['capsModal','etatsModal','besModal','triggersModal'].forEach(function(id) {
-            document.getElementById(id).classList.remove('visible');
-        });
     });
 }
 </script>

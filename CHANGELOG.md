@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.19
+> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.20
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,28 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.20] — 12 décembre 2026 — Restaurer dès le tutoriel, restauration plus sûre (chantier socle, groupe C : lots 8 à 11)
+
+### Ajouté
+- **« 📥 Restaurer une sauvegarde » sur le premier écran du tutoriel** : un nouveau téléphone peut reprendre ses données sans passer par toute la configuration. Le fichier est vérifié, une confirmation est demandée, puis l'accueil s'ouvre. Le chantier 1 (sauvegarde) est terminé.
+
+### Modifié
+- **Restauration : une donnée abîmée ne bloque plus tout** (décision de Marine). Une donnée abîmée, ou un lien de playlist qui ne commence pas par `https://`, est mise de côté ; tout le reste est restauré, puis Nora dit en français simple ce qui n'a pas pu être repris (« Le lien de ta playlist n'a pas pu être repris (il doit commencer par https://). »), une ligne par donnée. Un fichier qui n'est pas une sauvegarde Nora reste refusé en entier ; stockage plein : rien ne change.
+- Le tutoriel, le formulaire d'enregistrement d'une crise, le récapitulatif, l'accueil et le détail d'un contexte passent par `NoraStore` et `NoraUI` : petits messages au style commun, fenêtres de confirmation partagées (plus de fenêtre « Confirmer » propre à chaque page), Échap ferme aussi les fenêtres « S'apaiser » et « Fin de crise » du récapitulatif. Le bouton retour du téléphone sur l'accueil marche comme avant.
+- Après « Enregistrer » dans le détail d'un contexte, le message dit toujours « ✅ Modifications enregistrées » (il pouvait réafficher un ancien message).
+
+### Corrigé
+- Restauration : les signes « < » et « > » d'un texte sont gardés (« Pouls < 60 ou > 120 : appeler le 15 » devenait « Pouls  120 »). Le nettoyage ne s'applique plus qu'aux anciennes sauvegardes.
+- Après une restauration, l'accueil ne dit plus « Tu n'as pas encore fait de sauvegarde ».
+
+### Retiré
+- Ancien formulaire de crise de l'accueil, que plus rien n'ouvrait (environ 790 lignes de code et de style).
+
+### Test
+- 182 tests OK (hors ligne compris) : 3 nouveaux tests de restauration (depuis le tutoriel, données mises de côté depuis les Paramètres et le tutoriel), test « lien javascript: » adapté (jamais enregistré, le reste restauré) ; 125 vérifications du store ; 38 pages sans erreur.
 
 ---
 

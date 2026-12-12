@@ -646,8 +646,6 @@
                 if (!res.ok) {
                     if (res.erreur === 'sauvegarde-trop-recente') {
                         NoraUI.toast('❌ Cette sauvegarde vient d\'une version plus récente de Nora. Mets l\'application à jour.', 2800);
-                    } else if (res.erreur === 'donnee-invalide' && res.detail === 'lienPlaylist') {
-                        NoraUI.toast('❌ Import refusé : le lien de playlist du fichier doit commencer par https://', 2800);
                     } else if (res.erreur === 'stockage-plein') {
                         NoraUI.toast('❌ Import impossible : stockage plein. Tes données n\'ont pas changé.', 2800);
                     } else {
@@ -664,6 +662,12 @@
                 // Garantir que les 4 contextes par défaut existent
                 ensureDefaultContextes();
 
+                // Données abîmées mises de côté : on le dit simplement, puis on recharge.
+                const refus = NoraStore.messagesRefus(res.refusees);
+                if (refus.length) {
+                    NoraUI.alert('✅ Ta sauvegarde est restaurée, sauf :\n\n' + refus.join('\n'), () => location.reload());
+                    return;
+                }
                 NoraUI.toast('✅ Données importées avec succès !', 2800);
                 setTimeout(() => location.reload(), 2000);
             } catch (err) {

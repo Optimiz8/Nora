@@ -458,32 +458,6 @@
             50% { opacity: 0.4; }
         }
 
-        /* Toast */
-        .recap-toast {
-            position: fixed;
-            bottom: 90px;
-            left: 50%;
-            transform: translateX(-50%);
-            background-color: rgba(46, 58, 89, 0.97);
-            color: var(--light);
-            padding: 18px 28px;
-            border-radius: 24px;
-            font-size: 17px;
-            font-weight: 700;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            z-index: 1000;
-            pointer-events: none;
-            text-align: center;
-            max-width: 90%;
-            border: 2px solid rgba(247, 184, 156, 0.4);
-        }
-
-        .recap-toast.visible {
-            opacity: 1;
-        }
-
         @media (max-width: 360px) {
             .footer {
                 padding: 10px 12px;
@@ -496,15 +470,6 @@
             }
         }
 
-        /* ---------- MODALE CONFIRM ---------- */
-        #confirmModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
-        #confirmModal.visible { display: flex; }
-        #confirmModal .confirm-box { background: var(--bg); border-radius: 16px; padding: 24px; max-width: 320px; width: 100%; }
-        #confirmModal .confirm-msg { color: var(--light); font-size: 16px; margin-bottom: 20px; line-height: 1.5; }
-        #confirmModal .confirm-actions { display: flex; gap: 12px; }
-        #confirmModal .confirm-actions button { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
-        #confirmModal .btn-confirm-cancel { background: rgba(245,228,204,0.15); color: var(--light); }
-        #confirmModal .btn-confirm-ok { background: var(--accent); color: var(--dark); }
     </style>
 </head>
 <body>
@@ -706,7 +671,6 @@
         </div>
     </div>
 
-    <div class="recap-toast" id="recapToast"></div>
 
     <!-- Footer optimisé -->
     <div class="footer">
@@ -743,44 +707,13 @@
             chevron.classList.toggle('open');
         }
 
-        function trapFocus(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-            const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-            const focusables = [...modal.querySelectorAll(sel)];
-            if (!focusables.length) return;
-            focusables[0].focus();
-            function handler(e) {
-                if (e.key !== 'Tab') return;
-                const idx = focusables.indexOf(document.activeElement);
-                if (e.shiftKey) {
-                    if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-                } else {
-                    if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-                }
-            }
-            modal._trapHandler = handler;
-            modal.addEventListener('keydown', handler);
-        }
-        function releaseTrap(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-        }
 
         function openModal() {
-            const m = document.getElementById('infoModal');
-            m.classList.add('open');
-            trapFocus(m);
+            NoraUI.openModal('infoModal', { visibleClass: 'open' });
         }
 
         function closeModal() {
-            const m = document.getElementById('infoModal');
-            releaseTrap(m);
-            m.classList.remove('open');
+            NoraUI.closeModal('infoModal');
         }
 
         function closeModalOnOutside(event) {
@@ -793,15 +726,15 @@
 
         function loadRecapData() {
             try {
-                const profilId = localStorage.getItem('profilActuel') || 'commun';
+                const profilId = NoraStore.get('profilActuel') || 'commun';
                 profileConfig = getProfileConfig(profilId);
 
                 // Présentation dynamique
                 loadPresentation(profileConfig);
 
-                const capacites = JSON.parse(localStorage.getItem('currentCapacites') || '{}');
-                const besoins = JSON.parse(localStorage.getItem('currentBesoins') || '[]');
-                const etats = JSON.parse(localStorage.getItem('currentEtats') || '[]');
+                const capacites = NoraStore.get('currentCapacites', {});
+                const besoins = NoraStore.get('currentBesoins', []);
+                const etats = NoraStore.get('currentEtats', []);
 
                 updateCapacitesDisplay(capacites);
                 updateBesoinsDisplay(besoins);
@@ -874,8 +807,8 @@
                 return;
             }
 
-            // Charger les contacts d'urgence depuis localStorage
-            const allContacts = JSON.parse(localStorage.getItem('contactsUrgence') || '[]');
+            // Charger les contacts d'urgence
+            const allContacts = NoraStore.get('contactsUrgence', []);
 
             // Migration : ajouter un ID aux contacts qui n'en ont pas
             let needsSave = false;
@@ -886,7 +819,7 @@
                 }
             });
             if (needsSave) {
-                localStorage.setItem('contactsUrgence', JSON.stringify(allContacts));
+                NoraStore.set('contactsUrgence', allContacts);
             }
 
             const selection = config.contacts?.selection || [];
@@ -953,8 +886,8 @@
                 return;
             }
 
-            // Charger les infos médicales depuis localStorage
-            const infos = JSON.parse(localStorage.getItem('infosMedicales') || '{}');
+            // Charger les infos médicales
+            const infos = NoraStore.get('infosMedicales', {});
 
             let html = '';
 
@@ -1124,8 +1057,8 @@
         }
 
         function modifyRecap() {
-            showConfirm('Retourner modifier tes informations ?', function() {
-                const config = profileConfig || getProfileConfig(localStorage.getItem('profilActuel') || 'commun');
+            NoraUI.confirm('Retourner modifier tes informations ?', function() {
+                const config = profileConfig || getProfileConfig((NoraStore.get('profilActuel') || 'commun'));
                 const pages = getFlowPages(config);
                 // Aller à la première page du flow (pas recap)
                 const firstPage = pages.length > 1 ? pages[0] : 'capacites.html';
@@ -1134,13 +1067,13 @@
         }
 
         function shareRecap() {
-            const config = profileConfig || getProfileConfig(localStorage.getItem('profilActuel') || 'commun');
-            const capacites = JSON.parse(localStorage.getItem('currentCapacites') || '{}');
-            const besoins = JSON.parse(localStorage.getItem('currentBesoins') || '[]');
-            const etats = JSON.parse(localStorage.getItem('currentEtats') || '[]');
+            const config = profileConfig || getProfileConfig((NoraStore.get('profilActuel') || 'commun'));
+            const capacites = NoraStore.get('currentCapacites', {});
+            const besoins = NoraStore.get('currentBesoins', []);
+            const etats = NoraStore.get('currentEtats', []);
 
             // Texte simplifié pour proche
-            const prenom = localStorage.getItem('userPrenom') || '';
+            const prenom = NoraStore.get('userPrenom') || '';
             const header = prenom
                 ? `🚨 ${prenom} est en train de faire une crise autistique.`
                 : `🚨 Je suis en train de faire une crise autistique.`;
@@ -1178,7 +1111,7 @@
 
             const shareText = parts.join('\n\n');
 
-            const avecPosition = localStorage.getItem('partageAvecPosition') !== 'false';
+            const avecPosition = NoraStore.get('partageAvecPosition', true) !== false;
             if (avecPosition && navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     function(position) {
@@ -1217,7 +1150,7 @@
             // Essayer l'API Clipboard moderne
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).then(() => {
-                    showRecapToast('✅ Récapitulatif copié dans le presse-papier !');
+                    NoraUI.toast('✅ Récapitulatif copié dans le presse-papier !', 4500);
                 }).catch(() => {
                     fallbackCopy(text);
                 });
@@ -1236,9 +1169,9 @@
             textarea.select();
             try {
                 document.execCommand('copy');
-                showRecapToast('✅ Récapitulatif copié dans le presse-papier !');
+                NoraUI.toast('✅ Récapitulatif copié dans le presse-papier !', 4500);
             } catch (e) {
-                showRecapToast('❌ Impossible de copier automatiquement. Faites une capture d\'écran.');
+                NoraUI.toast('❌ Impossible de copier automatiquement. Faites une capture d\'écran.', 4500);
             }
             document.body.removeChild(textarea);
         }
@@ -1250,13 +1183,13 @@
 
             if (visible('presentationSection')) {
                 d.t = '🚨 JE SUIS EN CRISE AUTISTIQUE';
-                const config = profileConfig || getProfileConfig(localStorage.getItem('profilActuel') || 'commun');
+                const config = profileConfig || getProfileConfig((NoraStore.get('profilActuel') || 'commun'));
                 const texte = config.presentation?.texte || '';
                 if (texte.trim()) {
                     d.x = texte.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
                 } else {
-                    const prenom = (localStorage.getItem('userPrenom') || '').trim();
-                    const nom = (localStorage.getItem('userNom') || '').trim();
+                    const prenom = (NoraStore.get('userPrenom') || '').trim();
+                    const nom = (NoraStore.get('userNom') || '').trim();
                     const nomComplet = [prenom, nom].filter(Boolean).join(' ');
                     if (nomComplet) d.n = nomComplet;
                     const blocs = Array.from(document.getElementById('presentationText').children).slice(1);
@@ -1264,9 +1197,9 @@
                 }
             }
 
-            const capacites = JSON.parse(localStorage.getItem('currentCapacites') || '{}');
-            const besoins = JSON.parse(localStorage.getItem('currentBesoins') || '[]');
-            const etats = JSON.parse(localStorage.getItem('currentEtats') || '[]');
+            const capacites = NoraStore.get('currentCapacites', {});
+            const besoins = NoraStore.get('currentBesoins', []);
+            const etats = NoraStore.get('currentEtats', []);
 
             if (visible('capacitesSection')) {
                 const groupes = [
@@ -1286,8 +1219,8 @@
             }
 
             if (visible('contactsSection')) {
-                const config = profileConfig || getProfileConfig(localStorage.getItem('profilActuel') || 'commun');
-                const tous = JSON.parse(localStorage.getItem('contactsUrgence') || '[]');
+                const config = profileConfig || getProfileConfig((NoraStore.get('profilActuel') || 'commun'));
+                const tous = NoraStore.get('contactsUrgence', []);
                 const selection = config.contacts?.selection || [];
                 const choisis = selection.length > 0 ? tous.filter(c => selection.includes(c.id || c.nom)) : tous;
                 if (choisis.length) {
@@ -1296,7 +1229,7 @@
             }
 
             if (visible('medicalSection')) {
-                const infos = JSON.parse(localStorage.getItem('infosMedicales') || '{}');
+                const infos = NoraStore.get('infosMedicales', {});
                 const m = [];
                 if (infos.groupeSanguin) m.push(['Groupe sanguin', infos.groupeSanguin]);
                 if (infos.traitements) m.push(['Traitements en cours', infos.traitements]);
@@ -1342,14 +1275,14 @@
         }
 
         function goBack() {
-            showConfirm('Retourner à l\'accueil ?', function() {
-                localStorage.setItem('lastCrisisCheck', new Date().toISOString().split('T')[0]);
-                window.location.href = 'index.html';
+            NoraUI.confirm('Retourner à l\'accueil ?', function() {
+                NoraStore.set('lastCrisisCheck', new Date().toISOString().split('T')[0]);
+                NoraUI.goTo('index.html');
             });
         }
 
         function closeRegisterRecapModal() {
-            document.getElementById('crisisRegisterRecapModal').classList.remove('open');
+            NoraUI.closeModal('crisisRegisterRecapModal');
         }
 
         function goToCalm() {
@@ -1369,20 +1302,18 @@
                     <span>${t.label}</span>
                 </button>
             `).join('');
-            const cm = document.getElementById('calmModal');
-            cm.classList.add('open');
-            trapFocus(cm);
+            NoraUI.openModal('calmModal', { visibleClass: 'open' });
         }
 
         function navigateToCalm(url) {
-            localStorage.setItem('calmSource', 'recap');
-            localStorage.setItem('lastCrisisCheck', new Date().toISOString().split('T')[0]);
+            NoraStore.set('calmSource', 'recap');
+            NoraStore.set('lastCrisisCheck', new Date().toISOString().split('T')[0]);
             location.href = url;
         }
 
         // Mettre aussi à jour le profil dans le journal
         function getCurrentProfilName() {
-            const profilId = localStorage.getItem('profilActuel') || 'commun';
+            const profilId = NoraStore.get('profilActuel') || 'commun';
             const info = getContexteInfo(profilId);
             return info.nom;
         }
@@ -1391,7 +1322,7 @@
         let crisisDurationInterval = null;
 
         function initCrisisStatus() {
-            if (localStorage.getItem('criseEnCours') !== 'true') return;
+            if (NoraStore.get('criseEnCours', false) !== true) return;
 
             document.getElementById('crisisStatusSection').style.display = 'block';
             updateCrisisDuration();
@@ -1399,7 +1330,7 @@
         }
 
         function updateCrisisDuration() {
-            const startTime = localStorage.getItem('crisisStartTime');
+            const startTime = NoraStore.get('crisisStartTime');
             if (!startTime) {
                 document.getElementById('crisisDurationText').textContent = 'Durée : inconnue';
                 return;
@@ -1420,11 +1351,11 @@
         }
 
         function createJournalEntryFromRecap() {
-            var profil = localStorage.getItem('profilActuel') || 'commun';
-            var capacites = JSON.parse(localStorage.getItem('currentCapacites') || '{}');
-            var besoins = JSON.parse(localStorage.getItem('currentBesoins') || '[]');
-            var etats = JSON.parse(localStorage.getItem('currentEtats') || '[]');
-            var startTime = localStorage.getItem('crisisStartTime');
+            var profil = NoraStore.get('profilActuel') || 'commun';
+            var capacites = NoraStore.get('currentCapacites', {});
+            var besoins = NoraStore.get('currentBesoins', []);
+            var etats = NoraStore.get('currentEtats', []);
+            var startTime = NoraStore.get('crisisStartTime');
             var duree = '';
             if (startTime) {
                 var dMs = Date.now() - parseInt(startTime);
@@ -1441,52 +1372,37 @@
                 energie: '', chargeMentale: '', chargeSociale: '', manual: false
             };
             try {
-                var journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+                var journal = NoraStore.get('journalCrises', []);
                 journal.unshift(entry);
-                localStorage.setItem('journalCrises', JSON.stringify(journal));
+                NoraStore.set('journalCrises', journal);
             } catch(e) { /* stockage plein — enregistrement silencieusement ignoré */ }
         }
 
         function endCrisisFromRecap() {
             // Ouvrir la modale d'enregistrement
-            const crm = document.getElementById('crisisRegisterRecapModal');
-            crm.classList.add('open');
-            trapFocus(crm);
+            NoraUI.openModal('crisisRegisterRecapModal', { visibleClass: 'open' });
         }
 
         function recapRegisterNow() {
-            document.getElementById('crisisRegisterRecapModal').classList.remove('open');
+            NoraUI.closeModal('crisisRegisterRecapModal');
             addToJournal();
         }
 
         function recapRegisterSkip() {
             cleanupCrisisFromRecap();
-            localStorage.removeItem('currentCapacites');
-            localStorage.removeItem('currentBesoins');
-            localStorage.removeItem('currentEtats');
-            document.getElementById('crisisRegisterRecapModal').classList.remove('open');
-            showRecapToast('Crise terminée');
+            NoraStore.remove(['currentCapacites', 'currentBesoins', 'currentEtats']);
+            NoraUI.closeModal('crisisRegisterRecapModal');
+            NoraUI.toast('Crise terminée', 4500);
             setTimeout(function() { window.location.href = 'index.html'; }, 2200);
         }
 
         function cleanupCrisisFromRecap() {
-            localStorage.removeItem('criseEnCours');
-            localStorage.removeItem('crisisStartTime');
-            localStorage.removeItem('lastCrisisCheck');
-            localStorage.removeItem('criseATraiter');
-            localStorage.removeItem('currentCapacites');
-            localStorage.removeItem('currentBesoins');
-            localStorage.removeItem('currentEtats');
+            NoraStore.remove(['criseEnCours', 'crisisStartTime', 'lastCrisisCheck', 'criseATraiter',
+                'currentCapacites', 'currentBesoins', 'currentEtats']);
             if (crisisDurationInterval) clearInterval(crisisDurationInterval);
             document.getElementById('crisisStatusSection').style.display = 'none';
         }
 
-        function showRecapToast(message) {
-            var toast = document.getElementById('recapToast');
-            toast.textContent = message;
-            toast.classList.add('visible');
-            setTimeout(function() { toast.classList.remove('visible'); }, 4500);
-        }
 
         document.addEventListener('DOMContentLoaded', function() {
             loadRecapData();
@@ -1497,8 +1413,8 @@
             document.getElementById('btnEndCrisis').addEventListener('click', endCrisisFromRecap);
             document.getElementById('infoModal').addEventListener('click', function(e) { if (!document.getElementById('infoModalContent').contains(e.target)) closeModal(); });
             document.getElementById('btnCloseInfoModal').addEventListener('click', closeModal);
-            document.getElementById('calmModal').addEventListener('click', function(e) { if (!document.getElementById('calmModalContent').contains(e.target)) document.getElementById('calmModal').classList.remove('open'); });
-            document.getElementById('btnCloseCalmModal').addEventListener('click', function() { document.getElementById('calmModal').classList.remove('open'); });
+            document.getElementById('calmModal').addEventListener('click', function(e) { if (!document.getElementById('calmModalContent').contains(e.target)) NoraUI.closeModal('calmModal'); });
+            document.getElementById('btnCloseCalmModal').addEventListener('click', function() { NoraUI.closeModal('calmModal'); });
             document.getElementById('btnRecapRegisterNow').addEventListener('click', recapRegisterNow);
             document.getElementById('btnRecapRegisterSkip').addEventListener('click', recapRegisterSkip);
             document.getElementById('btnModifyRecap').addEventListener('click', modifyRecap);
@@ -1523,34 +1439,10 @@
                 if (smsBtn) { window.location.href = 'sms:' + smsBtn.dataset.tel; }
             });
 
-            document.getElementById('confirmCancel').addEventListener('click', function() {
-                document.getElementById('confirmModal').classList.remove('visible');
-                _confirmCb = null;
-            });
-            document.getElementById('confirmOk').addEventListener('click', function() {
-                document.getElementById('confirmModal').classList.remove('visible');
-                if (_confirmCb) { _confirmCb(); _confirmCb = null; }
-            });
         });
 
-        var _confirmCb = null;
-        function showConfirm(msg, onOk) {
-            document.getElementById('confirmMsg').textContent = msg;
-            _confirmCb = onOk;
-            document.getElementById('confirmModal').classList.add('visible');
-        }
 
     </script>
-    <script>document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); } });</script>
-    <div id="confirmModal" role="dialog" aria-modal="true">
-        <div class="confirm-box">
-            <p class="confirm-msg" id="confirmMsg"></p>
-            <div class="confirm-actions">
-                <button class="btn-confirm-cancel" id="confirmCancel">Annuler</button>
-                <button class="btn-confirm-ok" id="confirmOk">Confirmer</button>
-            </div>
-        </div>
-    </div>
     <script src="assets/js/qrcodegen.js"></script>
     <script src="nora-qr.js"></script>
     <script src="nora-scroll.js"></script>

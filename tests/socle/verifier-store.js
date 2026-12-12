@@ -201,7 +201,7 @@ const TRANSIENT = {
     check('import : chaque clé identique à l\'origine', Object.keys(FULL).every(k => after[k] === FULL[k]));
     check('import : remplace (ancienne donnée absente du fichier retirée)', after.mixer_feu === undefined);
     check('import : crise en cours non touchée', after.criseEnCours === 'true');
-    check('import : aucune clé en trop', Object.keys(after).every(k => k in FULL || k === 'criseEnCours' || k === 'noraFormatVersion'));
+    check('import : aucune clé en trop', Object.keys(after).every(k => k in FULL || k === 'criseEnCours' || k === 'noraFormatVersion' || k === 'lastExportDate'));
 }
 
 /* ---------- 7. Import : refus sans rien modifier ---------- */
@@ -211,10 +211,7 @@ const TRANSIENT = {
         ['fichier vide', {}, 'fichier-invalide'],
         ['liste', [], 'fichier-invalide'],
         ['sauvegarde trop récente', { app: 'nora', formatVersion: 99, stockage: {} }, 'sauvegarde-trop-recente'],
-        ['journal qui n\'est pas une liste', { app: 'nora', formatVersion: 1, stockage: { journalCrises: '{"a":1}' } }, 'donnee-invalide'],
-        ['booléen invalide', { app: 'nora', formatVersion: 1, stockage: { carteMedical: 'oui' } }, 'donnee-invalide'],
-        ['volume invalide', { app: 'nora', formatVersion: 1, stockage: { mixer_pluie: '250' } }, 'donnee-invalide'],
-        ['valeur non textuelle', { app: 'nora', formatVersion: 1, stockage: { userPrenom: 12 } }, 'donnee-invalide']
+        ['stockage qui n\'est pas un objet', { app: 'nora', formatVersion: 1, stockage: [] }, 'fichier-invalide']
     ];
     cases.forEach(([label, file, code]) => {
         const { store, local } = load(start);
@@ -225,8 +222,8 @@ const TRANSIENT = {
 }
 {
     const { store, local } = load({ noraFormatVersion: '1' });
-    const r = store.importBackup({ app: 'nora', formatVersion: 1, stockage: { userPrenom: '<b>Alice</b>', criseEnCours: 'true', inconnue: 'x' } });
-    check('import : balises retirées des textes simples (comme avant)', local.getItem('userPrenom') === 'Alice');
+    const r = store.importBackup({ app: 'nora', formatVersion: 1, stockage: { userPrenom: '<b>Alice</b>', carteConsignes: 'Pouls < 60 ou > 120 : appeler le 15', criseEnCours: 'true', inconnue: 'x' } });
+    check('import : nouveau format, textes simples gardés tels quels', local.getItem('userPrenom') === '<b>Alice</b>' && local.getItem('carteConsignes') === 'Pouls < 60 ou > 120 : appeler le 15');
     check('import : clés non sauvegardables ignorées', r.ok && same(r.ignorees.sort(), ['criseEnCours', 'inconnue']) && local.getItem('criseEnCours') === null);
 }
 {
@@ -236,8 +233,52 @@ const TRANSIENT = {
     check('import + stockage plein : refusé', r.ok === false && r.erreur === 'stockage-plein');
     check('import + stockage plein : état d\'avant rétabli', same(local.dump(), start));
 }
+{
+    const { store, local } = load({ noraFormatVersion: '1' });
+    const r = store.importBackup({ app: 'nora', formatVersion: 1, stockage: { userPrenom: 'Bob' } });
+    const t = Date.parse(local.getItem('lastExportDate'));
+    check('import réussi : date de sauvegarde notée (pas de faux rappel)', r.ok && !isNaN(t) && Math.abs(Date.now() - t) < 5000);
+    const r2 = store.importBackup({ app: 'nora', formatVersion: 99, stockage: {} });
+    check('import refusé : date de sauvegarde inchangée', r2.ok === false && local.getItem('lastExportDate') !== null && Date.parse(local.getItem('lastExportDate')) === t);
+}
+
+/* ---------- 7 bis. Import : une donnée abîmée est mise de côté, le reste est restauré ---------- */
+{
+    const cases = [
+        ['journal qui n\'est pas une liste', 'journalCrises', '{"a":1}', "Ton journal des crises n'a pas pu être repris."],
+        ['booléen invalide', 'carteMedical', 'oui', "Un réglage d'affichage de ta carte d'urgence n'a pas pu être repris."],
+        ['volume invalide', 'mixer_pluie', '250', "Le volume d'un son du mixeur n'a pas pu être repris."],
+        ['valeur non textuelle', 'contactsUrgence', 12, "Tes contacts d'urgence n'ont pas pu être repris."],
+        ['lien de playlist en http://', 'lienPlaylist', 'http://exemple.fr/playlist', "Le lien de ta playlist n'a pas pu être repris (il doit commencer par https://)."]
+    ];
+    cases.forEach(([label, key, value, phrase]) => {
+        const { store, local } = load({ userPrenom: 'Alice', [key]: key === 'contactsUrgence' ? '[]' : 'ancien', noraFormatVersion: '1' });
+        const stockage = { userPrenom: 'Bob', playlistName: 'Calme', [key]: value };
+        const r = store.importBackup({ app: 'nora', formatVersion: 1, stockage });
+        check('mise de côté (' + label + ') : import réussi', r.ok === true && same(r.refusees, [key]) && r.importees === 2);
+        check('mise de côté (' + label + ') : le reste est restauré', local.getItem('userPrenom') === 'Bob' && local.getItem('playlistName') === 'Calme');
+        check('mise de côté (' + label + ') : donnée refusée absente', local.getItem(key) === null);
+        check('mise de côté (' + label + ') : phrase simple', same(store.messagesRefus(r.refusees), [phrase]));
+    });
+    const { store } = load({ noraFormatVersion: '1' });
+    const r = store.importBackup({ app: 'nora', formatVersion: 1, stockage: { userPrenom: 'Bob' } });
+    check('import sans souci : liste des refus vide', r.ok && same(r.refusees, []));
+    check('phrases : sans doublon, jamais de nom technique', same(store.messagesRefus(['customInhale', 'customExhale', 'contexte_custom_17', 'inconnue']), ["Ton rythme de respiration personnalisé n'a pas pu être repris.", "Les réglages d'un de tes contextes n'ont pas pu être repris.", "Une donnée n'a pas pu être reprise."]));
+}
 
 /* ---------- 8. Anciennes sauvegardes (format à plat) ---------- */
+{
+    const { store, local } = load({ noraFormatVersion: '1' });
+    const r = store.importBackup({ version: '2.9', prenom: '<b>Alice</b>' });
+    check('ancien : balises toujours retirées des textes simples', r.ok && local.getItem('userPrenom') === 'Alice');
+}
+{
+    // Aller-retour : exporter puis réimporter ne change aucun texte.
+    const { store, local } = load({ noraFormatVersion: '1', carteConsignes: 'Pouls < 60 ou > 120 : appeler le 15', userPrenom: 'A <3 B' });
+    const backup = JSON.parse(JSON.stringify(store.exportBackup()));
+    const r = store.importBackup(backup);
+    check('aller-retour : signes < et > conservés', r.ok && local.getItem('carteConsignes') === 'Pouls < 60 ou > 120 : appeler le 15' && local.getItem('userPrenom') === 'A <3 B');
+}
 function legacyFile(version) {
     return {
         version: version, dateExport: '2026-03-20T10:00:00.000Z',

@@ -303,6 +303,7 @@ html, body, .header-icon, .back-button {
 .nora-modal-text {
   font-size: var(--text-lg);
   line-height: 1.5;
+  white-space: pre-line;
   margin-bottom: var(--space-5);
 }
 .nora-modal-actions {
