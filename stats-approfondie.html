@@ -427,22 +427,19 @@
         /* ---------- INIT DEPUIS STATS.HTML ---------- */
 
         (function restoreNav() {
-            var savedDays = localStorage.getItem('statsNavDays');
-            var savedFrom = localStorage.getItem('statsNavFrom');
-            var savedTo = localStorage.getItem('statsNavTo');
-            var savedFilters = sessionStorage.getItem('statsNavFilters');
+            var savedDays = NoraStore.get('statsNavDays');
+            var savedFrom = NoraStore.get('statsNavFrom');
+            var savedTo = NoraStore.get('statsNavTo');
+            var savedFilters = NoraStore.get('statsNavFilters', null);
 
             if (savedDays !== null) {
                 currentDays = parseInt(savedDays, 10);
                 customFrom = savedFrom || null;
                 customTo = savedTo || null;
-                try {
-                    if (savedFilters) {
-                        var parsed = JSON.parse(savedFilters);
-                        var defaults = { contexte: [], origine: [], type: [], moment: [], intMin: 1, intMax: 10 };
-                        activeFilters = Object.assign(defaults, parsed);
-                    }
-                } catch(e) {}
+                if (savedFilters) {
+                    var defaults = { contexte: [], origine: [], type: [], moment: [], intMin: 1, intMax: 10 };
+                    activeFilters = Object.assign(defaults, savedFilters);
+                }
             }
 
             var btns = document.querySelectorAll('.period-btn');
@@ -460,7 +457,7 @@
         /* ---------- DONNÉES ---------- */
 
         function getJournal() {
-            try { return JSON.parse(localStorage.getItem('journalCrises') || '[]'); } catch(e) { return []; }
+            return NoraStore.get('journalCrises', []);
         }
 
         function getProfileName(profileId) {
@@ -1480,11 +1477,13 @@
             content.innerHTML = buildProfileHTML(ps);
             content.scrollTop = 0;
             document.getElementById('profileModalOverlay').classList.add('visible');
-            setTimeout(function() { document.getElementById('profileModal').classList.add('visible'); }, 10);
+            setTimeout(function() {
+                NoraUI.openModal('profileModal', { onClose: function() { document.getElementById('profileModalOverlay').classList.remove('visible'); } });
+            }, 10);
         }
 
         function closeProfileModal() {
-            document.getElementById('profileModal').classList.remove('visible');
+            NoraUI.closeModal('profileModal');
             document.getElementById('profileModalOverlay').classList.remove('visible');
         }
 
@@ -1495,7 +1494,7 @@
             if (navigator.share) {
                 navigator.share({ title: 'Mon profil de crise — Nora', text: text }).catch(function() {});
             } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(function() { showToast('Profil copié !'); }).catch(function() {});
+                navigator.clipboard.writeText(text).then(function() { NoraUI.toast('Profil copié !'); }).catch(function() {});
             }
         }
 
@@ -1582,10 +1581,10 @@
         /* ---------- PÉRIODE ---------- */
 
         function saveNav() {
-            localStorage.setItem('statsNavDays', currentDays);
-            localStorage.setItem('statsNavFrom', customFrom || '');
-            localStorage.setItem('statsNavTo', customTo || '');
-            sessionStorage.setItem('statsNavFilters', JSON.stringify(activeFilters));
+            NoraStore.set('statsNavDays', currentDays);
+            NoraStore.set('statsNavFrom', customFrom || '');
+            NoraStore.set('statsNavTo', customTo || '');
+            NoraStore.set('statsNavFilters', activeFilters);
         }
 
         function selectPeriod(days) {
@@ -1599,8 +1598,8 @@
 
         function applyCustomRange() {
             var from = document.getElementById('dateFrom').value, to = document.getElementById('dateTo').value;
-            if (!from || !to) { showToast('Choisis une date de début et une date de fin.'); return; }
-            if (from > to) { showToast('La date de début doit être avant la date de fin.'); return; }
+            if (!from || !to) { NoraUI.toast('Choisis une date de début et une date de fin.'); return; }
+            if (from > to) { NoraUI.toast('La date de début doit être avant la date de fin.'); return; }
             customFrom = from; customTo = to; saveNav(); renderCurrent();
         }
 
@@ -1621,12 +1620,12 @@
             _exportMode = mode;
             document.getElementById('exportModalTitle').textContent = mode === 'share' ? 'Partager' : 'Exporter';
             document.getElementById('exportModalOverlay').classList.add('visible');
-            document.getElementById('exportModal').classList.add('visible');
+            NoraUI.openModal('exportModal', { onClose: function() { document.getElementById('exportModalOverlay').classList.remove('visible'); } });
         }
 
         function closeExportModal() {
+            NoraUI.closeModal('exportModal');
             document.getElementById('exportModalOverlay').classList.remove('visible');
-            document.getElementById('exportModal').classList.remove('visible');
         }
 
         function buildOverviewText(stats) {
@@ -1702,7 +1701,7 @@
         function doShareExport(which) {
             closeExportModal();
             var stats = computeStats(currentDays, customFrom, customTo);
-            if (!stats) { showToast('Aucune donnée sur cette période.'); return; }
+            if (!stats) { NoraUI.toast('Aucune donnée sur cette période.'); return; }
             var text = which === 'overview' ? buildOverviewText(stats)
                      : which === 'analysis' ? buildAnalysisText(stats)
                      : buildOverviewText(stats) + '\n\n---\n\n' + buildAnalysisText(stats);
@@ -1710,11 +1709,11 @@
                 if (navigator.share) {
                     navigator.share({ title: 'Statistiques Nora', text: text }).catch(function() {});
                 } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(function() { showToast('Résumé copié !'); }).catch(function() { downloadText(text); });
+                    navigator.clipboard.writeText(text).then(function() { NoraUI.toast('Résumé copié !'); }).catch(function() { downloadText(text); });
                 } else { downloadText(text); }
             } else {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(function() { showToast('Données copiées !'); }).catch(function() { downloadText(text); });
+                    navigator.clipboard.writeText(text).then(function() { NoraUI.toast('Données copiées !'); }).catch(function() { downloadText(text); });
                 } else { downloadText(text); }
             }
         }
@@ -1725,15 +1724,15 @@
         renderCurrent();
         window.addEventListener('pagehide', saveNav);
 
-        document.getElementById('btnBack').addEventListener('click', function() { window.location.href = 'stats.html'; });
+        document.getElementById('btnBack').addEventListener('click', function() { NoraUI.goTo('stats.html'); });
         document.getElementById('btnHome').addEventListener('click', function() { location.replace('index.html'); });
-        document.getElementById('btnTabOverview').addEventListener('click', function() { saveNav(); window.location.href = 'stats.html'; });
+        document.getElementById('btnTabOverview').addEventListener('click', function() { saveNav(); NoraUI.goTo('stats.html'); });
         document.getElementById('filterBtn').addEventListener('click', toggleFilterPanel);
         document.getElementById('filterOverlay').addEventListener('click', closeFilterPanel);
         document.getElementById('btnApplyRange').addEventListener('click', applyCustomRange);
         document.getElementById('btnResetFilters').addEventListener('click', resetFilters);
         document.getElementById('btnApplyFilters').addEventListener('click', applyFilters);
-        document.getElementById('profileBtn').addEventListener('click', function() { window.location.href = 'profil-crise.html'; });
+        document.getElementById('profileBtn').addEventListener('click', function() { NoraUI.goTo('profil-crise.html'); });
         document.getElementById('btnShare').addEventListener('click', function() { openShareExportModal('share'); });
         document.getElementById('btnExport').addEventListener('click', function() { openShareExportModal('export'); });
         document.getElementById('profileModalOverlay').addEventListener('click', closeProfileModal);
@@ -1767,21 +1766,14 @@
                 var dx = e.changedTouches[0].clientX - startX;
                 var dy = e.changedTouches[0].clientY - startY;
                 if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 60) {
-                    if (dx > 0) { saveNav(); window.location.href = 'stats.html'; }
+                    if (dx > 0) { saveNav(); NoraUI.goTo('stats.html'); }
                 }
                 startX = undefined;
             }, { passive: true });
         })();
 
-        function showToast(msg, duration) {
-            var t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.add('visible');
-            setTimeout(function() { t.classList.remove('visible'); }, duration || 3000);
-        }
     </script>
 
-    <div class="toast" id="toast"></div>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>

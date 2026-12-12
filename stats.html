@@ -1236,8 +1236,7 @@
         /* ---------- DONNÉES ---------- */
 
         function getJournal() {
-            try { return JSON.parse(localStorage.getItem('journalCrises') || '[]'); }
-            catch (e) { return []; }
+            return NoraStore.get('journalCrises', []);
         }
 
         function getProfileName(profileId) {
@@ -2542,7 +2541,7 @@
         function exportCSV() {
             closeExportModal();
             var stats = computeStats(currentDays, customFrom, customTo);
-            if (!stats || !stats.entries.length) { showToast('Aucune donnée sur cette période.'); return; }
+            if (!stats || !stats.entries.length) { NoraUI.toast('Aucune donnée sur cette période.'); return; }
             var csv = buildCSV(stats.entries);
             var bom = '\uFEFF';
             var blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8' });
@@ -2610,18 +2609,18 @@
             document.getElementById('shareOptions').style.display = mode === 'share' ? '' : 'none';
             document.getElementById('exportOptions').style.display = mode === 'export' ? '' : 'none';
             document.getElementById('exportModalOverlay').classList.add('visible');
-            document.getElementById('exportModal').classList.add('visible');
+            NoraUI.openModal('exportModal', { onClose: function() { document.getElementById('exportModalOverlay').classList.remove('visible'); } });
         }
 
         function closeExportModal() {
+            NoraUI.closeModal('exportModal');
             document.getElementById('exportModalOverlay').classList.remove('visible');
-            document.getElementById('exportModal').classList.remove('visible');
         }
 
         function doShareExport(which) {
             closeExportModal();
             var stats = computeStats(currentDays, customFrom, customTo);
-            if (!stats) { showToast('Aucune donnée sur cette période.'); return; }
+            if (!stats) { NoraUI.toast('Aucune donnée sur cette période.'); return; }
             var text = which === 'overview' ? buildSummaryText(stats)
                      : which === 'analysis' ? buildAnalysisText(stats)
                      : buildSummaryText(stats) + '\n\n---\n\n' + buildAnalysisText(stats);
@@ -2629,11 +2628,11 @@
                 if (navigator.share) {
                     navigator.share({ title: 'Statistiques Nora', text: text }).catch(function() {});
                 } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(function() { showToast('Résumé copié !'); }).catch(function() { downloadText(text); });
+                    navigator.clipboard.writeText(text).then(function() { NoraUI.toast('Résumé copié !'); }).catch(function() { downloadText(text); });
                 } else { downloadText(text); }
             } else {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(function() { showToast('Données copiées !'); }).catch(function() { downloadText(text); });
+                    navigator.clipboard.writeText(text).then(function() { NoraUI.toast('Données copiées !'); }).catch(function() { downloadText(text); });
                 } else { downloadText(text); }
             }
         }
@@ -2853,28 +2852,25 @@
         /* ---------- PÉRIODE ---------- */
 
         function saveNav() {
-            localStorage.setItem('statsNavDays', currentDays);
-            localStorage.setItem('statsNavFrom', customFrom || '');
-            localStorage.setItem('statsNavTo', customTo || '');
-            sessionStorage.setItem('statsNavFilters', JSON.stringify(activeFilters));
+            NoraStore.set('statsNavDays', currentDays);
+            NoraStore.set('statsNavFrom', customFrom || '');
+            NoraStore.set('statsNavTo', customTo || '');
+            NoraStore.set('statsNavFilters', activeFilters);
         }
 
         function restoreNav() {
-            var savedDays = localStorage.getItem('statsNavDays');
-            var savedFrom = localStorage.getItem('statsNavFrom');
-            var savedTo = localStorage.getItem('statsNavTo');
-            var savedFilters = sessionStorage.getItem('statsNavFilters');
+            var savedDays = NoraStore.get('statsNavDays');
+            var savedFrom = NoraStore.get('statsNavFrom');
+            var savedTo = NoraStore.get('statsNavTo');
+            var savedFilters = NoraStore.get('statsNavFilters', null);
             if (savedDays !== null) {
                 currentDays = parseInt(savedDays, 10);
                 customFrom = savedFrom || null;
                 customTo = savedTo || null;
-                try {
-                    if (savedFilters) {
-                        var parsed = JSON.parse(savedFilters);
-                        var defaults = { contexte: [], origine: [], type: [], moment: [], intMin: 1, intMax: 10 };
-                        activeFilters = Object.assign(defaults, parsed);
-                    }
-                } catch(e) {}
+                if (savedFilters) {
+                    var defaults = { contexte: [], origine: [], type: [], moment: [], intMin: 1, intMax: 10 };
+                    activeFilters = Object.assign(defaults, savedFilters);
+                }
             }
             var btns = document.querySelectorAll('.period-btn');
             for (var i = 0; i < btns.length; i++) {
@@ -2902,8 +2898,8 @@
         function applyCustomRange() {
             var from = document.getElementById('dateFrom').value;
             var to = document.getElementById('dateTo').value;
-            if (!from || !to) { showToast('Choisis une date de début et une date de fin.'); return; }
-            if (from > to) { showToast('La date de début doit être avant la date de fin.'); return; }
+            if (!from || !to) { NoraUI.toast('Choisis une date de début et une date de fin.'); return; }
+            if (from > to) { NoraUI.toast('La date de début doit être avant la date de fin.'); return; }
             customFrom = from; customTo = to;
             saveNav();
             renderCurrent();
@@ -3162,11 +3158,11 @@
         /* ---------- NAVIGATION VERS ANALYSE ---------- */
 
         function goToAnalyse() {
-            localStorage.setItem('statsNavDays', currentDays);
-            localStorage.setItem('statsNavFrom', customFrom || '');
-            localStorage.setItem('statsNavTo', customTo || '');
-            sessionStorage.setItem('statsNavFilters', JSON.stringify(activeFilters));
-            window.location.href = 'stats-approfondie.html';
+            NoraStore.set('statsNavDays', currentDays);
+            NoraStore.set('statsNavFrom', customFrom || '');
+            NoraStore.set('statsNavTo', customTo || '');
+            NoraStore.set('statsNavFilters', activeFilters);
+            NoraUI.goTo('stats-approfondie.html');
         }
 
         function renderCurrent() {
@@ -3186,8 +3182,8 @@
         renderCurrent();
         window.addEventListener('pagehide', saveNav);
 
-        document.getElementById('btnProfileStats').addEventListener('click', function() { window.location.href = 'profil-crise.html'; });
-        document.getElementById('btnBack').addEventListener('click', function() { window.location.href = 'journal.html'; });
+        document.getElementById('btnProfileStats').addEventListener('click', function() { NoraUI.goTo('profil-crise.html'); });
+        document.getElementById('btnBack').addEventListener('click', function() { NoraUI.goTo('journal.html'); });
         document.getElementById('btnHome').addEventListener('click', function() { location.replace('index.html'); });
         document.getElementById('btnTabAnalyse').addEventListener('click', goToAnalyse);
         document.getElementById('filterBtn').addEventListener('click', toggleFilterPanel);
@@ -3230,20 +3226,13 @@
                 var dx = e.changedTouches[0].clientX - startX;
                 var dy = e.changedTouches[0].clientY - startY;
                 if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 60) {
-                    if (dx < 0) { saveNav(); window.location.href = 'stats-approfondie.html'; }
+                    if (dx < 0) { saveNav(); NoraUI.goTo('stats-approfondie.html'); }
                 }
                 startX = undefined;
             }, { passive: true });
         })();
 
-        function showToast(msg, duration) {
-            var t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.add('visible');
-            setTimeout(function() { t.classList.remove('visible'); }, duration || 3000);
-        }
     </script>
-    <div class="toast" id="toast"></div>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>

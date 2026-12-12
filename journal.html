@@ -1190,8 +1190,6 @@
             }
         }
 /* ---------- TOAST ---------- */
-.toast { position: fixed; bottom: calc(var(--footer-height) + 16px); left: 20px; right: 20px; transform: none; background: var(--accent); color: var(--dark); padding: 14px 16px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 15px; z-index: 1100; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
-.toast.visible { opacity: 1; }
     </style>
 </head>
 <body>
@@ -1526,7 +1524,7 @@
     <div id="badgeTooltip"></div>
 
     <script>
-        // Profils statiques par défaut + dynamiques depuis localStorage
+        // Profils statiques par défaut + dynamiques (contextes enregistrés)
         function getProfiles() {
             const profiles = {
                 commun: { icon: '🌐', name: 'Profil commun' },
@@ -1536,7 +1534,7 @@
                 secours: { icon: '🚑', name: 'Secours' }
             };
             // Ajouter les contextes personnalisés
-            const contextes = JSON.parse(localStorage.getItem('contextes') || '[]');
+            const contextes = NoraStore.get('contextes', []);
             contextes.forEach(ctx => {
                 if (ctx.id && !profiles[ctx.id]) {
                     profiles[ctx.id] = { icon: ctx.emoji || '📍', name: ctx.nom || ctx.id };
@@ -1672,7 +1670,7 @@
         }
 
         function loadJournal() {
-            const journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+            const journal = NoraStore.get('journalCrises', []);
             const tbody = document.getElementById('journalTableBody');
             const tableContainer = document.getElementById('tableContainer');
             const emptyState = document.getElementById('emptyState');
@@ -1790,7 +1788,7 @@
 
         function showDetail(index) {
             currentEntryIndex = index;
-            const journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+            const journal = NoraStore.get('journalCrises', []);
             journal.sort((a, b) => new Date(b.horodatage) - new Date(a.horodatage));
             const entry = journal[index];
 
@@ -1888,16 +1886,14 @@
 
             document.getElementById('detailContent').innerHTML = html;
             history.pushState({ noraModal: true }, '');
-            const dm = document.getElementById('detailModal');
-            dm.classList.add('visible');
-            trapFocus(dm);
+            NoraUI.openModal('detailModal', { closeOnBackdrop: true });
         }
 
         function openFormModal(mode, index) {
             if (mode === 'edit' && index != null) {
-                location.href = 'enregistrement-crise.html?mode=edition&id=' + index + '&retour=journal';
+                NoraUI.goTo('enregistrement-crise.html?mode=edition&id=' + index + '&retour=journal');
             } else {
-                location.href = 'enregistrement-crise.html?mode=nouveau&retour=journal';
+                NoraUI.goTo('enregistrement-crise.html?mode=nouveau&retour=journal');
             }
         }
 
@@ -1953,9 +1949,7 @@
 
             content.innerHTML = html;
             history.pushState({ noraModal: true }, '');
-            const tm = document.getElementById('triggersModal');
-            tm.classList.add('visible');
-            trapFocus(tm);
+            NoraUI.openModal('triggersModal', { closeOnBackdrop: true });
         }
 
         function toggleTriggerCategory(titleEl) {
@@ -2025,7 +2019,7 @@ function handleTriggerChange(checkbox) {
                 }
             }
             updateTriggersPreview();
-            closeModal(null, 'triggersModal');
+            NoraUI.closeModal('triggersModal');
         }
 
         function updateTriggersPreview() {
@@ -2059,7 +2053,7 @@ function handleTriggerChange(checkbox) {
             if (formMode === 'create') {
                 const dateInput = document.getElementById('formDate').value;
                 if (!dateInput) {
-                    showToast('La date est obligatoire');
+                    NoraUI.toast('La date est obligatoire');
                     return;
                 }
                 
@@ -2084,13 +2078,13 @@ function handleTriggerChange(checkbox) {
                 tomorrow.setHours(0, 0, 0, 0);
                 
                 if (crisisDate.getTime() > tomorrow.getTime()) {
-                    showToast('Tu ne peux pas créer une crise dans le futur.');
+                    NoraUI.toast('Tu ne peux pas créer une crise dans le futur.');
                     return;
                 }
                 
                 const entry = {
                     horodatage: horodatage,
-                    profil: localStorage.getItem('profilActuel') || 'maison',
+                    profil: NoraStore.get('profilActuel') || 'maison',
                     capacites: jFormCaps,
                     besoins: jFormBes,
                     etats: jFormEtats,
@@ -2107,17 +2101,17 @@ function handleTriggerChange(checkbox) {
                 };
 
                 try {
-                    const journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+                    const journal = NoraStore.get('journalCrises', []);
                     journal.push(entry);
-                    localStorage.setItem('journalCrises', JSON.stringify(journal));
-                    closeModal(null, 'formModal');
+                    if (!NoraStore.set('journalCrises', journal)) throw new Error('stockage');
+                    NoraUI.closeModal('formModal');
                     loadJournal();
-                    showToast('Crise ajoutée !');
+                    NoraUI.toast('Crise ajoutée !');
                 } catch(e) {
-                    showToast('Erreur lors de l\'enregistrement (stockage plein ?)');
+                    NoraUI.toast('Erreur lors de l\'enregistrement (stockage plein ?)');
                 }
             } else {
-                const journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+                const journal = NoraStore.get('journalCrises', []);
                 const sorted = journal.sort((a, b) => new Date(b.horodatage) - new Date(a.horodatage));
 
                 const editDate = document.getElementById('formDate').value;
@@ -2150,18 +2144,18 @@ function handleTriggerChange(checkbox) {
                 delete sorted[currentEntryIndex].precrisis;
 
                 try {
-                    localStorage.setItem('journalCrises', JSON.stringify(sorted));
-                    closeModal(null, 'formModal');
+                    if (!NoraStore.set('journalCrises', sorted)) throw new Error('stockage');
+                    NoraUI.closeModal('formModal');
                     loadJournal();
-                    showToast('Modifications enregistrées !');
+                    NoraUI.toast('Modifications enregistrées !');
                 } catch(e) {
-                    showToast('Erreur lors de l\'enregistrement (stockage plein ?)');
+                    NoraUI.toast('Erreur lors de l\'enregistrement (stockage plein ?)');
                 }
             }
         }
 
         function editFromDetail() {
-            closeModal(null, 'detailModal');
+            NoraUI.closeModal('detailModal');
             openFormModal('edit', currentEntryIndex);
         }
 
@@ -2176,27 +2170,25 @@ function handleTriggerChange(checkbox) {
         function openDeleteModal(index, fromDetail) {
             deleteTargetIndex = index;
             deleteFromDetail = !!fromDetail;
-            const delM = document.getElementById('deleteModal');
-            delM.classList.add('visible');
-            trapFocus(delM);
+            NoraUI.openModal('deleteModal', { closeOnBackdrop: true });
         }
 
         function confirmDeleteModal() {
-            closeModal(null, 'deleteModal');
-            if (deleteFromDetail) closeModal(null, 'detailModal');
+            NoraUI.closeModal('deleteModal');
+            if (deleteFromDetail) NoraUI.closeModal('detailModal');
             doDeleteEntry(deleteTargetIndex);
             deleteTargetIndex = null;
         }
 
         function doDeleteEntry(index) {
             try {
-                const journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+                const journal = NoraStore.get('journalCrises', []);
                 const sorted = journal.sort((a, b) => new Date(b.horodatage) - new Date(a.horodatage));
                 sorted.splice(index, 1);
-                localStorage.setItem('journalCrises', JSON.stringify(sorted));
+                if (!NoraStore.set('journalCrises', sorted)) throw new Error('stockage');
                 loadJournal();
             } catch(e) {
-                showToast('Erreur lors de la suppression (stockage plein ?)');
+                NoraUI.toast('Erreur lors de la suppression (stockage plein ?)');
             }
         }
 
@@ -2216,7 +2208,7 @@ function handleTriggerChange(checkbox) {
             document.getElementById('exportDateRange').classList.remove('visible');
 
             // Peupler les contextes présents dans le journal
-            var journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+            var journal = NoraStore.get('journalCrises', []);
             var usedContexts = [];
             journal.forEach(function(e) { if (e.profil && !usedContexts.includes(e.profil)) usedContexts.push(e.profil); });
             var chipsEl = document.getElementById('exportContextChips');
@@ -2232,9 +2224,7 @@ function handleTriggerChange(checkbox) {
 
             updateExportCount();
             history.pushState({ noraModal: true }, '');
-            const em = document.getElementById('exportModal');
-            em.classList.add('visible');
-            trapFocus(em);
+            NoraUI.openModal('exportModal', { closeOnBackdrop: true });
         }
 
         function selectExportPeriod(el) {
@@ -2253,7 +2243,7 @@ function handleTriggerChange(checkbox) {
         }
 
         function getExportFilteredJournal() {
-            var journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+            var journal = NoraStore.get('journalCrises', []);
             var now = new Date();
 
             // Filtre période
@@ -2296,7 +2286,7 @@ function handleTriggerChange(checkbox) {
 
         function doExport(format) {
             var journal = getExportFilteredJournal();
-            if (journal.length === 0) { showToast('Aucune crise à exporter avec ces filtres.'); return; }
+            if (journal.length === 0) { NoraUI.toast('Aucune crise à exporter avec ces filtres.'); return; }
             if (format === 'pdf') exportPDF(journal);
             else if (format === 'share') shareJournal(journal);
             else if (format === 'json') exportJSON(journal);
@@ -2348,12 +2338,12 @@ function handleTriggerChange(checkbox) {
             a.download = 'journal-crises-' + new Date().toISOString().split('T')[0] + '.csv';
             a.click();
             URL.revokeObjectURL(url);
-            closeModal(null, 'exportModal');
+            NoraUI.closeModal('exportModal');
         }
 
         function exportJSON(journal) {
-            journal = journal || JSON.parse(localStorage.getItem('journalCrises') || '[]');
-            if (journal.length === 0) { showToast('Aucune crise à exporter'); return; }
+            journal = journal || NoraStore.get('journalCrises', []);
+            if (journal.length === 0) { NoraUI.toast('Aucune crise à exporter'); return; }
 
             const data = JSON.stringify(journal, null, 2);
             const blob = new Blob([data], { type: 'application/json' });
@@ -2363,15 +2353,15 @@ function handleTriggerChange(checkbox) {
             a.download = `journal-crises-${new Date().toISOString().split('T')[0]}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            closeModal(null, 'exportModal');
+            NoraUI.closeModal('exportModal');
         }
 
         function exportPDF(journal) {
-            journal = journal || JSON.parse(localStorage.getItem('journalCrises') || '[]');
-            if (journal.length === 0) { showToast('Aucune crise à exporter'); return; }
+            journal = journal || NoraStore.get('journalCrises', []);
+            if (journal.length === 0) { NoraUI.toast('Aucune crise à exporter'); return; }
 
-            const prenom = localStorage.getItem('userPrenom') || '';
-            const nom = localStorage.getItem('userNom') || '';
+            const prenom = NoraStore.get('userPrenom') || '';
+            const nom = NoraStore.get('userNom') || '';
             const nomComplet = escapeHtml([prenom, nom].filter(Boolean).join(' '));
             const exportDate = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -2462,17 +2452,17 @@ ${entriesHtml}
                 win.document.write(html);
                 win.document.close();
             } else {
-                showToast('Le navigateur a bloqué l\'ouverture de la fenêtre. Autorise les popups pour ce site.');
+                NoraUI.toast('Le navigateur a bloqué l\'ouverture de la fenêtre. Autorise les popups pour ce site.');
             }
-            closeModal(null, 'exportModal');
+            NoraUI.closeModal('exportModal');
         }
 
         function shareJournal(journal) {
-            journal = journal || JSON.parse(localStorage.getItem('journalCrises') || '[]');
-            if (!journal.length) { showToast('Aucune crise à partager.'); return; }
+            journal = journal || NoraStore.get('journalCrises', []);
+            if (!journal.length) { NoraUI.toast('Aucune crise à partager.'); return; }
 
-            const prenom = localStorage.getItem('userPrenom') || '';
-            const nom = localStorage.getItem('userNom') || '';
+            const prenom = NoraStore.get('userPrenom') || '';
+            const nom = NoraStore.get('userNom') || '';
             const nomComplet = [prenom, nom].filter(Boolean).join(' ');
             const exportDate = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -2514,7 +2504,7 @@ ${entriesHtml}
                     text: text
                 }).catch(function() {});
             } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(function() { showToast('Journal copié dans le presse-papier.'); });
+                navigator.clipboard.writeText(text).then(function() { NoraUI.toast('Journal copié dans le presse-papier.'); });
             } else {
                 const blob = new Blob([text], { type: 'text/plain' });
                 const url = URL.createObjectURL(blob);
@@ -2524,13 +2514,13 @@ ${entriesHtml}
                 a.click();
                 URL.revokeObjectURL(url);
             }
-            closeModal(null, 'exportModal');
+            NoraUI.closeModal('exportModal');
         }
 
         let _tooltipTimer = null;
 
         function openBadgeModal(el, index, type) {
-            const journal = JSON.parse(localStorage.getItem('journalCrises') || '[]');
+            const journal = NoraStore.get('journalCrises', []);
             journal.sort((a, b) => new Date(b.horodatage) - new Date(a.horodatage));
             const entry = journal[index];
             let title = '';
@@ -2573,46 +2563,11 @@ ${entriesHtml}
             }
         });
 
-        function trapFocus(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-            const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-            const focusables = [...modal.querySelectorAll(sel)];
-            if (!focusables.length) return;
-            focusables[0].focus();
-            function handler(e) {
-                if (e.key !== 'Tab') return;
-                const idx = focusables.indexOf(document.activeElement);
-                if (e.shiftKey) {
-                    if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-                } else {
-                    if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-                }
-            }
-            modal._trapHandler = handler;
-            modal.addEventListener('keydown', handler);
-        }
-        function releaseTrap(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-        }
-
-        function closeModal(event, modalId) {
-            if (event && event.target !== event.currentTarget) return;
-            const m = document.getElementById(modalId);
-            releaseTrap(m);
-            m.classList.remove('visible');
-        }
-
         function goHome() {
             if (history.length > 1) {
                 history.back();
             } else {
-                location.href = 'index.html';
+                NoraUI.goTo('index.html');
             }
         }
 
@@ -2647,7 +2602,7 @@ ${entriesHtml}
 
         /* ---------- MODALES BESOINS / ÉTATS / CAPACITÉS ---------- */
         function getJProfileConfig() {
-            return getProfileConfig(localStorage.getItem('profilActuel') || 'maison');
+            return getProfileConfig(NoraStore.get('profilActuel') || 'maison');
         }
 
         function toggleJItem(el) {
@@ -2666,16 +2621,12 @@ ${entriesHtml}
                     '<div class="j-item-text">' + escapeHtml(item.nom) + '</div></div>';
             }).join('');
             history.pushState({ noraModal: true }, '');
-            var m = document.getElementById('jBesModal');
-            m.classList.add('visible');
-            m.scrollTop = 0;
-            trapFocus(m);
+            NoraUI.openModal('jBesModal');
+            document.getElementById('jBesModal').scrollTop = 0;
         }
 
         function closeJBesModal() {
-            const m = document.getElementById('jBesModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('jBesModal');
         }
 
         function validerJBes() {
@@ -2697,16 +2648,12 @@ ${entriesHtml}
                     '<div class="j-item-text">' + escapeHtml(item.nom) + '</div></div>';
             }).join('');
             history.pushState({ noraModal: true }, '');
-            var m = document.getElementById('jEtatsModal');
-            m.classList.add('visible');
-            m.scrollTop = 0;
-            trapFocus(m);
+            NoraUI.openModal('jEtatsModal');
+            document.getElementById('jEtatsModal').scrollTop = 0;
         }
 
         function closeJEtatsModal() {
-            const m = document.getElementById('jEtatsModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('jEtatsModal');
         }
 
         function validerJEtats() {
@@ -2750,16 +2697,12 @@ ${entriesHtml}
                     '<div class="j-cap-text">' + escapeHtml(item.nom) + '</div></div>';
             }).join('');
             history.pushState({ noraModal: true }, '');
-            var m = document.getElementById('jCapsModal');
-            m.classList.add('visible');
-            m.scrollTop = 0;
-            trapFocus(m);
+            NoraUI.openModal('jCapsModal');
+            document.getElementById('jCapsModal').scrollTop = 0;
         }
 
         function closeJCapsModal() {
-            const m = document.getElementById('jCapsModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('jCapsModal');
         }
 
         function validerJCaps() {
@@ -2783,24 +2726,23 @@ ${entriesHtml}
 
         /* ---------- LISTENERS ---------- */
         document.getElementById('btnBack').addEventListener('click', goHome);
-        document.getElementById('btnHome').addEventListener('click', function() { window.location.href = 'index.html'; });
+        document.getElementById('btnHome').addEventListener('click', function() { NoraUI.goTo('index.html'); });
         document.getElementById('btnOpenFormModal').addEventListener('click', function() { openFormModal('create'); });
-        document.getElementById('btnStats').addEventListener('click', function() { window.location.href = 'stats.html'; });
+        document.getElementById('btnStats').addEventListener('click', function() { NoraUI.goTo('stats.html'); });
         document.getElementById('btnShowExportOptions').addEventListener('click', showExportOptions);
 
-        document.getElementById('detailModal').addEventListener('click', function(e) { closeModal(e, 'detailModal'); });
         document.getElementById('detailModalContent').addEventListener('click', function(e) { e.stopPropagation(); });
-        document.getElementById('btnCloseDetailModal').addEventListener('click', function() { closeModal(null, 'detailModal'); });
+        document.getElementById('btnCloseDetailModal').addEventListener('click', function() { NoraUI.closeModal('detailModal'); });
         document.getElementById('btnEditFromDetail').addEventListener('click', editFromDetail);
         document.getElementById('btnConfirmDelete').addEventListener('click', confirmDelete);
-        document.getElementById('btnCloseDetailModalFooter').addEventListener('click', function() { closeModal(null, 'detailModal'); });
+        document.getElementById('btnCloseDetailModalFooter').addEventListener('click', function() { NoraUI.closeModal('detailModal'); });
 
-        document.getElementById('btnCloseFormModal').addEventListener('click', function() { closeModal(null, 'formModal'); });
+        document.getElementById('btnCloseFormModal').addEventListener('click', function() { NoraUI.closeModal('formModal'); });
         document.getElementById('btnOpenTriggersModal').addEventListener('click', openTriggersModal);
         document.getElementById('btnOpenJCapsModal').addEventListener('click', openJCapsModal);
         document.getElementById('btnOpenJBesModal').addEventListener('click', openJBesModal);
         document.getElementById('btnOpenJEtatsModal').addEventListener('click', openJEtatsModal);
-        document.getElementById('btnCancelForm').addEventListener('click', function() { closeModal(null, 'formModal'); });
+        document.getElementById('btnCancelForm').addEventListener('click', function() { NoraUI.closeModal('formModal'); });
         document.getElementById('btnSaveForm').addEventListener('click', saveForm);
         document.getElementById('durH').addEventListener('click', function() { this.select(); });
         document.getElementById('durH').addEventListener('change', function() { onDurInputChange('h', this.value); });
@@ -2811,9 +2753,8 @@ ${entriesHtml}
             if (btn) adjustDur(btn.dataset.durUnit, parseInt(btn.dataset.durDir, 10));
         });
 
-        document.getElementById('triggersModal').addEventListener('click', function(e) { closeModal(e, 'triggersModal'); });
         document.getElementById('triggersModalContent').addEventListener('click', function(e) { e.stopPropagation(); });
-        document.getElementById('btnCloseTriggersModal').addEventListener('click', function() { closeModal(null, 'triggersModal'); });
+        document.getElementById('btnCloseTriggersModal').addEventListener('click', function() { NoraUI.closeModal('triggersModal'); });
         document.getElementById('btnValidateTriggers').addEventListener('click', validateTriggers);
         document.getElementById('triggersContent').addEventListener('click', function(e) {
             var title = e.target.closest('.trigger-category-title');
@@ -2823,9 +2764,8 @@ ${entriesHtml}
             if (e.target.classList.contains('trigger-checkbox')) handleTriggerChange(e.target);
         });
 
-        document.getElementById('exportModal').addEventListener('click', function(e) { closeModal(e, 'exportModal'); });
         document.getElementById('exportModalContent').addEventListener('click', function(e) { e.stopPropagation(); });
-        document.getElementById('btnCloseExportModal').addEventListener('click', function() { closeModal(null, 'exportModal'); });
+        document.getElementById('btnCloseExportModal').addEventListener('click', function() { NoraUI.closeModal('exportModal'); });
         document.getElementById('exportPeriodChips').addEventListener('click', function(e) {
             var btn = e.target.closest('.export-chip');
             if (btn) selectExportPeriod(btn);
@@ -2839,10 +2779,9 @@ ${entriesHtml}
             if (btn) doExport(btn.dataset.exportFormat);
         });
 
-        document.getElementById('deleteModal').addEventListener('click', function(e) { closeModal(e, 'deleteModal'); });
         document.getElementById('deleteModalContent').addEventListener('click', function(e) { e.stopPropagation(); });
-        document.getElementById('btnCloseDeleteModal').addEventListener('click', function() { closeModal(null, 'deleteModal'); });
-        document.getElementById('btnCancelDelete').addEventListener('click', function() { closeModal(null, 'deleteModal'); });
+        document.getElementById('btnCloseDeleteModal').addEventListener('click', function() { NoraUI.closeModal('deleteModal'); });
+        document.getElementById('btnCancelDelete').addEventListener('click', function() { NoraUI.closeModal('deleteModal'); });
         document.getElementById('btnConfirmDeleteModal').addEventListener('click', confirmDeleteModal);
 
         document.getElementById('btnCloseJBesModal').addEventListener('click', closeJBesModal);
@@ -2875,29 +2814,20 @@ ${entriesHtml}
             if (delBtn) { e.stopPropagation(); deleteEntry(parseInt(delBtn.dataset.entryIndex, 10)); return; }
         });
 
-        function showToast(msg, duration) {
-            var t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.add('visible');
-            setTimeout(function() { t.classList.remove('visible'); }, duration || 3000);
-        }
     </script>
 
     <script>
-        document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(null, "detailModal"); closeModal(null, "formModal"); closeModal(null, "triggersModal"); closeModal(null, "exportModal"); document.getElementById('jBesModal').classList.remove('visible'); document.getElementById('jEtatsModal').classList.remove('visible'); document.getElementById('jCapsModal').classList.remove('visible'); } });
-
         window.addEventListener('popstate', function() {
             var order = ['jCapsModal', 'jEtatsModal', 'jBesModal', 'triggersModal', 'deleteModal', 'exportModal', 'formModal', 'detailModal'];
             for (var i = 0; i < order.length; i++) {
                 var el = document.getElementById(order[i]);
                 if (el && el.classList.contains('visible')) {
-                    el.classList.remove('visible');
+                    NoraUI.closeModal(el);
                     return;
                 }
             }
         });
     </script>
-    <div class="toast" id="toast"></div>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>
