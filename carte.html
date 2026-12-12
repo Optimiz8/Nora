@@ -477,22 +477,18 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
 
       function closeCarte() {
         // Revenir à la page précédente (index, carte-config, ou autre)
-        if (history.length > 1) {
-          history.back();
-        } else {
-          location.href = "index.html";
-        }
+        NoraUI.goBack(null, { fallback: "index.html" });
       }
 
       function loadConsignes() {
-        if (localStorage.getItem("carteShowConsignes") === "false") {
+        if (!NoraStore.get("carteShowConsignes", true)) {
           document.getElementById(
             "consignesBlock",
           ).parentElement.style.display = "none";
           return;
         }
         const texte =
-          localStorage.getItem("carteConsignes") || DEFAULT_CONSIGNES;
+          NoraStore.get("carteConsignes") || DEFAULT_CONSIGNES;
         const container = document.getElementById("consignesBlock");
         const lines = texte.split("\n").filter((l) => l.trim());
 
@@ -518,14 +514,14 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
       }
 
       function loadInformations() {
-        if (localStorage.getItem("carteShowInformations") === "false") {
+        if (!NoraStore.get("carteShowInformations", true)) {
           document.getElementById(
             "informationsBlock",
           ).parentElement.style.display = "none";
           return;
         }
         const texte =
-          localStorage.getItem("carteInformations") || DEFAULT_INFORMATIONS;
+          NoraStore.get("carteInformations") || DEFAULT_INFORMATIONS;
         const container = document.getElementById("informationsBlock");
         const lines = texte.split("\n").filter((l) => l.trim());
         container.innerHTML = lines
@@ -534,8 +530,8 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
       }
 
       function loadRemarques() {
-        if (localStorage.getItem("carteShowRemarques") === "false") return;
-        const texte = localStorage.getItem("carteRemarques") || "";
+        if (!NoraStore.get("carteShowRemarques", true)) return;
+        const texte = NoraStore.get("carteRemarques") || "";
         if (texte.trim()) {
           document.getElementById("remarquesSection").style.display = "block";
           const container = document.getElementById("remarquesBlock");
@@ -544,17 +540,17 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
         }
       }
 
-      // Charger l'identité depuis localStorage
+      // Charger l'identité depuis le stockage
       function loadIdentity() {
         const container = document.getElementById("identityBlock");
 
-        if (localStorage.getItem("carteShowIdentity") === "false") {
+        if (!NoraStore.get("carteShowIdentity", true)) {
           container.style.display = "none";
           return;
         }
 
-        const prenom = localStorage.getItem("userPrenom") || "";
-        const nom = localStorage.getItem("userNom") || "";
+        const prenom = NoraStore.get("userPrenom") || "";
+        const nom = NoraStore.get("userNom") || "";
 
         if (prenom || nom) {
           const fullName = [prenom, nom.toUpperCase()]
@@ -568,8 +564,8 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
 
       // Charger la présentation personnalisée
       function loadPresentation() {
-        if (localStorage.getItem("carteShowPresentation") === "false") return;
-        const texte = localStorage.getItem("cartePresentation") || "";
+        if (!NoraStore.get("carteShowPresentation", true)) return;
+        const texte = NoraStore.get("cartePresentation") || "";
         const block = document.getElementById("presentationBlock");
         if (texte.trim()) {
           block.style.display = "block";
@@ -598,17 +594,13 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
 
       // Charger les contacts sélectionnés pour la carte
       function loadContacts() {
-        if (localStorage.getItem("carteShowContacts") === "false") {
+        if (!NoraStore.get("carteShowContacts", true)) {
           document.getElementById("contactSection").style.display = "none";
           return;
         }
         const container = document.getElementById("contactsBlock");
-        const allContacts = JSON.parse(
-          localStorage.getItem("contactsUrgence") || "[]",
-        );
-        const carteSelection = JSON.parse(
-          localStorage.getItem("carteContacts") || "[]",
-        );
+        const allContacts = NoraStore.get("contactsUrgence", []);
+        const carteSelection = NoraStore.get("carteContacts", []);
 
         // Filtrer les contacts sélectionnés pour la carte
         let selectedContacts = [];
@@ -629,7 +621,7 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
           selectedContacts.length > 1 ? "Contacts" : "Contact";
 
         // Afficher le sous-titre configurable
-        const noteRaw = localStorage.getItem("carteContactsNote");
+        const noteRaw = NoraStore.get("carteContactsNote");
         const note =
           noteRaw !== null && noteRaw !== "" ? noteRaw : DEFAULT_CONTACTS_NOTE;
         const subtitleEl = document.getElementById("contactSubtitle");
@@ -656,45 +648,25 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
           .join("");
       }
 
-      // Charger les infos médicales depuis localStorage (clé unifiée : infosMedicales)
+      // Charger les infos médicales (clé unifiée : infosMedicales ; l'ancienne clé
+      // medicalData est convertie par nora-store.js, migration 1, avant l'ouverture de la page)
       function loadMedicalData() {
-        const saved = localStorage.getItem("infosMedicales");
+        const data = NoraStore.get("infosMedicales");
         const container = document.getElementById("medicalContent");
 
-        // Migration : si anciennes données dans medicalData, les migrer
-        if (!saved) {
-          const oldData = localStorage.getItem("medicalData");
-          if (oldData) {
-            const old = JSON.parse(oldData);
-            const migrated = {
-              groupeSanguin: old.bloodType || "",
-              allergiesMedic: old.drugAllergies || "",
-              autresAllergies: old.otherAllergies || "",
-              traitements: old.currentTreatment || "",
-              antecedents: old.medicalHistory || "",
-              autresInfos: old.otherInfo || "",
-            };
-            localStorage.setItem("infosMedicales", JSON.stringify(migrated));
-            localStorage.removeItem("medicalData");
-            renderMedical(migrated);
-            return;
-          }
-        }
-
         // Vérifier si le médical est activé dans la config carte
-        if (localStorage.getItem("carteMedical") === "false") {
+        if (!NoraStore.get("carteMedical", true)) {
           document.getElementById("medicalBtn").style.display = "none";
           return;
         }
 
-        if (!saved) {
+        if (!data) {
           container.innerHTML =
             '<div class="medical-empty">Aucune information médicale renseignée.<br>Configurez-les dans Paramètres > Informations médicales.</div>';
           document.getElementById("medicalBtn").style.display = "none";
           return;
         }
 
-        const data = JSON.parse(saved);
         renderMedical(data);
       }
 
@@ -730,76 +702,46 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
           .join("");
       }
 
-      function trapFocus(modal) {
-        const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-        const focusables = [...modal.querySelectorAll(sel)];
-        if (!focusables.length) return;
-        focusables[0].focus();
-        function handler(e) {
-          if (e.key !== 'Tab') return;
-          const idx = focusables.indexOf(document.activeElement);
-          if (e.shiftKey) {
-            if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-          } else {
-            if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-          }
-        }
-        modal._trapHandler = handler;
-        modal.addEventListener('keydown', handler);
-      }
-      function releaseTrap(modal) {
-        if (modal._trapHandler) {
-          modal.removeEventListener('keydown', modal._trapHandler);
-          delete modal._trapHandler;
-        }
-      }
-
       function openMedical() {
-        const m = document.getElementById("medicalModal");
-        m.classList.add("visible");
-        trapFocus(m);
+        NoraUI.openModal("medicalModal");
       }
 
       function closeMedical() {
-        const m = document.getElementById("medicalModal");
-        releaseTrap(m);
-        m.classList.remove("visible");
+        NoraUI.closeModal("medicalModal");
       }
 
       // Contenu du QR : exactement ce que la carte affiche. Les infos médicales n'y sont pas :
       // elles ne sont pas sur la carte, mais derrière un bouton à part. Format : voir nora-qr.js.
       function donneesQR() {
-        const montre = (cle) => localStorage.getItem(cle) !== "false";
+        const montre = (cle) => NoraStore.get(cle, true);
         const lignes = (texte) => texte.split("\n").map((l) => l.trim()).filter(Boolean);
         const d = { t: "URGENCE : CRISE AUTISTIQUE", s: [] };
 
-        const prenom = (localStorage.getItem("userPrenom") || "").trim();
-        const nom = (localStorage.getItem("userNom") || "").trim();
+        const prenom = (NoraStore.get("userPrenom") || "").trim();
+        const nom = (NoraStore.get("userNom") || "").trim();
         const nomComplet = [prenom, nom.toUpperCase()].filter(Boolean).join(" ");
         if (montre("carteShowIdentity") && nomComplet) d.n = nomComplet;
 
-        const presentation = localStorage.getItem("cartePresentation") || "";
+        const presentation = NoraStore.get("cartePresentation") || "";
         if (montre("carteShowPresentation") && presentation.trim()) d.x = presentation;
 
         if (montre("carteShowConsignes")) {
-          d.s.push(["Consignes", lignes(localStorage.getItem("carteConsignes") || DEFAULT_CONSIGNES), "l"]);
+          d.s.push(["Consignes", lignes(NoraStore.get("carteConsignes") || DEFAULT_CONSIGNES), "l"]);
         }
         if (montre("carteShowInformations")) {
-          d.s.push(["Informations", lignes(localStorage.getItem("carteInformations") || DEFAULT_INFORMATIONS), "t"]);
+          d.s.push(["Informations", lignes(NoraStore.get("carteInformations") || DEFAULT_INFORMATIONS), "t"]);
         }
-        const remarques = localStorage.getItem("carteRemarques") || "";
+        const remarques = NoraStore.get("carteRemarques") || "";
         if (montre("carteShowRemarques") && remarques.trim()) {
           d.s.push(["Remarques", [remarques.trim()], "t"]);
         }
 
         if (montre("carteShowContacts")) {
-          let tous = [];
-          let selection = [];
-          try { tous = JSON.parse(localStorage.getItem("contactsUrgence") || "[]"); } catch (e) {}
-          try { selection = JSON.parse(localStorage.getItem("carteContacts") || "[]"); } catch (e) {}
+          const tous = NoraStore.get("contactsUrgence", []);
+          const selection = NoraStore.get("carteContacts", []);
           const choisis = selection.map((id) => tous.find((c) => c.id === id)).filter(Boolean);
           if (choisis.length) {
-            const noteRaw = localStorage.getItem("carteContactsNote");
+            const noteRaw = NoraStore.get("carteContactsNote");
             const note = noteRaw !== null && noteRaw !== "" ? noteRaw : DEFAULT_CONTACTS_NOTE;
             d.k = [note.trim(), choisis.map((c) => [c.nom || "", c.lien || "", c.telephone || "", c.remarque || ""])];
           }
@@ -812,14 +754,11 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
       function generateQR() {
         const modal = document.getElementById("qrModal");
         NoraQR.ouvrir(document.getElementById("qrcode"), donneesQR());
-        modal.classList.add("visible");
-        trapFocus(modal);
+        NoraUI.openModal(modal);
       }
 
       function closeQR() {
-        const m = document.getElementById("qrModal");
-        releaseTrap(m);
-        m.classList.remove("visible");
+        NoraUI.closeModal("qrModal");
       }
 
       document.getElementById('btnCloseCarte').addEventListener('click', closeCarte);
@@ -828,14 +767,6 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
       document.getElementById('btnCloseMedical').addEventListener('click', closeMedical);
       document.getElementById('btnCloseQR').addEventListener('click', closeQR);
       document.getElementById('btnQRFermer').addEventListener('click', closeQR);
-
-      // Fermer avec Echap
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          closeMedical();
-          closeQR();
-        }
-      });
     </script>
 
     <script src="nora-scroll.js"></script>

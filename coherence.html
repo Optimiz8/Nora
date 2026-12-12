@@ -769,7 +769,7 @@ h2 {
 <header class="header">
   <button class="back-button" id="headerBackBtn" aria-label="Retour">⬅️</button>
   <h1 class="page-title">Exercices de respiration</h1>
-  <button class="header-icon" id="btnHome" style="margin-left: auto;" aria-label="Accueil">🏠</button>
+  <button class="header-icon" id="btnHome" style="margin-left: auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
 </header>
 
 <div class="main" id="setup">
@@ -954,8 +954,8 @@ let durationIndex = 0;
 
 /* ---------- CUSTOM PROGRAM ---------- */
 function loadCustomProgram() {
-  const savedIn = localStorage.getItem('customInhale');
-  const savedOut = localStorage.getItem('customExhale');
+  const savedIn = NoraStore.get('customInhale');
+  const savedOut = NoraStore.get('customExhale');
   if (savedIn && savedOut) {
     const inVal = parseFloat(savedIn);
     const outVal = parseFloat(savedOut);
@@ -968,10 +968,6 @@ function loadCustomProgram() {
 
 loadCustomProgram();
 
-function escapeHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
 /* ---------- STATS SETUP ---------- */
 function fmtMin(m) {
   if (!m) return '0 min';
@@ -981,7 +977,7 @@ function fmtMin(m) {
 function renderSetupStats(prog) {
   const el = document.getElementById('setupStats');
   if (!el) return;
-  const allSessions = JSON.parse(localStorage.getItem('breathingSessions') || '[]');
+  const allSessions = NoraStore.get('breathingSessions', []);
   const sessions = prog ? allSessions.filter(s => s.programme === prog) : allSessions;
   if (sessions.length === 0) { el.innerHTML = ''; return; }
   const now = new Date();
@@ -999,7 +995,7 @@ function renderSetupStats(prog) {
 renderSetupStats(currentProgram);
 
 function openStatsModal() {
-  const sessions = JSON.parse(localStorage.getItem('breathingSessions') || '[]');
+  const sessions = NoraStore.get('breathingSessions', []);
   if (!sessions.length) return;
 
   const f = fmtMin;
@@ -1072,15 +1068,11 @@ function openStatsModal() {
     });
   }
 
-  const sm = document.getElementById('statsModal');
-  sm.classList.add('visible');
-  trapFocus(sm);
+  NoraUI.openModal('statsModal');
 }
 
 function closeStatsModal() {
-  const sm = document.getElementById('statsModal');
-  releaseTrap(sm);
-  sm.classList.remove('visible');
+  NoraUI.closeModal('statsModal');
 }
 
 /* ---------- AUDIO ---------- */
@@ -1252,72 +1244,39 @@ function handleHeaderBack() {
     history.back();
     return;
   }
-  if (localStorage.getItem('calmSource') === 'recap') {
-    localStorage.removeItem('calmSource');
-    location.href = 'recap.html';
+  if (NoraStore.get('calmSource') === 'recap') {
+    NoraStore.remove('calmSource');
+    NoraUI.goBack('recap.html');
   } else {
-    location.href = 'index.html#calm';
-  }
-}
-
-/* ---------- FOCUS TRAP ---------- */
-function trapFocus(modal) {
-  const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-  const focusables = [...modal.querySelectorAll(sel)];
-  if (!focusables.length) return;
-  focusables[0].focus();
-  function handler(e) {
-    if (e.key !== 'Tab') return;
-    const idx = focusables.indexOf(document.activeElement);
-    if (e.shiftKey) {
-      if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-    } else {
-      if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-    }
-  }
-  modal._trapHandler = handler;
-  modal.addEventListener('keydown', handler);
-}
-function releaseTrap(modal) {
-  if (modal._trapHandler) {
-    modal.removeEventListener('keydown', modal._trapHandler);
-    delete modal._trapHandler;
+    NoraUI.goBack('index.html#calm');
   }
 }
 
 /* ---------- INFO MODAL ---------- */
 function openInfoModal() {
-  const m = document.getElementById('infoModal');
-  m.classList.add('visible');
-  trapFocus(m);
+  NoraUI.openModal('infoModal');
 }
 
 function closeInfoModal() {
-  const m = document.getElementById('infoModal');
-  releaseTrap(m);
-  m.classList.remove('visible');
+  NoraUI.closeModal('infoModal');
 }
 
 /* ---------- CUSTOM MODAL ---------- */
 function openCustomModal() {
-  document.getElementById('customInhale').value = localStorage.getItem('customInhale') || '5';
-  document.getElementById('customExhale').value = localStorage.getItem('customExhale') || '5';
-  const m = document.getElementById('customModal');
-  m.classList.add('visible');
-  trapFocus(m);
+  document.getElementById('customInhale').value = NoraStore.get('customInhale') || '5';
+  document.getElementById('customExhale').value = NoraStore.get('customExhale') || '5';
+  NoraUI.openModal('customModal');
 }
 
 function closeCustomModal() {
-  const m = document.getElementById('customModal');
-  releaseTrap(m);
-  m.classList.remove('visible');
+  NoraUI.closeModal('customModal');
 }
 
 function saveCustomProgram() {
   const inVal = document.getElementById('customInhale').value;
   const outVal = document.getElementById('customExhale').value;
-  localStorage.setItem('customInhale', inVal);
-  localStorage.setItem('customExhale', outVal);
+  NoraStore.set('customInhale', inVal);
+  NoraStore.set('customExhale', outVal);
   document.getElementById('customSub').textContent = `${parseFloat(inVal)}s / ${parseFloat(outVal)}s`;
   if (currentProgram === 'custom') {
     inhale = parseFloat(inVal);
@@ -1433,13 +1392,13 @@ function checkMilestone(prevTotal, newTotal, prevMin, newMin) {
 }
 
 function saveBreathingSession(programme, dureeMin) {
-  const sessions = JSON.parse(localStorage.getItem('breathingSessions') || '[]');
+  const sessions = NoraStore.get('breathingSessions', []);
   sessions.push({ date: new Date().toISOString().slice(0, 10), programme, dureeMin });
-  localStorage.setItem('breathingSessions', JSON.stringify(sessions));
+  NoraStore.set('breathingSessions', sessions);
 }
 
 function getBreathingStats(prog) {
-  const allSessions = JSON.parse(localStorage.getItem('breathingSessions') || '[]');
+  const allSessions = NoraStore.get('breathingSessions', []);
   const sessions = prog ? allSessions.filter(s => s.programme === prog) : allSessions;
   const now = new Date();
   const month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
@@ -1497,16 +1456,12 @@ function showEndModal() {
   document.getElementById('endStats').innerHTML = endStatsHtml;
 
   document.getElementById('progress').style.width = '100%';
-  const em = document.getElementById('endModal');
-  em.classList.add('visible');
-  trapFocus(em);
+  NoraUI.openModal('endModal', { escape: false });
   wakeLockReleaseTimer = setTimeout(() => releaseWakeLock(), 35000);
 }
 
 function restartExercise() {
-  const em = document.getElementById('endModal');
-  releaseTrap(em);
-  em.classList.remove('visible');
+  NoraUI.closeModal('endModal');
   clearTimeout(wakeLockReleaseTimer);
   requestWakeLock();
   remaining = minutes * 60;
@@ -1520,8 +1475,7 @@ function restartExercise() {
 }
 
 function endExercise() {
-  releaseTrap(document.getElementById('endModal'));
-  document.getElementById('endModal').classList.remove('visible');
+  NoraUI.closeModal('endModal');
   releaseWakeLock();
   back();
   renderSetupStats();
@@ -1644,7 +1598,6 @@ window.addEventListener('pageshow', function(e) {
 });
 
 document.getElementById('headerBackBtn').addEventListener('click', handleHeaderBack);
-document.getElementById('btnHome').addEventListener('click', function() { location.href = 'index.html'; });
 document.getElementById('btnInfoModal').addEventListener('click', openInfoModal);
 document.getElementById('stepperMinus').addEventListener('click', function() { stepDuration(-1); });
 document.getElementById('stepperPlus').addEventListener('click', function() { stepDuration(1); });
@@ -1663,7 +1616,6 @@ document.getElementById('statsModal').addEventListener('click', function(e) {
 document.getElementById('btnCloseStatsModal').addEventListener('click', closeStatsModal);
 </script>
 
-    <script>document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCustomModal(); closeInfoModal(); closeStatsModal(); } });</script>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>

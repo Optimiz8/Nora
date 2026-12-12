@@ -609,7 +609,7 @@ input[type=range]::-moz-range-thumb {
 <header class="header">
   <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
   <h1 class="page-title">Sons relaxants</h1>
-  <button class="header-icon" id="btnAccueil" style="margin-left: auto;" aria-label="Accueil">🏠</button>
+  <button class="header-icon" id="btnAccueil" style="margin-left: auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
 </header>
 
 <div class="mix-cta" id="openMixer">
@@ -714,10 +714,6 @@ input[type=range]::-moz-range-thumb {
 </div>
 
 <script>
-function escapeHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
 const _a = new Audio();
 const AUDIO_EXT = _a.canPlayType('audio/ogg; codecs=opus') !== '' ? 'opus' : 'mp3';
 
@@ -890,11 +886,11 @@ function resetTimer() {
 const MAX_PRESETS = 4;
 
 function getPresets() {
-  return JSON.parse(localStorage.getItem('mixerPresets') || '[]');
+  return NoraStore.get('mixerPresets', []);
 }
 
 function setPresets(presets) {
-  localStorage.setItem('mixerPresets', JSON.stringify(presets));
+  NoraStore.set('mixerPresets', presets);
 }
 
 function renderPresets() {
@@ -928,7 +924,7 @@ function loadPreset(id) {
     if (!a) return;
     a.volume = vol / 100;
     if (sliders[i]) sliders[i].value = vol;
-    localStorage.setItem(`mixer_${name.toLowerCase()}`, String(vol));
+    NoraStore.set(`mixer_${name.toLowerCase()}`, String(vol));
     if (vol > 0) {
       if (!mixerTimerStarted) { mixerTimerStarted = true; startTimer('mixer'); }
       if (mixerPlaying) a.play().catch(() => {});
@@ -945,55 +941,25 @@ function loadPreset(id) {
 
 let _presetToDelete = null;
 
-function trapFocus(modal) {
-  const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-  const focusables = [...modal.querySelectorAll(sel)];
-  if (!focusables.length) return;
-  focusables[0].focus();
-  function handler(e) {
-    if (e.key !== 'Tab') return;
-    const idx = focusables.indexOf(document.activeElement);
-    if (e.shiftKey) {
-      if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-    } else {
-      if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-    }
-  }
-  modal._trapHandler = handler;
-  modal.addEventListener('keydown', handler);
-}
-function releaseTrap(modal) {
-  if (modal._trapHandler) {
-    modal.removeEventListener('keydown', modal._trapHandler);
-    delete modal._trapHandler;
-  }
-}
-
 function deletePreset(id) {
   const presets = getPresets();
   const preset = presets.find(p => p.id === id);
   if (!preset) return;
   _presetToDelete = id;
   document.getElementById('deleteConfirmName').textContent = `"${preset.name}"`;
-  const m = document.getElementById('deleteConfirmModal');
-  m.classList.add('active');
-  trapFocus(m);
+  NoraUI.openModal('deleteConfirmModal', { visibleClass: 'active', onClose: function () { _presetToDelete = null; } });
 }
 
 function cancelDeletePreset() {
   _presetToDelete = null;
-  const m = document.getElementById('deleteConfirmModal');
-  releaseTrap(m);
-  m.classList.remove('active');
+  NoraUI.closeModal('deleteConfirmModal');
 }
 
 function confirmDeletePreset() {
   if (!_presetToDelete) return;
   setPresets(getPresets().filter(p => p.id !== _presetToDelete));
   _presetToDelete = null;
-  const m = document.getElementById('deleteConfirmModal');
-  releaseTrap(m);
-  m.classList.remove('active');
+  NoraUI.closeModal('deleteConfirmModal');
   renderPresets();
 }
 
@@ -1004,15 +970,11 @@ function openSavePresetModal() {
     return;
   }
   document.getElementById('presetNameInput').value = '';
-  const m = document.getElementById('presetNameModal');
-  m.classList.add('active');
-  trapFocus(m);
+  NoraUI.openModal('presetNameModal', { visibleClass: 'active' });
 }
 
 function cancelSavePreset() {
-  const m = document.getElementById('presetNameModal');
-  releaseTrap(m);
-  m.classList.remove('active');
+  NoraUI.closeModal('presetNameModal');
 }
 
 function confirmSavePreset() {
@@ -1030,16 +992,14 @@ function confirmSavePreset() {
   presets.push({ id: Date.now().toString(), name, volumes });
   setPresets(presets);
   renderPresets();
-  const pm = document.getElementById('presetNameModal');
-  releaseTrap(pm);
-  pm.classList.remove('active');
+  NoraUI.closeModal('presetNameModal');
 }
 
 // Valider avec Entrée dans le champ nom
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('presetNameInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') confirmSavePreset();
-    if (e.key === 'Escape') cancelSavePreset();
+    // preventDefault : sans lui, Entrée « clique » ensuite le bouton qui reprend le focus et rouvre la fenêtre
+    if (e.key === 'Enter') { e.preventDefault(); confirmSavePreset(); }
   });
 });
 
@@ -1076,7 +1036,7 @@ function openPlayer(fileName, displayName) {
   // Arrêter le mixeur si actif
   if (currentMode === 'mixer') {
     Object.values(audioMap).forEach(a => a.pause());
-    mixerModal.classList.remove("active");
+    NoraUI.closeModal(mixerModal);
   }
   
   document.getElementById("playerImage").src = `assets/images/${fileName}.jpg`;
@@ -1108,8 +1068,7 @@ function openPlayer(fileName, displayName) {
   audio.play().catch(() => { clearLoading(); playPauseBtn.innerHTML = SVG_PLAY; });
 
   playPauseBtn.innerHTML = SVG_PAUSE;
-  playerModal.classList.add("active");
-  trapFocus(playerModal);
+  NoraUI.openModal(playerModal, { visibleClass: 'active', onClose: function (raison) { if (raison === 'echap') closePlayer(); } });
 
   startTimer('simple');
 }
@@ -1121,8 +1080,7 @@ function closePlayer() {
   document.getElementById("playerLoading").style.display = 'none';
   playPauseBtn.style.opacity = '';
   pauseTimer();
-  releaseTrap(playerModal);
-  playerModal.classList.remove("active");
+  NoraUI.closeModal(playerModal);
 }
 
 // Bouton play/pause
@@ -1140,8 +1098,7 @@ playPauseBtn.onclick = () => {
 
 // Ouvrir mini-modale timer depuis lecteur simple
 timerDisplay.onclick = () => {
-  timerModal.classList.add("active");
-  trapFocus(timerModal);
+  NoraUI.openModal(timerModal, { visibleClass: 'active' });
 };
 
 // Fermer lecteur simple
@@ -1176,7 +1133,7 @@ function initMixer() {
     audioMap[name] = a;
     
     // Charger la valeur sauvegardée
-    const savedVolume = localStorage.getItem(`mixer_${fileName}`) || '0';
+    const savedVolume = NoraStore.get(`mixer_${fileName}`) || '0';
     const initialVolume = parseInt(savedVolume);
     
     // Créer l'élément visuel
@@ -1200,7 +1157,7 @@ function initMixer() {
     function applySliderVolume(val) {
       const volume = val / 100;
       a.volume = volume;
-      localStorage.setItem(`mixer_${fileName}`, String(val));
+      NoraStore.set(`mixer_${fileName}`, String(val));
       if (volume > 0) {
         if (!mixerTimerStarted) {
           mixerTimerStarted = true;
@@ -1270,7 +1227,7 @@ function resetAllSliders() {
   // Effacer toutes les sauvegardes
   mixSounds.forEach(name => {
     const fileName = name.toLowerCase();
-    localStorage.removeItem(`mixer_${fileName}`);
+    NoraStore.remove(`mixer_${fileName}`);
   });
   
   // Réinitialiser le timer
@@ -1286,11 +1243,10 @@ function openMixer() {
   // Arrêter le lecteur simple si actif
   if (currentMode === 'simple') {
     audio.pause();
-    playerModal.classList.remove("active");
+    NoraUI.closeModal(playerModal);
   }
 
-  mixerModal.classList.add("active");
-  trapFocus(mixerModal);
+  NoraUI.openModal(mixerModal, { visibleClass: 'active', onClose: function (raison) { if (raison === 'echap') closeMixer(); } });
   currentMode = 'mixer';
   renderPresets();
 
@@ -1301,8 +1257,7 @@ function openMixer() {
 
 function closeMixer() {
   Object.values(audioMap).forEach(a => a.pause());
-  releaseTrap(mixerModal);
-  mixerModal.classList.remove("active");
+  NoraUI.closeModal(mixerModal);
   pauseTimer();
   mixerTimerStarted = false;
   mixerPlaying = true;
@@ -1333,8 +1288,7 @@ mixPlayBtn.onclick = () => {
 
 // Ouvrir mini-modale timer depuis mixeur
 mixTime.onclick = () => {
-  timerModal.classList.add("active");
-  trapFocus(timerModal);
+  NoraUI.openModal(timerModal, { visibleClass: 'active' });
 };
 
 // Fermer mixeur
@@ -1359,8 +1313,7 @@ document.getElementById("resetTimerBtn").onclick = resetTimer;
 
 document.getElementById("closeTimer").onclick = (e) => {
   e.stopPropagation();
-  releaseTrap(timerModal);
-  timerModal.classList.remove("active");
+  NoraUI.closeModal(timerModal);
 };
 
 // ===== INITIALISATION =====
@@ -1392,19 +1345,18 @@ mixerModal.onclick = (e) => {
 
 timerModal.onclick = (e) => {
   if (e.target === timerModal) {
-    timerModal.classList.remove("active");
+    NoraUI.closeModal(timerModal);
   }
 };
 
 document.getElementById('btnRetour').addEventListener('click', function() {
-  if (localStorage.getItem('calmSource') === 'recap') {
-    localStorage.removeItem('calmSource');
-    location.href = 'recap.html';
+  if (NoraStore.get('calmSource') === 'recap') {
+    NoraStore.remove('calmSource');
+    NoraUI.goBack('recap.html');
   } else {
-    location.href = 'index.html#calm';
+    NoraUI.goBack('index.html#calm');
   }
 });
-document.getElementById('btnAccueil').addEventListener('click', function() { location.href = 'index.html'; });
 document.getElementById('savePresetBtn').addEventListener('click', openSavePresetModal);
 document.getElementById('btnCancelDelete').addEventListener('click', cancelDeletePreset);
 document.getElementById('btnConfirmDelete').addEventListener('click', confirmDeletePreset);
@@ -1430,7 +1382,6 @@ window.addEventListener('load', function() {
 });
 </script>
 
-    <script>document.addEventListener("keydown", e => { if (e.key === "Escape") { closePlayer(); closeMixer(); document.getElementById('timerModal').classList.remove('active'); cancelSavePreset(); cancelDeletePreset(); } });</script>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>

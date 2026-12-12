@@ -434,24 +434,13 @@
             color: rgba(247, 184, 156, 0.8);
             text-decoration: underline;
         }
-
-        /* ---------- MODALE CONFIRM ---------- */
-        #confirmModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
-        #confirmModal.visible { display: flex; }
-        #confirmModal .confirm-box { background: var(--bg); border-radius: 16px; padding: 24px; max-width: 320px; width: 100%; }
-        #confirmModal .confirm-msg { color: var(--light); font-size: 16px; margin-bottom: 20px; line-height: 1.5; }
-        #confirmModal .confirm-actions { display: flex; gap: 12px; }
-        #confirmModal .confirm-actions button { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
-        #confirmModal .btn-confirm-cancel { background: rgba(245,228,204,0.15); color: var(--light); }
-        #confirmModal .btn-confirm-ok { background: var(--accent); color: var(--dark); }
-
     </style>
 </head>
 <body>
     <header class="header">
         <button class="back-button" id="btnBack" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Carte d'urgence numérique</h1>
-        <button class="back-button" id="btnHome" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnHome" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -669,18 +658,6 @@
         </button>
     </footer>
 
-    <div class="toast" id="toast"></div>
-
-    <div id="confirmModal" role="dialog" aria-modal="true">
-        <div class="confirm-box">
-            <p class="confirm-msg" id="confirmMsg"></p>
-            <div class="confirm-actions">
-                <button class="btn-confirm-cancel" id="confirmCancel">Annuler</button>
-                <button class="btn-confirm-ok" id="confirmOk">Confirmer</button>
-            </div>
-        </div>
-    </div>
-
     <script>
         const MAX_CARTE_CONTACTS = 3;
         let carteContacts = [];
@@ -715,7 +692,6 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
             updateContactsTitle();
 
             document.getElementById('btnBack').addEventListener('click', goBack);
-            document.getElementById('btnHome').addEventListener('click', function() { window.location.href = 'index.html'; });
             document.getElementById('btnConseils').addEventListener('click', openConseils);
             document.getElementById('toggleIdentity').addEventListener('click', toggleIdentity);
             document.getElementById('togglePresentation').addEventListener('click', togglePresentation);
@@ -748,54 +724,54 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
 
         function loadData() {
             // Charger le texte de présentation
-            const texte = localStorage.getItem('cartePresentation') || '';
+            const texte = NoraStore.get('cartePresentation') || '';
             document.getElementById('presentationField').value = texte || DEFAULT_PRESENTATION;
 
             // Charger les consignes
-            const consignes = localStorage.getItem('carteConsignes') || '';
+            const consignes = NoraStore.get('carteConsignes') || '';
             document.getElementById('consignesField').value = consignes || DEFAULT_CONSIGNES;
 
             // Charger les informations
-            const informations = localStorage.getItem('carteInformations') || '';
+            const informations = NoraStore.get('carteInformations') || '';
             document.getElementById('informationsField').value = informations || DEFAULT_INFORMATIONS;
 
             // Charger les remarques
-            const remarques = localStorage.getItem('carteRemarques') || '';
+            const remarques = NoraStore.get('carteRemarques') || '';
             document.getElementById('remarquesField').value = remarques;
 
             // Charger la note contacts
-            const contactsNote = localStorage.getItem('carteContactsNote') || '';
+            const contactsNote = NoraStore.get('carteContactsNote') || '';
             document.getElementById('contactsNoteField').value = contactsNote || DEFAULT_CONTACTS_NOTE;
 
             // Charger les contacts
-            allContacts = JSON.parse(localStorage.getItem('contactsUrgence') || '[]');
-            carteContacts = JSON.parse(localStorage.getItem('carteContacts') || '[]');
+            allContacts = NoraStore.get('contactsUrgence', []);
+            carteContacts = NoraStore.get('carteContacts', []);
 
             // Nettoyer les orphelins
             carteContacts = carteContacts.filter(id => allContacts.some(c => c.id === id));
 
             // Charger les toggles
-            showIdentity = localStorage.getItem('carteShowIdentity') !== 'false';
+            showIdentity = NoraStore.get('carteShowIdentity', true);
             updateToggle('toggleIdentity', showIdentity);
 
-            showPresentation = localStorage.getItem('carteShowPresentation') !== 'false';
+            showPresentation = NoraStore.get('carteShowPresentation', true);
             updateToggle('togglePresentation', showPresentation);
             document.getElementById('presentationContent').style.display = showPresentation ? 'block' : 'none';
 
-            showConsignes = localStorage.getItem('carteShowConsignes') !== 'false';
+            showConsignes = NoraStore.get('carteShowConsignes', true);
             updateToggle('toggleConsignes', showConsignes);
             document.getElementById('consignesContent').style.display = showConsignes ? 'block' : 'none';
 
-            showInformations = localStorage.getItem('carteShowInformations') !== 'false';
+            showInformations = NoraStore.get('carteShowInformations', true);
             updateToggle('toggleInformations', showInformations);
             document.getElementById('informationsContent').style.display = showInformations ? 'block' : 'none';
 
-            showContacts = localStorage.getItem('carteShowContacts') !== 'false';
+            showContacts = NoraStore.get('carteShowContacts', true);
             updateToggle('toggleContacts', showContacts);
             document.getElementById('contactsContent').style.display = showContacts ? 'block' : 'none';
 
             // Auto-sélectionner les premiers contacts UNIQUEMENT au premier usage
-            const contactsInitialized = localStorage.getItem('carteContactsInitialized') === 'true';
+            const contactsInitialized = NoraStore.get('carteContactsInitialized', false);
             if (!contactsInitialized && showContacts && carteContacts.length === 0 && allContacts.length > 0) {
                 const max = Math.min(allContacts.length, MAX_CARTE_CONTACTS);
                 for (let i = 0; i < max; i++) {
@@ -803,11 +779,11 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
                 }
             }
 
-            showMedical = localStorage.getItem('carteMedical') !== 'false';
+            showMedical = NoraStore.get('carteMedical', true);
             updateToggle('toggleMedical', showMedical);
             document.getElementById('btnMedical').style.display = showMedical ? 'flex' : 'none';
 
-            showRemarques = localStorage.getItem('carteShowRemarques') !== 'false';
+            showRemarques = NoraStore.get('carteShowRemarques', true);
             updateToggle('toggleRemarques', showRemarques);
             document.getElementById('remarquesContent').style.display = showRemarques ? 'block' : 'none';
         }
@@ -860,7 +836,7 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
                 carteContacts.splice(idx, 1);
             } else {
                 if (carteContacts.length >= MAX_CARTE_CONTACTS) {
-                    showToast(`Tu ne peux sélectionner que ${MAX_CARTE_CONTACTS} contacts maximum.`);
+                    NoraUI.toast(`Tu ne peux sélectionner que ${MAX_CARTE_CONTACTS} contacts maximum.`, 2800);
                     return;
                 }
                 carteContacts.push(contactId);
@@ -903,7 +879,7 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
             document.getElementById('contactsContent').style.display = showContacts ? 'block' : 'none';
 
             // Auto-sélectionner les premiers contacts uniquement si jamais initialisé
-            const contactsInit = localStorage.getItem('carteContactsInitialized') === 'true';
+            const contactsInit = NoraStore.get('carteContactsInitialized', false);
             if (!contactsInit && showContacts && carteContacts.length === 0 && allContacts.length > 0) {
                 const max = Math.min(allContacts.length, MAX_CARTE_CONTACTS);
                 for (let i = 0; i < max; i++) {
@@ -946,55 +922,55 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
         function saveData() {
             // Toujours sauvegarder le texte tel quel
             const texte = document.getElementById('presentationField').value;
-            localStorage.setItem('cartePresentation', texte);
+            NoraStore.set('cartePresentation', texte);
 
             // Sauvegarder les consignes (si identique au défaut, on sauvegarde vide)
             const consignes = document.getElementById('consignesField').value;
             if (consignes.trim() === DEFAULT_CONSIGNES.trim()) {
-                localStorage.setItem('carteConsignes', '');
+                NoraStore.set('carteConsignes', '');
             } else {
-                localStorage.setItem('carteConsignes', consignes);
+                NoraStore.set('carteConsignes', consignes);
             }
 
             // Sauvegarder les informations (si identique au défaut, on sauvegarde vide)
             const informations = document.getElementById('informationsField').value;
             if (informations.trim() === DEFAULT_INFORMATIONS.trim()) {
-                localStorage.setItem('carteInformations', '');
+                NoraStore.set('carteInformations', '');
             } else {
-                localStorage.setItem('carteInformations', informations);
+                NoraStore.set('carteInformations', informations);
             }
 
             // Sauvegarder les remarques
-            localStorage.setItem('carteRemarques', document.getElementById('remarquesField').value.trim());
+            NoraStore.set('carteRemarques', document.getElementById('remarquesField').value.trim());
 
             // Sauvegarder la note contacts (si identique au défaut, sauvegarder vide)
             const contactsNote = document.getElementById('contactsNoteField').value;
             if (contactsNote.trim() === DEFAULT_CONTACTS_NOTE.trim()) {
-                localStorage.setItem('carteContactsNote', '');
+                NoraStore.set('carteContactsNote', '');
             } else {
-                localStorage.setItem('carteContactsNote', contactsNote.trim());
+                NoraStore.set('carteContactsNote', contactsNote.trim());
             }
 
             // Sauvegarder les toggles
-            localStorage.setItem('carteShowIdentity', showIdentity ? 'true' : 'false');
-            localStorage.setItem('carteShowPresentation', showPresentation ? 'true' : 'false');
-            localStorage.setItem('carteShowConsignes', showConsignes ? 'true' : 'false');
-            localStorage.setItem('carteShowInformations', showInformations ? 'true' : 'false');
-            localStorage.setItem('carteShowContacts', showContacts ? 'true' : 'false');
-            localStorage.setItem('carteShowRemarques', showRemarques ? 'true' : 'false');
+            NoraStore.set('carteShowIdentity', !!showIdentity);
+            NoraStore.set('carteShowPresentation', !!showPresentation);
+            NoraStore.set('carteShowConsignes', !!showConsignes);
+            NoraStore.set('carteShowInformations', !!showInformations);
+            NoraStore.set('carteShowContacts', !!showContacts);
+            NoraStore.set('carteShowRemarques', !!showRemarques);
 
             // Sauvegarder les contacts
-            localStorage.setItem('carteContacts', JSON.stringify(carteContacts));
-            localStorage.setItem('carteContactsInitialized', 'true');
+            NoraStore.set('carteContacts', carteContacts);
+            NoraStore.set('carteContactsInitialized', true);
 
             // Sauvegarder le toggle médical
-            localStorage.setItem('carteMedical', showMedical ? 'true' : 'false');
+            NoraStore.set('carteMedical', !!showMedical);
 
-            localStorage.setItem('carteConfigured', 'true');
+            NoraStore.set('carteConfigured', true);
             hasUnsavedChanges = false;
-            showToast();
+            NoraUI.toast('✅ Enregistré !', 2800);
 
-            if (localStorage.getItem('tutorielRetour')) {
+            if (NoraStore.get('tutorielRetour')) {
                 setTimeout(function() {
                     window.location.href = 'tutoriel.html';
                 }, 1800);
@@ -1041,78 +1017,32 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
             markAsModified();
         }
 
-        function trapFocus(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-            const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-            const focusables = [...modal.querySelectorAll(sel)];
-            if (!focusables.length) return;
-            focusables[0].focus();
-            function handler(e) {
-                if (e.key !== 'Tab') return;
-                const idx = focusables.indexOf(document.activeElement);
-                if (e.shiftKey) {
-                    if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-                } else {
-                    if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-                }
-            }
-            modal._trapHandler = handler;
-            modal.addEventListener('keydown', handler);
-        }
-        function releaseTrap(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-        }
-
         function openConseils() {
-            const m = document.getElementById('conseilsModal');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('conseilsModal');
         }
 
         function closeConseils() {
-            const m = document.getElementById('conseilsModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
-        }
-
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') closeConseils();
-        });
-
-        function showToast(msg, duration) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg || '✅ Enregistré !';
-            toast.classList.add('visible');
-            setTimeout(() => toast.classList.remove('visible'), duration || 2800);
+            NoraUI.closeModal('conseilsModal');
         }
 
         function goToContacts() {
-            localStorage.setItem('returnTo', 'carte-config');
+            NoraStore.set('returnTo', 'carte-config');
             window.location.href = 'contacts-urgence.html';
         }
 
         function goToInfosMedicales() {
-            localStorage.setItem('returnTo', 'carte-config');
+            NoraStore.set('returnTo', 'carte-config');
             window.location.href = 'infos-medicales.html';
         }
 
         function goBack() {
-            var tutorielRetour = localStorage.getItem('tutorielRetour');
+            var tutorielRetour = NoraStore.get('tutorielRetour');
             var dest = tutorielRetour ? 'tutoriel.html' : 'parametres.html';
-            if (tutorielRetour) localStorage.removeItem('tutorielRetour');
-            if (hasUnsavedChanges) {
-                showConfirm('Modifications non enregistrées\n\nQuitter sans enregistrer ?', function() {
-                    window.location.href = dest;
-                });
-            } else {
-                window.location.href = dest;
-            }
+            if (tutorielRetour) NoraStore.remove('tutorielRetour');
+            NoraUI.goBack(dest, {
+                confirmIf: function () { return hasUnsavedChanges; },
+                message: 'Modifications non enregistrées\n\nQuitter sans enregistrer ?'
+            });
         }
 
         // Confirmation avant fermeture si modifications non enregistrées
@@ -1121,21 +1051,6 @@ Normalement, je vous entends et vous comprends mais peux avoir du mal à parler.
                 e.preventDefault();
                 e.returnValue = '';
             }
-        });
-
-        var _confirmCb = null;
-        function showConfirm(msg, onOk) {
-            document.getElementById('confirmMsg').textContent = msg;
-            _confirmCb = onOk;
-            document.getElementById('confirmModal').classList.add('visible');
-        }
-        document.getElementById('confirmCancel').addEventListener('click', function() {
-            document.getElementById('confirmModal').classList.remove('visible');
-            _confirmCb = null;
-        });
-        document.getElementById('confirmOk').addEventListener('click', function() {
-            document.getElementById('confirmModal').classList.remove('visible');
-            if (_confirmCb) { _confirmCb(); _confirmCb = null; }
         });
     </script>
     <script src="nora-scroll.js"></script>
