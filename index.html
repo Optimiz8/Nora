@@ -349,6 +349,48 @@
 
         .setup-banner-arrow { font-size: 20px; opacity: 0.5; }
 
+        /* ---------- RAPPEL DE SAUVEGARDE ---------- */
+        .rappel-sauvegarde {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(245, 228, 204, 0.08);
+            border: 1.5px solid rgba(245, 228, 204, 0.2);
+            color: var(--light);
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+        }
+
+        .rappel-sauvegarde.visible { display: flex; }
+
+        .rappel-sauvegarde-texte { font-size: 15px; line-height: 1.4; }
+
+        .rappel-sauvegarde-actions { display: flex; gap: 10px; }
+
+        .rappel-sauvegarde-actions button {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .rappel-sauvegarde-actions .rappel-oui {
+            background: var(--accent);
+            color: var(--dark);
+            border: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .rappel-sauvegarde-actions .rappel-plus-tard {
+            background: transparent;
+            color: var(--light);
+            border: 1.5px solid rgba(245, 228, 204, 0.3);
+        }
+
         /* ---------- FORM CRISE PLEIN ÉCRAN (precrisisModal) ---------- */
         #precrisisModal {
             padding: 0;
@@ -735,6 +777,13 @@
                 <span>3 étapes rapides pour personnaliser Nora</span>
             </div>
             <div class="setup-banner-arrow">›</div>
+        </div>
+        <div class="rappel-sauvegarde" id="rappelSauvegarde" role="region" aria-label="Rappel de sauvegarde">
+            <div class="rappel-sauvegarde-texte" id="rappelSauvegardeTexte"></div>
+            <div class="rappel-sauvegarde-actions">
+                <button class="rappel-oui" id="btnRappelSauvegarder">Sauvegarder</button>
+                <button class="rappel-plus-tard" id="btnRappelPlusTard">Plus tard</button>
+            </div>
         </div>
         <h1 class="main-title">De quoi as-tu besoin&nbsp;?</h1>
 
@@ -1475,6 +1524,51 @@
         fab.addEventListener('click', () => { location.href = 'timer.html'; });
     }
 
+    /* ---------- RAPPEL DE SAUVEGARDE ----------
+       Après 14 jours sans sauvegarde, ou 3 crises commencées depuis la dernière.
+       Jamais pendant une crise, ni pendant la première configuration.
+       « Plus tard » le masque 3 jours ; il se coupe dans Paramètres → Données. */
+    function afficherRappelSauvegarde(configurationEnCours) {
+        var JOUR = 86400000;
+        if (configurationEnCours) return;
+        if (NoraStore.get('criseEnCours', false)) return;
+        if (!NoraStore.get('rappelSauvegarde', true)) return;
+        var maintenant = Date.now();
+        var plusTard = Date.parse(NoraStore.get('rappelSauvegardePlusTard') || '');
+        if (!isNaN(plusTard) && maintenant < plusTard) return;
+
+        var derniere = Date.parse(NoraStore.get('lastExportDate') || '');
+        var depuis = derniere;
+        if (isNaN(derniere)) {
+            depuis = Date.parse(NoraStore.get('rappelSauvegardeDepart') || '');
+            if (isNaN(depuis)) {
+                depuis = maintenant;
+                NoraStore.set('rappelSauvegardeDepart', new Date(maintenant).toISOString());
+            }
+        }
+        var jours = Math.floor((maintenant - depuis) / JOUR);
+        var crises = NoraStore.get('journalCrises', []).filter(function (c) {
+            var t = Date.parse(c && c.horodatage);
+            return !isNaN(t) && (isNaN(derniere) || t > derniere);
+        }).length;
+        if (jours < 14 && crises < 3) return;
+
+        var texte;
+        if (isNaN(derniere)) texte = 'Tu n\'as pas encore fait de sauvegarde.';
+        else {
+            var ecart = Math.floor((maintenant - derniere) / JOUR);
+            texte = 'Ta dernière sauvegarde date ' + (ecart <= 0 ? 'd\'aujourd\'hui' : ecart === 1 ? 'd\'hier' : 'de ' + ecart + ' jours') + '.';
+        }
+        document.getElementById('rappelSauvegardeTexte').textContent = '💾 ' + texte + ' Tu veux en faire une ?';
+        var bandeau = document.getElementById('rappelSauvegarde');
+        bandeau.classList.add('visible');
+        document.getElementById('btnRappelSauvegarder').onclick = function () { location.href = 'parametres.html#sauvegarder'; };
+        document.getElementById('btnRappelPlusTard').onclick = function () {
+            NoraStore.set('rappelSauvegardePlusTard', new Date(Date.now() + 3 * JOUR).toISOString());
+            bandeau.classList.remove('visible');
+        };
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initTimerFab();
 
@@ -1578,6 +1672,8 @@
             setupBanner.classList.add('visible');
         }
         setupBanner.onclick = function() { location.href = 'tutoriel.html'; };
+
+        afficherRappelSauvegarde(!carteConfigured);
 
         // Bouton retour téléphone : ferme la modale ouverte au lieu de quitter la page
         window.addEventListener('popstate', function() {

@@ -69,6 +69,9 @@
         // Partage du récapitulatif (absent = activé)
         partageAvecPosition:      { type: B, cat: 'reglage' },
 
+        // Rappel de sauvegarde à l'accueil (absent = activé)
+        rappelSauvegarde:         { type: B, cat: 'reglage' },
+
         // Outils d'apaisement
         mixerPresets:             { type: J, forme: 'liste', cat: 'donnee' },
         playlistName:             { type: S, cat: 'donnee' },
@@ -112,6 +115,8 @@
 
         // Propre à cet appareil
         lastExportDate:           { type: S, cat: 'local' },
+        rappelSauvegardePlusTard: { type: S, cat: 'local' },   // rappel masqué jusqu'à cette date
+        rappelSauvegardeDepart:   { type: S, cat: 'local' },   // première ouverture sans sauvegarde
 
         // Ancienne clé, convertie par la migration 1
         medicalData:              { type: J, forme: 'objet', cat: 'herite' }

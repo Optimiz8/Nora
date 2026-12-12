@@ -32,6 +32,19 @@ const SEED_DATA = {
   carteConsignes: 'Rester calme',
   carteInformations: 'Autiste',
   infosMedicales: { groupeSanguin: 'A+', traitements: '' },
+  contextes: [
+    { id: 'maison', emoji: '🏠', nom: 'Maison', default: true },
+    { id: 'exterieur', emoji: '🌍', nom: 'Extérieur', default: true },
+    { id: 'travail', emoji: '💼', nom: 'Travail', default: true },
+    { id: 'secours', emoji: '🚑', nom: 'Secours', default: true },
+    { id: 'custom_17', emoji: '🚆', nom: 'Train', default: false },
+  ],
+  contexte_custom_17: { capacites: { inclure: true, visibles: ['parler'], personnalisees: [] } },
+  contexte_commun: { besoins: { inclure: true } },
+  contexte_messageUnique: 'true',
+  "mixer_nuit d'été": '25',
+  'mixer_pluie sur la fenêtre': '40',
+  noraFormatVersion: '1',
 };
 
 test.describe('Export / Import', () => {
@@ -62,14 +75,61 @@ test.describe('Export / Import', () => {
 
     const content = JSON.parse(fs.readFileSync(filePath, 'utf8'));
 
-    expect(content.version).toBeTruthy();
-    expect(content.prenom).toBe('Alice');
-    expect(content.nom).toBe('Dupont');
-    expect(Array.isArray(content.journalCrises)).toBe(true);
-    expect(content.journalCrises).toHaveLength(1);
-    expect(Array.isArray(content.cartesCommunication)).toBe(true);
+    // Nouveau format (NoraStore.exportBackup) : chaque clé telle qu'elle est rangée
+    expect(content.app).toBe('nora');
+    expect(content.formatVersion).toBe(1);
+    expect(content.dateExport).toBeTruthy();
+    expect(content.stockage.userPrenom).toBe('Alice');
+    expect(content.stockage.userNom).toBe('Dupont');
+    expect(JSON.parse(content.stockage.journalCrises)).toHaveLength(1);
+    expect(JSON.parse(content.stockage.cartesCommunication)).toHaveLength(1);
+    expect(content.stockage["mixer_nuit d'été"]).toBe('25');
+    expect(content.stockage.noraFormatVersion).toBeUndefined();
 
     fs.unlinkSync(filePath);
+  });
+
+  test('export puis import : tout revient à l\'identique, clé par clé', async ({ page }) => {
+    await page.goto('/parametres.html');
+    const avant = await page.evaluate(() => {
+      const o = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
+      return o;
+    });
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.evaluate(() => exportData()),
+    ]);
+    const filePath = path.join(os.tmpdir(), 'nora-aller-retour.json');
+    await download.saveAs(filePath);
+    const buffer = fs.readFileSync(filePath);
+    fs.unlinkSync(filePath);
+
+    // Tout effacer, puis mettre une donnée qui n'est pas dans le fichier (doit disparaître)
+    await page.evaluate(() => { localStorage.clear(); localStorage.setItem('userPrenom', 'Autre'); localStorage.setItem('mixer_orage', '80'); });
+    await page.goto('/parametres.html');
+
+    const [fileChooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.click('#cardImport'),
+    ]);
+    await fileChooser.setFiles({ name: 'nora-sauvegarde.json', mimeType: 'application/json', buffer });
+    await expect(page.locator('#importModal')).toBeVisible();
+    await expect(page.locator('#importDateInfo')).toContainText('Sauvegarde du');
+    await page.click('#btnDoImport');
+    await expect(page.locator('.nora-toast')).toContainText('importées avec succès', { timeout: 5000 });
+
+    const apres = await page.evaluate(() => {
+      const o = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
+      return o;
+    });
+    for (const k of Object.keys(avant)) {
+      if (k === 'lastExportDate') continue; // date de sauvegarde : propre à l'appareil
+      expect(apres[k], k).toBe(avant[k]);
+    }
+    expect(apres.mixer_orage).toBeUndefined();
   });
 
   test('import restaure les données correctement', async ({ page }) => {
@@ -149,7 +209,7 @@ test.describe('Export / Import', () => {
     await page.click('#btnDoImport');
 
     // Attendre le toast de succès et le reload
-    await expect(page.locator('#toast')).toContainText('importées avec succès', { timeout: 5000 });
+    await expect(page.locator('.nora-toast')).toContainText('importées avec succès', { timeout: 5000 });
 
     await page.waitForFunction(() => {
       return localStorage.getItem('userPrenom') === 'Bob';
@@ -173,10 +233,7 @@ test.describe('Export / Import', () => {
     await page.goto('/parametres.html');
 
     const badData = Buffer.from('{ pas du json valide !!!');
-    // Un fichier illisible est refusé dès sa lecture, par un message d'alerte
-    const message = new Promise(resolve => {
-      page.once('dialog', async dialog => { resolve(dialog.message()); await dialog.accept(); });
-    });
+    // Un fichier illisible est refusé dès sa lecture, par la fenêtre de message de Nora
     const [fileChooser] = await Promise.all([
       page.waitForEvent('filechooser'),
       page.click('#cardImport'),
@@ -187,7 +244,7 @@ test.describe('Export / Import', () => {
       buffer: badData,
     });
 
-    expect(await message).toContain('Fichier invalide');
+    await expect(page.locator('#noraDialogMsg')).toContainText('Fichier invalide');
     await expect(page.locator('#importModal')).toBeHidden();
     // Les données précédentes doivent être intactes
     const prenom = await page.evaluate(() => localStorage.getItem('userPrenom'));
