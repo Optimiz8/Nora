@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.20.2
+> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.20.3
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,13 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.20.3] — 12 décembre 2026 — Rapport d'audit retiré de la publication
+
+### Modifié
+- Le rapport d'audit de mars 2026 (`audit-2026.md`) n'est plus publié avec l'appli : il est rangé avec les documents de travail, qui restent privés. Aucune page ni aucun document ne renvoyait vers lui ; rien ne change dans l'appli.
 
 ---
 
