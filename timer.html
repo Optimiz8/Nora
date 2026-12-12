@@ -193,30 +193,6 @@
     .t-btn > .btn-icon { font-size: 17px; display: block; }
     .t-btn > small { font-weight: 800; text-transform: uppercase; }
 
-    /* ---------- TOAST ---------- */
-    .timer-toast {
-      position: fixed;
-      top: 42%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: rgba(46, 58, 89, 0.97);
-      color: var(--light);
-      padding: 12px 22px;
-      border-radius: 20px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      z-index: 300;
-      pointer-events: none;
-      text-align: center;
-      max-width: 82%;
-      word-break: break-word;
-    }
-
-    .timer-toast.visible { opacity: 1; }
-
     /* ---------- BOTTOM-SHEET ---------- */
     .sheet-backdrop {
       position: fixed;
@@ -1021,7 +997,6 @@
   </footer>
 
   <!-- Toast -->
-  <div class="timer-toast" id="timerToast"></div>
 
   <!-- Duration picker -->
   <div class="sheet-backdrop" id="durationSheet">
@@ -1233,7 +1208,7 @@
     const STYLE_ICONS  = { cercle:'🔵', barre:'▮', segments:'🔆', pixels:'⬛', kawaii:'🌈', espace:'🌌' };
 
     /* ---------- ÉTAT ---------- */
-    let totalDuration  = parseInt(localStorage.getItem('timerLastDuration') || '900');
+    let totalDuration  = parseInt(NoraStore.get('timerLastDuration') || '900');
     let timeRemaining  = totalDuration;
     let state          = 'idle';
     let endTimestamp   = null;
@@ -1242,11 +1217,10 @@
     let announcedSet   = new Set();
     let wakeLock       = null;
     let audioCtx       = null;
-    let toastTimeout   = null;
 
-    let sonMode    = localStorage.getItem('timerSonMode')  || 'bip';
-    let finMode    = localStorage.getItem('timerFinMode')  || 'flash';
-    let timerStyle = localStorage.getItem('timerStyle')    || 'cercle';
+    let sonMode    = NoraStore.get('timerSonMode')  || 'bip';
+    let finMode    = NoraStore.get('timerFinMode')  || 'flash';
+    let timerStyle = NoraStore.get('timerStyle')    || 'cercle';
 
     let kawaiiAnimFrame = null;
     const kawaiiParticles = [];
@@ -1315,24 +1289,24 @@
 
     /* ---------- PERSISTANCE ---------- */
     function saveRunningState() {
-      if (state !== 'running') { localStorage.removeItem('timerRunningState'); return; }
-      localStorage.setItem('timerRunningState', JSON.stringify({
+      if (state !== 'running') { NoraStore.remove('timerRunningState'); return; }
+      NoraStore.set('timerRunningState', {
         endTimestamp, totalDuration,
         announcedSet: [...announcedSet],
         sonMode, finMode
-      }));
+      });
     }
 
     function restoreRunningState() {
-      const raw = localStorage.getItem('timerRunningState');
-      if (!raw) return;
+      if (!NoraStore.has('timerRunningState')) return;
       try {
-        const s = JSON.parse(raw);
+        const s = NoraStore.get('timerRunningState', null);
+        if (!s) throw new Error('état illisible');
         sonMode = s.sonMode || sonMode;
         finMode = s.finMode || finMode;
         const remaining = Math.floor((s.endTimestamp - Date.now()) / 1000);
         if (remaining <= 0) {
-          localStorage.removeItem('timerRunningState');
+          NoraStore.remove('timerRunningState');
           totalDuration = s.totalDuration;
           timeRemaining = 0;
           triggerAlarm();
@@ -1353,7 +1327,7 @@
           if (!kawaiiAnimFrame && kawaiiParticles.length > 0) kawaiiAnimFrame = requestAnimationFrame(animateKawaii);
         }
       } catch(e) {
-        localStorage.removeItem('timerRunningState');
+        NoraStore.remove('timerRunningState');
       }
     }
 
@@ -1401,7 +1375,7 @@
       if (total < 1) return;
       timeRemaining = total;
       totalDuration = total;
-      localStorage.setItem('timerLastDuration', total);
+      NoraStore.set('timerLastDuration', total);
       closeDurationSheet();
       startTimer();
     }
@@ -1415,7 +1389,7 @@
         checkAnnouncements();
         updateDisplay();
         if (timeRemaining <= 0) {
-          localStorage.removeItem('timerRunningState');
+          NoraStore.remove('timerRunningState');
           triggerAlarm();
           return;
         }
@@ -1437,7 +1411,7 @@
       if (state === 'running') {
         clearInterval(timerInterval);
         releaseWakeLock();
-        localStorage.removeItem('timerRunningState');
+        NoraStore.remove('timerRunningState');
         state = 'paused';
         if (timerStyle === 'kawaii') { stopBgRain(); stopKawaiiAnim(); }
         updateUI();
@@ -1450,7 +1424,7 @@
       if (state === 'running') {
         clearInterval(timerInterval);
         releaseWakeLock();
-        localStorage.removeItem('timerRunningState');
+        NoraStore.remove('timerRunningState');
         state = 'paused';
         if (timerStyle === 'kawaii') { stopBgRain(); stopKawaiiAnim(); }
       } else if (state === 'paused') {
@@ -1471,7 +1445,7 @@
       clearInterval(timerInterval);
       stopAlarmEffects();
       releaseWakeLock();
-      localStorage.removeItem('timerRunningState');
+      NoraStore.remove('timerRunningState');
       state         = 'idle';
       timeRemaining = totalDuration;
       endTimestamp  = null;
@@ -1696,15 +1670,6 @@
       }).catch(() => {});
     }
 
-    /* ---------- TOAST ---------- */
-    function showToast(text) {
-      const toast = document.getElementById('timerToast');
-      toast.textContent = text;
-      toast.classList.add('visible');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.remove('visible'), 3200);
-    }
-
     /* ---------- MISE À JOUR UI ---------- */
     function updateUI() {
       updateDisplay();
@@ -1761,16 +1726,16 @@
     /* ---------- CYCLE BOUTONS ---------- */
     function cycleSon() {
       sonMode = SON_CYCLE[(SON_CYCLE.indexOf(sonMode) + 1) % SON_CYCLE.length];
-      localStorage.setItem('timerSonMode', sonMode);
+      NoraStore.set('timerSonMode', sonMode);
       updateSonBtn();
-      showToast(SON_TOASTS[sonMode]);
+      NoraUI.toast(SON_TOASTS[sonMode], 3200);
     }
 
     function cycleFin() {
       finMode = FIN_CYCLE[(FIN_CYCLE.indexOf(finMode) + 1) % FIN_CYCLE.length];
-      localStorage.setItem('timerFinMode', finMode);
+      NoraStore.set('timerFinMode', finMode);
       updateFinBtn();
-      showToast(FIN_TOASTS[finMode]);
+      NoraUI.toast(FIN_TOASTS[finMode], 3200);
     }
 
     /* ---------- DURATION SHEET ---------- */
@@ -1820,7 +1785,7 @@
 
     function setStyle(s) {
       timerStyle = s;
-      localStorage.setItem('timerStyle', s);
+      NoraStore.set('timerStyle', s);
       applyStyle(s);
       closeStyleSheet();
     }
@@ -1867,7 +1832,7 @@
     /* ---------- RETOUR ---------- */
     function onBack() {
       if (state === 'running') saveRunningState();
-      location.href = 'index.html';
+      NoraUI.goTo('index.html');
     }
 
     /* ---------- UTILS ---------- */

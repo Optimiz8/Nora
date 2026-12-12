@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.20
+> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.20.1
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,20 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.20.1] — 12 décembre 2026 — Chantier socle, groupe D (lots 12 à 15 : minuteur, journal, statistiques)
+
+Presque rien de visible ; aucune donnée déplacée ni renommée. Plus aucune page n'accède directement au stockage.
+
+### Modifié
+- Le minuteur, le journal, la vue d'ensemble des statistiques et l'analyse approfondie passent par `NoraStore` et `NoraUI`. Le minuteur reprend toujours après fermeture de l'appli ; la période et les filtres passent toujours d'une page de statistiques à l'autre.
+- Petits messages au style commun : le bandeau pêche du journal et le message au milieu de l'écran du minuteur sont remplacés par le message habituel de Nora, en bas.
+- Échap ferme aussi la fenêtre de suppression du journal et les fenêtres d'export des statistiques.
+
+### Test
+- 182 tests OK (hors ligne compris), `tests/journal.spec.js` compris ; 125 vérifications du store ; 38 pages sans erreur.
 
 ---
 
