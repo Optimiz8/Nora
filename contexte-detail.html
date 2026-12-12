@@ -570,15 +570,6 @@
             font-weight: 600;
         }
 
-        /* ---------- MODALE CONFIRM ---------- */
-        #confirmModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
-        #confirmModal.visible { display: flex; }
-        #confirmModal .confirm-box { background: var(--bg); border-radius: 16px; padding: 24px; max-width: 320px; width: 100%; }
-        #confirmModal .confirm-msg { color: var(--light); font-size: 16px; margin-bottom: 20px; line-height: 1.5; }
-        #confirmModal .confirm-actions { display: flex; gap: 12px; }
-        #confirmModal .confirm-actions button { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
-        #confirmModal .btn-confirm-cancel { background: rgba(245,228,204,0.15); color: var(--light); }
-        #confirmModal .btn-confirm-ok { background: var(--accent); color: var(--dark); }
     </style>
 </head>
 <body>
@@ -805,7 +796,6 @@
     </footer>
 
     <!-- TOAST -->
-    <div class="toast" id="toast">✅ Modifications enregistrées</div>
 
     <!-- MODAL EMOJI PICKER -->
     <div class="modal" id="emojiModal" role="dialog" aria-modal="true" aria-label="Choisir un emoji">
@@ -887,16 +877,6 @@
         </div>
     </div>
 
-    <div id="confirmModal" role="dialog" aria-modal="true">
-        <div class="confirm-box">
-            <p class="confirm-msg" id="confirmMsg"></p>
-            <div class="confirm-actions">
-                <button class="btn-confirm-cancel" id="confirmCancel">Annuler</button>
-                <button class="btn-confirm-ok" id="confirmOk">Confirmer</button>
-            </div>
-        </div>
-    </div>
-
     <script>
         // Les constantes CAPACITES, BESOINS, ETATS sont chargées depuis nora-data.js
 
@@ -916,12 +896,12 @@
             currentContexteId = getContexteIdFromURL();
             
             if (!currentContexteId) {
-                showToast('❌ Erreur : contexte non spécifié');
+                NoraUI.toast('❌ Erreur : contexte non spécifié');
                 window.location.href = 'contextes-liste.html';
                 return;
             }
 
-            loadContexteInfo();
+            if (loadContexteInfo() === false) return;
             loadData();
             renderCapacites();
             renderBesoins();
@@ -931,7 +911,7 @@
 
             /* ---------- LISTENERS ---------- */
             document.getElementById('btnBack').addEventListener('click', goBack);
-            document.getElementById('btnHome').addEventListener('click', function() { window.location.href = 'index.html'; });
+            document.getElementById('btnHome').addEventListener('click', function() { NoraUI.goTo('index.html'); });
             document.getElementById('emojiPicker').addEventListener('click', openEmojiModal);
             document.getElementById('toggleVisible').addEventListener('click', toggleVisibility);
             document.getElementById('deleteButton').addEventListener('click', confirmDelete);
@@ -998,13 +978,13 @@
 
         // CHARGER INFOS DU CONTEXTE (emoji, nom, visible)
         function loadContexteInfo() {
-            const contextes = (function(){ try { return JSON.parse(localStorage.getItem('contextes')) || []; } catch(e) { return []; } })();
+            const contextes = NoraStore.get('contextes', []);
             const ctx = contextes.find(c => c.id === currentContexteId);
             
             if (!ctx) {
-                showToast('❌ Contexte introuvable');
+                NoraUI.toast('❌ Contexte introuvable');
                 window.location.href = 'contextes-liste.html';
-                return;
+                return false;
             }
 
             // Afficher le titre
@@ -1022,10 +1002,10 @@
 
         // CHARGER DONNÉES DU CONTEXTE
         function loadData() {
-            const saved = localStorage.getItem(`contexte_${currentContexteId}`);
+            const saved = NoraStore.get(`contexte_${currentContexteId}`, null);
 
             if (saved) {
-                contextData = JSON.parse(saved);
+                contextData = saved;
 
                 // Fallbacks de sécurité pour les propriétés manquantes
                 // Note : l'ancien format utilise des booléens (capacites: true), le nouveau utilise des objets
@@ -1182,11 +1162,11 @@
             const isActive = toggle.classList.toggle('active');
             
             // Mettre à jour dans la liste des contextes
-            const contextes = (function(){ try { return JSON.parse(localStorage.getItem('contextes')) || []; } catch(e) { return []; } })();
+            const contextes = NoraStore.get('contextes', []);
             const ctx = contextes.find(c => c.id === currentContexteId);
             if (ctx) {
                 ctx.visible = isActive;
-                localStorage.setItem('contextes', JSON.stringify(contextes));
+                NoraStore.set('contextes', contextes);
             }
         }
 
@@ -1297,7 +1277,7 @@
         }
 
         function renderContacts() {
-            const contacts = JSON.parse(localStorage.getItem('contactsUrgence') || '[]');
+            const contacts = NoraStore.get('contactsUrgence', []);
             const container = document.getElementById('contactsContainer');
 
             if (contacts.length === 0) {
@@ -1314,7 +1294,7 @@
                 }
             });
             if (needsSave) {
-                localStorage.setItem('contactsUrgence', JSON.stringify(contacts));
+                NoraStore.set('contactsUrgence', contacts);
             }
 
             // Par défaut : sélectionner tous les contacts (jusqu'à 3) si aucun n'a encore été choisi
@@ -1384,7 +1364,7 @@
             } else {
                 // Limite de 3 contacts
                 if (contextData.contacts.selection.length >= 3) {
-                    showToast('⚠️ Tu ne peux sélectionner que 3 contacts maximum');
+                    NoraUI.toast('⚠️ Tu ne peux sélectionner que 3 contacts maximum');
                     return;
                 }
                 contextData.contacts.selection.push(contactId);
@@ -1409,46 +1389,14 @@
             document.getElementById('countEtats').textContent = `(${etaCount}/${etaTotal})`;
         }
 
-        function trapFocus(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-            const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-            const focusables = [...modal.querySelectorAll(sel)];
-            if (!focusables.length) return;
-            focusables[0].focus();
-            function handler(e) {
-                if (e.key !== 'Tab') return;
-                const idx = focusables.indexOf(document.activeElement);
-                if (e.shiftKey) {
-                    if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-                } else {
-                    if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-                }
-            }
-            modal._trapHandler = handler;
-            modal.addEventListener('keydown', handler);
-        }
-        function releaseTrap(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
-            }
-        }
-
         // MODAL EMOJI
         function openEmojiModal() {
             document.getElementById('emojiInputField').value = document.getElementById('emojiPicker').textContent;
-            const m = document.getElementById('emojiModal');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('emojiModal');
         }
 
         function closeEmojiModal() {
-            const m = document.getElementById('emojiModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('emojiModal');
         }
 
         function selectEmoji(emoji) {
@@ -1460,11 +1408,11 @@
             document.getElementById('emojiPicker').textContent = emoji;
             
             // Mettre à jour dans la liste des contextes
-            const contextes = (function(){ try { return JSON.parse(localStorage.getItem('contextes')) || []; } catch(e) { return []; } })();
+            const contextes = NoraStore.get('contextes', []);
             const ctx = contextes.find(c => c.id === currentContexteId);
             if (ctx) {
                 ctx.emoji = emoji;
-                localStorage.setItem('contextes', JSON.stringify(contextes));
+                NoraStore.set('contextes', contextes);
             }
             
             closeEmojiModal();
@@ -1489,9 +1437,7 @@
             document.getElementById('modalTitle').textContent = titles[type];
             document.getElementById('itemNameInput').value = '';
             document.getElementById('itemEmojiInput').value = defaultEmojis[type];
-            const m = document.getElementById('addItemModal');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('addItemModal');
         }
 
         function selectItemEmoji(emoji) {
@@ -1499,9 +1445,7 @@
         }
 
         function closeAddItemModal() {
-            const m = document.getElementById('addItemModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('addItemModal');
         }
 
         function addCustomItem() {
@@ -1509,7 +1453,7 @@
             const emoji = document.getElementById('itemEmojiInput').value.trim() || '🎯';
 
             if (!name) {
-                showToast('⚠️ Veuillez entrer un nom');
+                NoraUI.toast('⚠️ Veuillez entrer un nom');
                 return;
             }
 
@@ -1544,12 +1488,12 @@
             // Fermer la modale
             closeAddItemModal();
 
-            showToast('✅ Item ajouté', 1500);
+            NoraUI.toast('✅ Item ajouté', 1500);
         }
 
         // SUPPRIMER ITEM PERSONNALISÉ
         function deleteCustomItem(type, id) {
-            showConfirm('Supprimer cet item personnalisé ?', function() {
+            NoraUI.confirm('Supprimer cet item personnalisé ?', function() {
                 const index = contextData[type].personnalisees.findIndex(item => item.id === id);
                 if (index > -1) {
                     contextData[type].personnalisees.splice(index, 1);
@@ -1574,38 +1518,34 @@
             const newName = document.getElementById('nameInput').value.trim();
             if (!newName) return;
 
-            const contextes = (function(){ try { return JSON.parse(localStorage.getItem('contextes')) || []; } catch(e) { return []; } })();
+            const contextes = NoraStore.get('contextes', []);
             const ctx = contextes.find(c => c.id === currentContexteId);
             if (ctx) {
                 ctx.nom = newName;
-                localStorage.setItem('contextes', JSON.stringify(contextes));
+                NoraStore.set('contextes', contextes);
                 document.getElementById('pageTitle').textContent = newName;
             }
         }
 
         // SUPPRESSION DU CONTEXTE
         function confirmDelete() {
-            const m = document.getElementById('deleteModal');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('deleteModal');
         }
 
         function closeDeleteModal() {
-            const m = document.getElementById('deleteModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('deleteModal');
         }
 
         function deleteContexte() {
             // Supprimer des données
-            localStorage.removeItem(`contexte_${currentContexteId}`);
+            NoraStore.remove(`contexte_${currentContexteId}`);
             
             // Supprimer de la liste
-            let contextes = (function(){ try { return JSON.parse(localStorage.getItem('contextes')) || []; } catch(e) { return []; } })();
+            let contextes = NoraStore.get('contextes', []);
             contextes = contextes.filter(c => c.id !== currentContexteId);
-            localStorage.setItem('contextes', JSON.stringify(contextes));
+            NoraStore.set('contextes', contextes);
             
-            showToast('✅ Contexte supprimé');
+            NoraUI.toast('✅ Contexte supprimé');
             window.location.href = 'contextes-liste.html';
         }
 
@@ -1629,31 +1569,21 @@
             contextData.presentation.texte = getPresentationTexteToSave();
             updateContexteName();
             contextData._userConfigured = true;
-            localStorage.setItem(`contexte_${currentContexteId}`, JSON.stringify(contextData));
+            NoraStore.set(`contexte_${currentContexteId}`, contextData);
             hasUnsavedChanges = false;
-            showToast();
-        }
-
-        function showToast(msg, duration) {
-            const toast = document.getElementById('toast');
-            if (msg) toast.textContent = msg;
-            toast.classList.add('visible');
-            setTimeout(() => { toast.classList.remove('visible'); }, duration || 3000);
+            NoraUI.toast('✅ Modifications enregistrées');
         }
 
         // NAVIGATION
         function goBack() {
-            if (hasUnsavedChanges) {
-                showConfirm('Tu as des modifications non enregistrées. Quitter sans enregistrer ?', function() {
-                    window.location.href = 'contextes-liste.html';
-                });
-            } else {
-                window.location.href = 'contextes-liste.html';
-            }
+            NoraUI.goBack('contextes-liste.html', {
+                confirmIf: function () { return hasUnsavedChanges; },
+                message: 'Tu as des modifications non enregistrées. Quitter sans enregistrer ?'
+            });
         }
 
         function confirmReset() {
-            showConfirm('Réinitialiser ce contexte ? Toutes les modifications seront perdues et les paramètres par défaut seront restaurés.', function() {
+            NoraUI.confirm('Réinitialiser ce contexte ? Toutes les modifications seront perdues et les paramètres par défaut seront restaurés.', function() {
                 resetToDefaults();
             });
         }
@@ -1696,18 +1626,18 @@
             };
 
             // Mettre à jour aussi la liste des contextes pour l'emoji et le nom
-            const contextes = (function(){ try { return JSON.parse(localStorage.getItem('contextes')) || []; } catch(e) { return []; } })();
+            const contextes = NoraStore.get('contextes', []);
             const ctxIndex = contextes.findIndex(c => c.id === currentContexteId);
             if (ctxIndex > -1) {
                 contextes[ctxIndex].emoji = defaultEmoji;
                 contextes[ctxIndex].nom = defaultNom;
-                localStorage.setItem('contextes', JSON.stringify(contextes));
+                NoraStore.set('contextes', contextes);
             }
 
             // Sauvegarder et recharger la page
-            localStorage.setItem(`contexte_${currentContexteId}`, JSON.stringify(contextData));
+            NoraStore.set(`contexte_${currentContexteId}`, contextData);
             hasUnsavedChanges = false;
-            showToast();
+            NoraUI.toast('✅ Modifications enregistrées');
             setTimeout(() => {
                 location.reload();
             }, 500);
@@ -1735,7 +1665,7 @@
 
         function goToInfosMedicales() {
             // Sauvegarder d'où on vient
-            localStorage.setItem('returnTo', `contexte-detail?id=${currentContexteId}`);
+            NoraStore.set('returnTo', `contexte-detail?id=${currentContexteId}`);
             window.location.href = 'infos-medicales.html';
         }
 
@@ -1754,7 +1684,7 @@
             markAsModified();
 
             // Récupérer les vraies données
-            const allContacts = JSON.parse(localStorage.getItem('contactsUrgence') || '[]');
+            const allContacts = NoraStore.get('contactsUrgence', []);
             // Migration locale si nécessaire
             allContacts.forEach(c => {
                 if (!c.id) c.id = 'contact_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
@@ -1762,7 +1692,7 @@
             const selectedContactIds = contextData.contacts.selection || [];
             const contactsToShow = allContacts.filter(c => selectedContactIds.includes(c.id) || selectedContactIds.includes(c.nom));
 
-            const infosMed = JSON.parse(localStorage.getItem('infosMedicales') || '{}');
+            const infosMed = NoraStore.get('infosMedicales', {});
 
             // Générer un récap avec vraies données
             const exempleDonnees = {
@@ -1801,8 +1731,8 @@
                 inclureMedical: contextData.medical.inclure
             };
 
-            // Sauvegarder dans localStorage temporaire
-            localStorage.setItem('exempleCrise', JSON.stringify(exempleDonnees));
+            // Sauvegarder pour la page d'exemple
+            NoraStore.set('exempleCrise', exempleDonnees);
 
             // Ouvrir recap-exemple.html
             window.open('recap-exemple.html', '_blank');
@@ -1820,22 +1750,7 @@
             }
         });
 
-        var _confirmCb = null;
-        function showConfirm(msg, onOk) {
-            document.getElementById('confirmMsg').textContent = msg;
-            _confirmCb = onOk;
-            document.getElementById('confirmModal').classList.add('visible');
-        }
-        document.getElementById('confirmCancel').addEventListener('click', function() {
-            document.getElementById('confirmModal').classList.remove('visible');
-            _confirmCb = null;
-        });
-        document.getElementById('confirmOk').addEventListener('click', function() {
-            document.getElementById('confirmModal').classList.remove('visible');
-            if (_confirmCb) { _confirmCb(); _confirmCb = null; }
-        });
     </script>
-    <script>        document.addEventListener("keydown", e => { if (e.key === "Escape") { closeEmojiModal(); closeAddItemModal(); closeDeleteModal(); } });</script>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>

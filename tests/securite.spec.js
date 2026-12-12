@@ -238,13 +238,14 @@ test.describe('import de sauvegarde', () => {
     playlistName: 'Calme',
   };
 
-  test('refuse un fichier dont le lien de playlist est javascript:', async ({ page }) => {
+  test('met de côté un lien de playlist javascript: et restaure le reste', async ({ page }) => {
     await preparer(page, { onboardingDone: 'true', userPrenom: 'Avant', lienPlaylist: 'https://example.org/avant' });
     await page.goto('/parametres.html');
     await importer(page, { ...BASE, lienPlaylist: 'javascript:window.__pirate=1' });
-    await expect(page.locator('.nora-toast')).toContainText('https://');
-    expect(await page.evaluate(() => localStorage.getItem('lienPlaylist'))).toBe('https://example.org/avant');
-    expect(await page.evaluate(() => localStorage.getItem('userPrenom'))).toBe('Avant');
+    await expect(page.locator('#noraDialogMsg')).toContainText('Le lien de ta playlist n\'a pas pu être repris');
+    expect(await page.evaluate(() => localStorage.getItem('lienPlaylist'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('userPrenom'))).toBe('Alice');
+    expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
   });
 
   test('importe un fichier correct, ignore les clés étranges et garde le tutoriel terminé', async ({ page }) => {

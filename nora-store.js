@@ -532,7 +532,10 @@
 
     /* ---------- SAUVEGARDE : IMPORT ---------- */
     // Renvoie le texte à stocker, ou null si la valeur n'est pas acceptable pour cette clé.
-    function validate(d, raw) {
+    // nettoyer : true pour un fichier de l'ancien format seulement. Au nouveau format, le texte
+    // est gardé tel quel (« Pouls < 60 ou > 120 » ne doit pas perdre ses signes) ; l'affichage
+    // passe par textContent ou escapeHtml, donc rien ne peut s'exécuter.
+    function validate(d, raw, nettoyer) {
         if (typeof raw !== 'string') return null;
         if (d.type === B) return (raw === 'true' || raw === 'false') ? raw : null;
         if (d.type === J) {
@@ -543,8 +546,8 @@
             return raw;
         }
         if (d.valide && !d.valide(raw)) return null;
-        // Même nettoyage que l'ancien import, limité aux textes simples.
-        return stripTags(raw);
+        // Même nettoyage que l'ancien import, limité aux textes simples des anciens fichiers.
+        return nettoyer ? stripTags(raw) : raw;
     }
 
     function fail(code, detail) {
@@ -553,20 +556,24 @@
 
     // Remplace toutes les données sauvegardables par celles du fichier.
     // Ne touche ni à une crise en cours, ni aux clés de navigation.
-    // Renvoie { ok: true, importees, ignorees } ou { ok: false, erreur, detail }.
+    // Une donnée abîmée (ou un lien de playlist en http://) est mise de côté, le reste est
+    // restauré (décision de Marine du 12 décembre 2026) : sa clé est listée dans « refusees »,
+    // et libelleRefus(clé) donne la phrase à montrer.
+    // Renvoie { ok: true, importees, ignorees, refusees } ou { ok: false, erreur, detail }.
     // Codes d'erreur : 'fichier-invalide', 'sauvegarde-trop-recente', 'migration',
-    // 'donnee-invalide' (detail = nom de la clé), 'stockage-plein', 'lecture-seule'.
+    // 'stockage-plein', 'lecture-seule'.
     function importBackup(file) {
         if (state.readOnly) return fail('lecture-seule');
         if (!file || typeof file !== 'object' || Array.isArray(file)) return fail('fichier-invalide');
 
-        var map = {}, from, k;
+        var map = {}, from, k, ancien = false;
         if (file.app === 'nora' && file.stockage && typeof file.stockage === 'object' && !Array.isArray(file.stockage)) {
             from = parseInt(file.formatVersion, 10);
             if (!isFinite(from) || from < 0) return fail('fichier-invalide');
             for (k in file.stockage) if (has(file.stockage, k)) map[k] = file.stockage[k];
         } else if (file.version) {
             from = 0;
+            ancien = true;
             map = legacyToMap(file);
         } else {
             return fail('fichier-invalide');
@@ -575,13 +582,13 @@
 
         try { migrateMap(map, from); } catch (e) { return fail('migration'); }
 
-        // Tout est contrôlé avant la moindre écriture : une donnée connue mais invalide annule l'import.
-        var clean = {}, ignored = [];
+        // Tout est contrôlé avant la moindre écriture.
+        var clean = {}, ignored = [], refused = [];
         for (k in map) {
             if (!has(map, k)) continue;
             if (!isBackupKey(k)) { ignored.push(k); continue; }
-            var checked = validate(findDef(k), map[k]);
-            if (checked === null) return fail('donnee-invalide', k);
+            var checked = validate(findDef(k), map[k], ancien);
+            if (checked === null) { refused.push(k); continue; }
             clean[k] = checked;
         }
 
@@ -605,7 +612,56 @@
             for (k in snapshot) if (has(snapshot, k) && snapshot[k] !== null) rawWrite(k, snapshot[k], false);
             return fail('stockage-plein');
         }
-        return { ok: true, importees: count, ignorees: ignored };
+        // Les données restaurées existent dans un fichier : c'est une sauvegarde récente,
+        // le rappel de l'accueil ne doit pas dire « pas encore de sauvegarde ».
+        rawWrite('lastExportDate', new Date().toISOString(), false);
+        return { ok: true, importees: count, ignorees: ignored, refusees: refused };
+    }
+
+    /* ---------- DONNÉES MISES DE CÔTÉ À L'IMPORT ---------- */
+    // Une phrase simple par donnée, sans nom technique.
+    var REFUS = {
+        userPrenom: "Ton prénom n'a pas pu être repris.",
+        userNom: "Ton nom n'a pas pu être repris.",
+        contactsUrgence: "Tes contacts d'urgence n'ont pas pu être repris.",
+        infosMedicales: "Tes informations médicales n'ont pas pu être reprises.",
+        carteContacts: "Les contacts de ta carte d'urgence n'ont pas pu être repris.",
+        carteConsignes: "Les consignes de ta carte d'urgence n'ont pas pu être reprises.",
+        carteInformations: "Les informations de ta carte d'urgence n'ont pas pu être reprises.",
+        carteRemarques: "Les remarques de ta carte d'urgence n'ont pas pu être reprises.",
+        cartePresentation: "La présentation de ta carte d'urgence n'a pas pu être reprise.",
+        carteContactsNote: "La note sur les contacts de ta carte d'urgence n'a pas pu être reprise.",
+        contextes: "La liste de tes contextes n'a pas pu être reprise.",
+        contexte_messageUnique: "Ton choix « un seul message pour tous les contextes » n'a pas pu être repris.",
+        contexte_commun: "Ton profil commun n'a pas pu être repris.",
+        journalCrises: "Ton journal des crises n'a pas pu être repris.",
+        cartesCommunication: "Tes cartes de communication n'ont pas pu être reprises.",
+        partageAvecPosition: "Ton réglage du partage de position n'a pas pu être repris.",
+        rappelSauvegarde: "Ton réglage du rappel de sauvegarde n'a pas pu être repris.",
+        mixerPresets: "Tes ambiances sonores enregistrées n'ont pas pu être reprises.",
+        playlistName: "Le nom de ta playlist n'a pas pu être repris.",
+        lienPlaylist: "Le lien de ta playlist n'a pas pu être repris (il doit commencer par https://).",
+        breathingSessions: "Tes programmes de respiration n'ont pas pu être repris.",
+        customInhale: "Ton rythme de respiration personnalisé n'a pas pu être repris.",
+        customExhale: "Ton rythme de respiration personnalisé n'a pas pu être repris.",
+        listeConseils: "Tes conseils n'ont pas pu être repris."
+    };
+    function libelleRefus(key) {
+        if (has(REFUS, key)) return REFUS[key];
+        if (key.indexOf('carteShow') === 0 || key === 'carteMedical') return "Un réglage d'affichage de ta carte d'urgence n'a pas pu être repris.";
+        if (key.indexOf('carte') === 0) return "L'état de configuration de ta carte d'urgence n'a pas pu être repris.";
+        if (key === 'cartesShowIcons') return "Un réglage de tes cartes de communication n'a pas pu être repris.";
+        if (key.indexOf('contexte_') === 0) return "Les réglages d'un de tes contextes n'ont pas pu être repris.";
+        if (key.indexOf('mixer_') === 0) return "Le volume d'un son du mixeur n'a pas pu être repris.";
+        if (key.indexOf('timer') === 0) return "Un réglage du minuteur n'a pas pu être repris.";
+        if (key.indexOf('onboarding') === 0 || key.indexOf('tutoriel') === 0) return "L'avancement du tutoriel n'a pas pu être repris.";
+        return "Une donnée n'a pas pu être reprise.";
+    }
+    // Phrases sans doublon, dans l'ordre des clés.
+    function messagesRefus(keys) {
+        var out = [];
+        (keys || []).forEach(function (k) { var t = libelleRefus(k); if (out.indexOf(t) === -1) out.push(t); });
+        return out;
     }
 
     /* ---------- DIAGNOSTIC ---------- */
@@ -638,6 +694,7 @@
         setRaw: setRaw,
         listFamily: listFamily,
         clearAll: clearAll,
+        messagesRefus: messagesRefus,
         exportBackup: exportBackup,
         importBackup: importBackup,
         unknownKeys: unknownKeys,

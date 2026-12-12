@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="nora-common.css">
     <script src="nora-store.js"></script>
     <script src="nora-ui.js"></script>
+    <script src="nora-data.js" defer></script>
     <title>Nora – Bienvenue</title>
     <style>
 
@@ -929,7 +930,7 @@
     <script>
         var currentStep = 1;
         var deferredInstallPrompt = null;
-        var isReviewMode = !!localStorage.getItem('onboardingDone') || !!localStorage.getItem('onboardingSkipped');
+        var isReviewMode = NoraStore.has('onboardingDone') || NoraStore.has('onboardingSkipped');
 
         var DISCOVERY_STEPS = [3, 4, 5, 6];
         var CONFIG_STEPS    = [8, 9, 10, 11];
@@ -960,7 +961,7 @@
             document.getElementById('step-' + currentStep).classList.remove('active');
             currentStep = n;
             document.getElementById('step-' + n).classList.add('active');
-            localStorage.setItem('tutorielStep', n);
+            NoraStore.set('tutorielStep', n);
             updateHeader();
             renderFooter(n);
             window.scrollTo(0, 0);
@@ -978,7 +979,7 @@
             if (currentStep > 1) {
                 goToStep(currentStep - 1);
             } else if (isReviewMode) {
-                window.location.href = 'parametres.html';
+                NoraUI.goTo('parametres.html');
             }
         }
 
@@ -1016,7 +1017,8 @@
             if (n === 1) {
                 el.innerHTML =
                     '<button class="btn-primary" data-action="goToStep" data-step="2">Commencer\u00a0›</button>' +
-                    (isReviewMode ? '<button class="btn-ghost" data-action="skipOnboarding">Aller à l\'accueil</button>' : '<button class="btn-ghost btn-ghost-visible" data-action="skipOnboarding">Passer et aller à l\'accueil</button>');
+                    (isReviewMode ? '<button class="btn-ghost" data-action="skipOnboarding">Aller à l\'accueil</button>' : '<button class="btn-ghost btn-ghost-visible" data-action="skipOnboarding">Passer et aller à l\'accueil</button>' +
+                        '<button class="btn-ghost btn-ghost-visible" data-action="restaurerSauvegarde">📥 Restaurer une sauvegarde</button>');
             } else if (n === 2) {
                 el.innerHTML =
                     '<button class="btn-primary" data-action="savePrenomAndContinue">Continuer\u00a0›</button>' +
@@ -1053,16 +1055,69 @@
         }
 
         function skipOnboarding() {
-            localStorage.setItem('onboardingSkipped', 'true');
-            localStorage.removeItem('tutorielStep');
+            NoraStore.set('onboardingSkipped', true);
+            NoraStore.remove('tutorielStep');
             location.href = 'index.html';
         }
 
         function finishOnboarding() {
-            localStorage.setItem('onboardingDone', 'true');
-            localStorage.removeItem('onboardingSkipped');
-            localStorage.removeItem('tutorielStep');
+            NoraStore.set('onboardingDone', true);
+            NoraStore.remove(['onboardingSkipped', 'tutorielStep']);
             location.href = 'index.html';
+        }
+
+        /* ---------- RESTAURER UNE SAUVEGARDE (premier écran) ----------
+           Pour retrouver ses données quand Nora s'ouvre vide (téléphone changé,
+           données du navigateur effacées). Même contrôle que dans les Paramètres :
+           tout passe par NoraStore.importBackup, qui vérifie tout avant d'écrire. */
+
+        function restaurerSauvegarde() {
+            var input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json,.txt,application/json,text/plain';
+            input.onchange = function (e) {
+                var file = e.target.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function (event) {
+                    var data = null;
+                    try { data = JSON.parse(event.target.result); } catch (err) { data = null; }
+                    if (!data || typeof data !== 'object' || (!data.version && data.app !== 'nora')) {
+                        NoraUI.alert('❌ Fichier invalide');
+                        return;
+                    }
+                    var message = 'Restaurer cette sauvegarde ?';
+                    if (data.dateExport) {
+                        var d = new Date(data.dateExport);
+                        if (!isNaN(d)) message = 'Restaurer la sauvegarde du ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' ?';
+                    }
+                    NoraUI.confirm(message, { okLabel: 'Restaurer', onOk: function () { importerSauvegarde(data); } });
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function importerSauvegarde(data) {
+            var res = NoraStore.importBackup(data);
+            if (!res.ok) {
+                if (res.erreur === 'sauvegarde-trop-recente') NoraUI.toast('❌ Cette sauvegarde vient d\'une version plus récente de Nora. Mets l\'application à jour.', 2800);
+                else if (res.erreur === 'stockage-plein') NoraUI.toast('❌ Import impossible : stockage plein. Tes données n\'ont pas changé.', 2800);
+                else NoraUI.toast('❌ Erreur lors de l\'import : fichier corrompu', 2800);
+                return;
+            }
+            // Les anciennes sauvegardes ne contiennent pas ce repère : sans lui, l'accueil renverrait ici.
+            if (!NoraStore.has('onboardingDone') && !NoraStore.has('onboardingSkipped')) NoraStore.set('onboardingDone', true);
+            NoraStore.remove('tutorielStep');
+            if (typeof ensureDefaultContextes === 'function') ensureDefaultContextes();
+            // Données abîmées mises de côté : on le dit simplement, puis on va à l'accueil.
+            var refus = NoraStore.messagesRefus(res.refusees);
+            if (refus.length) {
+                NoraUI.alert('✅ Ta sauvegarde est restaurée, sauf :\n\n' + refus.join('\n'), function () { location.href = 'index.html'; });
+                return;
+            }
+            NoraUI.toast('✅ Données importées avec succès !', 2800);
+            setTimeout(function () { location.href = 'index.html'; }, 2000);
         }
 
         /* ---------- ÉTAPE 1 : PRÉNOM ---------- */
@@ -1070,8 +1125,8 @@
         function savePrenomAndContinue() {
             var prenom = document.getElementById('prenomInput').value.trim();
             var nom    = document.getElementById('nomInput').value.trim();
-            if (prenom) localStorage.setItem('userPrenom', prenom);
-            if (nom)    localStorage.setItem('userNom', nom);
+            if (prenom) NoraStore.set('userPrenom', prenom);
+            if (nom)    NoraStore.set('userNom', nom);
             goToStep(3);
         }
 
@@ -1082,7 +1137,7 @@
         /* ---------- ÉTAPE 3 : GREETING ---------- */
 
         function renderStep3() {
-            var prenom = localStorage.getItem('userPrenom') || '';
+            var prenom = NoraStore.get('userPrenom') || '';
             var el = document.getElementById('step3Greeting');
             el.textContent = prenom ? 'Bonjour\u00a0' + prenom + '\u00a0!' : '';
         }
@@ -1090,11 +1145,11 @@
         /* ---------- ÉTAPE 7 : CHARNIÈRE ---------- */
 
         function renderStep7() {
-            var carteOk = localStorage.getItem('carteConfigured') === 'true'
-                || localStorage.getItem('carteShowIdentity') !== null;
-            var contextesOk = localStorage.getItem('tutorielContextesFait') === 'true';
+            var carteOk = NoraStore.get('carteConfigured', false)
+                || NoraStore.has('carteShowIdentity');
+            var contextesOk = NoraStore.get('tutorielContextesFait', false);
             var cartes = [];
-            try { cartes = JSON.parse(localStorage.getItem('cartesCommunication') || '[]'); } catch(e) {}
+            cartes = NoraStore.get('cartesCommunication', []);
             var cartesOk = cartes.length > 0;
 
             var items = [
@@ -1116,13 +1171,13 @@
         /* ---------- ÉTAPE 8 : CARTE D'URGENCE ---------- */
 
         function renderStep8() {
-            var prenom = localStorage.getItem('userPrenom') || '';
-            var nom    = localStorage.getItem('userNom') || '';
+            var prenom = NoraStore.get('userPrenom') || '';
+            var nom    = NoraStore.get('userNom') || '';
             var nomComplet = [prenom, nom].filter(Boolean).join(' ');
             document.getElementById('miniCarteNom').textContent = nomComplet || 'Ton identité';
 
-            var carteConfigured = localStorage.getItem('carteConfigured') === 'true'
-                || localStorage.getItem('carteShowIdentity') !== null;
+            var carteConfigured = NoraStore.get('carteConfigured', false)
+                || NoraStore.has('carteShowIdentity');
             var badge = document.getElementById('carteStatus');
             if (carteConfigured) {
                 badge.textContent = '✅ Configurée';
@@ -1134,40 +1189,40 @@
         }
 
         function goToCarteConfig() {
-            localStorage.setItem('tutorielRetour', '7');
+            NoraStore.set('tutorielRetour', '7');
             location.href = 'carte-config.html';
         }
 
         /* ---------- ÉTAPE 9 : CONTEXTES ---------- */
 
         function renderStep9() {
-            var modeSimple = localStorage.getItem('contexte_messageUnique') === 'true';
+            var modeSimple = NoraStore.get('contexte_messageUnique', false);
             document.getElementById('optSimple').classList.toggle('active', modeSimple);
             document.getElementById('optPerso').classList.toggle('active', !modeSimple);
 
             document.getElementById('optSimple').onclick = function() {
-                localStorage.setItem('contexte_messageUnique', 'true');
+                NoraStore.set('contexte_messageUnique', true);
                 document.getElementById('optSimple').classList.add('active');
                 document.getElementById('optPerso').classList.remove('active');
             };
             document.getElementById('optPerso').onclick = function() {
-                localStorage.removeItem('contexte_messageUnique');
+                NoraStore.remove('contexte_messageUnique');
                 document.getElementById('optPerso').classList.add('active');
                 document.getElementById('optSimple').classList.remove('active');
             };
         }
 
         function saveContextesAndContinue() {
-            localStorage.setItem('tutorielContextesFait', 'true');
+            NoraStore.set('tutorielContextesFait', true);
             goToStep(7);
         }
 
         function getFirstUncompletedStep() {
-            var carteOk = localStorage.getItem('carteConfigured') === 'true'
-                || localStorage.getItem('carteShowIdentity') !== null;
-            var contextesOk = localStorage.getItem('tutorielContextesFait') === 'true';
+            var carteOk = NoraStore.get('carteConfigured', false)
+                || NoraStore.has('carteShowIdentity');
+            var contextesOk = NoraStore.get('tutorielContextesFait', false);
             var cartes = [];
-            try { cartes = JSON.parse(localStorage.getItem('cartesCommunication') || '[]'); } catch(e) {}
+            cartes = NoraStore.get('cartesCommunication', []);
             var cartesOk = cartes.length > 0;
             if (!carteOk)     return 8;
             if (!contextesOk) return 9;
@@ -1179,7 +1234,7 @@
 
         function renderStep10() {
             var cartes = [];
-            try { cartes = JSON.parse(localStorage.getItem('cartesCommunication') || '[]'); } catch(e) {}
+            cartes = NoraStore.get('cartesCommunication', []);
 
             var badge = document.getElementById('cartesComStatus');
             var note  = document.getElementById('cartesStatusNote');
@@ -1196,20 +1251,20 @@
         }
 
         function goToCartesCom() {
-            localStorage.setItem('tutorielRetour', '10');
+            NoraStore.set('tutorielRetour', '10');
             location.href = 'cartes-communication.html';
         }
 
         /* ---------- ÉTAPE 11 : RÉSUMÉ ---------- */
 
         function renderStep11() {
-            var prenom   = localStorage.getItem('userPrenom') || '';
+            var prenom   = NoraStore.get('userPrenom') || '';
             var prenomOk = !!prenom;
-            var carteOk  = localStorage.getItem('carteConfigured') === 'true'
-                || localStorage.getItem('carteShowIdentity') !== null;
-            var contextesOk = localStorage.getItem('tutorielContextesFait') === 'true';
+            var carteOk  = NoraStore.get('carteConfigured', false)
+                || NoraStore.has('carteShowIdentity');
+            var contextesOk = NoraStore.get('tutorielContextesFait', false);
             var cartes  = [];
-            try { cartes = JSON.parse(localStorage.getItem('cartesCommunication') || '[]'); } catch(e) {}
+            cartes = NoraStore.get('cartesCommunication', []);
             var cartesOk = cartes.length > 0;
             var allOk    = prenomOk && carteOk && contextesOk && cartesOk;
 
@@ -1247,9 +1302,9 @@
 
         window.addEventListener('pageshow', function(e) {
             if (!e.persisted) return;
-            var ret = parseInt(localStorage.getItem('tutorielRetour') || '0');
+            var ret = parseInt(NoraStore.get('tutorielRetour') || '0');
             if (ret >= 2 && ret <= 11) {
-                localStorage.removeItem('tutorielRetour');
+                NoraStore.remove('tutorielRetour');
                 goToStep(ret);
             }
         });
@@ -1284,6 +1339,7 @@
                     else if (action === 'goToCartesCom')          goToCartesCom();
                     else if (action === 'installPWA')             installPWA();
                     else if (action === 'finishOnboarding')       finishOnboarding();
+                    else if (action === 'restaurerSauvegarde')    restaurerSauvegarde();
                     return;
                 }
 
@@ -1315,14 +1371,14 @@
             }, { passive: true });
 
             /* -- Navigation de départ -- */
-            var savedStep = parseInt(localStorage.getItem('tutorielRetour') || '0');
+            var savedStep = parseInt(NoraStore.get('tutorielRetour') || '0');
             if (savedStep >= 2 && savedStep <= 11) {
-                localStorage.removeItem('tutorielRetour');
+                NoraStore.remove('tutorielRetour');
                 goToStep(savedStep);
                 return;
             }
 
-            var resumeStep = parseInt(localStorage.getItem('tutorielStep') || '1');
+            var resumeStep = parseInt(NoraStore.get('tutorielStep') || '1');
             if (resumeStep >= 2 && resumeStep <= 11) {
                 goToStep(resumeStep);
                 return;
@@ -1330,9 +1386,9 @@
 
             updateHeader();
             renderFooter(1);
-            var prenom = localStorage.getItem('userPrenom') || '';
+            var prenom = NoraStore.get('userPrenom') || '';
             if (prenom) document.getElementById('prenomInput').value = prenom;
-            var nom = localStorage.getItem('userNom') || '';
+            var nom = NoraStore.get('userNom') || '';
             if (nom) document.getElementById('nomInput').value = nom;
         });
     </script>
