@@ -242,7 +242,7 @@ test.describe('import de sauvegarde', () => {
     await preparer(page, { onboardingDone: 'true', userPrenom: 'Avant', lienPlaylist: 'https://example.org/avant' });
     await page.goto('/parametres.html');
     await importer(page, { ...BASE, lienPlaylist: 'javascript:window.__pirate=1' });
-    await expect(page.locator('#toast')).toContainText('https://');
+    await expect(page.locator('.nora-toast')).toContainText('https://');
     expect(await page.evaluate(() => localStorage.getItem('lienPlaylist'))).toBe('https://example.org/avant');
     expect(await page.evaluate(() => localStorage.getItem('userPrenom'))).toBe('Avant');
   });
@@ -253,7 +253,7 @@ test.describe('import de sauvegarde', () => {
     const piege = { ...BASE, lienPlaylist: 'https://example.org/liste' };
     piege.contextes = { ...BASE.contextes, configs: { maison: PERSO, ['x"><img src=x onerror=alert(1)>']: PERSO } };
     await importer(page, piege);
-    await expect(page.locator('#toast')).toContainText('importées');
+    await expect(page.locator('.nora-toast')).toContainText('importées');
     const etat = await page.evaluate(() => ({
       onboarding: localStorage.getItem('onboardingDone'),
       prenom: localStorage.getItem('userPrenom'),

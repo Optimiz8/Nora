@@ -1,7 +1,7 @@
 # Nora — Vision & Stratégie Produit
 
 > **Document vivant.** À mettre à jour à chaque évolution significative : nouvelle fonctionnalité aboutie, décision de déploiement, changement de cap. Demander à Claude Code de le mettre à jour en fin de session si nécessaire.
-> Dernière mise à jour : 11 décembre 2026 — brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
+> Dernière mise à jour : 12 décembre 2026 — sauvegarde envoyée hors du téléphone et rappel doux de sauvegarde (v2.19) ; brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
 
 ---
 
@@ -261,6 +261,7 @@ Les développements V3 (post-crise guidé, axe psychoéducatif, nouveaux insight
 - [x] Profil de crise (`profil-crise.html`) — synthèse en phrases, patterns, partage
 - [x] Export / partage des rapports de crise (graphique + CSV + PDF)
 - [x] Export / Import global des données (journal, profil, cartes, sons, playlist)
+- [x] **Sauvegarde mise à l'abri** — bouton « Envoyer (Drive, mail…) » par le menu de partage du téléphone, rappel doux à l'accueil après 14 jours ou 3 crises sans sauvegarde, coupable dans les Paramètres ; toujours sans serveur : la personne choisit où va son fichier (v2.19)
 - [x] **Export journal filtré** — filtre période + contexte, compteur live, formats PDF / partage / JSON / CSV (V2.9)
 - [x] **Mini stats respiration** — suivi sessions + temps, badges/paliers, modale de fin enrichie (V2.9)
 - [x] **Page d'enregistrement unifiée** — `enregistrement-crise.html` remplace 3 modales distinctes ; formulaire identique depuis index.html, recap.html et journal.html (V2.10)

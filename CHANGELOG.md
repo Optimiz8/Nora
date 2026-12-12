@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.18.10
+> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.19
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,28 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.19] — 12 décembre 2026 — Sauvegarde mise à l'abri (chantier socle, lot 7, et chantier 1)
+
+### Ajouté
+- **Envoyer la sauvegarde hors du téléphone** : dans Paramètres → Données → Sauvegarder, bouton « ☁️ Envoyer (Drive, mail…) » au-dessus de « Télécharger ». Il ouvre le menu de partage du téléphone. Affiché seulement si le téléphone sait partager un fichier ; le fichier part en `.json`, ou en `.txt` si le téléphone refuse le `.json`. Partage annulé : rien n'est noté ; échec : le fichier est téléchargé.
+- **Rappel doux de sauvegarde** à l'accueil : « 💾 Ta dernière sauvegarde date de N jours. Tu veux en faire une ? » (ou « Tu n'as pas encore fait de sauvegarde »), après 14 jours ou 3 crises sans sauvegarde. Jamais pendant une crise ni pendant la première configuration. « Sauvegarder » ouvre directement la fenêtre de sauvegarde ; « Plus tard » le masque 3 jours.
+- Interrupteur « Me rappeler de sauvegarder » dans Paramètres → Données (activé par défaut, inclus dans la sauvegarde).
+- 3 clés déclarées au registre : `rappelSauvegarde`, `rappelSauvegardePlusTard`, `rappelSauvegardeDepart` (les deux dernières propres à l'appareil).
+
+### Modifié
+- `parametres.html` passe par `NoraStore` et `NoraUI` : sauvegarde au nouveau format (`NoraStore.exportBackup`, chaque donnée telle qu'elle est rangée) ; les anciennes sauvegardes (2.0 à 2.9) restent lisibles à l'import. Fenêtres par `NoraUI.openModal`, « Fichier invalide » dans la fenêtre de message de Nora (plus la boîte du navigateur), réinitialisation par `NoraStore.clearAll`, toasts partagés.
+- Import : accepte les fichiers `.json` et `.txt` ; message clair si la sauvegarde vient d'une version plus récente de Nora.
+- FAQ : « Comment sauvegarder mes données ? » parle du bouton Envoyer ; « Que se passe-t-il si je vide le cache ? » devient « Effacer les données du navigateur efface-t-il Nora ? » (réponse corrigée : vider le seul cache ne touche pas Nora, effacer les cookies et données des sites l'efface).
+
+### Corrigé
+- Fenêtres des Paramètres : défilables quand elles sont plus hautes que l'écran (la fenêtre de sauvegarde à 3 boutons avait son titre coupé à 375 px).
+- `ARCHITECTURE.md` décrivait encore un bouton « Sauvegarder hors du téléphone » disparu en mars 2026.
+
+### Test
+- 179 tests OK (hors ligne compris) : `export-import.spec.js` au nouveau format avec aller-retour complet comparé clé par clé ; nouveau `sauvegarde-rappel.spec.js` (13 tests) ; 105 vérifications du store ; 38 pages sans erreur.
 
 ---
 

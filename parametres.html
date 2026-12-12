@@ -138,16 +138,17 @@
             bottom: 0;
             background-color: rgba(0, 0, 0, 0.75);
             z-index: 200;
-            align-items: center;
-            justify-content: center;
             padding: 20px;
+            overflow-y: auto;
         }
 
         .modal.visible {
             display: flex;
         }
 
+        /* margin auto : centrée si elle tient, défilable (titre visible) si elle est plus haute que l'écran */
         .modal-content {
+            margin: auto;
             background-color: var(--light);
             border-radius: 16px;
             padding: 28px 24px;
@@ -218,6 +219,16 @@
             transform: scale(0.96);
         }
 
+        /* Fenêtre de sauvegarde quand le téléphone sait partager un fichier : boutons empilés */
+        .modal-actions.pile {
+            flex-direction: column;
+        }
+
+        .modal-button.principal {
+            background: var(--accent);
+            color: var(--dark);
+        }
+
         /* Toggle switch */
         .toggle-switch {
             width: 48px;
@@ -253,9 +264,9 @@
 </head>
 <body>
     <header class="header">
-        <button class="back-button" id="btnBack" aria-label="Retour">⬅️</button>
+        <button class="back-button" id="btnBack" data-nora-back="index.html" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Paramètres</h1>
-        <button class="back-button" id="btnHome" style="margin-left:auto;" aria-label="Accueil">🏠</button>
+        <button class="back-button" id="btnHome" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
@@ -377,6 +388,17 @@
                 <div class="settings-arrow">›</div>
             </div>
 
+            <div class="settings-card" id="cardRappel" role="switch" aria-checked="true" tabindex="0">
+                <div class="settings-card-content">
+                    <div class="settings-icon">🔔</div>
+                    <div class="settings-text">
+                        <div class="settings-label">Me rappeler de sauvegarder</div>
+                        <div class="settings-sublabel">Un petit rappel à l'accueil, après 14 jours ou 3 crises sans sauvegarde.</div>
+                    </div>
+                </div>
+                <div class="toggle-switch" id="rappelToggle"><div class="toggle-knob"></div></div>
+            </div>
+
             <div class="settings-card" id="cardImport">
                 <div class="settings-card-content">
                     <div class="settings-icon">📥</div>
@@ -484,7 +506,7 @@
             </div>
             <div class="modal-text">
                 L'export va créer un <strong>fichier de sauvegarde</strong> contenant toutes tes informations (profil, contacts, carte d'urgence, paramètres, journal de crises).<br><br>
-                Ce fichier sera téléchargé sur ton appareil. Tu pourras l'utiliser pour :<br>
+                <span id="exportComment">Ce fichier sera téléchargé sur ton appareil.</span> Tu pourras l'utiliser pour :<br>
                 <ul>
                     <li>Sauvegarder tes données en lieu sûr</li>
                     <li>Les transférer sur un autre appareil</li>
@@ -492,9 +514,10 @@
                 </ul>
                 <strong>Tes données restent intactes sur cet appareil.</strong>
             </div>
-            <div class="modal-actions">
+            <div class="modal-actions" id="exportActions">
+                <button class="modal-button principal" id="btnShareExport" hidden>☁️ Envoyer (Drive, mail…)</button>
                 <button class="modal-button secondary" id="btnCloseExportModal">Annuler</button>
-                <button class="modal-button" id="btnDoExport" style="background:var(--accent);color:var(--dark);">📥 Télécharger</button>
+                <button class="modal-button principal" id="btnDoExport">📥 Télécharger</button>
             </div>
         </div>
     </div>
@@ -518,104 +541,85 @@
         </div>
     </div>
 
-    <div class="toast" id="toast"></div>
-
     <script>
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.add('visible');
-            setTimeout(() => toast.classList.remove('visible'), 2800);
-        }
-
         // Navigation
-        function goHome() {
-            window.location.href = 'index.html';
-        }
-
         function goToPage(page) {
-            if (page === 'tutoriel.html') localStorage.removeItem('tutorielStep');
+            if (page === 'tutoriel.html') NoraStore.remove('tutorielStep');
             window.location.href = page;
         }
 
-        // Export des données
-        function buildExportData() {
-            const contextesList = JSON.parse(localStorage.getItem('contextes') || '[]');
-            const contextesConfigs = {};
-            contextesList.forEach(ctx => {
-                const config = localStorage.getItem(`contexte_${ctx.id}`);
-                if (config) contextesConfigs[ctx.id] = JSON.parse(config);
-            });
-            const mixerVolumes = {};
-            for (let i = 0; i < localStorage.length; i++) {
-                const key = localStorage.key(i);
-                if (key && key.startsWith('mixer_')) mixerVolumes[key] = localStorage.getItem(key);
-            }
-            return {
-                version: '2.9',
-                dateExport: new Date().toISOString(),
-                prenom: localStorage.getItem('userPrenom') || '',
-                nom: localStorage.getItem('userNom') || '',
-                contacts: JSON.parse(localStorage.getItem('contactsUrgence') || '[]'),
-                carteContacts: JSON.parse(localStorage.getItem('carteContacts') || '[]'),
-                carteConsignes: localStorage.getItem('carteConsignes') || '',
-                carteInformations: localStorage.getItem('carteInformations') || '',
-                carteRemarques: localStorage.getItem('carteRemarques') || '',
-                cartePresentation: localStorage.getItem('cartePresentation') || '',
-                carteShowIdentity: localStorage.getItem('carteShowIdentity') || 'true',
-                carteShowPresentation: localStorage.getItem('carteShowPresentation') || 'true',
-                carteShowConsignes: localStorage.getItem('carteShowConsignes') || 'true',
-                carteShowInformations: localStorage.getItem('carteShowInformations') || 'true',
-                carteShowContacts: localStorage.getItem('carteShowContacts') || 'true',
-                carteShowRemarques: localStorage.getItem('carteShowRemarques') || 'true',
-                carteMedical: localStorage.getItem('carteMedical') || 'true',
-                carteContactsInitialized: localStorage.getItem('carteContactsInitialized') || 'false',
-                carteContactsNote: localStorage.getItem('carteContactsNote') || '',
-                infosMedicales: JSON.parse(localStorage.getItem('infosMedicales') || '{}'),
-                contextes: {
-                    messageUnique: localStorage.getItem('contexte_messageUnique') === 'true',
-                    liste: contextesList,
-                    commun: JSON.parse(localStorage.getItem('contexte_commun') || '{}'),
-                    configs: contextesConfigs
-                },
-                journalCrises: JSON.parse(localStorage.getItem('journalCrises') || '[]'),
-                cartesCommunication: JSON.parse(localStorage.getItem('cartesCommunication') || '[]'),
-                cartesShowIcons: localStorage.getItem('cartesShowIcons') || 'true',
-                partageAvecPosition: localStorage.getItem('partageAvecPosition') || 'true',
-                mixerPresets: JSON.parse(localStorage.getItem('mixerPresets') || '[]'),
-                mixerVolumes: mixerVolumes,
-                playlistName: localStorage.getItem('playlistName') || '',
-                lienPlaylist: localStorage.getItem('lienPlaylist') || '',
-                breathingSessions: JSON.parse(localStorage.getItem('breathingSessions') || '[]'),
-                customInhale: localStorage.getItem('customInhale') || '',
-                customExhale: localStorage.getItem('customExhale') || '',
-                listeConseils: JSON.parse(localStorage.getItem('listeConseils') || 'null'),
-                timerLastDuration: localStorage.getItem('timerLastDuration') || '',
-                timerSonMode: localStorage.getItem('timerSonMode') || '',
-                timerFinMode: localStorage.getItem('timerFinMode') || '',
-                timerStyle: localStorage.getItem('timerStyle') || ''
-            };
+        // Export des données : tout passe par NoraStore.exportBackup (nora-store.js)
+        function nomSauvegarde(extension) {
+            return `nora-sauvegarde-${new Date().toISOString().split('T')[0]}.${extension}`;
+        }
+
+        function noterSauvegarde() {
+            NoraStore.set('lastExportDate', new Date().toISOString());
+            NoraStore.remove('rappelSauvegardePlusTard');
+            updateExportSublabel();
         }
 
         function exportData() {
-            const data = buildExportData();
+            const data = NoraStore.exportBackup();
             const json = JSON.stringify(data, null, 2);
             const blob = new Blob([json], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `nora-sauvegarde-${new Date().toISOString().split('T')[0]}.json`;
+            a.download = nomSauvegarde('json');
             a.click();
             URL.revokeObjectURL(url);
             const sizeKo = (blob.size / 1024).toFixed(1);
-            localStorage.setItem('lastExportDate', new Date().toISOString());
-            updateExportSublabel();
-            setTimeout(() => showToast(`✅ Données exportées — ${sizeKo} Ko`), 1000);
+            noterSauvegarde();
+            setTimeout(() => NoraUI.toast(`✅ Données exportées — ${sizeKo} Ko`, 2800), 1000);
+        }
+
+        // Envoi hors du téléphone par le menu de partage (Drive, mail…).
+        // Tous les téléphones n'acceptent pas un fichier .json : on essaie .json, puis .txt
+        // (même contenu ; l'import accepte les deux). Si aucun ne passe, le bouton reste caché.
+        function fichierPartageable(json) {
+            if (!navigator.share || !navigator.canShare || typeof File !== 'function') return null;
+            const essais = [['json', 'application/json'], ['json', 'text/plain'], ['txt', 'text/plain']];
+            for (const [ext, type] of essais) {
+                try {
+                    const f = new File([json], nomSauvegarde(ext), { type });
+                    if (navigator.canShare({ files: [f] })) return f;
+                } catch (e) { /* on essaie le suivant */ }
+            }
+            return null;
+        }
+
+        async function shareData() {
+            const json = JSON.stringify(NoraStore.exportBackup(), null, 2);
+            const file = fichierPartageable(json);
+            if (!file) { exportData(); return; }
+            try {
+                await navigator.share({ files: [file], title: 'Sauvegarde Nora' });
+                noterSauvegarde();
+                NoraUI.toast('✅ Sauvegarde envoyée', 2800);
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+                exportData();
+            }
+        }
+
+        function preparerFenetreExport() {
+            const peutPartager = !!fichierPartageable('{}');
+            document.getElementById('btnShareExport').hidden = !peutPartager;
+            document.getElementById('exportActions').classList.toggle('pile', peutPartager);
+            const actions = document.getElementById('exportActions');
+            const annuler = document.getElementById('btnCloseExportModal');
+            const telecharger = document.getElementById('btnDoExport');
+            if (peutPartager) {
+                telecharger.classList.remove('principal'); telecharger.classList.add('secondary');
+                actions.appendChild(annuler);
+                document.getElementById('exportComment').textContent = 'Tu peux l\'envoyer hors du téléphone (Drive, mail…) pour le garder en lieu sûr, ou le télécharger sur ton appareil.';
+            }
         }
 
 
         function updateExportSublabel() {
-            const raw = localStorage.getItem('lastExportDate');
+            const raw = NoraStore.get('lastExportDate');
             const el = document.getElementById('exportSublabel');
             if (!raw || !el) return;
             const d = new Date(raw);
@@ -636,81 +640,55 @@
                 // Les anciennes sauvegardes ne contiennent pas ces repères : on garde ceux de l'appareil
                 // (sinon l'import renverrait vers le tutoriel).
                 const avant = {};
-                ETATS_A_GARDER.forEach(k => { avant[k] = localStorage.getItem(k); });
+                ETATS_A_GARDER.forEach(k => { avant[k] = NoraStore.getRaw(k); });
 
                 const res = NoraStore.importBackup(data);
                 if (!res.ok) {
-                    if (res.erreur === 'donnee-invalide' && res.detail === 'lienPlaylist') {
-                        showToast('❌ Import refusé : le lien de playlist du fichier doit commencer par https://');
+                    if (res.erreur === 'sauvegarde-trop-recente') {
+                        NoraUI.toast('❌ Cette sauvegarde vient d\'une version plus récente de Nora. Mets l\'application à jour.', 2800);
+                    } else if (res.erreur === 'donnee-invalide' && res.detail === 'lienPlaylist') {
+                        NoraUI.toast('❌ Import refusé : le lien de playlist du fichier doit commencer par https://', 2800);
                     } else if (res.erreur === 'stockage-plein') {
-                        showToast('❌ Import impossible : stockage plein. Tes données n\'ont pas changé.');
+                        NoraUI.toast('❌ Import impossible : stockage plein. Tes données n\'ont pas changé.', 2800);
                     } else {
-                        showToast('❌ Erreur lors de l\'import : fichier corrompu');
+                        NoraUI.toast('❌ Erreur lors de l\'import : fichier corrompu', 2800);
                     }
                     console.error('Import refusé', res);
                     return;
                 }
 
                 ETATS_A_GARDER.forEach(k => {
-                    if (localStorage.getItem(k) === null && avant[k] !== null) localStorage.setItem(k, avant[k]);
+                    if (NoraStore.getRaw(k) === null && avant[k] !== null) NoraStore.setRaw(k, avant[k]);
                 });
 
                 // Garantir que les 4 contextes par défaut existent
                 ensureDefaultContextes();
 
-                showToast('✅ Données importées avec succès !');
+                NoraUI.toast('✅ Données importées avec succès !', 2800);
                 setTimeout(() => location.reload(), 2000);
             } catch (err) {
-                showToast('❌ Erreur lors de l\'import : fichier corrompu');
+                NoraUI.toast('❌ Erreur lors de l\'import : fichier corrompu', 2800);
                 console.error(err);
-            }
-        }
-
-        function trapFocus(modal) {
-            const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-            const focusables = [...modal.querySelectorAll(sel)];
-            if (!focusables.length) return;
-            focusables[0].focus();
-            function handler(e) {
-                if (e.key !== 'Tab') return;
-                const idx = focusables.indexOf(document.activeElement);
-                if (e.shiftKey) {
-                    if (idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
-                } else {
-                    if (idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
-                }
-            }
-            modal._trapHandler = handler;
-            modal.addEventListener('keydown', handler);
-        }
-        function releaseTrap(modal) {
-            if (modal._trapHandler) {
-                modal.removeEventListener('keydown', modal._trapHandler);
-                delete modal._trapHandler;
             }
         }
 
         // Réinitialisation
         function confirmReset() {
-            const m = document.getElementById('resetModal');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('resetModal');
         }
 
         function closeResetModal() {
-            const m = document.getElementById('resetModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('resetModal');
         }
 
         function resetAllData() {
             // Fermer la modale
             closeResetModal();
             // Supprimer toutes les données
-            localStorage.clear();
+            NoraStore.clearAll();
             // Recréer les contextes par défaut
             ensureDefaultContextes();
-            showToast('✅ Toutes les données ont été supprimées');
+            NoraUI.toast('✅ Toutes les données ont été supprimées', 2800);
             const goHome = () => setTimeout(() => { window.location.href = 'index.html'; }, 2000);
             // Copie hors ligne des pages : effacée et retéléchargée seulement si le
             // téléphone est connecté, sinon Nora ne s'ouvrirait plus hors ligne.
@@ -725,15 +703,11 @@
         }
 
         function confirmExport() {
-            const m = document.getElementById('exportModal');
-            m.classList.add('visible');
-            trapFocus(m);
+            NoraUI.openModal('exportModal');
         }
 
         function closeExportModal() {
-            const m = document.getElementById('exportModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
+            NoraUI.closeModal('exportModal');
         }
 
         let _pendingImportData = null;
@@ -741,7 +715,7 @@
         function confirmImport() {
             const input = document.createElement('input');
             input.type = 'file';
-            input.accept = '.json';
+            input.accept = '.json,.txt,application/json,text/plain';
             input.onchange = e => {
                 const file = e.target.files[0];
                 if (!file) return;
@@ -749,7 +723,7 @@
                 reader.onload = event => {
                     try {
                         const data = JSON.parse(event.target.result);
-                        if (!data || typeof data !== 'object' || (!data.version && data.app !== 'nora')) { alert('❌ Fichier invalide'); return; }
+                        if (!data || typeof data !== 'object' || (!data.version && data.app !== 'nora')) { NoraUI.alert('❌ Fichier invalide'); return; }
                         _pendingImportData = data;
                         const dateInfo = document.getElementById('importDateInfo');
                         if (data.dateExport) {
@@ -760,10 +734,11 @@
                         } else {
                             dateInfo.style.display = 'none';
                         }
-                        const m = document.getElementById('importModal');
-                        m.classList.add('visible');
-                        trapFocus(m);
-                    } catch { alert('❌ Fichier invalide'); }
+                        NoraUI.openModal('importModal', { onClose: function () {
+                            _pendingImportData = null;
+                            document.getElementById('importDateInfo').style.display = 'none';
+                        } });
+                    } catch { NoraUI.alert('❌ Fichier invalide'); }
                 };
                 reader.readAsText(file);
             };
@@ -771,17 +746,12 @@
         }
 
         function closeImportModal() {
-            const m = document.getElementById('importModal');
-            releaseTrap(m);
-            m.classList.remove('visible');
-            _pendingImportData = null;
-            document.getElementById('importDateInfo').style.display = 'none';
+            NoraUI.closeModal('importModal');
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             updateExportSublabel();
-            document.getElementById('btnBack').addEventListener('click', goHome);
-            document.getElementById('btnHome').addEventListener('click', function() { window.location.href = 'index.html'; });
+            preparerFenetreExport();
             document.getElementById('cardExport').addEventListener('click', confirmExport);
             document.getElementById('cardImport').addEventListener('click', confirmImport);
             document.getElementById('btnConfirmReset').addEventListener('click', confirmReset);
@@ -790,20 +760,21 @@
             document.getElementById('btnResetAllData').addEventListener('click', resetAllData);
             document.getElementById('btnCloseExportModal').addEventListener('click', closeExportModal);
             document.getElementById('btnDoExport').addEventListener('click', function() { closeExportModal(); exportData(); });
+            document.getElementById('btnShareExport').addEventListener('click', function() { closeExportModal(); shareData(); });
             document.getElementById('btnCloseImportModal').addEventListener('click', closeImportModal);
             document.getElementById('btnDoImport').addEventListener('click', function() { importData(); closeImportModal(); });
 
             const cardPosition = document.getElementById('cardPosition');
             function afficherPosition() {
-                const actif = localStorage.getItem('partageAvecPosition') !== 'false';
+                const actif = NoraStore.get('partageAvecPosition', true);
                 document.getElementById('positionToggle').classList.toggle('active', actif);
                 cardPosition.setAttribute('aria-checked', actif ? 'true' : 'false');
             }
             function basculerPosition() {
-                const actif = localStorage.getItem('partageAvecPosition') === 'false';
-                localStorage.setItem('partageAvecPosition', actif ? 'true' : 'false');
+                const actif = !NoraStore.get('partageAvecPosition', true);
+                NoraStore.set('partageAvecPosition', actif);
                 afficherPosition();
-                showToast(actif ? 'Ta position sera ajoutée au partage' : 'Ta position ne sera plus ajoutée au partage');
+                NoraUI.toast(actif ? 'Ta position sera ajoutée au partage' : 'Ta position ne sera plus ajoutée au partage', 2800);
             }
             afficherPosition();
             cardPosition.addEventListener('click', basculerPosition);
@@ -811,13 +782,36 @@
                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerPosition(); }
             });
 
+            const cardRappel = document.getElementById('cardRappel');
+            function afficherRappel() {
+                const actif = NoraStore.get('rappelSauvegarde', true);
+                document.getElementById('rappelToggle').classList.toggle('active', actif);
+                cardRappel.setAttribute('aria-checked', actif ? 'true' : 'false');
+            }
+            function basculerRappel() {
+                const actif = !NoraStore.get('rappelSauvegarde', true);
+                NoraStore.set('rappelSauvegarde', actif);
+                afficherRappel();
+                NoraUI.toast(actif ? 'Le rappel de sauvegarde est activé' : 'Le rappel de sauvegarde est coupé', 2800);
+            }
+            afficherRappel();
+            cardRappel.addEventListener('click', basculerRappel);
+            cardRappel.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerRappel(); }
+            });
+
             document.querySelector('.main-content').addEventListener('click', function(e) {
                 var card = e.target.closest('.settings-card[data-page]');
                 if (card) goToPage(card.dataset.page);
             });
+
+            // Arrivée depuis le rappel de l'accueil : ouvrir directement la fenêtre de sauvegarde
+            if (location.hash === '#sauvegarder') {
+                history.replaceState(null, '', location.pathname);
+                confirmExport();
+            }
         });
     </script>
-    <script>document.addEventListener("keydown", e => { if (e.key === "Escape") { closeResetModal(); closeExportModal(); closeImportModal(); } });</script>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>
