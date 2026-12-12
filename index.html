@@ -683,6 +683,7 @@
             manual: false
         };
 
+        NoraStore.identifierCrise(entry);
         const journal = NoraStore.get('journalCrises', []);
         journal.unshift(entry);
         NoraStore.set('journalCrises', journal);

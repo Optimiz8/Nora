@@ -7,6 +7,8 @@
  * - Le format des données porte un numéro (clé « noraFormatVersion »).
  *   Format 1 = disposition historique des clés, inchangée : les pages pas encore
  *   migrées et les pages migrées lisent et écrivent exactement les mêmes valeurs.
+ *   Format 2 (chantier 1f) = le journal porte aussi des identifiants, à côté des textes
+ *   (voir « IDENTIFIANTS DU JOURNAL » et la migration 2).
  * - Les migrations sont des fonctions qui transforment une table { clé: texte brut }.
  *   Elles servent au démarrage ET à l'import d'une ancienne sauvegarde.
  *
@@ -18,7 +20,7 @@
 (function (global) {
     'use strict';
 
-    var FORMAT_VERSION = 1;
+    var FORMAT_VERSION = 2;
     var VERSION_KEY = 'noraFormatVersion';
 
     /* ---------- REGISTRE DES CLÉS ---------- */
@@ -117,6 +119,9 @@
         lastExportDate:           { type: S, cat: 'local' },
         rappelSauvegardePlusTard: { type: S, cat: 'local' },   // rappel masqué jusqu'à cette date
         rappelSauvegardeDepart:   { type: S, cat: 'local' },   // première ouverture sans sauvegarde
+        // Copie du journal faite par la migration 2, avant d'y ajouter les identifiants.
+        // Gardée sur le téléphone, hors sauvegardes (elle en doublerait la taille).
+        journalCrisesAvantMigration2: { type: J, forme: 'liste', cat: 'local' },
 
         // Ancienne clé, convertie par la migration 1
         medicalData:              { type: J, forme: 'objet', cat: 'herite' }
@@ -332,6 +337,200 @@
         return true;
     }
 
+    /* ---------- IDENTIFIANTS DU JOURNAL (chantier 1f) ---------- */
+    // Texte exact enregistré dans une crise → identifiant stable. Source :
+    // audits/revue-postures-2026-12/table-correspondance-1f.md (validée par Marine le 12/12/2026).
+    // On peut AJOUTER des textes (nouvelles formes d'accord de la V2), jamais en retirer ni
+    // changer l'identifiant d'un texte : la migration 2 s'en sert.
+    // Un texte absent de la table ne reçoit pas d'identifiant et reste tel quel.
+    var ID_TEXTES = {
+        besoin: {
+            'reduire-bruit': ['Réduire le bruit'],
+            'etre-noir': ['Être dans le noir / pénombre'],
+            'etre-calme': ['Être au calme'],
+            'casque': ['Casque / écouteurs'],
+            'coucher': ["Me coucher / m'allonger"],
+            'asseoir': ["M'asseoir"],
+            'boire': ['Boire'],
+            'manger': ['Manger'],
+            'aller-wc': ['Aller aux WC'],
+            'dormir': ['Dormir'],
+            'calin': ['Un câlin'],
+            'connaitre-heure': ["Connaître l'heure"],
+            'appeler-secours': ['Appeler les secours', 'Appeler les secours pour moi'],
+            'rester-avec-moi': ["Qu'on reste avec moi", 'Rester avec moi'],
+            'attendre': ['Attendre', 'Me laisser du temps'],
+            'appeler-pour-moi': ["Qu'on appelle quelqu'un pour moi", "Appeler quelqu'un pour moi"],
+            'etre-seule': ['Être seul(e)', 'Être seule', 'Être seul', 'Être seul·e'],
+            'etre-accompagnee': ['Être accompagné(e)', 'Être accompagnée', 'Être accompagné', 'Être accompagné·e'],
+            'expliquer-situation': ['Comprendre ce qui se passe', "Qu'on m'explique calmement",
+                                    "M'expliquer ce qui se passe et ce qui va se passer"],
+            'appeler-quelquun': ["Appeler quelqu'un"],
+            'ne-pas-toucher': ['Ne pas me toucher'],
+            'ne-pas-parler': ['Ne pas me parler'],
+            'questions-fermees': ['Me poser des questions fermées (oui / non)'],
+            'parler-doucement': ['Me parler doucement, une phrase à la fois'],
+            'sortir': ["Sortir d'ici"],
+            'annuler-prevu': ['Annuler ce qui est prévu'],
+            'gestes-stimming': ['Faire mes gestes de réassurance (stimming)'],
+            'odeur-forte': ['Éloigner une odeur forte'],
+            'retirer-gene': ['Retirer ce qui me gêne : vêtement, sac'],
+            'traitement': ['Prendre mon traitement'],
+            'prendre-air': ["Prendre l'air"],
+            'rentrer-chez-soi': ['Rentrer chez moi'],
+            'ne-pas-deplacer': ['Rester ici, ne pas me déplacer'],
+            'rester-distance': ['Rester, mais à distance'],
+            'serrer-fort': ['Me serrer fort']
+        },
+        etat: {
+            'surcharge': ['Surchargé(e)', 'Surchargée', 'Surchargé', 'En surcharge'],
+            'fatigue': ['Fatigué(e)', 'Fatiguée', 'Fatigué'],
+            'confus': ['Confus(e)', 'Confuse', 'Confus'],
+            'impuissant': ['Impuissant(e)', 'Impuissante', 'Impuissant'],
+            'fige-partiel': ['Figé(e) partiellement', 'Figée partiellement', 'Figé partiellement'],
+            'fige-total': ['Figé(e) totalement', 'Figée totalement', 'Figé totalement'],
+            'muet': ['Incapable de parler (muet/muette)', 'Incapable de parler'],
+            'tendu': ['Tendu(e) (tension musculaire)', 'Tendue (tension musculaire)', 'Tendu (tension musculaire)',
+                      'Tendue', 'Tendu', 'Mes muscles sont tendus'],
+            'anxieux': ['Anxieux(se)', 'Anxieuse', 'Anxieux'],
+            'panique': ['Paniqué(e)', 'Paniquée', 'Paniqué'],
+            'stresse': ['Stressé(e)', 'Stressée', 'Stressé'],
+            'triste': ['Triste'],
+            'colere': ['En colère'],
+            'etourdi': ['Étourdi(e)', 'Étourdie', 'Étourdi', "J'ai la tête qui tourne"],
+            'nausee': ['Nauséeux(se)', 'Nauséeuse', 'Nauséeux', "J'ai la nausée"],
+            'mal-tete': ['Mal à la tête'],
+            'coeur-rapide': ['Cœur qui bat vite'],
+            'ventre-noue': ['Ventre noué'],
+            'chaud': ["J'ai chaud"],
+            'froid': ["J'ai froid"],
+            'souffle-court': ['Souffle court'],
+            'tremble': ['Je tremble'],
+            'fourmillements': ['Fourmillements'],
+            'besoin-bouger': ['Agité(e), besoin de bouger', 'Agitée, besoin de bouger', 'Agité, besoin de bouger', 'Agité(e)'],
+            'besoin-pleurer': ['Besoin de pleurer'],
+            'difficulte-respirer': ["J'ai du mal à respirer"],
+            'saturation-sociale': ['Saturation sociale'],
+            'saturation-cognitive': ['Saturation cognitive'],
+            'ne-sais-plus-quoi-faire': ['Je ne sais plus quoi faire'],
+            'epuise': ['Épuisé(e)', 'Épuisée', 'Épuisé'],
+            'vide-deconnecte': ['Vide, déconnecté(e)', 'Vide, déconnectée', 'Vide, déconnecté'],
+            'peur': ["J'ai peur"],
+            'honte': ["J'ai honte"],
+            'envie-fuir': ['Envie de fuir'],
+            // Enregistré, mais jamais compté comme un état dans les statistiques.
+            'ressenti-inconnu': ['Je ne sais pas ce que je ressens']
+        },
+        capacite: {
+            'parler': ['Parler'],
+            'etre-touchee': ['Être touché(e)', 'Être touchée', 'Être touché'],
+            'bouger': ['Bouger'],
+            'rester-ici': ['Rester ici'],
+            'ecrire': ['Écrire / taper sur un clavier'],
+            'lire': ['Lire'],
+            'comprendre': ["Comprendre ce qu'on me dit"],
+            'repondre': ['Répondre à des questions'],
+            'marcher': ['Marcher'],
+            'rester-debout': ['Rester debout'],
+            'asseoir': ["M'asseoir"],
+            'lever': ['Me lever'],
+            'proche-autres': ['Être proche des autres'],
+            'changer-endroit': ["Changer d'endroit"],
+            'attendre': ['Attendre'],
+            'concentrer': ['Me concentrer'],
+            'prendre-decision': ['Prendre une décision'],
+            'arreter': ['Arrêter ce que je fais']
+        },
+        // Texte enregistré = « Catégorie — Nom » (tiret long). Le déclencheur libre
+        // (« Divers — » + texte tapé) est reconnu à part, voir identifiant().
+        declencheur: {
+            'sensoriel-auditif': ['Sensoriel — Auditif'],
+            'sensoriel-visuel': ['Sensoriel — Visuel'],
+            'sensoriel-tactile': ['Sensoriel — Tactile'],
+            'sensoriel-olfactif': ['Sensoriel — Olfactif'],
+            'sensoriel-gout': ['Sensoriel — Goût'],
+            'social-conversation-superficielle': ['Social — Conversation superficielle'],
+            'social-interaction-imposee': ['Social — Interaction sociale imposée'],
+            'social-conflit-relationnel': ['Social — Conflit relationnel'],
+            'social-codes-implicites': ['Social — Codes sociaux implicites / non-dits',
+                                        'Social — Difficulté de compréhension sociale'],
+            'social-appel-telephonique': ['Social — Appel téléphonique', 'Cognitif — Appel téléphonique'],
+            'social-epuisement-masking': ['Social — Épuisement dû au masking', 'Social — Épuisement du masking'],
+            'social-difficulte-expression': ["Social — Difficulté d'expression"],
+            'changement-imprevu': ['Changement — Imprévu'],
+            'changement-modification-plan': ['Changement — Modification / annulation de plan'],
+            'changement-transition': ['Changement — Transition'],
+            'changement-rupture-routine': ['Changement — Rupture de routine'],
+            'changement-regle-modifiee': ['Changement — Règle modifiée'],
+            'cadre-non-respect-regle': ["Cadre — Non-respect d'une règle établie"],
+            'cadre-injustice': ['Cadre — Injustice'],
+            'cadre-incoherence-logique': ['Cadre — Incohérence logique'],
+            'cadre-limite-personnelle': ['Cadre — Limite personnelle non respectée'],
+            'cadre-intrusion-espace': ["Cadre — Intrusion dans l'espace sécurisant"],
+            'cadre-decision-imposee': ['Cadre — Décision imposée'],
+            'cognitif-trop-informations': ["Cognitif — Trop d'informations simultanées"],
+            'cognitif-instructions-floues': ['Cognitif — Instructions floues ou ambiguës'],
+            'cognitif-demarches-administratives': ['Cognitif — Démarches administratives'],
+            'cognitif-pression-resultat': ['Cognitif — Pression de résultat'],
+            'divers-flou': ['Divers — Déclencheur flou ou non identifié']
+        }
+    };
+
+    // Index inversé, construit une fois : { liste: { texte: identifiant } }.
+    var ID_INDEX = {};
+    Object.keys(ID_TEXTES).forEach(function (liste) {
+        var idx = {};
+        Object.keys(ID_TEXTES[liste]).forEach(function (id) {
+            ID_TEXTES[liste][id].forEach(function (texte) { idx[texte] = id; });
+        });
+        ID_INDEX[liste] = idx;
+    });
+
+    var DIVERS_LIBRE = 'Divers — ';
+
+    // Identifiant d'un texte du journal, ou null s'il n'est pas reconnu.
+    // liste : 'besoin' | 'etat' | 'capacite' | 'declencheur'.
+    function identifiant(liste, texte) {
+        if (typeof texte !== 'string' || !has(ID_INDEX, liste)) return null;
+        if (has(ID_INDEX[liste], texte)) return ID_INDEX[liste][texte];
+        if (liste === 'declencheur' && texte.indexOf(DIVERS_LIBRE) === 0) return 'divers-autre';
+        return null;
+    }
+
+    function estObjet(v) {
+        return v !== null && typeof v === 'object' && !Array.isArray(v);
+    }
+
+    // Ajoute un identifiant à un élément { label… } ou { nom… } qui n'en a pas encore.
+    // Rien n'est retiré ni renommé ; un texte simple (chaîne) est laissé tel quel.
+    function marquer(liste, element, champ) {
+        if (!estObjet(element) || has(element, 'id')) return;
+        var id = identifiant(liste, element[champ]);
+        if (id) element.id = id;
+    }
+
+    // Ajoute les identifiants à une crise du journal (modifie l'objet reçu et le renvoie).
+    // Pour les capacités, rangées par colonnes de textes, on ajoute à côté « capacitesIds » :
+    // mêmes colonnes, même ordre, identifiant ou null. Il est recalculé à chaque appel,
+    // pour suivre une crise modifiée.
+    function identifierCrise(crise) {
+        if (!estObjet(crise)) return crise;
+        if (Array.isArray(crise.besoins)) crise.besoins.forEach(function (b) { marquer('besoin', b, 'label'); });
+        if (Array.isArray(crise.etats)) crise.etats.forEach(function (e) { marquer('etat', e, 'label'); });
+        if (Array.isArray(crise.declencheurs)) crise.declencheurs.forEach(function (d) { marquer('declencheur', d, 'nom'); });
+        if (estObjet(crise.capacites)) {
+            var ids = {};
+            Object.keys(crise.capacites).forEach(function (col) {
+                var textes = crise.capacites[col];
+                if (Array.isArray(textes)) ids[col] = textes.map(function (t) { return identifiant('capacite', t); });
+            });
+            crise.capacitesIds = ids;
+        }
+        return crise;
+    }
+
+    var COPIE_JOURNAL = 'journalCrisesAvantMigration2';
+
     /* ---------- MIGRATIONS ---------- */
     // MIGRATIONS[n] fait passer une table { clé: texte brut } du format n-1 au format n.
     // Règles : modifier la table reçue, ne jamais toucher au stockage directement,
@@ -352,6 +551,20 @@
                 autresInfos:     old.otherInfo || ''
             });
             delete data.medicalData;
+        },
+        // 1 → 2 (chantier 1f) : identifiants dans le journal, à côté des textes, jamais à leur place.
+        // Copie complète du journal d'abord, une seule fois. Journal illisible : laissé tel quel.
+        2: function (data) {
+            if (typeof data.journalCrises !== 'string') return;
+            var journal;
+            try { journal = JSON.parse(data.journalCrises); } catch (e) { return; }
+            if (!Array.isArray(journal)) return;
+            var converti = JSON.stringify(journal.map(identifierCrise));
+            if (!has(data, COPIE_JOURNAL)) data[COPIE_JOURNAL] = data.journalCrises;
+            // Le journal est remis en fin de table : init() écrit dans l'ordre de la table,
+            // la copie est donc enregistrée avant le journal converti.
+            delete data.journalCrises;
+            data.journalCrises = converti;
         }
     };
 
@@ -416,9 +629,11 @@
             }
             // Écritures d'abord, suppressions ensuite, numéro en dernier :
             // si quelque chose s'interrompt, le numéro reste l'ancien et la migration sera rejouée.
+            // On s'arrête à la première écriture ratée : rien n'est écrit après elle
+            // (la copie du journal de la migration 2 passe ainsi toujours avant le journal converti).
             var ok = true;
             for (k in after) {
-                if (has(after, k) && k !== VERSION_KEY && after[k] !== before[k]) ok = rawWrite(k, after[k], false) && ok;
+                if (has(after, k) && k !== VERSION_KEY && after[k] !== before[k] && !rawWrite(k, after[k], false)) { ok = false; break; }
             }
             if (ok) {
                 for (k in before) {
@@ -695,6 +910,8 @@
         listFamily: listFamily,
         clearAll: clearAll,
         messagesRefus: messagesRefus,
+        identifiant: identifiant,
+        identifierCrise: identifierCrise,
         exportBackup: exportBackup,
         importBackup: importBackup,
         unknownKeys: unknownKeys,
@@ -707,6 +924,7 @@
         _init: init,
         _migrations: MIGRATIONS,
         _migrateMap: migrateMap,
-        _legacyToMap: legacyToMap
+        _legacyToMap: legacyToMap,
+        _idTextes: ID_TEXTES
     };
 })(typeof window !== 'undefined' ? window : globalThis);

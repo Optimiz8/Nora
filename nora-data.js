@@ -245,64 +245,143 @@ const TRIGGER_CATEGORIES = [
         key: "Sensoriel",
         label: "Déclencheurs sensoriels",
         items: [
-            { name: "Auditif", desc: "Bruit soudain, répétitif ou de fond, brouhaha, conversations simultanées…" },
-            { name: "Visuel", desc: "Lumière vive, néon, clignotement, motifs, foule en mouvement…" },
-            { name: "Tactile", desc: "Contact physique non désiré, proximité subie (foule, transports en commun), étiquette ou matière de vêtement, variation de température…" },
-            { name: "Olfactif", desc: "Parfum fort, odeur alimentaire, produit ménager, odeur persistante…" },
-            { name: "Goût", desc: "Texture, mélange alimentaire, saveur intense…" }
+            { id: "sensoriel-auditif", name: "Auditif", desc: "Bruit soudain, répétitif ou de fond, brouhaha, conversations simultanées…" },
+            { id: "sensoriel-visuel", name: "Visuel", desc: "Lumière vive, néon, clignotement, motifs, foule en mouvement…" },
+            { id: "sensoriel-tactile", name: "Tactile", desc: "Contact physique non désiré, proximité subie (foule, transports en commun), étiquette ou matière de vêtement, variation de température…" },
+            { id: "sensoriel-olfactif", name: "Olfactif", desc: "Parfum fort, odeur alimentaire, produit ménager, odeur persistante…" },
+            { id: "sensoriel-gout", name: "Goût", desc: "Texture, mélange alimentaire, saveur intense…" }
         ]
     },
     {
         key: "Social",
         label: "Interactions sociales",
         items: [
-            { name: "Conversation superficielle", desc: "Échange informel forcé, discussion banale prolongée…" },
-            { name: "Interaction sociale imposée", desc: "Obligation de participer, prise de parole forcée, présentation publique, réunion…" },
-            { name: "Conflit relationnel", desc: "Dispute, tension familiale, désaccord marqué, reproche direct…" },
-            { name: "Codes sociaux implicites / non-dits", desc: "Sous-entendus, ironie, sarcasme, règle implicite, message indirect…" },
-            { name: "Appel téléphonique", desc: "Appel imprévu, obligation d'appeler, sans langage corporel, avec pression de répondre immédiatement…" },
-            { name: "Épuisement dû au masking", desc: "Effort prolongé de paraître neurotypique, d'inhiber ses stims ou réponses naturelles, de s'adapter à un environnement non adapté…" }
+            { id: "social-conversation-superficielle", name: "Conversation superficielle", desc: "Échange informel forcé, discussion banale prolongée…" },
+            { id: "social-interaction-imposee", name: "Interaction sociale imposée", desc: "Obligation de participer, prise de parole forcée, présentation publique, réunion…" },
+            { id: "social-conflit-relationnel", name: "Conflit relationnel", desc: "Dispute, tension familiale, désaccord marqué, reproche direct…" },
+            { id: "social-codes-implicites", name: "Codes sociaux implicites / non-dits", desc: "Sous-entendus, ironie, sarcasme, règle implicite, message indirect…" },
+            { id: "social-appel-telephonique", name: "Appel téléphonique", desc: "Appel imprévu, obligation d'appeler, sans langage corporel, avec pression de répondre immédiatement…" },
+            { id: "social-epuisement-masking", name: "Épuisement dû au masking", desc: "Effort prolongé de paraître neurotypique, d'inhiber ses stims ou réponses naturelles, de s'adapter à un environnement non adapté…" }
         ]
     },
     {
         key: "Changement",
         label: "Changement d'habitude / d'environnement",
         items: [
-            { name: "Imprévu", desc: "Événement non anticipé, information soudaine, changement non préparé…" },
-            { name: "Modification / annulation de plan", desc: "Rendez-vous annulé, itinéraire changé, programme prévu qui ne se fait plus…" },
-            { name: "Transition", desc: "Passage rapide d'une activité à une autre, interruption soudaine, fin brutale d'un moment sécurisant…" },
-            { name: "Rupture de routine", desc: "Impossibilité ou modification d'un rituel, changement d'ordre habituel…" },
-            { name: "Règle modifiée", desc: "La règle elle-même a changé — consigne ajustée, nouvelle exigence, cadre revu. Pas une violation : la règle a bougé." }
+            { id: "changement-imprevu", name: "Imprévu", desc: "Événement non anticipé, information soudaine, changement non préparé…" },
+            { id: "changement-modification-plan", name: "Modification / annulation de plan", desc: "Rendez-vous annulé, itinéraire changé, programme prévu qui ne se fait plus…" },
+            { id: "changement-transition", name: "Transition", desc: "Passage rapide d'une activité à une autre, interruption soudaine, fin brutale d'un moment sécurisant…" },
+            { id: "changement-rupture-routine", name: "Rupture de routine", desc: "Impossibilité ou modification d'un rituel, changement d'ordre habituel…" },
+            { id: "changement-regle-modifiee", name: "Règle modifiée", desc: "La règle elle-même a changé — consigne ajustée, nouvelle exigence, cadre revu. Pas une violation : la règle a bougé." }
         ]
     },
     {
         key: "Cadre",
         label: "Cadre, règles et contrôle",
         items: [
-            { name: "Non-respect d'une règle établie", desc: "Quelqu'un enfreint une règle qui existe — règle sociale, consigne, accord établi. La règle n'a pas changé : elle a été bafouée." },
-            { name: "Injustice", desc: "Subie ou constatée" },
-            { name: "Incohérence logique", desc: "Contradiction, raisonnement illogique, règle incohérente…" },
-            { name: "Limite personnelle non respectée", desc: "Insistance malgré un refus, non-respect d'un besoin exprimé, pression…" },
-            { name: "Intrusion dans l'espace sécurisant", desc: "Entrée non prévue dans un espace personnel, modification d'un lieu refuge, présence imposée…" },
-            { name: "Décision imposée", desc: "Choix retiré, absence de négociation possible, obligation stricte / arbitraire…" }
+            { id: "cadre-non-respect-regle", name: "Non-respect d'une règle établie", desc: "Quelqu'un enfreint une règle qui existe — règle sociale, consigne, accord établi. La règle n'a pas changé : elle a été bafouée." },
+            { id: "cadre-injustice", name: "Injustice", desc: "Subie ou constatée" },
+            { id: "cadre-incoherence-logique", name: "Incohérence logique", desc: "Contradiction, raisonnement illogique, règle incohérente…" },
+            { id: "cadre-limite-personnelle", name: "Limite personnelle non respectée", desc: "Insistance malgré un refus, non-respect d'un besoin exprimé, pression…" },
+            { id: "cadre-intrusion-espace", name: "Intrusion dans l'espace sécurisant", desc: "Entrée non prévue dans un espace personnel, modification d'un lieu refuge, présence imposée…" },
+            { id: "cadre-decision-imposee", name: "Décision imposée", desc: "Choix retiré, absence de négociation possible, obligation stricte / arbitraire…" }
         ]
     },
     {
         key: "Cognitif",
         label: "Surcharge cognitive",
         items: [
-            { name: "Trop d'informations simultanées", desc: "Conversations multiples, instructions complexes, multitâche, accumulation de demandes…" },
-            { name: "Instructions floues ou ambiguës", desc: "Consigne imprécise, manque de clarté, double sens, sous-entendus…" },
-            { name: "Démarches administratives", desc: "Démarches complexes, formulaires, procédures…" },
-            { name: "Pression de résultat", desc: "Exigence de perfection, crainte de se tromper…" }
+            { id: "cognitif-trop-informations", name: "Trop d'informations simultanées", desc: "Conversations multiples, instructions complexes, multitâche, accumulation de demandes…" },
+            { id: "cognitif-instructions-floues", name: "Instructions floues ou ambiguës", desc: "Consigne imprécise, manque de clarté, double sens, sous-entendus…" },
+            { id: "cognitif-demarches-administratives", name: "Démarches administratives", desc: "Démarches complexes, formulaires, procédures…" },
+            { id: "cognitif-pression-resultat", name: "Pression de résultat", desc: "Exigence de perfection, crainte de se tromper…" }
         ]
     },
     {
         key: "Divers",
         label: "Autre / Divers",
         items: [
-            { name: "Autre déclencheur", desc: "", custom: true },
-            { name: "Déclencheur flou ou non identifié", desc: "Impression de déclenchement sans cause claire, ressenti diffus, difficulté à identifier l'élément précis" }
+            { id: "divers-autre", name: "Autre déclencheur", desc: "", custom: true },
+            { id: "divers-flou", name: "Déclencheur flou ou non identifié", desc: "Impression de déclenchement sans cause claire, ressenti diffus, difficulté à identifier l'élément précis" }
         ]
     }
 ];
+
+/* ---------- IDENTIFIANTS : NOMS DANS LES STATISTIQUES (chantier 1f) ---------- */
+// Les statistiques comptent par identifiant : deux textes d'un même élément
+// (ancien texte, forme accordée…) sont comptés ensemble, sous un seul nom.
+// La table texte → identifiant est dans nora-store.js (NoraStore.identifiant).
+
+// Nom affiché pour un identifiant absent des listes actuelles.
+const NOMS_HORS_LISTES = {
+    besoin: { 'expliquer-situation': "M'expliquer ce qui se passe et ce qui va se passer" }
+};
+
+// États enregistrés dans le journal mais jamais comptés comme des états.
+const ETATS_HORS_STATS = ['ressenti-inconnu'];
+
+function texteElement(el) {
+    if (typeof el === 'string') return el;
+    if (el && typeof el === 'object') return el.label || el.nom || '';
+    return '';
+}
+
+// liste : 'besoin' | 'etat' | 'capacite' | 'declencheur'
+function idElement(liste, el) {
+    if (el && typeof el === 'object' && typeof el.id === 'string') return el.id;
+    return NoraStore.identifiant(liste, texteElement(el));
+}
+
+// Nom sous lequel un élément est compté : celui de son identifiant, sinon le texte enregistré.
+// Le déclencheur libre garde toujours le texte tapé.
+function nomStat(liste, el) {
+    const texte = texteElement(el);
+    const id = idElement(liste, el);
+    if (!id || id === 'divers-autre') return texte;
+    if (liste === 'declencheur') {
+        for (const cat of TRIGGER_CATEGORIES) {
+            const it = cat.items.find(i => i.id === id);
+            if (it) return cat.key + ' — ' + it.name;
+        }
+        return texte;
+    }
+    const source = liste === 'besoin' ? BESOINS : liste === 'etat' ? ETATS : CAPACITES;
+    const item = source.find(i => i.id === id);
+    if (item) return item.nom;
+    return (NOMS_HORS_LISTES[liste] && NOMS_HORS_LISTES[liste][id]) || texte;
+}
+
+function horsStats(el) {
+    return ETATS_HORS_STATS.includes(idElement('etat', el));
+}
+
+// Copie d'une crise pour les statistiques : chaque élément porte son nom de comptage,
+// les états hors statistiques sont retirés. La crise enregistrée n'est pas modifiée
+// (« _origine » la garde, pour l'export qui reprend les textes d'origine).
+function vueStats(crise) {
+    if (!crise || typeof crise !== 'object') return crise;
+    const v = Object.assign({}, crise, { _origine: crise });
+    const objet = el => (el && typeof el === 'object') ? el : {};
+    if (Array.isArray(crise.besoins)) {
+        v.besoins = crise.besoins.map(b => Object.assign({}, objet(b), { label: nomStat('besoin', b) }));
+    }
+    if (Array.isArray(crise.etats)) {
+        v.etats = crise.etats.filter(e => !horsStats(e)).map(e => Object.assign({}, objet(e), { label: nomStat('etat', e) }));
+    }
+    if (Array.isArray(crise.declencheurs)) {
+        v.declencheurs = crise.declencheurs.map(d => typeof d === 'string'
+            ? { nom: nomStat('declencheur', d), intensite: null }
+            : Object.assign({}, objet(d), { nom: nomStat('declencheur', d) }));
+    }
+    if (crise.capacites && typeof crise.capacites === 'object' && !Array.isArray(crise.capacites)) {
+        const ids = crise.capacitesIds || {};
+        v.capacites = {};
+        Object.keys(crise.capacites).forEach(col => {
+            const textes = crise.capacites[col];
+            v.capacites[col] = Array.isArray(textes)
+                ? textes.map((t, i) => nomStat('capacite', { label: t, id: Array.isArray(ids[col]) && typeof ids[col][i] === 'string' ? ids[col][i] : undefined }))
+                : textes;
+        });
+    }
+    return v;
+}
