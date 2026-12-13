@@ -65,7 +65,7 @@
       "purpose": "any"
     },
     {
-      "src": "assets/images/logo.png",
+      "src": "assets/images/favicone.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "maskable"

@@ -1,7 +1,7 @@
 # Nora — Vision & Stratégie Produit
 
 > **Document vivant.** À mettre à jour à chaque évolution significative : nouvelle fonctionnalité aboutie, décision de déploiement, changement de cap. Demander à Claude Code de le mettre à jour en fin de session si nécessaire.
-> Dernière mise à jour : 12 décembre 2026 — restauration dès le premier écran du tutoriel et donnée abîmée mise de côté à la restauration (v2.20) ; sauvegarde envoyée hors du téléphone et rappel doux de sauvegarde (v2.19) ; brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
+> Dernière mise à jour : 13 décembre 2026 — logo sans l'étoile de Gemini, icône maskable = « n » seul (v2.21.2) ; restauration dès le premier écran du tutoriel et donnée abîmée mise de côté à la restauration (v2.20) ; sauvegarde envoyée hors du téléphone et rappel doux de sauvegarde (v2.19) ; brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
 
 ---
 
@@ -172,7 +172,7 @@ Depuis l'écran d'accueil du téléphone (appui long sur l'icône) :
 | Logo principal | `assets/images/logo.png` | Écran À propos, apple-touch-icon (iOS) |
 | Favicon / icône PWA | `assets/images/favicone.png` | Onglet navigateur, icône installée (512×512) |
 
-Le logo est utilisé en `maskable` dans le manifest (adaptatif aux formes d'icônes Android). La favicon est l'icône principale installée.
+Depuis la v2.21.2, l'icône `maskable` du manifest (adaptative aux formes d'icônes Android) est la favicon (le « n » seul), lisible en petit. La favicon est l'icône principale installée. L'étoile (signature de Gemini) est retirée du logo et des icônes ; `assets/images/logo.svg` reprend les lettres d'origine vectorisées, sans police.
 
 > **Note :** Le logo actuel est fonctionnel mais n'est pas nécessairement sa version définitive. Voir roadmap.
 

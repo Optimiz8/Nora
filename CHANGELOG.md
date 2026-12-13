@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 12 décembre 2026 — couvre jusqu'à v2.21.1
+> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.2
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,19 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.2] — 13 décembre 2026 — Logo sans l'étoile de Gemini, logo.svg sans police
+
+### Modifié
+- **L'étoile (signature de Gemini) est retirée partout où elle se voyait** : `logo.png` (version recadrée choisie par Marine, lettres un peu plus grandes), `favicone.png`, `icon-180.png`, `icon-192.png`, `favicon-32.png`. Les lettres d'origine sont intactes : dans les icônes, seul le coin de l'étoile a été recouvert par le fond voisin.
+- **`logo.svg` refait sans police** : les lettres du logo d'origine sont vectorisées (contours suivis, pas redessinés), aux couleurs de la charte, sur fond `--bg`. 2,5 Ko, rien n'est téléchargé (avant : police Nunito importée depuis Google). Aucune page ne l'utilise encore.
+- **Icône adaptable Android (`maskable`)** : le manifeste montre maintenant le « n » seul (`favicone.png`) au lieu du mot entier, illisible en petit. Le « n » tient dans le cercle central (48 % du rayon, limite 80 %).
+- `preview-logo.html` : les 18 étoiles des exemples sont retirées.
+
+### Test
+- CSP inchangée ; 188 tests OK.
 
 ---
 
