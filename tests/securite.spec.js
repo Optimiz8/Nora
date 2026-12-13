@@ -102,6 +102,7 @@ const PAGES = {
   'contexte-detail?id=maison': [AMI, ET, IMG],
   'contexte-commun.html': [AMI, ET, IMG],
   'besoins.html': [ET],
+  'besoins-v2.html': [ET],
   'etats.html': [AMI],
   'capacites.html': [IMG],
   'recap.html': [AMI, ET],

@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.5
+> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.6
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,19 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.21.6] — 13 décembre 2026 — « J'ai besoin de » V2, page construite à côté (lot 4)
+
+### Ajouté
+- **`besoins-v2.html`** : nouvelle page, sans aucun lien depuis les pages actuelles (rien ne change dans l'appli en ligne). Styles du lot 3 (`body.nora-v2`), listes du lot 1, toutes les tailles en `rem`.
+  - 34 besoins en 8 groupes, dans l'ordre de la situation (`besoins.visibles`, `besoins.ordre`) ; liste « visibles » vide et jamais réglée = tout visible. Besoins ajoutés par la personne : groupe « Ajoutés par moi ». Accord suivi pour « Être seul(e) » et « Être accompagné(e) ». Choix de l'ancienne liste retrouvés par leur texte.
+  - Chaque choix est écrit dans `currentBesoins` dès qu'on le touche (avec l'identifiant). Un seul bouton « Enregistrer » (retour). « Tout enlever » puis « Les remettre » sur la ligne du compteur, sans fenêtre de confirmation.
+  - « Pour ma sécurité » : partie à part, une ligne, ⓘ avec les 4 phrases de la carte ; enregistré dans `currentSecurite`, jamais dans `currentBesoins`. Textes dans `NORA_V2.SECURITE` (`nora-data.js`).
+  - Maison dessinée de `nora-common.css` (pas l'emoji), emojis masqués au lecteur d'écran et par « Sans image », en-tête et bas qui défilent avec la page s'ils dépassent un quart de l'écran (R9), écran étroit (zoom 200 %) sans texte coupé.
+- **Tests** : `tests/v2-choix.spec.js` (24 tests : axe-core, clavier, cibles de 44 px, 188×333 et texte 150 %, accord, « Tout enlever » / « Les remettre », sécurité, aucun lien depuis les pages actuelles) ; 3 vérifications ajoutées à `tests/v2-listes.js` ; page ajoutée à `securite.spec.js`, `defilement.spec.js` (une barre « sticky » compte comme une barre fixe) et `sw.js`.
+
+### Décidé
+- Barre oblique « / » gardée dans les textes des ateliers (écart avec la règle R7, à signaler dans la déclaration d'accessibilité).
 
 ## [2.21.5] — 13 décembre 2026 — Styles communs V2, pas encore utilisés (lot 3)
 
