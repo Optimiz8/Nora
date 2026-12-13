@@ -4,6 +4,8 @@
  */
 const DONNEES = {
     userPrenom: 'Alice', userNom: 'Dupont',
+    profilAccord: 'feminin', profilAccordDemande: 'true', profilPictos: 'sans', carteQuestionAutisteFaite: 'true',
+    profilAdaptations: JSON.stringify({ actif: true, vue: false, parole: 'peu', audition: true, urgenceSms: true }),
     contactsUrgence: JSON.stringify([{ id: 1, nom: 'Bob <ami>', telephone: '0600000000', relation: 'Ami' }]),
     infosMedicales: JSON.stringify({ groupeSanguin: 'A+', allergiesMedic: '', autresAllergies: '', traitements: 'aucun', antecedents: '', autresInfos: '' }),
     carteContacts: JSON.stringify([1]),

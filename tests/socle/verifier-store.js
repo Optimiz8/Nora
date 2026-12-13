@@ -658,6 +658,71 @@ function situationsV1() {
     check('bascule : page V1 en cache → lecture seule', ancienne.store.status === 'obsolete' && ancienne.store.set('userPrenom', 'X') === false);
 }
 
+/* ---------- 13. Clés du profil V2 (lot 2 : déclarées, pas encore utilisées par les pages) ---------- */
+{
+    const ok = JSON.stringify({ actif: true, vue: true, parole: 'non', audition: false, urgenceSms: true });
+    const { store, local } = load({ noraFormatVersion: String(FV) });
+    check('profil V2 : le format ne change pas (reste 2)', FV === 2 && store.status === 'ok');
+    ['profilAccord', 'profilAccordDemande', 'profilAdaptations', 'profilPictos', 'carteQuestionAutisteFaite', 'currentSecurite'].forEach(k => {
+        check('profil V2 : ' + k + ' absente → null', store.get(k) === null);
+        let declaree = true; try { store.has(k); } catch (e) { declaree = false; }
+        check('profil V2 : ' + k + ' déclarée', declaree);
+    });
+    check('profil V2 : écriture et lecture', store.set('profilAccord', 'feminin') && store.get('profilAccord') === 'feminin' &&
+        store.set('profilAdaptations', JSON.parse(ok)) && same(store.get('profilAdaptations'), JSON.parse(ok)));
+
+    // Sauvegardées : les cinq du profil. Pas sauvegardée : currentSecurite (crise en cours).
+    const a = load(Object.assign({}, FULL, { currentSecurite: '["risque-me-faire-mal"]', noraFormatVersion: String(FV) }));
+    const file = JSON.parse(JSON.stringify(a.store.exportBackup()));
+    ['profilAccord', 'profilAccordDemande', 'profilAdaptations', 'profilPictos', 'carteQuestionAutisteFaite'].forEach(k =>
+        check('profil V2 : ' + k + ' dans la sauvegarde', file.stockage[k] === FULL[k]));
+    check('profil V2 : currentSecurite hors sauvegarde', !('currentSecurite' in file.stockage));
+
+    // Valeurs permises à l'import, toutes les trois formes d'accord comprises.
+    ['feminin', 'masculin', 'neutre'].forEach(v => {
+        const b = load({ noraFormatVersion: String(FV) });
+        const r = b.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { profilAccord: v } });
+        check('profil V2 : accord « ' + v + ' » accepté', r.ok && same(r.refusees, []) && b.local.getItem('profilAccord') === v);
+    });
+    ['couleur', 'sans'].forEach(v => {
+        const b = load({ noraFormatVersion: String(FV) });
+        const r = b.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { profilPictos: v } });
+        check('profil V2 : images « ' + v + ' » accepté', r.ok && same(r.refusees, []));
+    });
+    ['peu', 'non', 'parle'].forEach(v => {
+        const b = load({ noraFormatVersion: String(FV) });
+        const r = b.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { profilAdaptations: JSON.stringify({ parole: v }) } });
+        check('profil V2 : parole « ' + v + ' » acceptée', r.ok && same(r.refusees, []));
+    });
+    {
+        const b = load({ noraFormatVersion: String(FV) });
+        const r = b.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { profilAdaptations: '{}', profilAccord: 'neutre' } });
+        check('profil V2 : adaptations vides acceptées (tout au départ)', r.ok && same(r.refusees, []));
+    }
+
+    // Valeurs fabriquées : mises de côté, le reste est restauré, phrase simple.
+    const refus = [
+        ['accord inconnu', 'profilAccord', 'feminine', "Ton choix d'accord (féminin, masculin ou sans accord) n'a pas pu être repris."],
+        ['accord avec balise', 'profilAccord', '<b>feminin</b>', "Ton choix d'accord (féminin, masculin ou sans accord) n'a pas pu être repris."],
+        ['images « trait » (abandonné)', 'profilPictos', 'trait', "Ton choix d'images dans les listes n'a pas pu être repris."],
+        ['images vides', 'profilPictos', '', "Ton choix d'images dans les listes n'a pas pu être repris."],
+        ['adaptations : parole inconnue', 'profilAdaptations', JSON.stringify({ parole: 'chante' }), "Tes adaptations n'ont pas pu être reprises."],
+        ['adaptations : case non booléenne', 'profilAdaptations', JSON.stringify({ vue: 'oui' }), "Tes adaptations n'ont pas pu être reprises."],
+        ['adaptations : champ inconnu', 'profilAdaptations', JSON.stringify({ vue: true, script: '<img onerror=x>' }), "Tes adaptations n'ont pas pu être reprises."],
+        ['adaptations : une liste', 'profilAdaptations', '[]', "Tes adaptations n'ont pas pu être reprises."],
+        ['adaptations : pas du JSON', 'profilAdaptations', 'oui', "Tes adaptations n'ont pas pu être reprises."],
+        ['accord demandé : pas un booléen', 'profilAccordDemande', 'peut-être', "Ton choix d'accord n'a pas pu être repris."],
+        ['question autiste : pas un booléen', 'carteQuestionAutisteFaite', '1', "Ta réponse sur le mot « autiste » n'a pas pu être reprise."]
+    ];
+    refus.forEach(([label, key, value, phrase]) => {
+        const b = load({ userPrenom: 'Alice', noraFormatVersion: String(FV) });
+        const r = b.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { userPrenom: 'Bob', [key]: value } });
+        check('profil V2 refusé (' + label + ') : import réussi, donnée mise de côté', r.ok && same(r.refusees, [key]) && b.local.getItem(key) === null);
+        check('profil V2 refusé (' + label + ') : le reste est restauré', b.local.getItem('userPrenom') === 'Bob');
+        check('profil V2 refusé (' + label + ') : phrase simple', same(b.store.messagesRefus(r.refusees), [phrase]));
+    });
+}
+
 console.log(failed === 0
     ? 'nora-store.js : ' + passed + ' vérifications réussies.'
     : 'nora-store.js : ' + failed + ' échec(s) sur ' + (passed + failed) + '.');

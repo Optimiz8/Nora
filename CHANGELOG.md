@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.3
+> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.4
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,21 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.4] — 13 décembre 2026 — Clés du profil V2 déclarées, pas encore utilisées (lot 2)
+
+### Ajouté
+- **Registre de `nora-store.js`** : six nouvelles clés pour la V2. Rien ne change dans l'appli : aucune page ne les lit encore, et le format de données reste 2.
+  - Sauvegardées : `profilAccord` (féminin, masculin ou neutre), `profilAccordDemande`, `profilAdaptations` (interrupteur, vue, parole, audition, urgence par SMS : forme de l'atelier 4b), `profilPictos` (couleur ou sans), `carteQuestionAutisteFaite`.
+  - Non sauvegardée : `currentSecurite` (« Pour ma sécurité », crise en cours).
+  - Absente = réglage de départ : aucune migration nécessaire.
+- **Contrôle à l'import** : une valeur fermée fabriquée (accord inconnu, images « trait », adaptation mal formée, champ en trop) est mise de côté avec une phrase simple ; le reste de la sauvegarde est repris. La fonction `valide` du registre marche maintenant aussi sur les objets JSON (les clés existantes n'en sont pas touchées).
+- Non déclarée : `userNaissance` (question 7 du plan sans réponse).
+
+### Test
+- `tests/socle/donnees-exemple.js` : les 5 clés sauvegardées ajoutées. `verifier-store.js` : nouvelle partie 13 (déclaration, sauvegarde, valeurs permises, valeurs refusées). Store : 281 vérifications ; `tests/v2-listes.js` : 645 ; 188 tests OK.
 
 ---
 
