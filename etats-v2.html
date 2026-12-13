@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="nora-common.css">
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+<script src="nora-data.js" defer></script>
+<title>Nora – Comment je me sens (V2)</title>
+
+<style>
+/* ---------- PAGE ---------- */
+body.nora-v2 { display: flex; flex-direction: column; }
+.nora-v2 main { flex: 1 1 auto; padding: 0.75rem 1rem 1.5rem; }
+
+/* ---------- EN-TÊTE ---------- */
+.nora-v2 .entete {
+  height: auto;
+  min-height: var(--header-height);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.entete-texte { min-width: 0; overflow-wrap: anywhere; }
+.entete-texte h1 { font-size: 1.375rem; line-height: 1.2; font-weight: 700; color: var(--light); }
+.entete-texte h1:focus { outline: none; }
+.entete-texte p { margin-top: 0.125rem; font-size: 0.9375rem; line-height: 1.3; color: var(--accent); }
+
+/* ---------- JE NE SAIS PAS CE QUE JE RESSENS (en tête, plus grand) ---------- */
+.tete { margin-bottom: 1.5rem; }
+.nora-v2 .nora-choix-item--tete { min-height: 4.5rem; font-size: 1.25rem; font-weight: 700; }
+.nora-v2 .nora-choix-item--tete .nora-choix-emoji { flex-basis: 2.5rem; width: 2.5rem; font-size: 1.75rem; }
+
+/* ---------- SI ÇA NE PASSE PAS : URGENCE (bouton, sous « J'ai du mal à respirer ») ---------- */
+.lien-urgence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--light);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--light);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.lien-urgence[hidden] { display: none; }
+
+/* ---------- ÉCRAN ÉTROIT (zoom 200 %) : le mot garde la place, l'emoji décoratif s'efface ---------- */
+@media (max-width: 20rem) {
+  .nora-v2 main { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .nora-v2 .nora-choix-item { padding: 0.25rem 0.5rem; gap: 0.5rem; }
+  .nora-v2 .nora-choix-emoji { display: none; }
+  .bas .nora-btn--primary { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 1rem; }
+}
+
+/* ---------- BAS : COMPTEUR, TOUT ENLEVER, ENREGISTRER ---------- */
+.bas {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+  padding: 0.5rem 1rem 0.75rem;
+  background-color: var(--bg);
+  border-top: 1px solid var(--bord-vide);
+}
+.ligne-compte { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.bouton-discret {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+  background-color: transparent;
+  border: 2px solid var(--bord-vide);
+  color: var(--light);
+  font-size: 0.9375rem;
+}
+.ligne-compte .nora-choix-compteur { margin: 0 0 0 auto; text-align: right; }
+.bas .nora-btn--primary { width: 100%; font-size: 1.125rem; overflow-wrap: anywhere; }
+.nora-v2 .libre { position: static; }
+.nora-v2 .scroll-indicator { bottom: calc(var(--bas-hauteur, 0px) + 0.75rem); }
+</style>
+</head>
+<body class="nora-v2">
+<header class="header entete" id="entete">
+  <div class="entete-texte">
+    <h1 id="titre" tabindex="-1">Comment je me sens</h1>
+    <p>Touche pour choisir, touche encore pour enlever. Plusieurs choix possibles.</p>
+  </div>
+  <button type="button" class="header-icon" aria-label="Accueil" data-nora-go="index.html"></button>
+</header>
+
+<main id="contenu">
+  <ul class="nora-choix tete" id="tete"></ul>
+  <div id="liste"></div>
+</main>
+
+<div class="bas" id="bas">
+  <div class="ligne-compte">
+    <button type="button" class="nora-btn bouton-discret" id="btn-enlever" hidden>Tout enlever</button>
+    <button type="button" class="nora-btn bouton-discret" id="btn-remettre" hidden>Les remettre</button>
+    <p class="nora-choix-compteur" id="compteur" role="status" aria-live="polite">Aucun choisi</p>
+  </div>
+  <button type="button" class="nora-btn nora-btn--primary" id="btn-enregistrer">Enregistrer</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var V2 = NORA_V2;
+  var CARTE = 'carte.html'; // la page « Ma carte » remplacera celle-ci à la bascule
+  var URGENCE = 'urgence.html'; // page du lot 11 ; le lien ne s'affiche qu'avec « J'ai du mal à respirer »
+  var RESPIRER = 'difficulte-respirer';
+  var ids = [];        // éléments affichés, dans l'ordre : { id, emoji, label, bouton }
+  var memo = null;     // copie gardée par « Tout enlever » pour « Les remettre »
+  var lienUrgence = null;
+
+  function el(tag, classe, texte) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function liste(cle) {
+    var v = null;
+    try { v = NoraStore.get(cle, []); } catch (e) { v = null; }
+    return Array.isArray(v) ? v : [];
+  }
+
+  /* ---------- Réglages ---------- */
+  if (NoraStore.get('profilPictos') === 'sans') document.body.classList.add('nora-sans-image');
+
+  var situation = NoraStore.get('profilActuel') || 'exterieur';
+  if (situation === 'commun') situation = 'exterieur';
+  var cfg = null;
+  try { cfg = NoraStore.get('contexte_' + situation, null); } catch (e) { cfg = null; }
+  if (!cfg || typeof cfg !== 'object') cfg = {};
+  var reglage = (cfg.etats && typeof cfg.etats === 'object') ? cfg.etats : {};
+  // Liste absente, ou vide et jamais réglée : tout est visible (comme la V1 et la migration 3).
+  var visibles = Array.isArray(reglage.visibles) ? reglage.visibles : null;
+  if (visibles && visibles.length === 0 && !cfg._userConfigured) visibles = null;
+  var ordre = Array.isArray(reglage.ordre) ? reglage.ordre : [];
+  var perso = (Array.isArray(reglage.personnalisees) ? reglage.personnalisees : []).filter(function (p) {
+    return p && typeof p === 'object' && typeof p.id === 'string' && typeof p.nom === 'string';
+  });
+  function visible(id) { return !visibles || visibles.indexOf(id) !== -1; }
+
+  /* ---------- Éléments à afficher : « Je ne sais pas » seul en tête, puis groupe par groupe ---------- */
+  function trier(elements) {
+    return elements.map(function (e, i) { var o = ordre.indexOf(e.id); return { e: e, k: o === -1 ? 1e9 : o, i: i }; })
+      .sort(function (a, b) { return a.k - b.k || a.i - b.i; })
+      .map(function (x) { return x.e; });
+  }
+  function elementDe(et) { return { id: et.id, emoji: et.emoji, label: accorder(et.nom) }; }
+  var tete = V2.ETATS.filter(function (et) { return et.groupe === null && visible(et.id); }).map(elementDe);
+  var groupes = V2.GROUPES_ETATS.map(function (g) {
+    return { id: g.id, nom: g.nom, items: trier(V2.ETATS.filter(function (et) { return et.groupe === g.id && visible(et.id); }).map(elementDe)) };
+  });
+  var ajoutes = perso.filter(function (p) { return visible(p.id); }).map(function (p) {
+    return { id: p.id, emoji: typeof p.emoji === 'string' ? p.emoji : '', label: p.nom, perso: true };
+  });
+  if (ajoutes.length) groupes.push({ id: 'ajoutes', nom: 'Ajoutés par moi', items: trier(ajoutes) });
+
+  /* ---------- Dessin ---------- */
+  function ligne(item, classe) {
+    var b = el('button', 'nora-choix-item' + (classe ? ' ' + classe : ''));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    var co = el('span', 'nora-choix-coche'); co.setAttribute('aria-hidden', 'true');
+    if (item.emoji) {
+      var em = el('span', 'nora-choix-emoji', item.emoji); em.setAttribute('aria-hidden', 'true');
+      b.appendChild(em);
+    }
+    b.appendChild(el('span', 'nora-choix-nom', item.label)); b.appendChild(co);
+    return b;
+  }
+  function brancher(item, ul, classe) {
+    item.bouton = ligne(item, classe);
+    item.bouton.addEventListener('click', function () { basculer(item); });
+    var li = el('li'); li.appendChild(item.bouton);
+    if (item.id === RESPIRER) {
+      lienUrgence = el('a', 'lien-urgence', 'Si ça ne passe pas : Urgence');
+      lienUrgence.href = URGENCE; lienUrgence.hidden = true;
+      li.appendChild(lienUrgence);
+    }
+    ul.appendChild(li);
+    ids.push(item);
+  }
+  var ulTete = document.getElementById('tete');
+  tete.forEach(function (item) { brancher(item, ulTete, 'nora-choix-item--tete'); });
+  if (!tete.length) ulTete.hidden = true;
+
+  var conteneur = document.getElementById('liste');
+  groupes.forEach(function (g) {
+    if (!g.items.length) return;
+    var section = el('section', 'nora-groupe');
+    var titre = el('h2', 'nora-groupe-titre', g.nom); titre.id = 'groupe-' + g.id;
+    section.setAttribute('aria-labelledby', titre.id);
+    var ul = el('ul', 'nora-choix');
+    g.items.forEach(function (item) { brancher(item, ul); });
+    section.appendChild(titre); section.appendChild(ul); conteneur.appendChild(section);
+  });
+
+  /* ---------- État : ce qui est déjà choisi ---------- */
+  var choisis = {}; // id → true
+  function lireChoix() {
+    choisis = {};
+    liste('currentEtats').forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      var id = typeof e.id === 'string' ? e.id : NoraStore.identifiant('etat', e.label);
+      if (id) choisis[id] = true;
+      // État ajouté par la personne, enregistré sans identifiant : retrouvé par son texte.
+      ajoutes.forEach(function (a) { if (typeof e.label === 'string' && a.label === e.label) choisis[a.id] = true; });
+    });
+  }
+  function dessinerEtat() {
+    var n = 0;
+    ids.forEach(function (it) {
+      var oui = !!choisis[it.id];
+      it.bouton.setAttribute('aria-pressed', String(oui));
+      if (oui) n++;
+    });
+    if (lienUrgence) lienUrgence.hidden = !choisis[RESPIRER];
+    document.getElementById('compteur').textContent = n === 0 ? 'Aucun choisi' : n + (n > 1 ? ' choisis' : ' choisi');
+    document.getElementById('btn-enlever').hidden = !!memo || n === 0;
+    document.getElementById('btn-remettre').hidden = !memo;
+  }
+  // Chaque choix va sur la carte dès qu'on le touche (décision du 13/12). Seuls les états affichés sont écrits.
+  function enregistrer() {
+    NoraStore.set('currentEtats', ids.filter(function (it) { return choisis[it.id]; })
+      .map(function (it) { return { id: it.id, label: it.label, icon: it.emoji }; }));
+    dessinerEtat();
+  }
+  function basculer(item) {
+    memo = null;
+    if (choisis[item.id]) delete choisis[item.id]; else choisis[item.id] = true;
+    enregistrer();
+  }
+
+  /* ---------- Tout enlever / Les remettre (sans fenêtre de confirmation) ---------- */
+  document.getElementById('btn-enlever').addEventListener('click', function () {
+    memo = { etats: liste('currentEtats') };
+    choisis = {};
+    enregistrer();
+    document.getElementById('btn-remettre').focus();
+  });
+  document.getElementById('btn-remettre').addEventListener('click', function () {
+    NoraStore.set('currentEtats', memo.etats);
+    memo = null;
+    lireChoix(); dessinerEtat();
+    document.getElementById('btn-enlever').focus();
+  });
+  document.getElementById('btn-enregistrer').addEventListener('click', function () {
+    NoraUI.goBack(null, { fallback: CARTE });
+  });
+
+  /* ---------- En-tête et bas : ils défilent avec la page s'ils prennent plus d'un quart de l'écran (R9) ---------- */
+  function ajusterCollants() {
+    var entete = document.getElementById('entete'), bas = document.getElementById('bas');
+    [entete, bas].forEach(function (e) { e.classList.remove('libre'); });
+    [entete, bas].forEach(function (e) {
+      if (e.getBoundingClientRect().height > window.innerHeight / 4) e.classList.add('libre');
+    });
+    document.documentElement.style.setProperty('--bas-hauteur', bas.classList.contains('libre') ? '0px' : bas.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', ajusterCollants);
+
+  lireChoix(); dessinerEtat(); ajusterCollants();
+  document.getElementById('titre').focus({ preventScroll: true });
+});
+</script>
+<script src="nora-scroll.js"></script>
+<script src="sw-register.js"></script>
+</body>
+</html>
