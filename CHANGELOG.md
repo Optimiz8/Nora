@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.2
+> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.3
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,21 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.3] — 13 décembre 2026 — Listes de la V2 et accords, prêts mais pas utilisés (lot 1)
+
+### Ajouté
+- **Listes de la V2 dans `nora-data.js`**, à côté des listes actuelles, qui ne changent pas : rien ne change dans l'appli. Elles serviront aux écrans de la V2.
+  - 34 besoins en 8 groupes (atelier 3a), 35 états (« Je ne sais pas ce que je ressens » en tête, puis 3 groupes, atelier 3b), 19 capacités en 5 groupes (« M'asseoir » reste un besoin, « Supporter le bruit » et « Supporter la lumière » ajoutées : choix de Marine du 13/12).
+  - Emojis fixés par l'atelier 4b ; titres de groupe sans image. Emojis de « Supporter le bruit » et « Supporter la lumière » pas encore choisis.
+  - Chaque texte qui s'accorde a ses trois formes écrites à la main (féminin, masculin, sans accord) ; la fonction `accorder()` choisit la bonne forme, sans accord par défaut.
+  - Réglages de départ de Ma carte pour Extérieur, Travail, Secours, Maison (titres de carte et consignes de départ encore à écrire).
+- `CLAUDE.md` : l'exception des couleurs des capacités vaut aussi pour Ma carte et l'écran Capacités de la V2 (atelier 4b).
+
+### Test
+- Nouveau `tests/v2-listes.js` : 645 vérifications (nombres, identifiants de la table 1f et de la migration 3, accords, réglages de départ, listes actuelles identiques). Store : 219 ; 188 tests OK.
 
 ---
 

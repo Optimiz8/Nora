@@ -355,6 +355,234 @@ function horsStats(el) {
     return ETATS_HORS_STATS.includes(idElement('etat', el));
 }
 
+/* ---------- V2 : LISTES, ACCORDS, RÉGLAGES DE DÉPART (lot 1, pas encore utilisés) ---------- */
+// Construits à côté des listes actuelles (BESOINS, ETATS, CAPACITES), qui restent celles de Nora en ligne.
+// Sources : ateliers 3a (besoins), 3b (états), 4b (emojis), conception V2 5.2 (capacités, 19 confirmées
+// par Marine le 13/12/2026), 2b et décisions du 11-12/12 (réglages de départ), table 1f (identifiants).
+// Un texte qui s'accorde est un objet { feminin, masculin, neutre } : les trois formes sont écrites
+// à la main, le code n'en fabrique jamais. Affichage : accorder(nom), puis textContent.
+// Les groupes n'ont pas d'image (atelier 4b) : le mot et un trait fin.
+const NORA_V2 = {
+    ACCORDS: ['feminin', 'masculin', 'neutre'],
+
+    GROUPES_BESOINS: [
+        { id: 'ambiance', nom: 'Ambiance' },
+        { id: 'parole', nom: 'Parole' },
+        { id: 'contact', nom: 'Contact' },
+        { id: 'lieux', nom: 'Lieux' },
+        { id: 'presence', nom: 'Présence' },
+        { id: 'corps', nom: 'Mon corps' },
+        { id: 'temps', nom: 'Le temps' },
+        { id: 'aide', nom: 'Aide' }
+    ],
+
+    BESOINS: [
+        { id: 'etre-calme', groupe: 'ambiance', emoji: '🤫', nom: 'Être au calme' },
+        { id: 'reduire-bruit', groupe: 'ambiance', emoji: '🔇', nom: 'Réduire le bruit' },
+        { id: 'etre-noir', groupe: 'ambiance', emoji: '🌑', nom: 'Être dans le noir / pénombre' },
+        { id: 'casque', groupe: 'ambiance', emoji: '🎧', nom: 'Casque / écouteurs' },
+        { id: 'odeur-forte', groupe: 'ambiance', emoji: '👃', nom: 'Éloigner une odeur forte' },
+
+        { id: 'ne-pas-parler', groupe: 'parole', emoji: '🤐', nom: 'Ne pas me parler' },
+        { id: 'questions-fermees', groupe: 'parole', emoji: '❓', nom: 'Me poser des questions fermées (oui / non)' },
+        { id: 'parler-doucement', groupe: 'parole', emoji: '🐢', nom: 'Me parler doucement, une phrase à la fois' },
+        { id: 'expliquer-situation', groupe: 'parole', emoji: '💬', nom: "M'expliquer ce qui se passe et ce qui va se passer" },
+
+        { id: 'ne-pas-toucher', groupe: 'contact', emoji: '✋', nom: 'Ne pas me toucher' },
+        { id: 'rester-distance', groupe: 'contact', emoji: '↔️', nom: 'Rester, mais à distance' },
+        { id: 'calin', groupe: 'contact', emoji: '🤗', nom: 'Un câlin' },
+        { id: 'serrer-fort', groupe: 'contact', emoji: '🫂', nom: 'Me serrer fort' },
+
+        { id: 'sortir', groupe: 'lieux', emoji: '🚪', nom: "Sortir d'ici" },
+        { id: 'prendre-air', groupe: 'lieux', emoji: '🍃', nom: "Prendre l'air" },
+        { id: 'rentrer-chez-soi', groupe: 'lieux', emoji: '🏠', nom: 'Rentrer chez moi' },
+        { id: 'ne-pas-deplacer', groupe: 'lieux', emoji: '⚓', nom: 'Rester ici, ne pas me déplacer' },
+
+        { id: 'rester-avec-moi', groupe: 'presence', emoji: '🧑‍🤝‍🧑', nom: 'Rester avec moi' },
+        { id: 'etre-seule', groupe: 'presence', emoji: '👤',
+          nom: { feminin: 'Être seule', masculin: 'Être seul', neutre: 'Être seul(e)' } },
+        { id: 'etre-accompagnee', groupe: 'presence', emoji: '👥',
+          nom: { feminin: 'Être accompagnée', masculin: 'Être accompagné', neutre: 'Être accompagné(e)' } },
+        { id: 'appeler-pour-moi', groupe: 'presence', emoji: '☎️', nom: "Appeler quelqu'un pour moi" },
+
+        { id: 'asseoir', groupe: 'corps', emoji: '🪑', nom: "M'asseoir" },
+        { id: 'coucher', groupe: 'corps', emoji: '🛏️', nom: "Me coucher / m'allonger" },
+        { id: 'boire', groupe: 'corps', emoji: '💧', nom: 'Boire' },
+        { id: 'manger', groupe: 'corps', emoji: '🍽️', nom: 'Manger' },
+        { id: 'aller-wc', groupe: 'corps', emoji: '🚻', nom: 'Aller aux WC' },
+        { id: 'dormir', groupe: 'corps', emoji: '😴', nom: 'Dormir' },
+        { id: 'traitement', groupe: 'corps', emoji: '💊', nom: 'Prendre mon traitement' },
+        { id: 'retirer-gene', groupe: 'corps', emoji: '👕', nom: 'Retirer ce qui me gêne : vêtement, sac' },
+        { id: 'gestes-stimming', groupe: 'corps', emoji: '🤲', nom: 'Faire mes gestes de réassurance (stimming)' },
+
+        { id: 'attendre', groupe: 'temps', emoji: '⏳', nom: 'Me laisser du temps' },
+        { id: 'annuler-prevu', groupe: 'temps', emoji: '📅', nom: 'Annuler ce qui est prévu' },
+        { id: 'connaitre-heure', groupe: 'temps', emoji: '🕐', nom: "Connaître l'heure" },
+
+        { id: 'appeler-secours', groupe: 'aide', emoji: '🚑', nom: 'Appeler les secours pour moi' }
+    ],
+
+    // « Je ne sais pas ce que je ressens » est à part, en tête (groupe null) : jamais compté
+    // comme un état dans les statistiques (ETATS_HORS_STATS).
+    GROUPES_ETATS: [
+        { id: 'corps', nom: 'Dans mon corps' },
+        { id: 'saturation', nom: 'Saturation et blocage' },
+        { id: 'emotions', nom: 'Émotions' }
+    ],
+
+    ETATS: [
+        { id: 'ressenti-inconnu', groupe: null, emoji: '🤷', nom: 'Je ne sais pas ce que je ressens' },
+
+        { id: 'coeur-rapide', groupe: 'corps', emoji: '💓', nom: 'Cœur qui bat vite' },
+        { id: 'ventre-noue', groupe: 'corps', emoji: '🪢', nom: 'Ventre noué' },
+        { id: 'chaud', groupe: 'corps', emoji: '☀️', nom: "J'ai chaud" },
+        { id: 'froid', groupe: 'corps', emoji: '❄️', nom: "J'ai froid" },
+        { id: 'souffle-court', groupe: 'corps', emoji: '💨', nom: 'Souffle court' },
+        { id: 'tremble', groupe: 'corps', emoji: '📳', nom: 'Je tremble' },
+        { id: 'fourmillements', groupe: 'corps', emoji: '🐜', nom: 'Fourmillements' },
+        { id: 'tendu', groupe: 'corps', emoji: '💪',
+          nom: { feminin: 'Tendue (tension musculaire)', masculin: 'Tendu (tension musculaire)', neutre: 'Mes muscles sont tendus' } },
+        { id: 'etourdi', groupe: 'corps', emoji: '😵‍💫',
+          nom: { feminin: 'Étourdie', masculin: 'Étourdi', neutre: "J'ai la tête qui tourne" } },
+        { id: 'nausee', groupe: 'corps', emoji: '🤢',
+          nom: { feminin: 'Nauséeuse', masculin: 'Nauséeux', neutre: "J'ai la nausée" } },
+        { id: 'mal-tete', groupe: 'corps', emoji: '🤕', nom: 'Mal à la tête' },
+        { id: 'fatigue', groupe: 'corps', emoji: '😴',
+          nom: { feminin: 'Fatiguée', masculin: 'Fatigué', neutre: 'Fatigué(e)' } },
+        { id: 'besoin-bouger', groupe: 'corps', emoji: '🏃',
+          nom: { feminin: 'Agitée, besoin de bouger', masculin: 'Agité, besoin de bouger', neutre: 'Agité(e), besoin de bouger' } },
+        { id: 'besoin-pleurer', groupe: 'corps', emoji: '😭', nom: 'Besoin de pleurer' },
+        { id: 'difficulte-respirer', groupe: 'corps', emoji: '🫁', nom: "J'ai du mal à respirer" },
+
+        { id: 'surcharge', groupe: 'saturation', emoji: '🤯',
+          nom: { feminin: 'Surchargée', masculin: 'Surchargé', neutre: 'En surcharge' } },
+        { id: 'saturation-sociale', groupe: 'saturation', emoji: '👥', nom: 'Saturation sociale' },
+        { id: 'saturation-cognitive', groupe: 'saturation', emoji: '🧠', nom: 'Saturation cognitive' },
+        { id: 'confus', groupe: 'saturation', emoji: '😵',
+          nom: { feminin: 'Confuse', masculin: 'Confus', neutre: 'Confus(e)' } },
+        { id: 'ne-sais-plus-quoi-faire', groupe: 'saturation', emoji: '🤔', nom: 'Je ne sais plus quoi faire' },
+        { id: 'fige-partiel', groupe: 'saturation', emoji: '🧊',
+          nom: { feminin: 'Figée partiellement', masculin: 'Figé partiellement', neutre: 'Figé(e) partiellement' } },
+        { id: 'fige-total', groupe: 'saturation', emoji: '⛔',
+          nom: { feminin: 'Figée totalement', masculin: 'Figé totalement', neutre: 'Figé(e) totalement' } },
+        { id: 'muet', groupe: 'saturation', emoji: '😶', nom: 'Incapable de parler' },
+        { id: 'epuise', groupe: 'saturation', emoji: '🪫',
+          nom: { feminin: 'Épuisée', masculin: 'Épuisé', neutre: 'Épuisé(e)' } },
+        { id: 'vide-deconnecte', groupe: 'saturation', emoji: '🌫️',
+          nom: { feminin: 'Vide, déconnectée', masculin: 'Vide, déconnecté', neutre: 'Vide, déconnecté(e)' } },
+
+        { id: 'anxieux', groupe: 'emotions', emoji: '😰',
+          nom: { feminin: 'Anxieuse', masculin: 'Anxieux', neutre: 'Anxieux(se)' } },
+        { id: 'panique', groupe: 'emotions', emoji: '😱',
+          nom: { feminin: 'Paniquée', masculin: 'Paniqué', neutre: 'Paniqué(e)' } },
+        { id: 'stresse', groupe: 'emotions', emoji: '😣',
+          nom: { feminin: 'Stressée', masculin: 'Stressé', neutre: 'Stressé(e)' } },
+        { id: 'triste', groupe: 'emotions', emoji: '😢', nom: 'Triste' },
+        { id: 'colere', groupe: 'emotions', emoji: '😠', nom: 'En colère' },
+        { id: 'impuissant', groupe: 'emotions', emoji: '😞',
+          nom: { feminin: 'Impuissante', masculin: 'Impuissant', neutre: 'Impuissant(e)' } },
+        { id: 'peur', groupe: 'emotions', emoji: '😨', nom: "J'ai peur" },
+        { id: 'honte', groupe: 'emotions', emoji: '😳', nom: "J'ai honte" },
+        { id: 'envie-fuir', groupe: 'emotions', emoji: '🚪', nom: 'Envie de fuir' }
+    ],
+
+    GROUPES_CAPACITES: [
+        { id: 'communiquer', nom: 'Communiquer' },
+        { id: 'bouger', nom: 'Bouger' },
+        { id: 'autres', nom: 'Avec les autres' },
+        { id: 'penser', nom: 'Penser et décider' },
+        { id: 'entoure', nom: "Ce qui m'entoure" }
+    ],
+
+    // « M'asseoir » n'est plus une capacité (reste un besoin). Emojis de « Supporter le bruit »
+    // et « Supporter la lumière » : pas encore choisis (à fixer avant l'écran Capacités).
+    CAPACITES: [
+        { id: 'parler', groupe: 'communiquer', emoji: '💬', nom: 'Parler' },
+        { id: 'ecrire', groupe: 'communiquer', emoji: '⌨️', nom: 'Écrire / taper sur un clavier' },
+        { id: 'lire', groupe: 'communiquer', emoji: '📖', nom: 'Lire' },
+        { id: 'comprendre', groupe: 'communiquer', emoji: '🧠', nom: "Comprendre ce qu'on me dit" },
+        { id: 'repondre', groupe: 'communiquer', emoji: '💭', nom: 'Répondre à des questions' },
+
+        { id: 'bouger', groupe: 'bouger', emoji: '🚶', nom: 'Bouger' },
+        { id: 'marcher', groupe: 'bouger', emoji: '🚶‍♀️', nom: 'Marcher' },
+        { id: 'rester-debout', groupe: 'bouger', emoji: '🧍', nom: 'Rester debout' },
+        { id: 'lever', groupe: 'bouger', emoji: '⬆️', nom: 'Me lever' },
+        { id: 'changer-endroit', groupe: 'bouger', emoji: '🔄', nom: "Changer d'endroit" },
+        { id: 'rester-ici', groupe: 'bouger', emoji: '📍', nom: 'Rester ici' },
+
+        { id: 'etre-touchee', groupe: 'autres', emoji: '🤝',
+          nom: { feminin: 'Être touchée', masculin: 'Être touché', neutre: 'Être touché(e)' } },
+        { id: 'proche-autres', groupe: 'autres', emoji: '👥', nom: 'Être proche des autres' },
+
+        { id: 'attendre', groupe: 'penser', emoji: '⏳', nom: 'Attendre' },
+        { id: 'concentrer', groupe: 'penser', emoji: '🎯', nom: 'Me concentrer' },
+        { id: 'prendre-decision', groupe: 'penser', emoji: '🤔', nom: 'Prendre une décision' },
+        { id: 'arreter', groupe: 'penser', emoji: '🛑', nom: 'Arrêter ce que je fais' },
+
+        { id: 'supporter-bruit', groupe: 'entoure', emoji: '', nom: 'Supporter le bruit' },
+        { id: 'supporter-lumiere', groupe: 'entoure', emoji: '', nom: 'Supporter la lumière' }
+    ],
+
+    // Identifiants de statut inchangés (enregistrés dans currentCapacites et le journal) ; mot affiché V2.
+    STATUTS_CAPACITE: [
+        { id: 'impossible', symbole: '✕', nom: 'Impossible' },
+        { id: 'difficile', symbole: '~', nom: 'Difficile' },
+        { id: 'possible', symbole: '✓', nom: 'Possible' },
+        { id: 'incertain', symbole: '?', nom: 'Peut-être' }
+    ],
+
+    // Phrases hors listes, rangées par nom stable. Même forme que les listes.
+    // Celles de TEXTES_A_RELIRE ne doivent pas être affichées en ligne avant validation.
+    TEXTES: {
+        'carte.parole-non': 'Je ne parle pas. Je comprends tout ce que vous dites. Je réponds en écrivant ou avec mon téléphone.',
+        'carte.parole-peu': "Je communique par écrit ou en montrant l'écran.",
+        'carte.audition': "J'entends mal. Parlez en face, doucement, ou écrivez-moi.",
+        'carte.vue': 'Je vois mal ou pas du tout. Dites-moi ce que vous faites avant de me toucher.'
+    },
+    TEXTES_A_RELIRE: ['carte.audition', 'carte.vue'],
+
+    // Titres de carte (réglage 1). Liste à écrire (question 16 du plan) : seul le titre de Travail est décidé.
+    TITRES_CARTE: [
+        { id: 'besoin-aide', nom: "J'ai besoin d'aide", autiste: false }
+    ],
+
+    // Réglages de départ de Ma carte, par situation, dans l'ordre de l'accueil V2 (atelier 2b,
+    // décisions du 11 et du 12/12). titre null et consignes '' : pas encore écrits (question 16).
+    // direAutiste null = sans objet (« me connaissent »). Situation créée : ceux d'Extérieur.
+    REGLAGES_DEPART: {
+        exterieur: { titre: null, connaissent: false, direAutiste: true, nomFamille: false,
+                     medical: 'replie', contacts: true, consignes: '', eviterUrgences: false },
+        travail:   { titre: 'besoin-aide', connaissent: false, direAutiste: false, nomFamille: false,
+                     medical: 'replie', contacts: true, consignes: '', eviterUrgences: false },
+        secours:   { titre: null, connaissent: false, direAutiste: true, nomFamille: true,
+                     medical: 'ouvert', contacts: true, consignes: '', eviterUrgences: false },
+        maison:    { titre: null, connaissent: true, direAutiste: null, nomFamille: false,
+                     medical: 'replie', contacts: false, consignes: '', eviterUrgences: false }
+    },
+
+    _accordLu: null
+};
+
+// Forme d'accord du profil, lue une fois par page. Absente, invalide ou illisible : sans accord.
+function accordDuProfil() {
+    if (NORA_V2._accordLu) return NORA_V2._accordLu;
+    let v = null;
+    try { v = (typeof NoraStore !== 'undefined') ? NoraStore.get('profilAccord') : null; } catch (e) { v = null; }
+    NORA_V2._accordLu = NORA_V2.ACCORDS.includes(v) ? v : 'neutre';
+    return NORA_V2._accordLu;
+}
+
+// Renvoie la forme à afficher. Un simple texte est renvoyé tel quel.
+// accord : 'feminin' | 'masculin' | 'neutre' ; absent = celui du profil ; invalide = sans accord.
+function accorder(texte, accord) {
+    if (typeof texte === 'string') return texte;
+    if (!texte || typeof texte !== 'object') return '';
+    const forme = accord === undefined ? accordDuProfil()
+        : (NORA_V2.ACCORDS.includes(accord) ? accord : 'neutre');
+    if (typeof texte[forme] === 'string') return texte[forme];
+    return typeof texte.neutre === 'string' ? texte.neutre : '';
+}
+
 // Copie d'une crise pour les statistiques : chaque élément porte son nom de comptage,
 // les états hors statistiques sont retirés. La crise enregistrée n'est pas modifiée
 // (« _origine » la garde, pour l'export qui reprend les textes d'origine).

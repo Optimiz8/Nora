@@ -47,7 +47,9 @@ Rien de ce que l'utilisatrice écrit (noms, textes, fichier importé, liens) ne 
 --accent: #F7B89C  (pêche/saumon — boutons d'action primaire uniquement)
 --danger: rgba(255, 70, 70, 0.8)  (rouge — boutons destructeurs uniquement, ex. suppression)
 ```
-Exception documentée : les 4 couleurs sémantiques d'état des capacités dans `journal.html` (vert/orange/rouge/gris en dégradé très transparent) sont hors-charte mais conservées pour leur utilité fonctionnelle.
+Exception documentée : les 4 couleurs sémantiques d'état des capacités sont hors-charte mais conservées pour leur utilité fonctionnelle :
+- dans `journal.html` (vert/orange/rouge/gris en dégradé très transparent) ;
+- dans **Ma carte** et l'écran **Capacités** de la V2 (atelier 4b, 13/12/2026) : Impossible `#f5a09a`, Difficile `#f2b566`, Possible `#9fd3a0`, Peut-être `#b9c0cc`. Toujours avec la forme et le mot (« ✕ Impossible : parler »), jamais sur fond crème (`--light`), seulement sur `--bg` ou `--dark`.
 
 ## Règle fondamentale UI
 > **`--accent` (rose/pêche) pour les items sélectionnés dans les listes (besoins, états) — avec `box-shadow:0 4px 8px rgba(0,0,0,0.2)`.**
