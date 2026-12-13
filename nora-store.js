@@ -38,6 +38,13 @@
         userPrenom:               { type: S, cat: 'donnee' },
         userNom:                  { type: S, cat: 'donnee' },
 
+        // Profil V2 (absent = réglage de départ ; lues seulement par les pages V2)
+        profilAccord:             { type: S, cat: 'reglage', valide: accordValide },       // feminin | masculin | neutre
+        profilAccordDemande:      { type: B, cat: 'etat' },                                // l'accord a déjà été demandé
+        profilAdaptations:        { type: J, forme: 'objet', cat: 'reglage', valide: adaptationsValides },
+        profilPictos:             { type: S, cat: 'reglage', valide: pictosValide },       // couleur | sans
+        carteQuestionAutisteFaite: { type: B, cat: 'etat' },                               // « dire que je suis autiste » déjà posée
+
         // Contacts et informations médicales
         contactsUrgence:          { type: J, forme: 'liste', cat: 'donnee' },
         infosMedicales:           { type: J, forme: 'objet', cat: 'donnee' },
@@ -106,6 +113,7 @@
         currentCapacites:         { type: J, forme: 'objet', cat: 'crise' },
         currentBesoins:           { type: J, forme: 'liste', cat: 'crise' },
         currentEtats:             { type: J, forme: 'liste', cat: 'crise' },
+        currentSecurite:          { type: J, forme: 'liste', cat: 'crise' },   // « Pour ma sécurité », jamais dans le journal sans décision
         profilActuel:             { type: S, cat: 'crise' },
         lastCrisisCheck:          { type: S, cat: 'crise' },
 
@@ -151,6 +159,30 @@
     // Seuls les liens https:// sont acceptés : refuse javascript:, data:, http:…
     function lienHttps(raw) {
         return raw === '' || /^https:\/\/[^\s]+$/i.test(raw);
+    }
+
+    function accordValide(raw) {
+        return raw === 'feminin' || raw === 'masculin' || raw === 'neutre';
+    }
+
+    function pictosValide(raw) {
+        return raw === 'couleur' || raw === 'sans';
+    }
+
+    // { actif, vue, parole: 'parle'|'peu'|'non', audition, urgenceSms } : rien d'autre.
+    var ADAPT_BOOLEENS = ['actif', 'vue', 'audition', 'urgenceSms'];
+    function adaptationsValides(v) {
+        if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+        var k;
+        for (k in v) {
+            if (!has(v, k)) continue;
+            if (ADAPT_BOOLEENS.indexOf(k) < 0 && k !== 'parole') return false;
+        }
+        for (var i = 0; i < ADAPT_BOOLEENS.length; i++) {
+            k = ADAPT_BOOLEENS[i];
+            if (has(v, k) && typeof v[k] !== 'boolean') return false;
+        }
+        return !has(v, 'parole') || v.parole === 'parle' || v.parole === 'peu' || v.parole === 'non';
     }
 
     var SUFFIXE_VALIDE = /^[A-Za-z0-9_-]+$/;
@@ -931,6 +963,7 @@
             try { v = JSON.parse(raw); } catch (e) { return null; }
             if (d.forme === 'liste' && !Array.isArray(v)) return null;
             if (d.forme === 'objet' && (v === null || typeof v !== 'object' || Array.isArray(v))) return null;
+            if (d.valide && !d.valide(v)) return null;
             return raw;
         }
         if (d.valide && !d.valide(raw)) return null;
@@ -1011,6 +1044,11 @@
     var REFUS = {
         userPrenom: "Ton prénom n'a pas pu être repris.",
         userNom: "Ton nom n'a pas pu être repris.",
+        profilAccord: "Ton choix d'accord (féminin, masculin ou sans accord) n'a pas pu être repris.",
+        profilAccordDemande: "Ton choix d'accord n'a pas pu être repris.",
+        profilAdaptations: "Tes adaptations n'ont pas pu être reprises.",
+        profilPictos: "Ton choix d'images dans les listes n'a pas pu être repris.",
+        carteQuestionAutisteFaite: "Ta réponse sur le mot « autiste » n'a pas pu être reprise.",
         contactsUrgence: "Tes contacts d'urgence n'ont pas pu être repris.",
         infosMedicales: "Tes informations médicales n'ont pas pu être reprises.",
         carteContacts: "Les contacts de ta carte d'urgence n'ont pas pu être repris.",
