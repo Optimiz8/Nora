@@ -2,3 +2,6 @@ node_modules/
 test-results/
 playwright-report/
 audits/
+
+# Exports et données de travail : jamais publiés (à ranger dans audits/)
+/*.csv

@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.4
+> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.5
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,27 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.5] — 13 décembre 2026 — Styles communs V2, pas encore utilisés (lot 3)
+
+### Ajouté
+- **`nora-common.css`** : une partie « V2 : styles communs » (136 lignes) pour les futures pages V2. Rien ne change dans l'appli : tout part de classes nouvelles, activées par `class="nora-v2"` sur `<body>` ; aucune page actuelle ne les porte.
+  - Focus visible commun (contour de 3 px, marine sur fond crème) et mouvement réduit (`prefers-reduced-motion`), seulement sous `.nora-v2`. La limite pourra être levée à la bascule.
+  - Liste de choix (`.nora-choix`, bouton `aria-pressed`) : coche dessinée par masque SVG (sans couleur écrite en dur) et bordure de 3 px en `--dark`, même épaisseur choisie ou non pour que rien ne bouge. Emoji de 1,25 rem dans une zone de 1,75 rem, masqué par `.nora-sans-image`.
+  - Titre de groupe (`.nora-groupe-titre`) : le mot à 14 px et un trait fin, aucune image (atelier 4b).
+  - Groupe de boutons radio (`.nora-radios`, `.nora-radio`), même aspect que la liste de choix.
+  - Bouton rouge gros et gras : `.nora-btn--danger-gros` (suppression ultime) et `.nora-vue .nora-btn--danger` (adaptation « vue »).
+  - Nouvelles variables : `--light-soft`, `--dark-soft`, `--bord-vide` (déclinaisons `rgba()` des couleurs de la charte).
+- **Test d'accessibilité commun** : `tests/v2-accessibilite.spec.js` sur `tests/socle/page-test-v2.html`, à réutiliser pour chaque page V2. axe-core (outil de test seulement, jamais dans l'appli, ajouté aux dépendances de développement).
+  - Contrôle : axe-core (contrastes compris), arrêts de Tab et contour de 3 px, cibles d'au moins 44 px et écart de 8 px, aucun défilement latéral ni texte coupé à 375×667 et 188×333, avec et sans texte 150 %, coche et bordure du « choisi », titre de groupe, « Sans image », mouvement réduit, bouton rouge gros.
+
+### Corrigé
+- L'emoji de la liste de choix dépassait sa zone à texte 150 % : zone en `rem`.
+
+### Test
+- 15 tests d'accessibilité, store 281 vérifications, `v2-listes` 645, sécurité et socle 83, défilement 74 : tous OK. `index`, `besoins` et `parametres` identiques au pixel près à 375×667 avant et après.
 
 ---
 

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../../nora-common.css">
+    <title>Page de test — styles communs V2</title>
+</head>
+<body class="nora-v2">
+    <header class="header">
+        <button type="button" class="back-button" aria-label="Retour"></button>
+        <span class="page-title">Test V2</span>
+    </header>
+
+    <main style="padding: 16px 16px 96px;">
+        <h1 class="page-title" id="titre" tabindex="-1">J'ai besoin de</h1>
+        <p class="nora-choix-compteur" id="compteur" role="status" aria-live="polite">0 choisi</p>
+
+        <section class="nora-groupe" aria-labelledby="g1">
+            <h2 class="nora-groupe-titre" id="g1">Ambiance</h2>
+            <ul class="nora-choix">
+                <li><button type="button" class="nora-choix-item" aria-pressed="false"><span class="nora-choix-emoji" aria-hidden="true">🔇</span><span class="nora-choix-nom">Réduire le bruit</span><span class="nora-choix-coche" aria-hidden="true"></span></button></li>
+                <li><button type="button" class="nora-choix-item" aria-pressed="true"><span class="nora-choix-emoji" aria-hidden="true">👃</span><span class="nora-choix-nom">Éloigner une odeur forte</span><span class="nora-choix-coche" aria-hidden="true"></span></button></li>
+                <li><button type="button" class="nora-choix-item" aria-pressed="false"><span class="nora-choix-emoji" aria-hidden="true">🐢</span><span class="nora-choix-nom">Me parler doucement, une phrase à la fois</span><span class="nora-choix-coche" aria-hidden="true"></span></button></li>
+            </ul>
+        </section>
+
+        <section class="nora-groupe" aria-labelledby="g2">
+            <h2 class="nora-groupe-titre" id="g2">Mes mots</h2>
+            <div class="nora-radios" role="radiogroup" aria-labelledby="g2">
+                <button type="button" class="nora-radio" role="radio" aria-checked="false" tabindex="-1"><span class="nora-choix-nom">Au féminin</span><span class="nora-choix-coche" aria-hidden="true"></span></button>
+                <button type="button" class="nora-radio" role="radio" aria-checked="false" tabindex="-1"><span class="nora-choix-nom">Au masculin</span><span class="nora-choix-coche" aria-hidden="true"></span></button>
+                <button type="button" class="nora-radio" role="radio" aria-checked="true" tabindex="0"><span class="nora-choix-nom">Sans accord</span><span class="nora-choix-coche" aria-hidden="true"></span></button>
+            </div>
+        </section>
+
+        <button type="button" class="nora-btn nora-btn--danger nora-btn--danger-gros" style="width:100%;">Tout effacer</button>
+    </main>
+
+    <script>
+        (function () {
+            var items = document.querySelectorAll('.nora-choix-item');
+            var compteur = document.getElementById('compteur');
+            function maj() {
+                var n = document.querySelectorAll('.nora-choix-item[aria-pressed="true"]').length;
+                compteur.textContent = n + (n > 1 ? ' choisis' : ' choisi');
+            }
+            items.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+                    maj();
+                });
+            });
+            maj();
+        })();
+    </script>
+</body>
+</html>
