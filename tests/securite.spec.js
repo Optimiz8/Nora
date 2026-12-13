@@ -103,6 +103,7 @@ const PAGES = {
   'contexte-commun.html': [AMI, ET, IMG],
   'besoins.html': [ET],
   'besoins-v2.html': [ET],
+  'etats-v2.html': [AMI],
   'etats.html': [AMI],
   'capacites.html': [IMG],
   'recap.html': [AMI, ET],

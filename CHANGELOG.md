@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.6
+> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.7
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,18 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.21.7] — 13 décembre 2026 — « Comment je me sens » V2, page construite à côté (lot 5)
+
+### Ajouté
+- **`etats-v2.html`** : nouvelle page, sans aucun lien depuis les pages actuelles (rien ne change dans l'appli en ligne). Même composant que `besoins-v2.html`.
+  - 35 états : « Je ne sais pas ce que je ressens » seul en tête et plus grand, puis Dans mon corps (15), Saturation et blocage (10), Émotions (9), dans l'ordre de la situation (`etats.visibles`, `etats.ordre`) ; « Ajoutés par moi » ; accord suivi (« En surcharge » et « Mes muscles sont tendus » sans accord) ; choix de l'ancienne liste retrouvés par leur texte.
+  - Chaque choix est écrit dans `currentEtats` dès qu'on le touche, avec l'identifiant (`ressenti-inconnu` n'est jamais compté dans les statistiques). Un seul bouton « Enregistrer » ; « Tout enlever » puis « Les remettre » sur la ligne du compteur, sans confirmation.
+  - « Si ça ne passe pas : Urgence » : présenté comme un bouton, visible seulement quand « J'ai du mal à respirer » est choisi ; mène à `urgence.html` (lot 11, pas encore créée).
+- **Tests** : `tests/v2-etats.spec.js` (29 tests, ceux du lot 4 appliqués aux états, plus tête de liste plus grande, bouton Urgence, HTML piégé) ; page ajoutée à `securite.spec.js`, `defilement.spec.js` et `sw.js`.
+
+### Décidé
+- Forme sans accord de « Tendu(e) » : « Mes muscles sont tendus » (données, plan et atelier 3b), et non « Tendu(e) ».
 
 ## [2.21.6] — 13 décembre 2026 — « J'ai besoin de » V2, page construite à côté (lot 4)
 
