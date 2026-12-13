@@ -160,6 +160,15 @@ check('tournures sans accord de 3b', etat('surcharge').neutre === 'En surcharge'
     etat('etourdi').neutre === "J'ai la tête qui tourne" && etat('nausee').neutre === "J'ai la nausée");
 check('textes à relire connus du catalogue', V2.TEXTES_A_RELIRE.every(k => k in V2.TEXTES));
 
+// « Pour ma sécurité » (lot 4) : textes de 3c, sans accord, sans « · », pas encore « à relire ».
+const SEC = V2.SECURITE;
+check('Pour ma sécurité : identifiant, titre, consigne, ligne et 4 phrases de 3c',
+    SEC.id === 'risque-me-faire-mal' && SEC.titre === 'Pour ma sécurité' && SEC.consigne === "Seulement si c'est vrai maintenant."
+    && SEC.nom === 'Risque de me faire mal / de me frapper' && SEC.phrases.length === 4
+    && SEC.phrases.every(p => typeof p === 'string' && p.length > 0 && !p.includes('·')));
+check('Pour ma sécurité : aucun mot ne s\'accorde (simples textes)', [SEC.titre, SEC.consigne, SEC.nom].concat(SEC.phrases).every(t => typeof t === 'string'));
+check('Pour ma sécurité : n\'est pas dans la liste des 34 besoins', !V2.BESOINS.some(b => b.id === SEC.id));
+
 /* ---------- 4. accorder() ---------- */
 section('4. accorder()');
 const seule = V2.BESOINS.find(b => b.id === 'etre-seule').nom;

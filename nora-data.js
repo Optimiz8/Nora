@@ -541,6 +541,23 @@ const NORA_V2 = {
     },
     TEXTES_A_RELIRE: ['carte.audition', 'carte.vue'],
 
+    // « Pour ma sécurité » (ateliers 3a et 3c) : une partie à part, après les besoins, avec une seule ligne.
+    // Plus de relecture professionnelle avant mise en place (décision du 12/12) : Marine teste les textes.
+    // Les phrases sont celles de la carte, lues par l'autre ; l'écran où l'on coche les montre dans le ⓘ.
+    // Aucun mot ne s'accorde. Enregistré dans currentSecurite, jamais dans currentBesoins.
+    SECURITE: {
+        id: 'risque-me-faire-mal',
+        titre: 'Pour ma sécurité',
+        consigne: "Seulement si c'est vrai maintenant.",
+        nom: 'Risque de me faire mal / de me frapper',
+        phrases: [
+            'Je peux me faire mal moi-même : me frapper, me mordre, me griffer, me cogner la tête…',
+            'Éloignez ce qui pourrait me blesser.',
+            'Me toucher ou me retenir peut augmenter la surcharge et faire continuer les gestes et durer la crise.',
+            'Si je me blesse, appelez le 15 ou le 18.'
+        ]
+    },
+
     // Titres de carte (réglage 1). Liste à écrire (question 16 du plan) : seul le titre de Travail est décidé.
     TITRES_CARTE: [
         { id: 'besoin-aide', nom: "J'ai besoin d'aide", autiste: false }

@@ -11,7 +11,7 @@ import { test, expect } from '@playwright/test';
 test.use({ channel: 'chrome', serviceWorkers: 'block' });
 
 const PAGES = [
-  '404.html', 'a-propos.html', 'besoins.html', 'capacites.html', 'carte-config.html', 'carte.html',
+  '404.html', 'a-propos.html', 'besoins.html', 'besoins-v2.html', 'capacites.html', 'carte-config.html', 'carte.html',
   'cartes-com-config.html', 'cartes-communication.html', 'cliqueur.html', 'coherence.html',
   'confidentialite.html', 'conseils.html', 'contacts-urgence.html', 'contexte-commun.html',
   'contexte-detail.html?id=maison', 'contextes-liste.html', 'enregistrement-crise.html', 'etats.html',
@@ -35,12 +35,12 @@ const DONNEES = {
 function mesurer() {
   const doc = document.documentElement;
   // Place réservée en bas : la plus haute barre fixée en bas de l'écran sur toute la largeur
-  // (pied de page commun, barre du QR de la carte…).
+  // (pied de page commun, barre du QR de la carte, barre collée des pages V2…).
   let reserve = 0;
   for (const el of document.body.querySelectorAll('*')) {
     if (el.matches('.scroll-indicator, .toast')) continue;
     const cs = getComputedStyle(el);
-    if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
+    if ((cs.position !== 'fixed' && cs.position !== 'sticky') || cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
     const r = el.getBoundingClientRect();
     if (r.height > 0 && r.bottom >= window.innerHeight - 2 && r.width >= window.innerWidth * 0.8 && r.height < window.innerHeight / 2) {
       reserve = Math.max(reserve, r.height);
@@ -51,7 +51,7 @@ function mesurer() {
   const estFixe = (el) => {
     for (let e = el; e && e !== document.body; e = e.parentElement) {
       const p = getComputedStyle(e).position;
-      if (p === 'fixed') return true;
+      if (p === 'fixed' || p === 'sticky') return true; // une barre collée (V2) compte comme une barre fixe
     }
     return false;
   };
