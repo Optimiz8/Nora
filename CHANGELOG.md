@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.8
+> Dernière mise à jour : 18 décembre 2026 — couvre jusqu'à v2.21.8
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
