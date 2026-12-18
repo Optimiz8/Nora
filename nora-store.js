@@ -37,6 +37,7 @@
         // Identité
         userPrenom:               { type: S, cat: 'donnee' },
         userNom:                  { type: S, cat: 'donnee' },
+        userNaissance:            { type: S, cat: 'donnee', valide: naissanceValide },     // AAAA-MM-JJ, facultative
 
         // Profil V2 (absent = réglage de départ ; lues seulement par les pages V2)
         profilAccord:             { type: S, cat: 'reglage', valide: accordValide },       // feminin | masculin | neutre
@@ -163,6 +164,15 @@
 
     function accordValide(raw) {
         return raw === 'feminin' || raw === 'masculin' || raw === 'neutre';
+    }
+
+    // Date réelle au format AAAA-MM-JJ (champ <input type="date">), entre 1900 et aujourd'hui.
+    function naissanceValide(raw) {
+        if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
+        var a = +raw.slice(0, 4), m = +raw.slice(5, 7), j = +raw.slice(8, 10);
+        var d = new Date(Date.UTC(a, m - 1, j));
+        if (d.getUTCFullYear() !== a || d.getUTCMonth() !== m - 1 || d.getUTCDate() !== j) return false;
+        return a >= 1900 && d.getTime() <= Date.now();
     }
 
     function pictosValide(raw) {
@@ -1044,6 +1054,7 @@
     var REFUS = {
         userPrenom: "Ton prénom n'a pas pu être repris.",
         userNom: "Ton nom n'a pas pu être repris.",
+        userNaissance: "Ta date de naissance n'a pas pu être reprise.",
         profilAccord: "Ton choix d'accord (féminin, masculin ou sans accord) n'a pas pu être repris.",
         profilAccordDemande: "Ton choix d'accord n'a pas pu être repris.",
         profilAdaptations: "Tes adaptations n'ont pas pu être reprises.",

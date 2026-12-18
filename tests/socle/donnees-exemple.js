@@ -3,7 +3,7 @@
  * (clé → texte brut). Partagé par verifier-store.js et verifier-page.js.
  */
 const DONNEES = {
-    userPrenom: 'Alice', userNom: 'Dupont',
+    userPrenom: 'Alice', userNom: 'Dupont', userNaissance: '1990-05-14',
     profilAccord: 'feminin', profilAccordDemande: 'true', profilPictos: 'sans', carteQuestionAutisteFaite: 'true',
     profilAdaptations: JSON.stringify({ actif: true, vue: false, parole: 'peu', audition: true, urgenceSms: true }),
     contactsUrgence: JSON.stringify([{ id: 1, nom: 'Bob <ami>', telephone: '0600000000', relation: 'Ami' }]),

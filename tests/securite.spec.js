@@ -122,6 +122,8 @@ const PAGES = {
   'conseils.html': [IMG],
   'timer.html': [],
   'mon-profil.html': [],
+  'mon-profil-v2.html': [],
+  'prise-en-main-v2.html': [],
   'infos-medicales.html': [],
   'parametres.html': [],
   'confidentialite.html': [],
