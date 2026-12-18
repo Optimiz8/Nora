@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.7
+> Dernière mise à jour : 13 décembre 2026 — couvre jusqu'à v2.21.8
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,23 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.8] — 18 décembre 2026 — « Ce que je peux faire maintenant » V2, page construite à côté (lot 6)
+
+### Ajouté
+- **`capacites-v2.html`** : nouvelle page, sans aucun lien depuis les pages actuelles (`capacites.html` reste la page en ligne).
+  - 19 capacités en 5 groupes (Communiquer, Bouger, Avec les autres, Penser et décider, Ce qui m'entoure), dans l'ordre de la situation (`capacites.visibles`, `capacites.ordre`) ; « Ajoutés par moi » ; accord suivi (« Être touché(e) »).
+  - Un `radiogroup` par capacité, 4 ronds : ✕ Impossible, ~ Difficile, ✓ Possible, ? Peut-être. Un nouvel appui sur le rond choisi le décoche ; flèches ← → (en boucle), un seul arrêt de Tab par capacité. Couleurs des 4 états de l'atelier 4b (exception de `CLAUDE.md`), toujours avec la forme et le mot, seulement sur `--bg`.
+  - Chaque choix est écrit dans `currentCapacites` dès qu'on le touche, au format de la V1 (4 listes de textes). Un seul « Enregistrer » ; « Tout enlever » puis « Les remettre » sans confirmation.
+  - À 375 px : ronds de 44 px, 8 px d'écart, mots (en quinconce) au-dessus des colonnes, collés sous le titre. En zone étroite (188 px, texte 150 %) : nom au-dessus, ronds en 2×2 avec le mot écrit dedans.
+  - La flèche ▼ de `nora-scroll.js` (cliquable) recouvrait la colonne « Peut-être » : sur cette page elle est à gauche, et cachée en zone étroite.
+- **Emojis** de « Supporter le bruit » 🔊 et « Supporter la lumière » 💡 (choix de Marine, 18/12), dans `nora-data.js`.
+- **Tests** : `tests/v2-capacites.spec.js` (30 tests) ; `tests/v2-listes.js` adapté (648 vérifications) ; page ajoutée à `securite.spec.js`, `defilement.spec.js` et `sw.js`.
+
+### À savoir
+- `besoins-v2.html` et `etats-v2.html` n'ont pas été corrigés pour la flèche ▼ (elle peut recouvrir le bord droit de leurs lignes).
 
 ---
 

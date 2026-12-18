@@ -195,9 +195,9 @@ check('lecture du profil qui échoue → sans accord', p.accorder(p.V2.BESOINS.f
 section('5. Emojis');
 check('chaque besoin a un emoji', V2.BESOINS.every(b => typeof b.emoji === 'string' && b.emoji.length > 0));
 check('chaque état a un emoji', V2.ETATS.every(e => typeof e.emoji === 'string' && e.emoji.length > 0));
-check('capacités : un emoji pour toutes, sauf bruit et lumière (pas encore choisis)',
-    V2.CAPACITES.every(c => ['supporter-bruit', 'supporter-lumiere'].includes(c.id) ? c.emoji === '' : c.emoji.length > 0));
 const em = (l, id) => l.find(e => e.id === id).emoji;
+check('capacités : un emoji pour toutes ; bruit 🔊 et lumière 💡 (choix de Marine, 18/12)',
+    V2.CAPACITES.every(c => c.emoji.length > 0) && em(V2.CAPACITES, 'supporter-bruit') === '🔊' && em(V2.CAPACITES, 'supporter-lumiere') === '💡');
 check('changés par 4b : Incapable de parler 😶, Être seul(e) 👤, Rester avec moi 🧑‍🤝‍🧑, M\'expliquer… 💬',
     em(V2.ETATS, 'muet') === '😶' && em(V2.BESOINS, 'etre-seule') === '👤' &&
     em(V2.BESOINS, 'rester-avec-moi') === '🧑‍🤝‍🧑' && em(V2.BESOINS, 'expliquer-situation') === '💬');

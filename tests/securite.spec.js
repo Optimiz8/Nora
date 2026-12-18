@@ -104,6 +104,7 @@ const PAGES = {
   'besoins.html': [ET],
   'besoins-v2.html': [ET],
   'etats-v2.html': [AMI],
+  'capacites-v2.html': [IMG],
   'etats.html': [AMI],
   'capacites.html': [IMG],
   'recap.html': [AMI, ET],

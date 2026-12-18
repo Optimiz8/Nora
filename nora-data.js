@@ -494,8 +494,8 @@ const NORA_V2 = {
         { id: 'entoure', nom: "Ce qui m'entoure" }
     ],
 
-    // « M'asseoir » n'est plus une capacité (reste un besoin). Emojis de « Supporter le bruit »
-    // et « Supporter la lumière » : pas encore choisis (à fixer avant l'écran Capacités).
+    // « M'asseoir » n'est plus une capacité (reste un besoin). Emojis de « Supporter le bruit » 🔊
+    // et « Supporter la lumière » 💡 : choisis par Marine le 18/12/2026 (lot 6).
     CAPACITES: [
         { id: 'parler', groupe: 'communiquer', emoji: '💬', nom: 'Parler' },
         { id: 'ecrire', groupe: 'communiquer', emoji: '⌨️', nom: 'Écrire / taper sur un clavier' },
@@ -519,8 +519,8 @@ const NORA_V2 = {
         { id: 'prendre-decision', groupe: 'penser', emoji: '🤔', nom: 'Prendre une décision' },
         { id: 'arreter', groupe: 'penser', emoji: '🛑', nom: 'Arrêter ce que je fais' },
 
-        { id: 'supporter-bruit', groupe: 'entoure', emoji: '', nom: 'Supporter le bruit' },
-        { id: 'supporter-lumiere', groupe: 'entoure', emoji: '', nom: 'Supporter la lumière' }
+        { id: 'supporter-bruit', groupe: 'entoure', emoji: '🔊', nom: 'Supporter le bruit' },
+        { id: 'supporter-lumiere', groupe: 'entoure', emoji: '💡', nom: 'Supporter la lumière' }
     ],
 
     // Identifiants de statut inchangés (enregistrés dans currentCapacites et le journal) ; mot affiché V2.
