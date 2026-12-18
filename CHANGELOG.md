@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 18 décembre 2026 — couvre jusqu'à v2.21.8
+> Dernière mise à jour : 18 décembre 2026 — couvre jusqu'à v2.21.9
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,20 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.21.9] — 18 décembre 2026 — Première prise en main et Mon profil V2, pages construites à côté (lot 7)
+
+### Ajouté
+- **`prise-en-main-v2.html`** et **`mon-profil-v2.html`** : nouvelles pages, sans aucun lien depuis les pages actuelles (`tutoriel.html`, `mon-profil.html` et la redirection d'`index.html` ne changent pas).
+  - Prise en main en 3 écrans, avec « 1 / 3 », le logo et « Passer › » en haut. Écran 1 : texte de l'atelier écran 1, prénom et nom facultatifs, sans défilement à 130 % (375×667 et 360×640). **Pas de bouton « Restaurer une sauvegarde »** (choix de Marine du 18/12 : on restaure depuis les Paramètres). Écran 2 : accord en `radiogroup` (Au féminin, Au masculin, Sans accord), exemple en italique non gras. Écran 3 : « Images dans les listes » (Avec emojis, Sans image), puis « J'ai besoin d'une adaptation » (Oui, Non) ; la liste (Vue, Parole, Audition, Urgence) n'apparaît que sur Oui, sans rien de coché.
+  - « Passer » arrête tout (`onboardingSkipped`) ; la fin écrit `onboardingDone`. Chaque écran est gardé au moment de « Continuer ».
+  - Mon profil : prénom, nom, « Date de naissance : » facultative, accord, images dans les listes, adaptations (gardées à chaque changement ; sur « Non », les cases restent en mémoire), lien « Régler mes situations › ». L'accord est redemandé une seule fois, à la première ouverture (`profilAccordDemande`). Quand l'accord change, une phrase propose de relire ses propres textes.
+- **`nora-profil-v2.js`** : briques communes aux deux pages (groupes de boutons radio, liste d'adaptations, contrôle de la date).
+- Clé **`userNaissance`** dans le registre de `nora-store.js` (vraie date AAAA-MM-JJ, de 1900 à aujourd'hui, sinon mise de côté à l'import).
+- Tests : nouveau `tests/v2-profil.spec.js` (17 tests) ; 5 vérifications de date dans `verifier-store.js` ; les deux pages ajoutées à `securite`, `defilement` et `sw.js`.
+
+### À reprendre
+- La flèche ▼ de `nora-scroll.js` recouvre le bord droit de « Je parle » (écran 3, 375×667).
 
 ## [2.21.8] — 18 décembre 2026 — « Ce que je peux faire maintenant » V2, page construite à côté (lot 6)
 

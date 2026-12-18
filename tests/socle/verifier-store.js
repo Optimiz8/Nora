@@ -684,6 +684,11 @@ function situationsV1() {
         const r = b.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { profilAccord: v } });
         check('profil V2 : accord « ' + v + ' » accepté', r.ok && same(r.refusees, []) && b.local.getItem('profilAccord') === v);
     });
+    {
+        const b = load({ noraFormatVersion: String(FV) });
+        const r = b.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { userNaissance: '1990-05-14' } });
+        check('profil V2 : date de naissance acceptée', r.ok && same(r.refusees, []) && b.local.getItem('userNaissance') === '1990-05-14');
+    }
     ['couleur', 'sans'].forEach(v => {
         const b = load({ noraFormatVersion: String(FV) });
         const r = b.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { profilPictos: v } });
@@ -712,7 +717,11 @@ function situationsV1() {
         ['adaptations : une liste', 'profilAdaptations', '[]', "Tes adaptations n'ont pas pu être reprises."],
         ['adaptations : pas du JSON', 'profilAdaptations', 'oui', "Tes adaptations n'ont pas pu être reprises."],
         ['accord demandé : pas un booléen', 'profilAccordDemande', 'peut-être', "Ton choix d'accord n'a pas pu être repris."],
-        ['question autiste : pas un booléen', 'carteQuestionAutisteFaite', '1', "Ta réponse sur le mot « autiste » n'a pas pu être reprise."]
+        ['question autiste : pas un booléen', 'carteQuestionAutisteFaite', '1', "Ta réponse sur le mot « autiste » n'a pas pu être reprise."],
+        ['naissance : autre format', 'userNaissance', '14/05/1990', "Ta date de naissance n'a pas pu être reprise."],
+        ['naissance : date impossible', 'userNaissance', '1990-02-31', "Ta date de naissance n'a pas pu être reprise."],
+        ['naissance : dans le futur', 'userNaissance', '2999-01-01', "Ta date de naissance n'a pas pu être reprise."],
+        ['naissance : avec balise', 'userNaissance', '<img onerror=x>', "Ta date de naissance n'a pas pu être reprise."]
     ];
     refus.forEach(([label, key, value, phrase]) => {
         const b = load({ userPrenom: 'Alice', noraFormatVersion: String(FV) });
