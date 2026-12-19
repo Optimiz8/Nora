@@ -618,6 +618,18 @@ function situationsV1() {
     const vide = {};
     store._migrations[3](vide);
     check('m3 : installation vide : seulement la copie (vide)', same(vide, { situationsAvantMigration3: '{}' }));
+
+    // Anciens textes libres (question 6, lot 10) : rattachés, jamais effacés, textes de Nora ignorés.
+    const a = { cartePresentation: 'Mon casque m\'aide.', carteRemarques: '  ', carteInformations: 'Je ne suis pas un danger. Je peux me figer, pleurer, crier, faire des gestes involontaires.\nNormalement, je vous entends et vous comprends mais peux avoir du mal à parler.',
+        contexte_travail: JSON.stringify({ presentation: { inclure: false, texte: 'Bonjour à vous' } }) };
+    store._migrations[3](a);
+    check('m3 : textes de l\'ancienne carte → Extérieur (vide et texte de Nora ignorés)', same(JSON.parse(a.contexte_exterieur).carte, { aPropos: ['Mon casque m\'aide.'] }) &&
+        a.cartePresentation === 'Mon casque m\'aide.');
+    check('m3 : présentation d\'une situation → cette situation, masquée signalée', same(JSON.parse(a.contexte_travail).carte.aPropos, ['Bonjour à vous']) &&
+        JSON.parse(a.signalementBasculeV2).textesMasques === true);
+    const ap = JSON.stringify(a);
+    store._migrations[3](a);
+    check('m3 : anciens textes, rejouée = même résultat', JSON.stringify(a) === ap);
 }
 {
     // Répétition de la bascule sur le téléphone : format 2 → 3 au démarrage.

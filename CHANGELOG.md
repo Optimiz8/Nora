@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.12
+> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.13
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,27 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.13] — 19 décembre 2026 — Moteur de Ma carte (lot 10), pas encore utilisé
+
+### Ajouté
+- **`nora-carte.js`** (`NoraCarte.composer`) : fonction pure qui compose Ma carte (liste ordonnée de blocs, du texte seulement, jamais de HTML ni d'image) à partir de la situation, de ses réglages, des choix de la crise et du profil. Ma carte (lot 12), le QR et les tests s'en serviront. Ordre décidé le 12/12 : titre, « J'ai du mal à respirer », prénom et phrases de parole, vue, audition (sauf Maison), « Risque de me faire mal », À savoir, besoins, capacités, je me sens, consignes, « À propos de moi », contacts, infos médicales (ouvertes ou repliées), « Qu'est-ce qu'une crise autistique ? » (si autiste), merci.
+- Règles de l'atelier 3c : respiration ou risque cochés effacent « Cela passe généralement… » et la phrase « éviter les urgences » (jamais affichée dans Secours) ; la ligne du 15 reste toujours.
+- Mot « autiste » : jamais sur une carte où le réglage est sur non, ou tant que la question n'a pas été posée, textes écrits par la personne compris (choix de Marine du 19/12).
+- Version « non » du bloc « À savoir » validée par Marine : « Je ne vais pas bien, je suis peut-être en surcharge. »
+- Doublon de Secours : « Je peux avoir des difficultés à parler ou à répondre. » n'est pas affiché quand le profil dit « Je ne parle pas » (phrase de départ seulement).
+- **`nora-data.js`** : textes fixes de la carte (`A_SAVOIR`, `RESPIRATION`, `BLOCS_CARTE`, `MEDICAL_CARTE`, `CRISE_AUTISTIQUE`).
+- **`tests/v2-carte.js`** (Node, 82 vérifications sur 33 cartes, dont chaque carte rejouée avec le réglage « non »).
+
+### Modifié
+- **Migration 3** (`nora-store.js`, toujours pas activée) : les anciens textes libres écrits par la personne (présentation d'une situation ; présentation, informations et remarques de l'ancienne carte d'urgence, rattachées à Extérieur) sont rangés dans la carte de la situation (`carte.aPropos`), jamais effacés ; les textes proposés autrefois par Nora sont ignorés ; un texte masqué est repris et signalé une fois. 3 vérifications de plus dans `tests/socle/verifier-store.js`.
+- `sw.js` : `nora-carte.js` mis en cache.
+
+### À reprendre
+- « Qu'est-ce qu'une crise autistique ? » : repris de `recap.html` sans la partie « Ce que ce n'est PAS » (textes retirés par 3c) ; à relire par Marine. Phrases de vue et d'audition toujours à relire.
+- Une case pour modifier ou retirer « À propos de moi » dans les réglages d'une situation.
 
 ---
 

@@ -620,10 +620,63 @@ const NORA_V2 = {
     },
 
     // Aperçu de la première question « dire que je suis autiste » : première ligne du bloc « À savoir » (3c).
-    // La ligne « non » est à confirmer par Marine (3c, version B).
+    // Même texte que A_SAVOIR.premiere (vérifié par tests/v2-carte.js). Ligne « non » validée par Marine le 19/12.
     APERCU_AUTISTE: {
         oui: 'Je suis en crise autistique ou en surcharge.',
         non: 'Je ne vais pas bien, je suis peut-être en surcharge.'
+    },
+
+    // Textes fixes de Ma carte (atelier 3c section 3, atelier 4a section 2, lot 10). Lus par l'autre : vouvoiement.
+    // « À savoir » : version oui (autiste) ou non ; la 2e ligne s'efface si respiration ou sécurité cochée ;
+    // la dernière (le 15 ou le 18) ne s'efface jamais.
+    A_SAVOIR: {
+        titre: 'À savoir',
+        premiere: {
+            oui: 'Je suis en crise autistique ou en surcharge.',
+            non: 'Je ne vais pas bien, je suis peut-être en surcharge.'
+        },
+        calme: 'Cela passe généralement avec le temps et un environnement calme.',
+        gestes: "Mes gestes, parfois répétitifs, m'aident à me calmer et à me rassurer.",
+        quinze: "Appelez le 15 ou le 18 si j'ai une blessure, si je respire mal, si je ne réagis plus du tout ou si je vous le demande."
+    },
+    // « J'ai du mal à respirer » coché (état difficulte-respirer) : en haut de la carte (3c, 3.2).
+    RESPIRATION: {
+        id: 'difficulte-respirer',
+        lignes: ["J'ai du mal à respirer.", 'Restez près de moi. Si ça ne passe pas, ou si vous avez un doute, appelez le 15.']
+    },
+    // Titres des blocs de la carte (4a). Contact : « Contact » ou « Contacts » selon le nombre (comme carte.html).
+    BLOCS_CARTE: {
+        besoins: "J'ai besoin de",
+        capacites: 'Ce que je peux faire maintenant',
+        etats: 'Je me sens',
+        aPropos: 'À propos de moi',
+        contact: 'Contact',
+        contacts: 'Contacts',
+        medical: 'Informations médicales',
+        merci: 'Merci pour votre aide.'
+    },
+    // Phrase de départ de Secours qui fait doublon avec « Je ne parle pas » (question 16, remarque 3).
+    CONSIGNE_DOUBLON_PAROLE: 'Je peux avoir des difficultés à parler ou à répondre.',
+    // Champs médicaux, dans l'ordre de recap.html. Les deux allergies sont réunies.
+    MEDICAL_CARTE: [
+        { cles: ['groupeSanguin'], nom: 'Groupe sanguin' },
+        { cles: ['traitements'], nom: 'Traitements en cours' },
+        { cles: ['allergiesMedic', 'autresAllergies'], nom: 'Allergies' },
+        { cles: ['antecedents'], nom: 'Antécédents' },
+        { cles: ['autresInfos'], nom: 'Informations utiles' }
+    ],
+    // « Qu'est-ce qu'une crise autistique ? » (4a, point 12), seulement si « dire que je suis autiste » est sur oui.
+    // Repris de la fenêtre de recap.html SANS la partie « Ce que ce n'est PAS » ni la ligne du 112 (textes
+    // retirés par 3c). À RELIRE par Marine avant d'être affiché en ligne.
+    CRISE_AUTISTIQUE: {
+        titre: "Qu'est-ce qu'une crise autistique ?",
+        aRelire: true,
+        lignes: [
+            "Une crise autistique est une réaction involontaire du système nerveux face à une surcharge sensorielle, émotionnelle ou cognitive. Elle peut prendre deux formes : le meltdown (réaction extériorisée : agitation, cris, pleurs) ou le shutdown (repli intérieur : figement, mutisme, effacement). Les deux peuvent se combiner.",
+            "Causes fréquentes : surcharge sensorielle (bruit, lumière, foule, textures), stress émotionnel intense ou prolongé, changement imprévu ou rupture de routine, fatigue accumulée, trop de sollicitations cognitives ou sociales.",
+            "Ce qui aide : réduire les stimulations (lumière, bruit, sollicitations), ne pas toucher sans autorisation claire, laisser l'espace nécessaire, parler calmement avec des phrases courtes, respecter les mouvements de réassurance (stims), attendre que ça passe, sans forcer.",
+            "Une crise peut durer de quelques minutes à plusieurs heures. La récupération peut prendre plusieurs jours."
+        ]
     },
 
     _accordLu: null
