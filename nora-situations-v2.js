@@ -87,6 +87,12 @@
         }
         NoraStore.set('contexte_' + id, cfg);
     }
+    // « À propos de moi » (anciens textes repris par la migration 3) : liste de textes de carte.aPropos.
+    function aPropos(id) {
+        var c = config(id).carte;
+        return estObjet(c) && Array.isArray(c.aPropos) ? c.aPropos.filter(function (t) { return typeof t === 'string'; }) : [];
+    }
+    function ecrireAPropos(id, textes) { ecrire(id, { aPropos: textes }); }
     // « Remettre les réglages de départ » : les 8 réglages et les consignes de cette situation seulement.
     // Les besoins, états, capacités et contacts choisis ne bougent pas.
     function remettreDepart(id) {
@@ -196,7 +202,7 @@
     global.NoraSituationsV2 = {
         MAX: MAX, NOM_MAX: NOM_MAX, EMOJIS: EMOJIS, CHAMPS: CHAMPS,
         liste: liste, trouver: trouver, nomValide: nomValide, nomLong: nomLong,
-        reglages: reglages, depart: depart, ecrire: ecrire, remettreDepart: remettreDepart,
+        reglages: reglages, depart: depart, ecrire: ecrire, aPropos: aPropos, ecrireAPropos: ecrireAPropos, remettreDepart: remettreDepart,
         lignes: lignes, consignesRemises: consignesRemises,
         creer: creer, dupliquer: dupliquer, renommer: renommer, deplacer: deplacer, supprimer: supprimer,
         questionFaite: questionFaite, repondreAutiste: repondreAutiste, titreContientAutiste: titreContientAutiste

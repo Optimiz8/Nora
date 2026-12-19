@@ -259,7 +259,7 @@ test('axe-core : aucune violation (contrastes compris), avec des choix faits et 
   await page.getByRole('button', { name: /Explication/ }).click();
   await page.addScriptTag({ path: AXE });
   // La flèche ▼ de nora-scroll.js (script commun à toutes les pages) est hors des zones de la page : à traiter à part.
-  const res = await page.evaluate(() => axe.run({ exclude: [['.scroll-indicator']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
+  const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
   expect(res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 });
 

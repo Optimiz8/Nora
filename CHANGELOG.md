@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.14
+> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.15
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,21 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.15] — 19 décembre 2026 — Petit lot de corrections communes aux pages V2 (avant le lot 12)
+
+### Corrigé
+- **Flèche ▼ sur les pages V2** : elle n'est plus cliquable et laisse passer le toucher (`nora-scroll.js` ne lui met plus de clic sur `body.nora-v2` ; `nora-common.css` : `.nora-v2 .scroll-indicator { pointer-events: none }`). Elle ne cache plus aucun bouton. Pages V1 inchangées. Contournement local de `capacites-v2.html` retiré (flèche cachée en zone étroite, placée à gauche).
+- **Bouton Accueil (`.header-icon`) sur les pages V2** : contour de 3 px dès le focus clavier (la transition « all » le faisait grandir de 0 à 3 px en 0,2 s).
+- **Phrase « Tu n'es jamais obligé(e) de le dire… »** : suit l'accord du profil (obligée, obligé, obligé(e)) dans `nora-data.js` et `contexte-detail-v2.html`.
+
+### Ajouté
+- **« À propos de moi » dans les réglages d'une situation** (`contexte-detail-v2.html`, `nora-situations-v2.js` : `aPropos`, `ecrireAPropos`) : chaque ancien texte repris par la migration 3 se modifie (fenêtre) ou se retire (avec confirmation), situation par situation. La partie n'apparaît que s'il y a des textes. « Remettre les réglages de départ » n'y touche pas. `nora-carte.js` inchangé.
+
+### Tests
+- Les tests « constat » de la flèche (urgence, ecrire, capacites) vérifient maintenant que le toucher n'est jamais pris par la flèche ; exclusions de la flèche retirées des tests axe ; exclusion du bouton Accueil retirée du test de focus d'urgence ; tests de l'accord de la phrase et de « À propos de moi » ajoutés.
 
 ---
 

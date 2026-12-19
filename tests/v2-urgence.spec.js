@@ -195,11 +195,10 @@ test('lien d\'accès rapide : tout premier arrêt au clavier, caché à l\'œil,
 
 test('au clavier : Tab suit l\'ordre de la page, focus visible de 3 px', async ({ page }) => {
   await ouvrir(page, { contactsUrgence: [LEA] });
-  const attendus = await page.evaluate(() => Array.from(document.querySelectorAll('a[href], button, summary')).filter((e) => !e.matches('.header-icon') && e.tabIndex >= 0 && e.getClientRects().length).length);
+  const attendus = await page.evaluate(() => Array.from(document.querySelectorAll('a[href], button, summary')).filter((e) => e.tabIndex >= 0 && e.getClientRects().length).length);
   const tops = [];
   for (let i = 0; i < attendus; i++) {
     await page.keyboard.press('Tab');
-    if (await page.evaluate(() => document.activeElement.matches('.header-icon'))) { await page.keyboard.press('Tab'); }
     const m = await page.evaluate(() => { const e = document.activeElement; const s = getComputedStyle(e); return { nom: e.textContent.trim().slice(0, 25), top: e.getBoundingClientRect().top + scrollY, vu: e.matches(':focus-visible'), w: s.outlineWidth, st: s.outlineStyle }; });
     expect(m.vu && m.st === 'solid' && m.w === '3px', JSON.stringify(m)).toBe(true);
     tops.push(m.top);
@@ -305,29 +304,30 @@ test('axe-core : aucune violation (contrastes compris), contacts, replis ouverts
   for (const s of await page.locator('summary').all()) await s.click();
   await page.addScriptTag({ path: AXE });
   // La flèche ▼ de nora-scroll.js (hors du <main>) est mise à part : fichier commun, non modifié ici.
-  const res = await page.evaluate(() => axe.run({ exclude: [['.scroll-indicator']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
+  const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
   expect(res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 });
 
-test('constat : la flèche ▼ de nora-scroll.js recouvre-t-elle une ligne à 375×667 ? (affiche la liste, ne bloque pas)', async ({ page }) => {
+test('la flèche ▼ de nora-scroll.js laisse passer le toucher : aucune ligne n\'est cachée à 375×667', async ({ page }) => {
   await ouvrir(page, { contactsUrgence: [LEA, PAUL] });
-  const recouvre = [];
+  const cache = [];
   for (let y = 0; y <= 1200; y += 40) {
     await page.evaluate((v) => window.scrollTo(0, v), y);
     await page.waitForTimeout(120);
     const r = await page.evaluate(() => {
       const f = document.querySelector('.scroll-indicator');
-      if (!f || f.classList.contains('hidden')) return [];
-      const b = f.getBoundingClientRect();
+      if (f && getComputedStyle(f).pointerEvents !== 'none') return ['pointer-events'];
       return Array.from(document.querySelectorAll('main a, main button, main summary')).filter((e) => {
         const c = e.getBoundingClientRect();
-        return c.left < b.right && c.right > b.left && c.top < b.bottom && c.bottom > b.top;
+        const x = c.left + c.width / 2, yy = c.top + c.height / 2;
+        if (x < 0 || yy < 0 || x > innerWidth || yy > innerHeight) return false;
+        const t = document.elementFromPoint(x, yy);
+        return !t || (t !== e && !e.contains(t) && !!t.closest('.scroll-indicator'));
       }).map((e) => e.textContent.trim().slice(0, 25));
     });
-    r.forEach((n) => recouvre.push(`${y}: ${n}`));
+    r.forEach((n) => cache.push(`${y}: ${n}`));
   }
-  if (recouvre.length) console.log('FLÈCHE ▼ RECOUVRE :', [...new Set(recouvre)].join(' | '));
-  expect(Array.isArray(recouvre)).toBe(true);
+  expect(cache).toEqual([]);
 });
 
 test('la V2 est construite à côté : aucune page actuelle ne pointe vers urgence.html, sauf etats-v2.html ; la page garde les deux scripts de fin', async () => {

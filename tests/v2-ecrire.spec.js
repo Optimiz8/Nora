@@ -267,18 +267,19 @@ test('la flèche ▼ (nora-scroll.js) ne recouvre aucun bouton, à 375×667 et �
     for (const haut of [true, false]) {
       await page.evaluate((hautDePage) => window.scrollTo(0, hautDePage ? 0 : document.body.scrollHeight), haut);
       await page.waitForTimeout(250);
+      // La flèche laisse passer le toucher : au centre de chaque bouton et du champ, c'est lui qui reçoit l'appui.
       const rec = await page.evaluate(() => {
         const f = document.querySelector('.scroll-indicator');
-        if (!f || f.classList.contains('hidden') || getComputedStyle(f).display === 'none') return [];
-        const a = f.getBoundingClientRect();
+        if (f && getComputedStyle(f).pointerEvents !== 'none') return ['pointer-events'];
         return Array.from(document.querySelectorAll('button, textarea')).filter((b) => b.offsetParent !== null).filter((b) => {
           const r = b.getBoundingClientRect();
-          return r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top;
+          const x = r.left + r.width / 2, y = r.top + r.height / 2;
+          if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+          const t = document.elementFromPoint(x, y);
+          return !t || (t !== b && !b.contains(t) && t.closest('.scroll-indicator'));
         }).map((b) => b.id);
       });
-      // Seul le coin du champ de texte peut être recouvert (à 188 px) ; jamais un bouton.
-      expect(rec.filter((id) => id !== 'champ'), `${w}×${h}, ${haut ? 'haut' : 'bas'} de page`).toEqual([]);
-      if (w === 375) expect(rec, '375 px : même le champ est libre').toEqual([]);
+      expect(rec, `${w}×${h}, ${haut ? 'haut' : 'bas'} de page`).toEqual([]);
     }
   }
 });
@@ -289,11 +290,11 @@ test('axe-core : aucune violation, avec du texte, le bouton « Le remettre » et
   await page.getByRole('button', { name: 'Tout effacer' }).click();
   await page.addScriptTag({ path: AXE });
   const regles = { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } };
-  let res = await page.evaluate((r) => axe.run({ exclude: [['.scroll-indicator']] }, r), regles);
+  let res = await page.evaluate((r) => axe.run(document, r), regles);
   expect(res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
   await page.getByRole('button', { name: 'Le remettre' }).click();
   await page.getByRole('button', { name: 'Montrer en grand' }).click();
-  res = await page.evaluate((r) => axe.run({ exclude: [['.scroll-indicator']] }, r), regles);
+  res = await page.evaluate((r) => axe.run(document, r), regles);
   expect(res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 });
 

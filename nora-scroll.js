@@ -13,11 +13,16 @@
     document.body.appendChild(indicator);
 
     // Rendre cliquable : scroll vers le bas
-    indicator.style.pointerEvents = 'auto';
-    indicator.style.cursor = 'pointer';
-    indicator.addEventListener('click', function() {
-      window.scrollBy({ top: window.innerHeight * 0.6, behavior: 'smooth' });
-    });
+    // Pages V2 : la flèche est seulement un repère, le toucher passe à travers (jamais un bouton caché dessous)
+    if (document.body.classList.contains('nora-v2')) {
+      indicator.setAttribute('aria-hidden', 'true');
+    } else {
+      indicator.style.pointerEvents = 'auto';
+      indicator.style.cursor = 'pointer';
+      indicator.addEventListener('click', function() {
+        window.scrollBy({ top: window.innerHeight * 0.6, behavior: 'smooth' });
+      });
+    }
 
     function check() {
       // Si le scroll est désactivé sur html ou body, ne jamais afficher l'indicateur

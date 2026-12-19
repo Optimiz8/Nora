@@ -51,6 +51,17 @@
   flex: 0 1 auto; padding: 0.5rem 0.75rem; background-color: transparent;
   border: 2px solid var(--bord-vide); color: var(--light); font-size: 0.9375rem; overflow-wrap: anywhere;
 }
+/* ---------- À PROPOS DE MOI ---------- */
+.apropos { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; }
+.apropos li { display: flex; flex-direction: column; gap: 0.5rem; }
+.apropos-texte { margin: 0; padding: 0.5rem 0.75rem; border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-size: 1rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+.apropos-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.fen-champ textarea { display: block; width: 100%; min-height: 8rem; padding: 0.5rem 0.75rem; border: 2px solid var(--light); border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1rem; box-sizing: border-box; }
+.fen-champ label { display: block; margin-bottom: 0.5rem; }
+.nora-v2 .nora-modal-box--compact { max-width: 22rem; }
+.nora-v2 .nora-modal-box--compact :focus-visible { outline-color: var(--light); }
+.nora-v2 .nora-modal-actions .nora-btn { font-size: 1rem; }
+.nora-v2 .nora-modal-actions .nora-btn--primary { color: var(--dark); }
 .rangee { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 .vide { margin: 0 0 0.5rem; color: var(--light-soft); font-size: 0.9375rem; }
 
@@ -156,6 +167,12 @@
       </div>
     </section>
 
+    <section class="reglage" id="s-apropos" aria-labelledby="h-apropos" hidden>
+      <h2 id="h-apropos">À propos de moi</h2>
+      <p class="phrase">Ces textes sont écrits sur la carte de cette situation, juste après les consignes.</p>
+      <ul class="apropos" id="apropos"></ul>
+    </section>
+
     <section class="reglage" aria-labelledby="h-urgences">
       <h2 id="h-urgences">Éviter les urgences</h2>
       <div class="nora-radios" role="radiogroup" aria-labelledby="h-urgences" id="r-urgences"></div>
@@ -167,6 +184,21 @@
     </div>
   </div>
 </main>
+
+<div class="nora-modal" id="modale-apropos" role="dialog" aria-modal="true" aria-labelledby="ap-fen-titre">
+  <form class="nora-modal-box nora-modal-box--compact" id="form-apropos" novalidate>
+    <h2 class="nora-modal-title" id="ap-fen-titre">Modifier ce texte</h2>
+    <div class="fen-champ">
+      <label for="ap-fen-champ">Texte écrit sur ta carte</label>
+      <textarea id="ap-fen-champ" maxlength="1000"></textarea>
+    </div>
+    <p class="phrase" id="ap-fen-avert" role="status" aria-live="polite"></p>
+    <div class="nora-modal-actions">
+      <button type="button" class="nora-btn nora-btn--secondary" id="ap-fen-annuler">Annuler</button>
+      <button type="submit" class="nora-btn nora-btn--primary">Enregistrer</button>
+    </div>
+  </form>
+</div>
 
 <script src="nora-profil-v2.js"></script>
 <script src="nora-situations-v2.js"></script>
@@ -262,7 +294,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('s-autiste').hidden = r.connaissent === true;
     mettre(groupes.autiste, ouiNon(r.direAutiste));
     phrase('p-autiste', r.direAutiste ? T.direAutiste.oui : T.direAutiste.non);
-    phrase('p-libre', T.direAutiste.libre);
+    phrase('p-libre', accorder(T.direAutiste.libre));
     construireTitres();
     phrase('p-titre', T.titre.phrase);
     $('alerte-titre').hidden = !(r.connaissent !== true && r.direAutiste === false && S.titreContientAutiste(r.titre));
@@ -329,6 +361,58 @@ document.addEventListener('DOMContentLoaded', function () {
     dessinerConsignes();
   });
 
+  /* ---------- À propos de moi : chaque texte se modifie ou se retire seul ---------- */
+  var textesAPropos = [];
+  var modale = $('modale-apropos'), champAP = $('ap-fen-champ'), indexAP = -1, declencheurAP = null;
+  function dessinerAPropos(focusIndex) {
+    var ul = $('apropos');
+    ul.textContent = '';
+    textesAPropos.forEach(function (texte, i) {
+      var li = el('li');
+      li.appendChild(el('p', 'apropos-texte', texte));
+      var actions = el('div', 'apropos-actions');
+      var modifier = el('button', 'nora-btn btn-discret', 'Modifier');
+      modifier.type = 'button';
+      modifier.setAttribute('aria-label', 'Modifier le texte ' + (i + 1));
+      modifier.addEventListener('click', function () {
+        indexAP = i; declencheurAP = modifier;
+        champAP.value = textesAPropos[i];
+        $('ap-fen-avert').textContent = '';
+        NoraUI.openModal(modale, { initialFocus: champAP });
+      });
+      var retirer = el('button', 'nora-btn btn-discret', 'Retirer');
+      retirer.type = 'button';
+      retirer.setAttribute('aria-label', 'Retirer le texte ' + (i + 1));
+      retirer.addEventListener('click', function () {
+        NoraUI.confirm('Retirer ce texte de la carte ' + situation.nom + ' ? Il sera effacé.',
+          { danger: true, okLabel: 'Retirer', cancelLabel: 'Garder' }).then(function (ok) {
+          if (!ok) return;
+          textesAPropos.splice(i, 1);
+          S.ecrireAPropos(id, textesAPropos);
+          dessinerAPropos(textesAPropos.length ? Math.min(i, textesAPropos.length - 1) : -1);
+          NoraUI.toast('Le texte est retiré.', 1500);
+        });
+      });
+      actions.appendChild(modifier); actions.appendChild(retirer);
+      li.appendChild(actions);
+      ul.appendChild(li);
+    });
+    $('s-apropos').hidden = textesAPropos.length === 0;
+    if (focusIndex >= 0) ul.children[focusIndex].querySelector('button').focus();
+    else if (focusIndex === -1 && textesAPropos.length === 0) $('titre').focus({ preventScroll: true });
+  }
+  $('ap-fen-annuler').addEventListener('click', function () { NoraUI.closeModal(modale); });
+  $('form-apropos').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var t = champAP.value.trim();
+    if (!t) { $('ap-fen-avert').textContent = 'Écris un texte, ou utilise « Retirer ».'; champAP.focus(); return; }
+    textesAPropos[indexAP] = t;
+    S.ecrireAPropos(id, textesAPropos);
+    NoraUI.closeModal(modale);
+    dessinerAPropos(indexAP);
+    NoraUI.toast("C'est enregistré.", 1500);
+  });
+
   /* ---------- Remettre les réglages de départ : cette situation seulement ---------- */
   $('btn-depart').addEventListener('click', function () {
     NoraUI.confirm('Tu veux vraiment remettre les réglages de départ de ' + situation.nom + ' ? Tes consignes et tes choix pour cette situation seront remplacés.',
@@ -351,6 +435,8 @@ document.addEventListener('DOMContentLoaded', function () {
     maj();
     lignesConsignes = S.lignes(r.consignes);
     dessinerConsignes();
+    textesAPropos = S.aPropos(id);
+    dessinerAPropos(-2);
     $('titre').focus({ preventScroll: true });
   }
   if (S.questionFaite()) {
@@ -361,7 +447,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('ap-titre').textContent = t ? t.nom : '';
     $('ap-ligne').textContent = V2.APERCU_AUTISTE.non;   // rien n'est révélé tant que la question n'a pas de réponse
     $('question').hidden = false;
-    phrase('q-libre', T.direAutiste.libre);
+    phrase('q-libre', accorder(T.direAutiste.libre));
     var q = P.radios($('q-radios'), [
       { v: 'oui', nom: "Oui, quand c'est utile" },
       { v: 'non', nom: 'Non, jamais' }

@@ -427,38 +427,33 @@ test('à 375×667 l\'en-tête et le bas restent collés pendant le défilement ;
   await expect(page.locator('#btn-enregistrer')).toBeInViewport();
 });
 
-test('la flèche ▼ de nora-scroll.js ne cache aucun rond : à gauche sur les noms (large), cachée (étroit)', async ({ page }) => {
+test('la flèche ▼ de nora-scroll.js laisse passer le toucher : aucun rond n\'est caché, large comme étroit', async ({ page }) => {
   await ouvrir(page);
   await page.waitForTimeout(500);
-  const fleche = page.locator('.scroll-indicator');
-  await expect(fleche).toBeVisible();
-  const m = await page.evaluate(() => {
-    const f = document.querySelector('.scroll-indicator').getBoundingClientRect();
-    const bas = document.getElementById('bas').getBoundingClientRect();
-    return { l: f.left, r: f.right, b: f.bottom, basHaut: bas.top };
-  });
-  expect(m.b).toBeLessThanOrEqual(m.basHaut + 0.5);
-  // À chaque position de défilement, la flèche ne recouvre aucun bouton
-  for (const y of [0, 300, 600, 900]) {
-    await page.evaluate((v) => window.scrollTo(0, v), y);
-    const recouvre = await page.evaluate(() => {
-      const f = document.querySelector('.scroll-indicator').getBoundingClientRect();
-      return Array.from(document.querySelectorAll('main button')).filter((b) => {
-        const r = b.getBoundingClientRect();
-        return r.left < f.right && f.left < r.right && r.top < f.bottom && f.top < r.bottom;
-      }).length;
-    });
-    expect(recouvre, `défilement ${y}`).toBe(0);
+  for (const [w, h] of [[375, 667], [188, 333]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const y of [0, 300, 600, 900]) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      const cache = await page.evaluate(() => {
+        const f = document.querySelector('.scroll-indicator');
+        if (f && getComputedStyle(f).pointerEvents !== 'none') return ['pointer-events'];
+        return Array.from(document.querySelectorAll('main button')).filter((b) => {
+          const r = b.getBoundingClientRect();
+          const x = r.left + r.width / 2, yy = r.top + r.height / 2;
+          if (x < 0 || yy < 0 || x > innerWidth || yy > innerHeight) return false;
+          const t = document.elementFromPoint(x, yy);
+          return !t || (t !== b && !b.contains(t) && !!t.closest('.scroll-indicator'));
+        }).length ? ['caché'] : [];
+      });
+      expect(cache, `${w} px, défilement ${y}`).toEqual([]);
+    }
   }
-  // En zone étroite : cachée (les ronds y prennent toute la largeur)
-  await page.setViewportSize({ width: 188, height: 333 });
-  await expect(fleche).toBeHidden();
 });
 
 test('axe-core : aucune violation (contrastes compris), avec des choix faits dans les 4 états', async ({ page }) => {
   await ouvrir(page, { currentCapacites: { impossible: ['Parler'], difficile: ['Lire'], possible: ['Marcher'], incertain: ['Me lever'] } });
   await page.addScriptTag({ path: AXE });
-  const res = await page.evaluate(() => axe.run({ exclude: [['.scroll-indicator']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
+  const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
   expect(res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 });
 
@@ -466,7 +461,7 @@ test('axe-core à 188 px (ronds avec mots) : aucune violation', async ({ page })
   await page.setViewportSize({ width: 188, height: 333 });
   await ouvrir(page, { currentCapacites: { impossible: ['Parler'], difficile: ['Lire'], possible: ['Marcher'], incertain: ['Me lever'] } });
   await page.addScriptTag({ path: AXE });
-  const res = await page.evaluate(() => axe.run({ exclude: [['.scroll-indicator']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
+  const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
   expect(res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 });
 

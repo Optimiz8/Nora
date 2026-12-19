@@ -398,6 +398,16 @@ html, body, .header-icon, .back-button {
   outline-offset: 3px;
 }
 
+/* Le bouton Accueil de l'en-tête a « transition: all » : le contour grandirait de 0 à 3 px en 0,2 s.
+   Sur les pages V2, seuls le fond et la pression sont animés : le contour de 3 px est là tout de suite. */
+.nora-v2 .header-icon {
+  transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* ---------- V2 : FLÈCHE ▼ (nora-scroll.js) ---------- */
+/* Simple repère : le toucher passe à travers, elle ne cache jamais un bouton. */
+.nora-v2 .scroll-indicator { pointer-events: none; }
+
 /* ---------- V2 : MOUVEMENT RÉDUIT (R8) ---------- */
 @media (prefers-reduced-motion: reduce) {
   .nora-v2 *,

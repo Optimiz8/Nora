@@ -397,13 +397,64 @@ test('radiogroup des réglages : un seul arrêt de Tab, flèches pour changer', 
   await expect(g.getByRole('radio', { name: 'Non' })).toHaveAttribute('aria-checked', 'true');
 });
 
-test('la phrase « tu choisis quand » est sous le réglage et dans la première question', async ({ page }) => {
-  const phrase = "Tu n'es jamais obligé(e) de le dire. Tu choisis quand, et tu peux changer d'avis.";
-  await preparer(page);
-  await page.goto('/contexte-detail-v2?id=maison');
-  await expect(page.locator('#question')).toBeVisible();
-  await expect(page.locator('#q-libre')).toHaveText(phrase);
+test('la phrase « tu choisis quand » est sous le réglage et dans la première question, accordée au profil', async ({ page }) => {
+  const phrase = (fin) => `Tu n'es jamais oblig${fin} de le dire. Tu choisis quand, et tu peux changer d'avis.`;
+  for (const [accord, fin] of [['feminin', 'ée'], ['masculin', 'é'], ['neutre', 'é(e)'], [null, 'é(e)']]) {
+    const base = accord ? { profilAccord: accord } : {};
+    await preparer(page, base);
+    await page.goto('/contexte-detail-v2?id=maison');
+    await expect(page.locator('#question')).toBeVisible();
+    await expect(page.locator('#q-libre')).toHaveText(phrase(fin));
+    await preparer(page, Object.assign({}, FAIT, base));
+    await page.goto('/contexte-detail-v2?id=maison');
+    await expect(page.locator('#p-libre')).toHaveText(phrase(fin));
+  }
+});
+
+/* ---------- À propos de moi (anciens textes repris par la migration 3) ---------- */
+test('« À propos de moi » : absent sans texte ; sinon chaque texte se modifie ou se retire seul, avec confirmation', async ({ page }) => {
   await preparer(page, FAIT);
+  await page.goto('/contexte-detail-v2?id=travail');
+  await expect(page.locator('#s-apropos')).toBeHidden();
+
+  const piege = '<img src=x onerror="window.__x=1"> Je suis lent(e) le matin.';
+  await preparer(page, Object.assign({}, FAIT, { contexte_travail: { carte: { aPropos: [piege, 'Deuxième texte.'] } }, contexte_maison: { carte: { aPropos: ['Texte maison.'] } } }));
+  await page.goto('/contexte-detail-v2?id=travail');
+  await expect(page.locator('#s-apropos')).toBeVisible();
+  await expect(page.locator('.apropos-texte')).toHaveText([piege, 'Deuxième texte.']);
+  expect(await page.evaluate(() => window.__x)).toBeUndefined();
+  await expect(page.locator('.apropos-texte img')).toHaveCount(0);
+
+  // Modifier : la fenêtre reprend le texte ; vide refusé ; Annuler ne change rien
+  await page.getByRole('button', { name: 'Modifier le texte 2' }).click();
+  await expect(page.locator('#ap-fen-champ')).toHaveValue('Deuxième texte.');
+  await page.locator('#ap-fen-champ').fill('   ');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.locator('#ap-fen-avert')).not.toHaveText('');
+  await page.locator('#ap-fen-annuler').click();
+  expect((await objet(page, 'contexte_travail')).carte.aPropos[1]).toBe('Deuxième texte.');
+  await page.getByRole('button', { name: 'Modifier le texte 2' }).click();
+  await page.locator('#ap-fen-champ').fill('Texte changé.');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.locator('.apropos-texte').nth(1)).toHaveText('Texte changé.');
+  expect((await objet(page, 'contexte_travail')).carte.aPropos).toEqual([piege, 'Texte changé.']);
+
+  // Retirer : Garder ne change rien, Retirer efface ce texte seulement
+  await page.getByRole('button', { name: 'Retirer le texte 1' }).click();
+  await page.locator('#noraDialog').getByRole('button', { name: 'Garder' }).click();
+  await expect(page.locator('.apropos-texte')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Retirer le texte 1' }).click();
+  await page.locator('#noraDialog').getByRole('button', { name: 'Retirer' }).click();
+  await expect(page.locator('.apropos-texte')).toHaveText(['Texte changé.']);
+  await page.getByRole('button', { name: 'Retirer le texte 1' }).click();
+  await page.locator('#noraDialog').getByRole('button', { name: 'Retirer' }).click();
+  await expect(page.locator('#s-apropos')).toBeHidden();
+  expect((await objet(page, 'contexte_travail')).carte.aPropos).toEqual([]);
+  // Les autres situations ne bougent pas
+  expect((await objet(page, 'contexte_maison')).carte.aPropos).toEqual(['Texte maison.']);
+  // « Remettre les réglages de départ » ne touche pas à ces textes
   await page.goto('/contexte-detail-v2?id=maison');
-  await expect(page.locator('#p-libre')).toHaveText(phrase);
+  await page.getByRole('button', { name: 'Remettre les réglages de départ' }).click();
+  await page.locator('#noraDialog').getByRole('button', { name: 'Remettre' }).click();
+  await expect(page.locator('.apropos-texte')).toHaveText(['Texte maison.']);
 });

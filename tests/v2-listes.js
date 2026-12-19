@@ -179,6 +179,10 @@ check('réglage invalide → sans accord', accorder(seule, 'autre') === 'Être s
 check('texte simple renvoyé tel quel', accorder('Boire', 'feminin') === 'Boire' && accorder('Boire') === 'Boire');
 check('valeur vide → texte vide', accorder(null) === '' && accorder(undefined, 'feminin') === '');
 check('forme manquante → sans accord', accorder({ neutre: 'X(e)' }, 'feminin') === 'X(e)');
+const libre = V2.REGLAGES_PHRASES.direAutiste.libre;
+check('phrase « jamais obligé(e) » : suit l\'accord du profil',
+    accorder(libre, 'feminin').startsWith("Tu n'es jamais obligée de le dire.") && accorder(libre, 'masculin').startsWith("Tu n'es jamais obligé de le dire.")
+    && accorder(libre, 'neutre').startsWith("Tu n'es jamais obligé(e) de le dire.") && accorder(libre, 'autre') === accorder(libre, 'neutre'));
 check('profil sans réglage (clé pas encore déclarée) → sans accord', accorder(seule) === 'Être seul(e)');
 check('« (e) » jamais fabriqué : sans accord de « Surchargé » = « En surcharge »', accorder(etat('surcharge'), 'neutre') === 'En surcharge');
 for (const [valeur, attendu] of [['feminin', 'Être seule'], ['masculin', 'Être seul'], ['neutre', 'Être seul(e)'], ['<img>', 'Être seul(e)'], [null, 'Être seul(e)']]) {
