@@ -639,9 +639,32 @@
         return cfg.medical === false || cfg.afficherMedical === false;
     }
 
+    // Anciens textes libres (question 6, lot 10) : repris seulement s'ils ont été écrits par la personne.
+    // Textes proposés par Nora autrefois (figés ici : ils ne changeront plus) ; le prénom et le nom
+    // de la présentation d'une situation varient, d'où l'expression régulière.
+    var ANCIENS_DEFAUTS = [
+        "Je suis une personne autiste verbale, sans déficience intellectuelle. Je suis actuellement en difficulté et je sollicite votre aide.",
+        "Cette crise n'est pas un caprice, elle est involontaire. Durant celle-ci, je peux me figer, pleurer, crier, faire des gestes involontaires.\nNormalement, je vous entends et vous comprends mais peux avoir du mal à parler.",
+        "Je ne suis pas un danger. Je peux me figer, pleurer, crier, faire des gestes involontaires.\nNormalement, je vous entends et vous comprends mais peux avoir du mal à parler."
+    ];
+    var PRESENTATION_DEFAUT = /^Bonjour,\nJe m'appelle [^\n]*\.\n\nSi vous voyez ce message, je suis actuellement en difficulté ou en crise autistique\.\nDans cet état, je peux être dans l'incapacité de parler ou de réagir normalement\.\n\nCe n'est pas volontaire\.\nCe n'est pas dangereux\.\nCe n'est pas un malaise médical classique\.\n\nMon état est involontaire et lié à une surcharge du système nerveux\.\nIl peut fluctuer : je peux aller un peu mieux puis moins bien\.\nUne crise peut durer de quelques dizaines de minutes à plusieurs heures\.\n\nJe peux pleurer, trembler, crier, me figer, avoir des mouvements involontaires ou de réassurance \(stim\)\.\.\.\nN'essayez pas de m'empêcher de bouger, cela m'aide à me réguler\.$/;
+
+    function texteEcrit(t) {
+        if (typeof t !== 'string') return null;
+        var n = t.replace(/\r\n?/g, '\n').trim();
+        if (n === '' || ANCIENS_DEFAUTS.indexOf(n) !== -1 || PRESENTATION_DEFAUT.test(n)) return null;
+        return n;
+    }
+    function presentationDe(cfg) {
+        if (estObjet(cfg.presentation)) {
+            return { texte: texteEcrit(cfg.presentation.texte), masque: cfg.presentation.inclure === false };
+        }
+        return { texte: texteEcrit(cfg.textePresentation), masque: cfg.presentation === false || cfg.afficherPresentation === false };
+    }
+
     // Convertit une situation (objet modifié et renvoyé). Les anciens champs restent tels quels :
     // la V2 lit « carte » ; la V1, si une ancienne page tourne encore, n'y voit aucune différence.
-    function convertirSituation(cfg, id, consignes, signal) {
+    function convertirSituation(cfg, id, consignes, signal, anciens) {
         var configuree = !!cfg._userConfigured;
         if (estObjet(cfg.besoins) && Array.isArray(cfg.besoins.visibles) &&
             FUSION.anciens.some(function (a) { return cfg.besoins.visibles.indexOf(a) !== -1; })) {
@@ -658,6 +681,13 @@
             if (signal.medical.indexOf(id) === -1) signal.medical.push(id);
         }
         if (consignes !== null && cfg.carte.consignes === undefined) cfg.carte.consignes = consignes;
+        // Anciens textes : la présentation de la situation, puis (Extérieur) ceux de l'ancienne carte
+        // d'urgence. Masqués en V1 : repris quand même et signalés une fois, comme les consignes.
+        // Recalculé à chaque passage (la migration peut être rejouée), écrit une seule fois.
+        var p = presentationDe(cfg), aPropos = [];
+        if (p.texte !== null) { aPropos.push(p.texte); if (p.masque) signal.textesMasques = true; }
+        (anciens || []).forEach(function (a) { aPropos.push(a.texte); if (a.masque) signal.textesMasques = true; });
+        if (aPropos.length > 0 && cfg.carte.aPropos === undefined) cfg.carte.aPropos = aPropos;
         // Situation créée par la personne : réglages de départ d'Extérieur.
         if (!estDepart(id) && cfg.carte.modele === undefined) cfg.carte.modele = 'exterieur';
         return cfg;
@@ -755,6 +785,11 @@
             var consignes = (typeof data.carteConsignes === 'string' && data.carteConsignes.trim() !== '')
                 ? data.carteConsignes : null;
             var signal = { medical: [], consignesMasquees: consignes !== null && data.carteShowConsignes === 'false' };
+            // Textes de l'ancienne carte d'urgence (pour un inconnu) : rattachés à Extérieur.
+            var anciensCarte = [['cartePresentation', 'carteShowPresentation'], ['carteInformations', 'carteShowInformations'],
+                ['carteRemarques', 'carteShowRemarques']].map(function (c) {
+                return { texte: texteEcrit(data[c[0]]), masque: data[c[1]] === 'false' };
+            }).filter(function (a) { return a.texte !== null; });
             ids.forEach(function (id) {
                 if (typeof id !== 'string' || !SUFFIXE_VALIDE.test(id)) return;
                 var cle = 'contexte_' + id;
@@ -762,17 +797,18 @@
                         : suppressions.indexOf(cle) !== -1 ? null
                         : has(data, cle) ? lireObjet(data[cle]) : null;
                 if (cfg === null && has(data, cle) && suppressions.indexOf(cle) === -1) return; // illisible : laissé tel quel
+                var anciens = id === 'exterieur' ? anciensCarte : [];
                 if (cfg === null) {
                     // Rien d'enregistré : les réglages de départ suffisent, sauf s'il y a à écrire.
-                    if (consignes === null && estDepart(id)) return;
+                    if (consignes === null && anciens.length === 0 && estDepart(id)) return;
                     cfg = {};
                 }
-                var raw = JSON.stringify(convertirSituation(cfg, id, consignes, signal));
+                var raw = JSON.stringify(convertirSituation(cfg, id, consignes, signal, anciens));
                 if (raw !== data[cle]) changes[cle] = raw;
                 i = suppressions.indexOf(cle);
                 if (i !== -1) suppressions.splice(i, 1);
             });
-            if (signal.medical.length > 0 || signal.consignesMasquees) {
+            if (signal.medical.length > 0 || signal.consignesMasquees || signal.textesMasques) {
                 changes.signalementBasculeV2 = JSON.stringify(signal);
             }
 
