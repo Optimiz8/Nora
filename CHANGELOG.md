@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.15
+> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.16
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,24 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.16] — 19 décembre 2026 — V2 lot 12 : écran « Ma carte » (`ma-carte.html`), pas encore lié depuis l'accueil
+
+### Ajouté
+- **`ma-carte.html`** : affiche la liste de blocs de `NoraCarte.composer` (la page ne décide rien). Situation : `?s=` (ex. Secours depuis Urgence), sinon `profilActuel`, sinon Extérieur. Ligne « ✕ Fermer » / « QR code » qui défile avec la carte ; titre non cliquable ; aucune image ni emoji ; capacités en 4 couleurs avec forme et mot, sur `--bg` seulement.
+- **Bas fixe « D ajustée pliable »** : « Ajouter à ma carte : » (V pour plier, déplié à chaque ouverture), Besoins / Capacités / Je me sens vers les pages -v2, « Répondre par oui ou par non » vers `repondre.html` (page du lot 13). Il défile avec la page s'il dépasse un quart de l'écran (texte agrandi, zoom 200 %).
+- **Fermer** : confirmation (« Non, garder la carte » par défaut), rien n'est effacé.
+- **QR code** : format 1 inchangé (`lire.js` et `lire.css` non modifiés), contenu = la carte affichée dans le même ordre ; infos médicales seulement pour Secours, avec la phrase « Les infos médicales ne sont pas dans ce code. » ailleurs ; champs coupés aux longueurs que `lire.js` accepte.
+- **Lire à voix haute** avec pause (voix du téléphone en français seulement, rien de lu tout seul, message si aucune voix) ; l'écran reste allumé (Wake Lock, redemandé au retour).
+
+### Modifié
+- `urgence.html` : « Ma carte pour les secours » ouvre `ma-carte.html?s=secours`. `besoins-v2.html`, `etats-v2.html`, `capacites-v2.html` : « Enregistrer » et le retour visent `ma-carte.html`.
+- `sw.js` : `ma-carte.html` pré-cachée.
+
+### Tests
+- Nouveau `tests/v2-carte.spec.js` : 5 gestes, retour depuis chaque écran, carte = moteur, 200 % et texte à 130 %, QR relu par `lire.html`, données piégées, aucun emoji, flèche ▼, voix, Wake Lock, axe-core. Page ajoutée à `securite.spec.js` et `defilement.spec.js` ; tests des écrans de choix et d'Urgence adaptés.
 
 ---
 

@@ -150,6 +150,7 @@ test('champs remplis : prénom, nom, date de naissance, infos médicales, tous l
   const vide = await page.locator('#bloc-secours dl').evaluate((dl) => Array.from(dl.querySelectorAll('dt')).filter((dt) => dt.nextElementSibling.textContent === 'Non renseigné').map((dt) => dt.textContent));
   expect(vide).toEqual(['Autres allergies', 'Antécédents médicaux majeurs']);
   await expect(page.getByRole('link', { name: /Ma carte pour les secours/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Ma carte pour les secours/ })).toHaveAttribute('href', 'ma-carte.html?s=secours');
 });
 
 test('question 13 : « Appeler [mon contact] » prend le premier contact, on peut en choisir un autre', async ({ page }) => {

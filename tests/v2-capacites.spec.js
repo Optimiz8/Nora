@@ -208,13 +208,13 @@ test('« Tout enlever » puis « Les remettre » : sans fenêtre, sur la ligne d
 
 test('un seul bouton « Enregistrer » ; pas de « Tout effacer » ; il revient à la page d\'où l\'on vient', async ({ page }) => {
   await preparer(page);
-  await page.goto('/carte.html');
+  await page.goto('/ma-carte.html');
   await page.evaluate(() => { location.href = '/capacites-v2.html'; });
   await expect(page.locator('#btn-enregistrer')).toBeVisible();
   expect(await page.getByRole('button', { name: 'Enregistrer' }).count()).toBe(1);
   expect(await page.getByText('Tout effacer').count()).toBe(0);
   await page.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(page).toHaveURL(/carte(\.html)?$/);
+  await expect(page).toHaveURL(/ma-carte(\.html)?$/);
 });
 
 test('mots au-dessus des colonnes, avec la forme : ✕ Impossible, ~ Difficile, ✓ Possible, ? Peut-être ; règle sous le titre', async ({ page }) => {
@@ -467,7 +467,7 @@ test('axe-core à 188 px (ronds avec mots) : aucune violation', async ({ page })
 
 test('la V2 est construite à côté : aucune page actuelle ne pointe vers capacites-v2.html', async () => {
   const racine = path.resolve('.');
-  const fichiers = fs.readdirSync(racine).filter((f) => /\.(html|js|webmanifest)$/.test(f) && f !== 'capacites-v2.html' && f !== 'sw.js');
+  const fichiers = fs.readdirSync(racine).filter((f) => /\.(html|js|webmanifest)$/.test(f) && f !== 'capacites-v2.html' && f !== 'ma-carte.html' && f !== 'sw.js');
   const trouves = fichiers.filter((f) => fs.readFileSync(path.join(racine, f), 'utf8').includes('capacites-v2'));
   expect(trouves).toEqual([]);
 });

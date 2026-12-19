@@ -127,6 +127,7 @@ const PAGES = {
   'mon-profil-v2.html': [],
   'ecrire.html': [],
   'urgence.html': [AMI, ET, IMG],
+  'ma-carte.html': [AMI, ET, IMG],
   'prise-en-main-v2.html': [],
   'infos-medicales.html': [],
   'parametres.html': [],

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nora-v2.21.15';
+const CACHE_VERSION = 'nora-v2.21.16';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const AUDIO_CACHE  = 'nora-audio-stable'; // Indépendant de la version — survit aux mises à jour
 
@@ -19,6 +19,7 @@ const STATIC_ASSETS = [
   './contexte-detail-v2.html',
   './ecrire.html',
   './urgence.html',
+  './ma-carte.html',
   './capacites.html',
   './carte.html',
   './carte-config.html',
