@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="nora-common.css">
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+<title>Nora – Urgence</title>
+
+<style>
+/* ---------- PAGE ---------- */
+body.nora-v2 { display: flex; flex-direction: column; }
+.nora-v2 main { flex: 1 1 auto; padding: 0.75rem 1rem 1.5rem; overflow-wrap: anywhere; }
+.nora-v2 [hidden] { display: none !important; }
+
+/* ---------- LIEN D'ACCÈS RAPIDE (visible seulement au clavier et au lecteur d'écran) ---------- */
+.lien-acces {
+  position: absolute;
+  left: 0.5rem;
+  top: -6rem;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--accent);
+  color: var(--dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+.lien-acces:focus { top: 0.5rem; }
+
+/* ---------- EN-TÊTE ---------- */
+.nora-v2 .entete { height: auto; min-height: var(--header-height); padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.entete-texte { min-width: 0; overflow-wrap: anywhere; }
+.entete-texte h1 { font-size: 1.375rem; line-height: 1.2; font-weight: 700; color: var(--light); }
+.entete-texte p { margin-top: 0.125rem; font-size: 0.9375rem; line-height: 1.3; color: var(--accent); }
+
+/* ---------- TITRES DE PARTIE ---------- */
+.partie { display: flex; align-items: center; gap: 0.625rem; margin: 0.25rem 0.125rem 0.625rem; font-size: 1.0625rem; font-weight: 800; letter-spacing: 0.02em; color: var(--light); }
+.partie::after { content: ''; flex: 1; height: 1px; background-color: var(--bord-vide); }
+.partie:focus { outline: none; }
+.partie--secours { margin-top: 1.5rem; }
+
+/* ---------- LIGNES D'APPEL (toute la ligne lance l'appel) ---------- */
+.appels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.625rem; }
+.appel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--light);
+  color: var(--dark);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.appel .num {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  height: 3.5rem;
+  padding: 0 0.5rem;
+  border-radius: 1.75rem;
+  background-color: var(--dark);
+  color: var(--light);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.appel .txt { display: flex; flex-direction: column; min-width: 0; }
+.appel .nom-n { font-size: 1.0625rem; font-weight: 800; }
+.appel .sous { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+
+/* ---------- MON CONTACT ---------- */
+.ligne-contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 0.625rem; }
+.ligne-contact .appel { justify-content: center; font-size: 1.0625rem; font-weight: 800; text-align: center; }
+.contact-texte { flex-direction: column; align-items: flex-start; gap: 0.25rem; font-weight: 600; }
+.contact-texte .nom-n { font-size: 1.0625rem; font-weight: 800; }
+.autre-contact .choix { list-style: none; margin: 0; padding: 0.5rem 0.75rem 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.autre-contact .choix button { width: 100%; justify-content: flex-start; text-align: left; background-color: transparent; border: 2px solid var(--bord-vide); color: var(--light); font-size: 1rem; overflow-wrap: anywhere; }
+.autre-contact .choix button[aria-pressed="true"] { background-color: var(--light); color: var(--dark); border-color: var(--light); font-weight: 800; }
+
+/* ---------- TEXTES REPLIÉS ---------- */
+details { border: 2px solid var(--bord-vide); border-radius: var(--radius-md); }
+summary { min-height: 3rem; display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem; font-weight: 700; color: var(--light); cursor: pointer; list-style: none; overflow-wrap: anywhere; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: '\25B8'; flex: 0 0 auto; display: inline-block; }
+details[open] > summary::before { transform: rotate(90deg); }
+details .dedans { padding: 0 0.75rem 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 1rem; line-height: 1.45; color: var(--light); }
+details .dedans p { margin: 0; }
+
+/* ---------- 3114, UN PEU À PART ---------- */
+.a-part { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.625rem; }
+.note-3114 { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--light); }
+
+/* ---------- POUR LES SECOURS ---------- */
+.secours { padding: 0.75rem; border-radius: var(--radius-lg); background-color: var(--light); color: var(--dark); }
+.secours dl { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.secours dt { font-size: 0.9375rem; font-weight: 800; }
+.secours dd { margin: 0; font-size: 1.0625rem; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-wrap; }
+.secours ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.lien-carte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--dark);
+  border-radius: var(--radius-md);
+  color: var(--dark);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.nora-v2 .secours :focus-visible { outline-color: var(--dark); }
+.pied-texte { margin: 1rem 0 0; text-align: center; font-size: 1rem; color: var(--light); }
+
+/* ---------- ÉCRAN ÉTROIT (zoom 200 %) ---------- */
+@media (max-width: 20rem) {
+  .nora-v2 main { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .appel { gap: 0.5rem; padding: 0.375rem 0.5rem; }
+  .appel .num { min-width: 3rem; height: 3rem; font-size: 1.25rem; }
+}
+.nora-v2 .libre { position: static; }
+.nora-v2 .scroll-indicator { bottom: 0.75rem; }
+</style>
+</head>
+<body class="nora-v2">
+<a class="lien-acces" href="#appeler" id="lien-acces">Aller aux numéros d'appel</a>
+
+<header class="header entete" id="entete">
+  <div class="entete-texte">
+    <h1 id="titre">Urgence</h1>
+    <p>Touche une ligne pour appeler.</p>
+  </div>
+  <button type="button" class="header-icon" aria-label="Accueil" data-nora-go="index.html"></button>
+</header>
+
+<main id="contenu">
+  <section aria-labelledby="appeler">
+    <h2 class="partie" id="appeler" tabindex="-1">Appeler</h2>
+    <ul class="appels" id="appels"></ul>
+    <div class="a-part" id="a-part"></div>
+  </section>
+  <section aria-labelledby="secours">
+    <h2 class="partie partie--secours" id="secours">Pour les secours</h2>
+    <div class="secours" id="bloc-secours"></div>
+  </section>
+  <p class="pied-texte">Nora est une aide, pas un soin.</p>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var CARTE_SECOURS = 'carte.html'; // Ma carte (lot 12) la remplacera, avec la situation Secours
+  var NON_RENSEIGNE = 'Non renseigné';
+  var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  var NUMEROS = {
+    n18:  { num: '18',  nom: 'Pompiers', sous: 'Accident, blessure, malaise', verbe: 'Appeler le ' },
+    n15:  { num: '15',  nom: 'SAMU',     sous: 'Urgence médicale, un médecin répond', verbe: 'Appeler le ' },
+    n17:  { num: '17',  nom: 'Police',   sous: 'Agression, danger', verbe: 'Appeler le ' },
+    n112: { num: '112', nom: '',         sous: 'Urgence, partout en Europe', verbe: 'Appeler le ' },
+    n114: { num: '114', nom: '',         sous: 'Par SMS, si tu ne peux pas parler ou entendre', verbe: 'Écrire au ' }
+  };
+  var ouverts = {};     // textes repliés ouverts, gardés quand on change de contact
+  var choisi = 0;       // contact choisi pour « Appeler » et « SMS à »
+
+  if (NoraStore.get('profilPictos') === 'sans') document.body.classList.add('nora-sans-image');
+
+  /* ---------- Lecture du profil (rien n'est écrit ici) ---------- */
+  function texteStocke(cle) {
+    var v = NoraStore.get(cle);
+    return typeof v === 'string' ? v.trim() : '';
+  }
+  function lireContacts() {
+    var l = NoraStore.get('contactsUrgence');
+    if (!Array.isArray(l)) return [];
+    return l.filter(function (c) { return c && typeof c === 'object' && typeof c.nom === 'string' && c.nom.trim() !== ''; })
+      .map(function (c) { return { nom: c.nom.trim(), tel: typeof c.telephone === 'string' ? c.telephone.trim() : '' }; });
+  }
+  // Le 114 et le SMS au contact passent en premier si les adaptations sont actives et disent : parle peu, ou case « Urgence : le SMS en premier ».
+  // Case jamais touchée (profil plus ancien) : « Je ne parle pas » ou l'audition suffisent.
+  function smsEnPremier() {
+    var a = NoraStore.get('profilAdaptations');
+    if (!a || typeof a !== 'object' || a.actif !== true) return false;
+    if (a.urgenceSms === true || a.parole === 'peu') return true;
+    return a.urgenceSms === undefined && (a.parole === 'non' || a.audition === true);
+  }
+  function dateLisible() {
+    var d = texteStocke('userNaissance');
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+    if (!m) return '';
+    var mois = parseInt(m[2], 10);
+    if (mois < 1 || mois > 12) return '';
+    var jour = parseInt(m[3], 10);
+    return (jour === 1 ? '1er' : String(jour)) + ' ' + MOIS[mois - 1] + ' ' + m[1];
+  }
+
+  /* ---------- Sécurité : un numéro de contact devient un lien seulement s'il ne contient
+     que des chiffres, des espaces (ou points, tirets) et un + au début. Sinon : pas de lien. ---------- */
+  function numeroSur(tel) {
+    if (!/^\+?[0-9][0-9 .\-]*$/.test(tel)) return '';
+    var chiffres = tel.replace(/\D/g, '');
+    if (chiffres.length < 3 || chiffres.length > 20) return '';
+    return (tel.charAt(0) === '+' ? '+' : '') + chiffres;
+  }
+
+  /* ---------- Fabrication (textContent seulement, jamais de HTML) ---------- */
+  function el(tag, cls, texte) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function ligneNumero(cle) {
+    var d = NUMEROS[cle];
+    var li = el('li');
+    var a = el('a', 'appel');
+    a.setAttribute('href', (cle === 'n114' ? 'sms:' : 'tel:') + d.num);
+    a.setAttribute('data-appel', d.num);
+    var num = el('span', 'num');
+    num.appendChild(el('span', 'nora-sr-only', d.verbe));
+    num.appendChild(document.createTextNode(d.num));
+    var txt = el('span', 'txt');
+    if (d.nom) txt.appendChild(el('span', 'nom-n', d.nom));
+    txt.appendChild(el('span', 'sous', d.sous));
+    a.appendChild(num); a.appendChild(txt);
+    li.appendChild(a);
+    return li;
+  }
+  function replie(id, titre, paragraphes) {
+    var d = el('details');
+    d.setAttribute('data-replie', id);
+    if (ouverts[id]) d.open = true;
+    d.addEventListener('toggle', function () { ouverts[id] = d.open; });
+    d.appendChild(el('summary', null, titre));
+    var dedans = el('div', 'dedans');
+    paragraphes.forEach(function (p) { dedans.appendChild(el('p', null, p)); });
+    d.appendChild(dedans);
+    return d;
+  }
+  function lienContact(type, texte, numero) {
+    var a = el('a', 'appel', texte);
+    a.setAttribute('href', type + ':' + numero);
+    a.setAttribute('data-appel', type + '-contact');
+    return a;
+  }
+  function boutonsContact(c, seul) {
+    var n = numeroSur(c.tel);
+    if (!n) {
+      var t = el('p', 'appel contact-texte');
+      t.setAttribute('data-appel', 'contact-sans-lien');
+      t.appendChild(el('span', 'nom-n', c.nom));
+      t.appendChild(el('span', null, c.tel ? 'Ce numéro n\'est pas reconnu, il n\'y a pas de bouton d\'appel : ' + c.tel : 'Pas de numéro.'));
+      return [t];
+    }
+    return [lienContact('tel', 'Appeler ' + c.nom, n), lienContact('sms', 'SMS à ' + c.nom, n)];
+  }
+  function ligneContact(boutons) {
+    var li = el('li', 'ligne-contact');
+    boutons.forEach(function (b) { li.appendChild(b); });
+    return li;
+  }
+  function autreContact(contacts) {
+    var li = el('li');
+    var d = el('details', 'autre-contact');
+    d.setAttribute('data-replie', 'autre');
+    if (ouverts.autre) d.open = true;
+    d.addEventListener('toggle', function () { ouverts.autre = d.open; });
+    d.appendChild(el('summary', null, 'Choisir un autre contact'));
+    var ul = el('ul', 'choix');
+    contacts.forEach(function (c, i) {
+      var b = el('button', 'nora-btn', c.nom);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', i === choisi ? 'true' : 'false');
+      b.addEventListener('click', function () { choisi = i; dessiner(i); });
+      var item = el('li');
+      item.appendChild(b);
+      ul.appendChild(item);
+    });
+    d.appendChild(ul);
+    li.appendChild(d);
+    return li;
+  }
+
+  /* ---------- Partie « Appeler » ---------- */
+  function dessinerAppeler(contacts) {
+    var liste = document.getElementById('appels');
+    var c = contacts[choisi] || null;
+    liste.textContent = '';
+    var reponse15 = el('li');
+    reponse15.appendChild(replie('quand-15', 'Quand appeler le 15 ?', [
+      'Un problème au cœur peut ressembler à de l\'angoisse, surtout chez les femmes : grande fatigue inhabituelle, souffle court, nausées, gêne dans la poitrine, parfois sans douleur. Si ce n\'est pas comme d\'habitude, appelle le 15.'
+    ]));
+    function ajouter(li) { liste.appendChild(li); }
+    var bc = c ? boutonsContact(c) : [];
+    if (smsEnPremier()) {
+      ajouter(ligneNumero('n114'));
+      if (c) ajouter(ligneContact(bc.slice(1).length ? [bc[1]] : bc));
+      ajouter(ligneNumero('n18')); ajouter(ligneNumero('n15')); ajouter(reponse15); ajouter(ligneNumero('n17')); ajouter(ligneNumero('n112'));
+      if (c && bc.length > 1) ajouter(ligneContact([bc[0]]));
+    } else {
+      ajouter(ligneNumero('n18')); ajouter(ligneNumero('n15')); ajouter(reponse15); ajouter(ligneNumero('n17')); ajouter(ligneNumero('n112')); ajouter(ligneNumero('n114'));
+      if (c) ajouter(ligneContact(bc));
+    }
+    if (contacts.length > 1) ajouter(autreContact(contacts));
+
+    var part = document.getElementById('a-part');
+    part.textContent = '';
+    var a = el('a', 'appel');
+    a.setAttribute('href', 'tel:3114');
+    a.setAttribute('data-appel', '3114');
+    var num = el('span', 'num');
+    num.appendChild(el('span', 'nora-sr-only', 'Appeler le '));
+    num.appendChild(document.createTextNode('3114'));
+    var txt = el('span', 'txt');
+    txt.appendChild(el('span', 'sous', 'Quand ça va très mal, jour et nuit.'));
+    txt.appendChild(el('span', 'sous', 'Pour toi ou pour un proche.'));
+    a.appendChild(num); a.appendChild(txt);
+    part.appendChild(a);
+    if (smsEnPremier()) part.appendChild(el('p', 'note-3114', 'Par téléphone seulement. Si le danger est immédiat et que tu ne peux pas parler : le 114 par SMS.'));
+    var p3114 = [
+      'Le 3114 est le numéro national de prévention du suicide. Il est gratuit et confidentiel. Tu peux appeler à tout moment. Des professionnels de la santé mentale t\'écoutent.',
+      'Tu peux appeler pour toi, ou si tu t\'inquiètes pour quelqu\'un.',
+      'Si tu te demandes si tu devrais appeler, c\'est que tu peux appeler. Tu n\'as pas besoin de savoir quoi dire : la personne qui répond t\'aide à commencer.'
+    ];
+    if (c) p3114.push('Si appeler est trop dur maintenant, tu peux envoyer un message à ' + c.nom + '.');
+    p3114.push('Si le danger est immédiat : le 15.');
+    part.appendChild(replie('3114', 'C\'est quoi, le 3114 ?', p3114));
+  }
+
+  /* ---------- Partie « Pour les secours » : tout, « Non renseigné » pour un champ vide ---------- */
+  function dessinerSecours(contacts) {
+    var bloc = document.getElementById('bloc-secours');
+    bloc.textContent = '';
+    var infos = NoraStore.get('infosMedicales');
+    if (!infos || typeof infos !== 'object') infos = {};
+    var dl = el('dl');
+    function champ(titre, valeur) {
+      dl.appendChild(el('dt', null, titre));
+      dl.appendChild(el('dd', null, valeur || NON_RENSEIGNE));
+    }
+    champ('Prénom', texteStocke('userPrenom'));
+    champ('Nom', texteStocke('userNom'));
+    var naissance = dateLisible();
+    if (naissance) champ('Date de naissance', naissance);
+    function info(cle) { return typeof infos[cle] === 'string' ? infos[cle].trim() : ''; }
+    champ('Allergies médicamenteuses', info('allergiesMedic'));
+    champ('Autres allergies', info('autresAllergies'));
+    champ('Traitement en cours', info('traitements'));
+    champ('Antécédents médicaux majeurs', info('antecedents'));
+    champ('Autres informations utiles', info('autresInfos'));
+    champ('Groupe sanguin', info('groupeSanguin'));
+    dl.appendChild(el('dt', null, contacts.length > 1 ? 'Contacts' : 'Contact'));
+    var dd = el('dd');
+    if (!contacts.length) dd.textContent = NON_RENSEIGNE;
+    else {
+      var ul = el('ul');
+      contacts.forEach(function (c) { ul.appendChild(el('li', null, c.nom + ' · ' + (c.tel || NON_RENSEIGNE))); });
+      dd.appendChild(ul);
+    }
+    dl.appendChild(dd);
+    bloc.appendChild(dl);
+    var lien = el('a', 'lien-carte', 'Ma carte pour les secours ›');
+    lien.setAttribute('href', CARTE_SECOURS);
+    bloc.appendChild(lien);
+  }
+
+  function dessiner(focusContact) {
+    var contacts = lireContacts();
+    if (choisi >= contacts.length) choisi = 0;
+    dessinerAppeler(contacts);
+    dessinerSecours(contacts);
+    if (typeof focusContact === 'number') {
+      var b = document.querySelectorAll('.autre-contact .choix button')[focusContact];
+      if (b) b.focus();
+    }
+  }
+  dessiner();
+
+  /* ---------- Lien d'accès rapide : le focus suit la cible ---------- */
+  document.getElementById('lien-acces').addEventListener('click', function () {
+    var t = document.getElementById('appeler');
+    t.focus();
+    t.scrollIntoView();
+  });
+
+  /* ---------- En-tête : il défile avec la page s'il prend plus d'un quart de l'écran (R9) ---------- */
+  function ajusterCollants() {
+    var e = document.getElementById('entete');
+    e.classList.remove('libre');
+    if (e.getBoundingClientRect().height > window.innerHeight / 4) e.classList.add('libre');
+  }
+  window.addEventListener('resize', ajusterCollants);
+  ajusterCollants();
+});
+</script>
+<script src="nora-scroll.js"></script>
+<script src="sw-register.js"></script>
+</body>
+</html>

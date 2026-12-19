@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.13
+> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.14
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,22 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.14] — 19 décembre 2026 — Écran Urgence (lot 11), page construite à côté
+
+### Ajouté
+- **`urgence.html`** : deux parties, « Appeler » puis « Pour les secours ». Ordre 18, 15, 17, 112, 114, puis mon contact ; le 3114 à part. Numéros dans un rond, toute la ligne lance l'appel. Textes repliés « Quand appeler le 15 ? » (sous le 15) et « C'est quoi, le 3114 ? » (atelier 3c). Le 114 garde le sous-titre prudent « si tu ne peux pas parler ou entendre ».
+- **Ordre selon les adaptations** : si elles sont actives et que la case « Urgence : le SMS en premier » est cochée, ou que la parole est « peu », le 114 et le SMS au contact passent en premier (profil plus ancien sans la case : « Je ne parle pas » ou l'audition suffisent) ; le 3114 gagne alors la phrase « Par téléphone seulement… ».
+- **Mon contact** : le premier de la liste, avec « Choisir un autre contact » si la personne en a plusieurs (choix non gardé, la page n'écrit rien).
+- **Pour les secours** : prénom, nom, date de naissance (si remplie), les 6 champs des infos médicales, tous les contacts ; « Non renseigné » pour un champ vide ; lien « Ma carte pour les secours › » (vers `carte.html` en attendant Ma carte, lot 12).
+- **Sécurité** : un lien `tel:` ou `sms:` n'est fabriqué que si le numéro du contact est un + initial optionnel, des chiffres, des espaces, points ou tirets (3 à 20 chiffres) ; sinon pas de lien, le numéro s'affiche en texte. Tout est affiché par `textContent`.
+- Lien d'accès rapide « Aller aux numéros d'appel » (premier arrêt au clavier, caché à l'œil). Tailles en rem, jusqu'au zoom 200 %.
+- **`tests/v2-urgence.spec.js`** ; page ajoutée à `securite.spec.js`, `defilement.spec.js` et `sw.js`.
+
+### À savoir
+- La flèche ▼ de `nora-scroll.js` recouvre des lignes de la page selon le défilement (non modifiée, à reprendre). Le bouton Accueil de l'en-tête a un contour de 1 px au clavier (commun aux pages V2, `nora-common.css`).
 
 ---
 
