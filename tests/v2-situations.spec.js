@@ -396,3 +396,14 @@ test('radiogroup des réglages : un seul arrêt de Tab, flèches pour changer', 
   await expect(g.getByRole('radio', { name: 'Non' })).toBeFocused();
   await expect(g.getByRole('radio', { name: 'Non' })).toHaveAttribute('aria-checked', 'true');
 });
+
+test('la phrase « tu choisis quand » est sous le réglage et dans la première question', async ({ page }) => {
+  const phrase = "Tu n'es jamais obligé(e) de le dire. Tu choisis quand, et tu peux changer d'avis.";
+  await preparer(page);
+  await page.goto('/contexte-detail-v2?id=maison');
+  await expect(page.locator('#question')).toBeVisible();
+  await expect(page.locator('#q-libre')).toHaveText(phrase);
+  await preparer(page, FAIT);
+  await page.goto('/contexte-detail-v2?id=maison');
+  await expect(page.locator('#p-libre')).toHaveText(phrase);
+});

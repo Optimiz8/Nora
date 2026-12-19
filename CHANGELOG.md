@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.11
+> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.12
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,16 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.12] — 19 décembre 2026 — Phrase « tu choisis quand » (lot 8)
+
+### Ajouté
+- **`contexte-detail-v2.html`** : phrase confirmée par Marine, « Tu n'es jamais obligé(e) de le dire. Tu choisis quand, et tu peux changer d'avis. », sous le réglage « Dire que je suis autiste » et dans la première question. Texte dans `REGLAGES_PHRASES.direAutiste.libre` (`nora-data.js`) ; test ajouté dans `tests/v2-situations.spec.js` (29 tests).
+
+### À reprendre
+- Le lien vers un futur article Noratypique n'est pas fait : il faudra l'ajouter à la CSP et en parler avec Marine.
 
 ---
 
@@ -32,7 +42,6 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - La flèche ▼ de `nora-scroll.js` recouvre des boutons pendant le défilement (liste : Monter, Ajouter ; réglages : Oui, Non, Enlever, « Remettre les réglages de départ »). `nora-scroll.js` n'est pas modifié.
 - Le lot 10 (moteur de carte) doit lire les réglages avec repli sur `REGLAGES_DEPART` quand un champ de `carte` est absent.
 - Ligne « À savoir » de la version « non » de l'aperçu : à confirmer par Marine (3c).
-- Idée de Marine, pas encore décidée : une phrase « tu choisis quand tu en parles » autour de « dire que je suis autiste », avec un lien vers un futur article Noratypique.
 
 ---
 

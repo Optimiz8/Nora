@@ -95,6 +95,7 @@
     </div>
     <h2 id="q-titre">Veux-tu que ta carte dise que tu es autiste ?</h2>
     <div class="nora-radios" role="radiogroup" aria-labelledby="q-titre" id="q-radios"></div>
+    <p class="phrase" id="q-libre"></p>
     <p class="phrase">Tu pourras changer ce choix pour chaque situation, dans les réglages.</p>
     <div class="bas"><button type="button" class="nora-btn nora-btn--primary" id="q-suite" disabled>Continuer ›</button></div>
   </section>
@@ -122,6 +123,7 @@
       <h2 id="h-autiste">Dire que je suis autiste</h2>
       <div class="nora-radios" role="radiogroup" aria-labelledby="h-autiste" id="r-autiste"></div>
       <p class="phrase" id="p-autiste" aria-live="polite"></p>
+      <p class="phrase" id="p-libre"></p>
     </section>
 
     <section class="reglage" aria-labelledby="h-nom">
@@ -260,6 +262,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('s-autiste').hidden = r.connaissent === true;
     mettre(groupes.autiste, ouiNon(r.direAutiste));
     phrase('p-autiste', r.direAutiste ? T.direAutiste.oui : T.direAutiste.non);
+    phrase('p-libre', T.direAutiste.libre);
     construireTitres();
     phrase('p-titre', T.titre.phrase);
     $('alerte-titre').hidden = !(r.connaissent !== true && r.direAutiste === false && S.titreContientAutiste(r.titre));
@@ -358,6 +361,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('ap-titre').textContent = t ? t.nom : '';
     $('ap-ligne').textContent = V2.APERCU_AUTISTE.non;   // rien n'est révélé tant que la question n'a pas de réponse
     $('question').hidden = false;
+    phrase('q-libre', T.direAutiste.libre);
     var q = P.radios($('q-radios'), [
       { v: 'oui', nom: "Oui, quand c'est utile" },
       { v: 'non', nom: 'Non, jamais' }
