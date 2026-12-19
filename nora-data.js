@@ -569,9 +569,8 @@ const NORA_V2 = {
         'comment-aider.apres-reparler': 'On pourra en reparler quand je te le dirai.',
         'comment-aider.merci': "Merci d'être là."
     },
-    TEXTES_A_RELIRE: ['carte.audition', 'carte.vue',
-        'comment-aider.mal-retenir', 'comment-aider.mal-eloigner', 'comment-aider.mal-mou', 'comment-aider.mal-bruit', 'comment-aider.mal-appeler',
-        'comment-aider.partir-passage', 'comment-aider.partir-distance'],
+    // Vide depuis la validation de Marine (19/12/2026). Un futur texte à relire s'ajoute ici (clé de TEXTES) ; le test tests/bascule-textes.spec.js bloque la bascule tant que la liste n'est pas vide.
+    TEXTES_A_RELIRE: [],
 
     // Plan de la page « Comment m'aider » : titres des rubriques (noms de rubriques, jamais accordés), puis noms stables de TEXTES.
     COMMENT_AIDER: {
@@ -722,10 +721,9 @@ const NORA_V2 = {
     ],
     // « Qu'est-ce qu'une crise autistique ? » (4a, point 12), seulement si « dire que je suis autiste » est sur oui.
     // Repris de la fenêtre de recap.html SANS la partie « Ce que ce n'est PAS » ni la ligne du 112 (textes
-    // retirés par 3c). À RELIRE par Marine avant d'être affiché en ligne.
+    // retirés par 3c). Validé tel quel par Marine le 19/12/2026.
     CRISE_AUTISTIQUE: {
         titre: "Qu'est-ce qu'une crise autistique ?",
-        aRelire: true,
         lignes: [
             "Une crise autistique est une réaction involontaire du système nerveux face à une surcharge sensorielle, émotionnelle ou cognitive. Elle peut prendre deux formes : le meltdown (réaction extériorisée : agitation, cris, pleurs) ou le shutdown (repli intérieur : figement, mutisme, effacement). Les deux peuvent se combiner.",
             "Causes fréquentes : surcharge sensorielle (bruit, lumière, foule, textures), stress émotionnel intense ou prolongé, changement imprévu ou rupture de routine, fatigue accumulée, trop de sollicitations cognitives ou sociales.",

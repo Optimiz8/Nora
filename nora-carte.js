@@ -204,7 +204,7 @@
         // 13. Qu'est-ce qu'une crise autistique ? (seulement si autiste), puis merci
         if (autiste) {
             var C = V2().CRISE_AUTISTIQUE;
-            bloc('crise-autistique', C.titre, C.lignes.slice(), { replie: true, aRelire: C.lignes.slice() });
+            bloc('crise-autistique', C.titre, C.lignes.slice(), { replie: true, aRelire: C.aRelire === true ? C.lignes.slice() : [] });
         }
         bloc('merci', null, [B.merci]);
 

@@ -30,6 +30,16 @@ test('axe-core : aucune violation (contrastes compris)', async ({ page }) => {
   expect(resume).toEqual([]);
 });
 
+test('axe-core : la fenêtre commune #noraDialog (confirmation, bouton rouge compris) n\'a aucune violation', async ({ page }) => {
+  await ouvrir(page, TAILLES[0]);
+  await page.addScriptTag({ path: path.resolve('nora-ui.js') });
+  await page.addScriptTag({ path: AXE });
+  await page.evaluate(() => { window.NoraUI.confirm('Tout effacer ?', { danger: true }); });
+  await page.waitForSelector('#noraDialog.visible');
+  const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
+  expect(res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+});
+
 test('Tab : chaque bouton est un arrêt, dans l\'ordre visuel, le focus se voit (3 px)', async ({ page }) => {
   await ouvrir(page, TAILLES[0]);
   // Les boutons radio hors du choix actuel ont tabindex="-1" : un seul arrêt pour le groupe.

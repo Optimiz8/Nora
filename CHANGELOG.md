@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.19
+> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.20
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,17 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.21.20] — 19 décembre 2026 — préparation à la bascule de la V2 (rien ne change dans la version en ligne, sauf le bouton rouge des fenêtres de confirmation)
+
+### Changé
+- **Textes « à relire » validés** : Marine a validé tels quels les 13 textes (vue, audition, « Qu'est-ce qu'une crise autistique ? », « se fait du mal », « veux partir »). `TEXTES_A_RELIRE` est vide, `CRISE_AUTISTIQUE` n'a plus `aRelire` (`nora-data.js`). Aucun mot changé ; le mécanisme reste dans `nora-carte.js` pour un futur texte.
+- **Fenêtre commune `#noraDialog`** (`nora-ui.js`) : elle a maintenant un nom accessible (`aria-labelledby` sur le message, à la place de `aria-describedby`). Aspect et comportement inchangés.
+- **Bouton rouge `nora-btn--danger`** (`nora-common.css`) : fond plus foncé (`rgba(255, 70, 70, 0.55)`) pour un contraste de 4,7 sur `--bg` et 5 sur `--dark` (3,46 avant, 4,5 requis). Concerne la fenêtre de confirmation et 3 pages V2. Les boutons rouges propres aux anciennes pages (journal, index, etats, besoins, capacites, sons, parametres, enregistrement-crise) ne sont pas touchés.
+
+### Ajouté
+- `tests/bascule-textes.spec.js` : échoue avec « Bascule bloquée : texte à relire » s'il reste un texte à relire.
+- Test axe de la fenêtre commune, bouton rouge compris (`tests/v2-accessibilite.spec.js`).
 
 ## [2.21.19] — 19 décembre 2026 — V2 lot 15 : « Comment m'aider » (`comment-m-aider.html`), construite à côté, pas encore mise en ligne
 

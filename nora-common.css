@@ -313,7 +313,7 @@ html, body, .header-icon, .back-button {
 .nora-btn[hidden] { display: none; }
 .nora-btn:active { transform: scale(0.97); }
 .nora-btn--primary { background-color: var(--accent); color: var(--dark); }
-.nora-btn--danger { background-color: var(--danger); color: var(--light); }
+.nora-btn--danger { background-color: rgba(255, 70, 70, 0.55); color: var(--light); }
 .nora-btn--secondary { background-color: rgba(46, 58, 89, 0.12); color: var(--dark); }
 .nora-modal-box--compact .nora-btn--secondary { background-color: rgba(245, 228, 204, 0.15); color: var(--light); }
 

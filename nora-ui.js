@@ -204,7 +204,7 @@
         root.id = 'noraDialog';
         root.setAttribute('role', 'alertdialog');
         root.setAttribute('aria-modal', 'true');
-        root.setAttribute('aria-describedby', 'noraDialogMsg');
+        root.setAttribute('aria-labelledby', 'noraDialogMsg');
 
         var box = doc.createElement('div');
         box.className = 'nora-modal-box nora-modal-box--compact';

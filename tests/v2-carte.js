@@ -101,8 +101,8 @@ const autisteVisible = entree => {
     check('Secours : infos médicales ouvertes', bloc(b, 'medical').replie === false);
     check('Secours : « ci-dessous » juste (médical sous les consignes)', pos(b, 'consignes') < pos(b, 'medical') &&
         bloc(b, 'consignes').lignes.includes('Consultez mes informations médicales ci-dessous.'));
-    check('Secours : À savoir version « oui » et crise autistique repliée, à relire', bloc(b, 'a-savoir').lignes[0] === V2.A_SAVOIR.premiere.oui &&
-        bloc(b, 'crise-autistique').replie === true && bloc(b, 'crise-autistique').aRelire.length === 4);
+    check('Secours : À savoir version « oui » et crise autistique repliée, plus à relire', bloc(b, 'a-savoir').lignes[0] === V2.A_SAVOIR.premiere.oui &&
+        bloc(b, 'crise-autistique').replie === true && bloc(b, 'crise-autistique').aRelire.length === 0);
     check('Secours : allergies réunies', bloc(b, 'medical').lignes.includes('Allergies : Pénicilline, Arachide') && !bloc(b, 'medical').lignes.some(l => l.startsWith('Traitements')));
     check('Secours : ordre complet', same(ids(b), ['titre', 'identite', 'a-savoir', 'consignes', 'contacts', 'medical', 'crise-autistique', 'merci']));
     const e = carte('Secours éviter urgences', { id: 'secours', reglages: { eviterUrgences: true } });
@@ -137,8 +137,8 @@ const autisteVisible = entree => {
     const off = carte('Adaptations désactivées', { profil: { adaptations: { actif: false, parole: 'non', vue: true } } });
     check('Adaptations sur « Non » : aucune phrase', !bloc(off, 'adaptations'));
     const va = carte('Vue et audition', { profil: { adaptations: { actif: true, vue: true, audition: true } } });
-    check('Vue et audition : phrases marquées à relire', same(bloc(va, 'adaptations').lignes, [V2.TEXTES['carte.vue'], V2.TEXTES['carte.audition']]) &&
-        bloc(va, 'adaptations').aRelire.length === 2);
+    check('Vue et audition : phrases validées (plus à relire)', same(bloc(va, 'adaptations').lignes, [V2.TEXTES['carte.vue'], V2.TEXTES['carte.audition']]) &&
+        !bloc(va, 'adaptations').aRelire);
 }
 
 /* ---------- 6. Règles de 3c ---------- */
