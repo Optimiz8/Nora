@@ -129,6 +129,7 @@ const PAGES = {
   'urgence.html': [AMI, ET, IMG],
   'ma-carte.html': [AMI, ET, IMG],
   'repondre.html': [],
+  'comment-m-aider.html': [],
   'index-v2.html': [CTX],
   'prise-en-main-v2.html': [],
   'infos-medicales.html': [],

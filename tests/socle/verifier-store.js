@@ -757,6 +757,32 @@ function situationsV1() {
     check('Écrire : un fichier importé ne la remplit pas', b.session.getItem('ecrireTexte') === null && b.local.getItem('ecrireTexte') === null);
     check('Écrire : la clé est déclarée en crise, session', store.describe().cles.ecrireTexte.cat === 'crise' && store.describe().cles.ecrireTexte.session === true);
 }
+/* ---------- 15. Phrases de « Comment m'aider » (lot 15) : sauvegardées, seulement des phrases changées ---------- */
+{
+    const { store } = load({ noraFormatVersion: String(FV) });
+    const phrases = { 'comment-aider.faire-bruit': 'Baisse la musique <b>merci</b>.' };
+    check('Comment m\'aider : absente → null', store.get('commentAider') === null);
+    check('Comment m\'aider : écriture et lecture', store.set('commentAider', phrases) && same(store.get('commentAider'), phrases));
+    check('Comment m\'aider : déclarée en donnée sauvegardée', store.describe().cles.commentAider.cat === 'donnee');
+    const file = JSON.parse(JSON.stringify(store.exportBackup()));
+    check('Comment m\'aider : dans la sauvegarde', file.stockage.commentAider === JSON.stringify(phrases));
+    const b = load({ noraFormatVersion: String(FV) });
+    const r = b.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { commentAider: JSON.stringify(phrases) } });
+    check('Comment m\'aider : restaurée', r.ok && same(r.refusees, []) && same(b.store.get('commentAider'), phrases));
+    const refus = [
+        ['une liste', '[]'], ['pas du JSON', 'bonjour'], ['nom de phrase inconnu', JSON.stringify({ 'autre.chose': 'x' })],
+        ['nom avec balise', JSON.stringify({ 'comment-aider.<img>': 'x' })], ['phrase pas en texte', JSON.stringify({ 'comment-aider.merci': 3 })],
+        ['phrase trop longue', JSON.stringify({ 'comment-aider.merci': 'x'.repeat(601) })]
+    ];
+    refus.forEach(([label, value]) => {
+        const c = load({ userPrenom: 'Alice', noraFormatVersion: String(FV) });
+        const x = c.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { userPrenom: 'Bob', commentAider: value } });
+        check('Comment m\'aider refusée (' + label + ') : mise de côté, le reste restauré',
+            x.ok && same(x.refusees, ['commentAider']) && c.local.getItem('commentAider') === null && c.local.getItem('userPrenom') === 'Bob');
+        check('Comment m\'aider refusée (' + label + ') : phrase simple', same(c.store.messagesRefus(x.refusees), ["Tes phrases de « Comment m'aider » n'ont pas pu être reprises."]));
+    });
+}
+
 
 console.log(failed === 0
     ? 'nora-store.js : ' + passed + ' vérifications réussies.'

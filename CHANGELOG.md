@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.18
+> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.19
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,16 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.21.19] — 19 décembre 2026 — V2 lot 15 : « Comment m'aider » (`comment-m-aider.html`), construite à côté, pas encore mise en ligne
+
+### Ajouté
+- **`comment-m-aider.html`** : une page pour tous les proches, tutoyée, faite d'un modèle déjà rempli (3.9). Rubriques : Avant, Pendant (À faire, À ne pas faire, « se fait du mal », « ne réponds plus » de 3c mot pour mot, « veux partir »), Après, « Merci d'être là. ». Pas de « Et toi » ni de « Si je parle de mourir ». « Se fait du mal » : « le 15 ou le 18 », « blessure grave ».
+- **Modifier** sur la page (un champ par phrase, « Remettre le modèle » avec confirmation, « Annuler » avec confirmation s'il y a des changements), lien « Comment m'aider » dans Mon profil. Clé `commentAider` (objet `{ 'comment-aider.xxx': texte }`, seulement les phrases changées, sauvegardée, avec `valide`) : une phrase changée n'est jamais écrasée, les autres suivent le modèle accordé.
+- **Textes** dans `NORA_V2.TEXTES` (`comment-aider.*`) et plan dans `NORA_V2.COMMENT_AIDER` (`nora-data.js`) ; seule la phrase « épuisée / épuisé / à bout de forces » s'accorde. Les rubriques « se fait du mal » et « veux partir » sont dans `TEXTES_A_RELIRE`.
+- **Envoyer à un proche** : partage du téléphone (texte seulement), seulement après un appui, rien vers un serveur.
+- **Ma carte** : lien « Comment m'aider » seulement si « me connaissent » est oui pour la situation montrée. **Répondre** : bouton « Autres phrases prêtes › » vers `cartes-communication.html`.
+- Nouveau `tests/v2-comment-aider.spec.js` (23 tests) ; bloc 15 de `verifier-store.js` ; `commentAider` dans `donnees-exemple.js` ; page ajoutée à `securite`, `defilement` et `sw.js`.
 
 ## [2.21.18] — 19 décembre 2026 — V2 lot 14 : l'accueil (`index-v2.html`), construit à côté, pas encore mis en ligne
 

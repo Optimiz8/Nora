@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="nora-common.css">
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+<script src="nora-data.js" defer></script>
+<title>Nora – Comment m'aider</title>
+
+<style>
+/* ---------- PAGE ---------- */
+body.nora-v2 { display: flex; flex-direction: column; }
+.nora-v2 [hidden] { display: none !important; }
+.nora-v2 main { flex: 1 1 auto; padding: 0.5rem 1rem 2rem; color: var(--light); }
+.nora-v2 main:focus { outline: none; }
+
+/* ---------- HAUT ---------- */
+.haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+.bouton-haut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  padding: 0 0.75rem;
+  border: 2px solid var(--bord-vide);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--light);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.plein { border-color: var(--accent); background-color: var(--accent); color: var(--dark); }
+.danger { border-color: var(--danger); }
+
+/* ---------- LECTURE ---------- */
+.nora-v2 h1 { margin: 0 0 0.5rem; font-size: 1.75rem; line-height: 1.15; }
+.nora-v2 h2 { margin: 1.25rem 0 0.25rem; color: var(--accent); font-size: 1rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.nora-v2 h3 { margin: 0.875rem 0 0.25rem; font-size: 1.0625rem; }
+.nora-v2 ul { margin: 0; padding-left: 1.25rem; }
+.nora-v2 li { margin: 0.375rem 0; font-size: 1.0625rem; line-height: 1.4; overflow-wrap: anywhere; }
+.merci { margin: 1.5rem 0 0.5rem; font-size: 1.125rem; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+.actions .bouton-haut { flex: 1 1 9rem; }
+.message { min-height: 1.5rem; margin: 0.5rem 0 0; color: var(--light-soft); font-size: 0.9375rem; }
+
+/* ---------- MODIFIER ---------- */
+.consigne { margin: 0 0 0.5rem; color: var(--light-soft); font-size: 1rem; line-height: 1.4; }
+.champ { display: block; width: 100%; min-height: 4.5rem; margin: 0.25rem 0 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid var(--light); border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1rem; line-height: 1.4; box-sizing: border-box; }
+
+/* ---------- ÉCRAN ÉTROIT (zoom 200 %) ---------- */
+@media (max-width: 20rem) {
+  .nora-v2 main { padding-left: 0.5rem; padding-right: 0.5rem; }
+}
+</style>
+</head>
+<body class="nora-v2">
+<main id="contenu">
+  <div class="haut">
+    <button type="button" class="bouton-haut" id="btn-retour" data-nora-back="ma-carte.html">‹ Ma carte</button>
+    <button type="button" class="bouton-haut" id="btn-modifier">Modifier</button>
+  </div>
+  <h1 id="titre" tabindex="-1">Comment m'aider</h1>
+
+  <div id="lecture">
+    <div id="page"></div>
+    <div class="actions">
+      <button type="button" class="bouton-haut plein" id="btn-envoyer">Envoyer à un proche</button>
+    </div>
+    <p class="message" id="message" role="status"></p>
+  </div>
+
+  <div id="edition" hidden>
+    <p class="consigne">Change les phrases que tu veux. Une phrase que tu changes ne sera jamais remplacée par le modèle.</p>
+    <div id="champs"></div>
+    <div class="actions">
+      <button type="button" class="bouton-haut plein" id="btn-enregistrer">Enregistrer</button>
+      <button type="button" class="bouton-haut" id="btn-annuler">Annuler</button>
+      <button type="button" class="bouton-haut danger" id="btn-modele">Remettre le modèle</button>
+    </div>
+  </div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var PLAN = NORA_V2.COMMENT_AIDER;
+  var TITRE = PLAN.titre;
+  var page = document.getElementById('page');
+  var lecture = document.getElementById('lecture');
+  var edition = document.getElementById('edition');
+  var message = document.getElementById('message');
+  var btnModifier = document.getElementById('btn-modifier');
+  var modifs = {};
+
+  /* ---------- Retour : Ma carte, ou Mon profil si on vient de là ---------- */
+  var retour = document.getElementById('btn-retour');
+  if (new URLSearchParams(window.location.search).get('de') === 'profil') {
+    retour.textContent = '‹ Mon profil';
+    retour.setAttribute('data-nora-back', 'mon-profil-v2.html');
+  }
+
+  /* ---------- Les phrases : le modèle accordé, sauf celles que la personne a changées ---------- */
+  function lireModifs() {
+    var v = NoraStore.get('commentAider', {});
+    modifs = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  }
+  function modele(cle) { return accorder(NORA_V2.TEXTES[cle]); }
+  function phrase(cle) {
+    var m = modifs[cle];
+    return (typeof m === 'string' && m.trim()) ? m : modele(cle);
+  }
+
+  function el(nom, texte, classe) {
+    var n = document.createElement(nom);
+    if (classe) n.className = classe;
+    if (texte) n.textContent = texte;
+    return n;
+  }
+
+  /* ---------- Lecture : tout en textContent ---------- */
+  function afficher() {
+    lireModifs();
+    page.textContent = '';
+    PLAN.sections.forEach(function (s) {
+      var sec = el('section');
+      sec.setAttribute('aria-label', s.titre);
+      sec.appendChild(el('h2', s.titre));
+      s.groupes.forEach(function (g) {
+        if (g.titre) sec.appendChild(el('h3', g.titre));
+        var ul = el('ul');
+        g.lignes.forEach(function (cle) { ul.appendChild(el('li', phrase(cle))); });
+        sec.appendChild(ul);
+      });
+      page.appendChild(sec);
+    });
+    page.appendChild(el('p', phrase(PLAN.merci), 'merci'));
+  }
+
+  /* ---------- Modifier : un champ par phrase, rempli avec la phrase du moment ---------- */
+  function remplirChamps() {
+    var zone = document.getElementById('champs');
+    zone.textContent = '';
+    PLAN.sections.forEach(function (s) {
+      zone.appendChild(el('h2', s.titre));
+      s.groupes.forEach(function (g) {
+        if (g.titre) zone.appendChild(el('h3', g.titre));
+        g.lignes.forEach(function (cle, i) {
+          zone.appendChild(champ(cle, 'Phrase ' + (i + 1) + ' : ' + (g.titre || s.titre)));
+        });
+      });
+    });
+    zone.appendChild(el('h2', 'Pour finir'));
+    zone.appendChild(champ(PLAN.merci, 'Dernière phrase'));
+  }
+  function champ(cle, nom) {
+    var t = el('textarea', '', 'champ');
+    t.value = phrase(cle);
+    t.maxLength = 600;
+    t.setAttribute('data-cle', cle);
+    t.setAttribute('aria-label', nom);
+    return t;
+  }
+  function champs() { return Array.prototype.slice.call(document.querySelectorAll('#champs textarea')); }
+  function modifie() { return champs().some(function (t) { return t.value !== phrase(t.getAttribute('data-cle')); }); }
+
+  function montrer(edit) {
+    lecture.hidden = edit;
+    edition.hidden = !edit;
+    btnModifier.hidden = edit;
+    window.scrollTo(0, 0);
+  }
+  function ouvrirEdition() {
+    lireModifs();
+    remplirChamps();
+    montrer(true);
+    document.getElementById('titre').focus();
+  }
+  function fermerEdition() {
+    afficher();
+    montrer(false);
+    btnModifier.focus();
+  }
+
+  /* Seules les phrases différentes du modèle d'aujourd'hui sont gardées : le reste continue de suivre le modèle. */
+  document.getElementById('btn-enregistrer').addEventListener('click', function () {
+    var neuf = {};
+    champs().forEach(function (t) {
+      var cle = t.getAttribute('data-cle');
+      var v = t.value.trim();
+      if (v && v !== modele(cle)) neuf[cle] = v;
+    });
+    var ok = Object.keys(neuf).length ? NoraStore.set('commentAider', neuf) : NoraStore.remove('commentAider');
+    if (ok === false) { NoraUI.toast("Ça n'a pas pu être enregistré."); return; }
+    fermerEdition();
+    NoraUI.toast('Enregistré.');
+  });
+  document.getElementById('btn-annuler').addEventListener('click', function () {
+    if (!modifie()) { fermerEdition(); return; }
+    NoraUI.confirm('Quitter sans enregistrer ? Tes changements seront perdus.', { onOk: fermerEdition, okLabel: 'Quitter', cancelLabel: 'Rester' });
+  });
+  document.getElementById('btn-modele').addEventListener('click', function () {
+    NoraUI.confirm('Remettre toutes les phrases du modèle ? Les phrases que tu as changées seront effacées.', {
+      okLabel: 'Remettre le modèle', cancelLabel: 'Annuler', danger: true,
+      onOk: function () {
+        NoraStore.remove('commentAider');
+        lireModifs();
+        remplirChamps();
+        NoraUI.toast('Le modèle est remis.');
+      }
+    });
+  });
+  btnModifier.addEventListener('click', ouvrirEdition);
+
+  /* ---------- Envoyer à un proche : partage du téléphone, seulement après un appui, rien vers un serveur ---------- */
+  function texteAEnvoyer() {
+    var l = [TITRE, ''];
+    PLAN.sections.forEach(function (s) {
+      l.push(s.titre.toUpperCase());
+      s.groupes.forEach(function (g) {
+        if (g.titre) l.push(g.titre + ' :');
+        g.lignes.forEach(function (cle) { l.push('- ' + phrase(cle)); });
+      });
+      l.push('');
+    });
+    l.push(phrase(PLAN.merci));
+    return l.join('\n');
+  }
+  document.getElementById('btn-envoyer').addEventListener('click', function () {
+    message.textContent = '';
+    if (typeof navigator.share !== 'function') {
+      message.textContent = 'Ce téléphone ne sait pas envoyer ce texte. Tu peux montrer cette page à ton proche.';
+      return;
+    }
+    var p;
+    try { p = navigator.share({ title: TITRE, text: texteAEnvoyer() }); } catch (e) { p = Promise.reject(e); }
+    Promise.resolve(p).catch(function (e) {
+      if (!e || e.name !== 'AbortError') message.textContent = "L'envoi n'a pas pu se faire.";
+    });
+  });
+
+  afficher();
+});
+</script>
+<script src="nora-scroll.js"></script>
+<script src="sw-register.js"></script>
+</body>
+</html>

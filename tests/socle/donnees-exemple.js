@@ -5,6 +5,7 @@
 const DONNEES = {
     userPrenom: 'Alice', userNom: 'Dupont', userNaissance: '1990-05-14',
     profilAccord: 'feminin', profilAccordDemande: 'true', profilPictos: 'sans', carteQuestionAutisteFaite: 'true', repondreVoix: 'true',
+    commentAider: JSON.stringify({ 'comment-aider.faire-bruit': 'Baisse la musique, <b>merci</b>.' }),
     profilAdaptations: JSON.stringify({ actif: true, vue: false, parole: 'peu', audition: true, urgenceSms: true }),
     contactsUrgence: JSON.stringify([{ id: 1, nom: 'Bob <ami>', telephone: '0600000000', relation: 'Ami' }]),
     infosMedicales: JSON.stringify({ groupeSanguin: 'A+', allergiesMedic: '', autresAllergies: '', traitements: 'aucun', antecedents: '', autresInfos: '' }),

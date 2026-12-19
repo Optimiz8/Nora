@@ -46,6 +46,7 @@
         profilPictos:             { type: S, cat: 'reglage', valide: pictosValide },       // couleur | sans
         carteQuestionAutisteFaite: { type: B, cat: 'etat' },                               // « dire que je suis autiste » déjà posée
         repondreVoix:             { type: B, cat: 'reglage' },                             // interrupteur « Voix » de l'écran Répondre (absent = éteint)
+        commentAider:             { type: J, forme: 'objet', cat: 'donnee', valide: commentAiderValide }, // phrases de « Comment m'aider » changées par la personne : { 'comment-aider.xxx': texte } ; absent = le modèle
 
         // Contacts et informations médicales
         contactsUrgence:          { type: J, forme: 'liste', cat: 'donnee' },
@@ -200,6 +201,17 @@
             if (has(v, k) && typeof v[k] !== 'boolean') return false;
         }
         return !has(v, 'parole') || v.parole === 'parle' || v.parole === 'peu' || v.parole === 'non';
+    }
+
+    // « Comment m'aider » : seulement des phrases changées, rangées par nom stable, en texte simple.
+    function commentAiderValide(v) {
+        if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+        for (var k in v) {
+            if (!has(v, k)) continue;
+            if (!/^comment-aider\.[a-z-]{1,40}$/.test(k)) return false;
+            if (typeof v[k] !== 'string' || v[k].length > 600) return false;
+        }
+        return true;
     }
 
     var SUFFIXE_VALIDE = /^[A-Za-z0-9_-]+$/;
@@ -1104,6 +1116,7 @@
         profilPictos: "Ton choix d'images dans les listes n'a pas pu être repris.",
         carteQuestionAutisteFaite: "Ta réponse sur le mot « autiste » n'a pas pu être reprise.",
         repondreVoix: "Ton choix de voix pour l'écran Répondre n'a pas pu être repris.",
+        commentAider: "Tes phrases de « Comment m'aider » n'ont pas pu être reprises.",
         contactsUrgence: "Tes contacts d'urgence n'ont pas pu être repris.",
         infosMedicales: "Tes informations médicales n'ont pas pu être reprises.",
         carteContacts: "Les contacts de ta carte d'urgence n'ont pas pu être repris.",

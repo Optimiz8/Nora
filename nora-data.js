@@ -537,9 +537,62 @@ const NORA_V2 = {
         'carte.parole-non': 'Je ne parle pas. Je comprends tout ce que vous dites. Je réponds en écrivant ou avec mon téléphone.',
         'carte.parole-peu': "Je communique par écrit ou en montrant l'écran.",
         'carte.audition': "J'entends mal. Parlez en face, doucement, ou écrivez-moi.",
-        'carte.vue': 'Je vois mal ou pas du tout. Dites-moi ce que vous faites avant de me toucher.'
+        'carte.vue': 'Je vois mal ou pas du tout. Dites-moi ce que vous faites avant de me toucher.',
+
+        // « Comment m'aider » (lot 15) : modèle de 3.9, rubrique « Si je ne réponds plus » de 3c, tutoiement.
+        'comment-aider.avant-signes': "Tu peux le voir quand : je parle moins, je m'agite ou je ne réponds plus.",
+        'comment-aider.avant-aide': "Ce qui m'aide : me proposer de sortir, baisser le bruit et la lumière, ne pas insister.",
+        'comment-aider.faire-bruit': 'Baisse le bruit et la lumière.',
+        'comment-aider.faire-calme': 'Reste calme. Parle peu, une phrase à la fois.',
+        'comment-aider.faire-telephone': "Regarde mon téléphone : je te montre ce dont j'ai besoin.",
+        'comment-aider.faire-questions': 'Pose-moi des questions auxquelles je peux répondre par oui ou par non.',
+        'comment-aider.pasfaire-toucher': 'Ne me touche pas sans que je le demande.',
+        'comment-aider.pasfaire-bouger': "Ne m'empêche pas de bouger : cela m'aide.",
+        'comment-aider.pasfaire-explications': "Ne me demande pas d'explications.",
+        'comment-aider.mal-retenir': "Ne me retiens pas de force et ne me crie pas d'arrêter : cela peut aggraver la crise ou la faire durer.",
+        'comment-aider.mal-eloigner': 'Éloigne ce qui pourrait me blesser gravement.',
+        'comment-aider.mal-mou': 'Si tu peux, glisse quelque chose de mou entre moi et ce que je frappe : un coussin, un vêtement.',
+        'comment-aider.mal-bruit': "Baisse le bruit et la lumière : c'est souvent ce qui m'aide à arrêter.",
+        'comment-aider.mal-appeler': "Appelle le 15 ou le 18 si j'ai une blessure grave, si je perds connaissance, ou si je te le demande.",
+        'comment-aider.silence-shutdown': "Pendant un shutdown, je peux ne plus parler ni bouger. Je t'entends peut-être encore : ne parle pas de moi comme si je n'étais pas là.",
+        'comment-aider.silence-temps': "Laisse-moi du temps. Reste près de moi ou à distance, selon ce que je t'ai montré.",
+        'comment-aider.silence-respire': 'Regarde si je respire normalement.',
+        'comment-aider.silence-appeler': "Appelle le 15 ou le 18 si je respire mal, si j'ai fait une chute, ou si je ne réagis plus du tout, même quand tu dis mon prénom. Dans ce cas, tu peux me toucher.",
+        'comment-aider.partir-passage': 'Ne me bloque pas le passage.',
+        'comment-aider.partir-distance': "Suis-moi à distance si l'endroit est dangereux : une route, une gare.",
+        'comment-aider.apres-fini': {
+            feminin: "C'est fini, mais je suis épuisée, parfois pendant plusieurs jours.",
+            masculin: "C'est fini, mais je suis épuisé, parfois pendant plusieurs jours.",
+            neutre: "C'est fini, mais je suis à bout de forces, parfois pendant plusieurs jours."
+        },
+        'comment-aider.apres-explications': "Ne me demande pas d'explications tout de suite.",
+        'comment-aider.apres-reparler': 'On pourra en reparler quand je te le dirai.',
+        'comment-aider.merci': "Merci d'être là."
     },
-    TEXTES_A_RELIRE: ['carte.audition', 'carte.vue'],
+    TEXTES_A_RELIRE: ['carte.audition', 'carte.vue',
+        'comment-aider.mal-retenir', 'comment-aider.mal-eloigner', 'comment-aider.mal-mou', 'comment-aider.mal-bruit', 'comment-aider.mal-appeler',
+        'comment-aider.partir-passage', 'comment-aider.partir-distance'],
+
+    // Plan de la page « Comment m'aider » : titres des rubriques (noms de rubriques, jamais accordés), puis noms stables de TEXTES.
+    COMMENT_AIDER: {
+        titre: "Comment m'aider",
+        sections: [
+            { id: 'avant', titre: 'Avant la crise', groupes: [
+                { id: 'avant', titre: null, lignes: ['comment-aider.avant-signes', 'comment-aider.avant-aide'] }
+            ] },
+            { id: 'pendant', titre: 'Pendant la crise', groupes: [
+                { id: 'faire', titre: 'À faire', lignes: ['comment-aider.faire-bruit', 'comment-aider.faire-calme', 'comment-aider.faire-telephone', 'comment-aider.faire-questions'] },
+                { id: 'pas-faire', titre: 'À ne pas faire', lignes: ['comment-aider.pasfaire-toucher', 'comment-aider.pasfaire-bouger', 'comment-aider.pasfaire-explications'] },
+                { id: 'mal', titre: 'Comment réagir si je me fais du mal', lignes: ['comment-aider.mal-retenir', 'comment-aider.mal-eloigner', 'comment-aider.mal-mou', 'comment-aider.mal-bruit', 'comment-aider.mal-appeler'] },
+                { id: 'silence', titre: 'Comment réagir si je ne réponds plus', lignes: ['comment-aider.silence-shutdown', 'comment-aider.silence-temps', 'comment-aider.silence-respire', 'comment-aider.silence-appeler'] },
+                { id: 'partir', titre: 'Comment réagir si je veux partir', lignes: ['comment-aider.partir-passage', 'comment-aider.partir-distance'] }
+            ] },
+            { id: 'apres', titre: 'Après la crise', groupes: [
+                { id: 'apres', titre: null, lignes: ['comment-aider.apres-fini', 'comment-aider.apres-explications', 'comment-aider.apres-reparler'] }
+            ] }
+        ],
+        merci: 'comment-aider.merci'
+    },
 
     // « Pour ma sécurité » (ateliers 3a et 3c) : une partie à part, après les besoins, avec une seule ligne.
     // Plus de relecture professionnelle avant mise en place (décision du 12/12) : Marine teste les textes.
