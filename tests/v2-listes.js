@@ -215,10 +215,11 @@ check('mêmes champs partout', Object.values(R).every(r => Object.keys(r).sort()
 check('Extérieur : ne me connaissent pas, autiste oui, nom non, médical replié, contacts oui',
     R.exterieur.connaissent === false && R.exterieur.direAutiste === true && R.exterieur.nomFamille === false &&
     R.exterieur.medical === 'replie' && R.exterieur.contacts === true);
-check('Travail : autiste non, titre « J\'ai besoin d\'aide », nom non, médical replié, contacts oui',
+const titre = id => V2.TITRES_CARTE.find(t => t.id === id);
+check('Travail : autiste non, titre « Je suis en difficulté » (décision 13/12), nom non, médical replié, contacts oui',
     R.travail.connaissent === false && R.travail.direAutiste === false && R.travail.nomFamille === false &&
     R.travail.medical === 'replie' && R.travail.contacts === true &&
-    V2.TITRES_CARTE.find(t => t.id === R.travail.titre).nom === "J'ai besoin d'aide");
+    titre(R.travail.titre).nom === 'Je suis en difficulté');
 check('Secours : autiste oui, nom oui, médical ouvert, contacts oui',
     R.secours.connaissent === false && R.secours.direAutiste === true && R.secours.nomFamille === true &&
     R.secours.medical === 'ouvert' && R.secours.contacts === true);
@@ -229,8 +230,28 @@ check('médical : jamais « caché »', Object.values(R).every(r => ['replie', '
 check('« éviter les urgences » décoché partout', Object.values(R).every(r => r.eviterUrgences === false));
 check('titres : jamais « autiste » si le titre n\'est pas marqué autiste',
     V2.TITRES_CARTE.every(t => t.autiste || !/autiste/i.test(t.nom)));
-check('titre choisi : connu de la liste ou pas encore écrit',
-    Object.values(R).every(r => r.titre === null || V2.TITRES_CARTE.some(t => t.id === r.titre)));
+check('titre choisi : connu de la liste', Object.values(R).every(r => V2.TITRES_CARTE.some(t => t.id === r.titre)));
+
+/* Textes de départ (question 16, mot pour mot) */
+const lignes = id => R[id].consignes.split('\n');
+check('titres : Extérieur « J\'ai besoin d\'aide, svp » + sous-titre, Secours « J\'ai besoin d\'aide », Maison « J\'ai besoin de récupérer »',
+    titre(R.exterieur.titre).nom === "J'ai besoin d'aide, svp" && titre(R.exterieur.titre).sousTitre === 'Je suis en difficulté.' &&
+    titre(R.secours.titre).nom === "J'ai besoin d'aide" && titre(R.maison.titre).nom === "J'ai besoin de récupérer");
+check('consignes : 5 pour Extérieur, Travail, Secours ; 3 pour Maison (4e non écrite, rien d\'affiché)',
+    lignes('exterieur').length === 5 && lignes('travail').length === 5 && lignes('secours').length === 5 && lignes('maison').length === 3);
+check('consignes : première d\'Extérieur, dernière de Travail, dernière de Secours, première de Maison',
+    lignes('exterieur')[0] === 'Parlez-moi doucement et calmement.' &&
+    lignes('travail')[4] === 'Ne me demandez pas de reprendre immédiatement mon activité.' &&
+    lignes('secours')[4] === 'Consultez mes informations médicales ci-dessous.' &&
+    lignes('maison')[0] === 'Réduis le bruit et les stimulations.');
+check('consignes : aucune ligne vide, Maison au tutoiement, les autres sans tutoiement',
+    Object.keys(R).every(id => lignes(id).every(l => l.trim() !== '')) &&
+    lignes('maison').every(l => /Réduis|touche/.test(l)) && !lignes('travail').concat(lignes('exterieur'), lignes('secours')).some(l => /\b(Réduis|touche|Laisse-moi)\b/.test(l)));
+check('consignes de Travail : sans le mot « autiste »', !/autiste/i.test(R.travail.consignes));
+check('8 réglages avec leur phrase, tutoiement, sans point médian',
+    Object.keys(V2.REGLAGES_PHRASES).sort().join(',') === 'connaissent,consignes,contacts,direAutiste,eviterUrgences,medical,nomFamille,titre' &&
+    JSON.stringify(V2.REGLAGES_PHRASES).indexOf('·') === -1);
+check('phrase « oui » de « dire que je suis autiste » ne parle pas du titre', !/titre/i.test(V2.REGLAGES_PHRASES.direAutiste.oui));
 
 /* ---------- 7. Rien ne change pour Nora en ligne ---------- */
 section('7. Listes actuelles inchangées');

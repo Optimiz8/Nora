@@ -732,6 +732,20 @@ function situationsV1() {
     });
 }
 
+/* ---------- 14. Texte de l'écran Écrire (lot 9) : gardé tant que l'appli est ouverte, jamais sauvegardé ---------- */
+{
+    const { store, local, session } = load({ noraFormatVersion: String(FV) });
+    check('Écrire : ecrireTexte absente → null', store.get('ecrireTexte') === null);
+    check('Écrire : écriture et lecture', store.set('ecrireTexte', '<script>x</script> bonjour') && store.get('ecrireTexte') === '<script>x</script> bonjour');
+    check('Écrire : écrit en sessionStorage seulement (perdu à la fermeture)', session.getItem('ecrireTexte') !== null && local.getItem('ecrireTexte') === null);
+    const file = JSON.parse(JSON.stringify(store.exportBackup()));
+    check('Écrire : hors sauvegarde', !('ecrireTexte' in file.stockage));
+    const b = load({ noraFormatVersion: String(FV) });
+    const r = b.store.importBackup({ app: 'nora', formatVersion: FV, stockage: { ecrireTexte: 'texte fabriqué' } });
+    check('Écrire : un fichier importé ne la remplit pas', b.session.getItem('ecrireTexte') === null && b.local.getItem('ecrireTexte') === null);
+    check('Écrire : la clé est déclarée en crise, session', store.describe().cles.ecrireTexte.cat === 'crise' && store.describe().cles.ecrireTexte.session === true);
+}
+
 console.log(failed === 0
     ? 'nora-store.js : ' + passed + ' vérifications réussies.'
     : 'nora-store.js : ' + failed + ' échec(s) sur ' + (passed + failed) + '.');

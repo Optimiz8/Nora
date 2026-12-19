@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="nora-common.css">
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+<script src="nora-data.js" defer></script>
+<title>Nora – Réglages d'une situation (V2)</title>
+
+<style>
+/* ---------- PAGE ---------- */
+.nora-v2 main { padding: 0.75rem 1rem 2rem; }
+.nora-v2 .entete { height: auto; min-height: var(--header-height); padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.entete h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.25rem; outline: none; overflow-wrap: anywhere; }
+.intro { margin: 0 0 1.25rem; color: var(--light); line-height: 1.4; }
+[hidden] { display: none !important; }
+
+/* ---------- RÉGLAGES ---------- */
+.reglage { margin-bottom: 1.75rem; }
+.reglage h2 { margin: 0 0 0.5rem; font-size: 1.125rem; line-height: 1.3; color: var(--light); }
+.phrase { margin: 0.5rem 0 0; color: var(--light); font-size: 0.9375rem; line-height: 1.4; overflow-wrap: anywhere; }
+.phrase--grise { color: var(--light-soft); }
+.nora-v2 .nora-radio:disabled { opacity: 1; background-color: rgba(245, 228, 204, 0.15); color: var(--light-soft); cursor: default; }
+.nora-v2 .nora-radio:disabled[aria-checked="true"] { border-color: var(--bord-vide); box-shadow: none; }
+.nora-v2 .nora-radio:disabled .nora-choix-coche { background-color: var(--light-soft); }
+.pv2-aide { display: block; font-size: 0.875rem; }
+.alerte-titre {
+  margin: 0.75rem 0 0; padding: 0.75rem 1rem;
+  border: 2px solid var(--accent); border-radius: var(--radius-md);
+  color: var(--light); line-height: 1.4;
+}
+.nora-v2 .alerte-titre .nora-btn { display: block; width: 100%; margin-top: 0.5rem; background-color: transparent; border: 2px solid var(--light); color: var(--light); font-size: 1rem; }
+
+/* ---------- CONSIGNES ---------- */
+.consignes { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin: 0 0 0.5rem; padding: 0; }
+.consigne { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.consigne input {
+  flex: 1 1 10rem; min-width: 0; min-height: var(--touch-min); padding: 0.5rem 0.75rem;
+  border: 2px solid var(--light); border-radius: var(--radius-md);
+  background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1rem;
+}
+.nora-v2 .btn-discret {
+  flex: 0 1 auto; padding: 0.5rem 0.75rem; background-color: transparent;
+  border: 2px solid var(--bord-vide); color: var(--light); font-size: 0.9375rem; overflow-wrap: anywhere;
+}
+.rangee { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.vide { margin: 0 0 0.5rem; color: var(--light-soft); font-size: 0.9375rem; }
+
+/* ---------- PREMIÈRE QUESTION (avec aperçu) ---------- */
+.apercu { margin: 0 0 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); }
+.apercu .etiq { display: block; font-size: 0.875rem; font-weight: 600; }
+.apercu .titre-carte { margin: 0.25rem 0 0.5rem; font-size: 1.375rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.apercu h3 { margin: 0 0 0.25rem; font-size: 0.875rem; letter-spacing: 0.04em; }
+.apercu ul { margin: 0; padding-left: 1.25rem; line-height: 1.4; }
+.question h2 { margin: 1rem 0 0.75rem; font-size: 1.25rem; line-height: 1.3; color: var(--light); }
+
+/* ---------- BAS ---------- */
+.bas { margin-top: 2rem; }
+.nora-v2 .bas .nora-btn { width: 100%; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.nora-v2 .nora-btn--primary { color: var(--dark); }
+@media (max-width: 20rem) {
+  .nora-v2 main { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .nora-v2 .nora-radio { padding: 0.25rem 0.5rem; gap: 0.5rem; }
+}
+</style>
+</head>
+<body class="nora-v2">
+<header class="header entete">
+  <button type="button" class="back-button" aria-label="Retour" data-nora-back="contextes-liste-v2.html"></button>
+  <h1 id="titre" tabindex="-1">Réglages</h1>
+  <button type="button" class="header-icon" aria-label="Accueil" data-nora-go="index.html"></button>
+</header>
+
+<main id="contenu">
+  <div id="absente" hidden>
+    <p class="intro">Cette situation n'existe pas.</p>
+    <a class="nora-btn nora-btn--primary" href="contextes-liste-v2.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Voir mes situations</a>
+  </div>
+
+  <section class="question" id="question" aria-labelledby="q-titre" hidden>
+    <p class="intro">Ma carte, c'est ce que tu montres à quelqu'un quand tu ne peux plus parler. Elle lui dit ce dont tu as besoin.</p>
+    <div class="apercu" role="group" aria-label="Aperçu de la carte">
+      <span class="etiq">Aperçu</span>
+      <p class="titre-carte" id="ap-titre"></p>
+      <h3>À SAVOIR</h3>
+      <ul><li id="ap-ligne"></li></ul>
+    </div>
+    <h2 id="q-titre">Veux-tu que ta carte dise que tu es autiste ?</h2>
+    <div class="nora-radios" role="radiogroup" aria-labelledby="q-titre" id="q-radios"></div>
+    <p class="phrase">Tu pourras changer ce choix pour chaque situation, dans les réglages.</p>
+    <div class="bas"><button type="button" class="nora-btn nora-btn--primary" id="q-suite" disabled>Continuer ›</button></div>
+  </section>
+
+  <div id="reglages" hidden>
+    <p class="intro">Chaque situation est déjà réglée. Tu peux changer ce que tu veux ici.</p>
+
+    <section class="reglage" aria-labelledby="h-titre">
+      <h2 id="h-titre">Titre de la carte</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-titre" id="r-titre"></div>
+      <p class="phrase" id="p-titre"></p>
+      <div class="alerte-titre" id="alerte-titre" role="status" hidden>
+        <span>Ton titre contient le mot autiste. Le modifier ?</span>
+        <button type="button" class="nora-btn" id="alerte-modifier">Choisir un autre titre</button>
+      </div>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-connaissent">
+      <h2 id="h-connaissent">Les personnes ici me connaissent</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-connaissent" id="r-connaissent"></div>
+      <p class="phrase" id="p-connaissent" aria-live="polite"></p>
+    </section>
+
+    <section class="reglage" id="s-autiste" aria-labelledby="h-autiste">
+      <h2 id="h-autiste">Dire que je suis autiste</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-autiste" id="r-autiste"></div>
+      <p class="phrase" id="p-autiste" aria-live="polite"></p>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-nom">
+      <h2 id="h-nom">Montrer mon nom de famille</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-nom" id="r-nom"></div>
+      <p class="phrase" id="p-nom" aria-live="polite"></p>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-medical">
+      <h2 id="h-medical">Infos médicales</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-medical" id="r-medical"></div>
+      <p class="phrase" id="p-medical" aria-live="polite"></p>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-contacts">
+      <h2 id="h-contacts">Montrer mes contacts d'urgence</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-contacts" id="r-contacts"></div>
+      <p class="phrase" id="p-contacts" aria-live="polite"></p>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-consignes">
+      <h2 id="h-consignes">Mes consignes</h2>
+      <p class="phrase" id="p-consignes"></p>
+      <p class="phrase" id="p-consignes-att"></p>
+      <ul class="consignes" id="consignes"></ul>
+      <p class="vide" id="consignes-vide" hidden>Aucune consigne : rien n'est écrit sur la carte.</p>
+      <div class="rangee">
+        <button type="button" class="nora-btn btn-discret" id="c-ajouter">Ajouter une consigne</button>
+        <button type="button" class="nora-btn btn-discret" id="c-remettre">Remettre les consignes de départ</button>
+      </div>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-urgences">
+      <h2 id="h-urgences">Éviter les urgences</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-urgences" id="r-urgences"></div>
+      <p class="phrase" id="p-urgences" aria-live="polite"></p>
+    </section>
+
+    <div class="bas">
+      <button type="button" class="nora-btn nora-btn--danger" id="btn-depart">Remettre les réglages de départ</button>
+    </div>
+  </div>
+</main>
+
+<script src="nora-profil-v2.js"></script>
+<script src="nora-situations-v2.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var V2 = NORA_V2, T = V2.REGLAGES_PHRASES, S = window.NoraSituationsV2, P = window.NoraProfilV2;
+  function $(id) { return document.getElementById(id); }
+  function el(tag, classe, texte) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  if (NoraStore.get('profilPictos') === 'sans') document.body.classList.add('nora-sans-image');
+  var adapt = NoraStore.get('profilAdaptations', {});
+  if (adapt && adapt.vue === true) document.body.classList.add('nora-vue');
+
+  /* ---------- Quelle situation ? ---------- */
+  var id = new URLSearchParams(location.search).get('id');
+  var situation = id ? S.trouver(id) : null;
+  if (!situation) { $('absente').hidden = false; $('titre').textContent = 'Réglages'; $('titre').focus({ preventScroll: true }); return; }
+  $('titre').textContent = situation.emoji + ' ' + situation.nom;
+  document.title = 'Nora – Réglages de ' + situation.nom + ' (V2)';
+
+  var r = S.reglages(id);
+  var silence = false;
+  var groupes = {};
+
+  function titreDe(tid) { return V2.TITRES_CARTE.filter(function (t) { return t.id === tid; })[0] || null; }
+  function change(patch) {
+    S.ecrire(id, patch);
+    r = S.reglages(id);
+    maj();
+    NoraUI.toast("C'est enregistré.", 1500);
+  }
+  function radio(conteneur, options, valeur, onChange) {
+    var g = P.radios($(conteneur), options, valeur, function (v) { if (!silence) onChange(v); });
+    return g;
+  }
+  function mettre(g, v) {
+    if (!g || g.valeur === v) return;
+    silence = true; g.choisir(v); silence = false;
+  }
+  var OUI_NON = [{ v: 'oui', nom: 'Oui' }, { v: 'non', nom: 'Non' }];
+  function ouiNon(b) { return b === null || b === undefined ? null : (b ? 'oui' : 'non'); }
+
+  /* ---------- Titre : liste courte ---------- */
+  var titresCle = '';
+  function construireTitres() {
+    var options = V2.TITRES_CARTE.filter(function (t) { return !t.autiste || r.direAutiste === true || t.id === r.titre; })
+      .map(function (t) { return { v: t.id, nom: t.nom, aide: t.sousTitre || '' }; });
+    var cle = options.map(function (o) { return o.v; }).join('|');
+    if (cle === titresCle && groupes.titre) { mettre(groupes.titre, r.titre); return; }
+    titresCle = cle;
+    $('r-titre').textContent = '';
+    groupes.titre = radio('r-titre', options, r.titre, function (v) { change({ titre: v }); });
+  }
+
+  /* ---------- Les 7 autres réglages, créés une fois ---------- */
+  groupes.connaissent = situation.id === 'exterieur' ? null
+    : radio('r-connaissent', OUI_NON, ouiNon(r.connaissent), function (v) { change({ connaissent: v === 'oui' }); });
+  groupes.autiste = radio('r-autiste', OUI_NON, ouiNon(r.direAutiste), function (v) { change({ direAutiste: v === 'oui' }); });
+  groupes.nom = radio('r-nom', OUI_NON, ouiNon(r.nomFamille), function (v) { change({ nomFamille: v === 'oui' }); });
+  groupes.medical = radio('r-medical', [{ v: 'ouvert', nom: 'Ouvertes' }, { v: 'replie', nom: 'Repliées' }], r.medical,
+    function (v) { change({ medical: v }); });
+  groupes.contacts = radio('r-contacts', OUI_NON, ouiNon(r.contacts), function (v) { change({ contacts: v === 'oui' }); });
+  groupes.urgences = radio('r-urgences', OUI_NON, ouiNon(r.eviterUrgences), function (v) { change({ eviterUrgences: v === 'oui' }); });
+  construireTitres();
+
+  function desactiver(g, oui) {
+    if (!g) return;
+    g.boutons.forEach(function (b) { b.disabled = oui; });
+  }
+  function phrase(pid, texte, grise) {
+    var p = $(pid);
+    p.textContent = texte;
+    p.classList.toggle('phrase--grise', !!grise);
+  }
+  function maj() {
+    var fixe = situation.id === 'exterieur';
+    if (fixe) {
+      if (!$('r-connaissent').firstChild) {
+        var c = $('r-connaissent');
+        c.removeAttribute('role'); c.removeAttribute('aria-labelledby');
+        c.appendChild(el('p', 'phrase', 'Non'));
+      }
+      phrase('p-connaissent', T.connaissent.non + ' ' + T.connaissent.fixe);
+    } else {
+      mettre(groupes.connaissent, ouiNon(r.connaissent));
+      phrase('p-connaissent', r.connaissent ? T.connaissent.oui : T.connaissent.non);
+    }
+    $('s-autiste').hidden = r.connaissent === true;
+    mettre(groupes.autiste, ouiNon(r.direAutiste));
+    phrase('p-autiste', r.direAutiste ? T.direAutiste.oui : T.direAutiste.non);
+    construireTitres();
+    phrase('p-titre', T.titre.phrase);
+    $('alerte-titre').hidden = !(r.connaissent !== true && r.direAutiste === false && S.titreContientAutiste(r.titre));
+
+    mettre(groupes.nom, ouiNon(r.nomFamille));
+    desactiver(groupes.nom, r.connaissent === true);
+    phrase('p-nom', r.connaissent ? T.nomFamille.grise : (r.nomFamille ? T.nomFamille.oui : T.nomFamille.non), r.connaissent);
+    mettre(groupes.medical, r.medical);
+    phrase('p-medical', T.medical[r.medical]);
+    mettre(groupes.contacts, ouiNon(r.contacts));
+    phrase('p-contacts', r.contacts ? T.contacts.oui : T.contacts.non);
+    var secours = situation.id === 'secours';
+    mettre(groupes.urgences, ouiNon(r.eviterUrgences));
+    desactiver(groupes.urgences, secours);
+    phrase('p-urgences', secours ? T.eviterUrgences.grise : (r.eviterUrgences ? T.eviterUrgences.oui : T.eviterUrgences.non), secours);
+    phrase('p-consignes', T.consignes.phrase);
+    phrase('p-consignes-att', T.consignes.attention);
+  }
+  $('alerte-modifier').addEventListener('click', function () {
+    var b = $('r-titre').querySelector('[aria-checked="true"]') || $('r-titre').querySelector('button');
+    if (b) b.focus();
+  });
+
+  /* ---------- Consignes : une par ligne, chacune se change ou s'enlève seule ---------- */
+  var lignesConsignes = [];
+  function enregistrerConsignes(avecToast) {
+    r.consignes = lignesConsignes.filter(function (l) { return l.trim() !== ''; }).join('\n');
+    S.ecrire(id, { consignes: r.consignes });
+    if (avecToast) NoraUI.toast("C'est enregistré.", 1500);
+  }
+  function dessinerConsignes(focusIndex) {
+    var ul = $('consignes');
+    ul.textContent = '';
+    lignesConsignes.forEach(function (texte, i) {
+      var li = el('li', 'consigne');
+      var champ = el('input');
+      champ.type = 'text'; champ.maxLength = 200; champ.value = texte;
+      champ.id = 'consigne-' + i;
+      champ.setAttribute('aria-label', 'Consigne ' + (i + 1));
+      champ.addEventListener('input', function () { lignesConsignes[i] = champ.value; enregistrerConsignes(false); });
+      champ.addEventListener('change', function () { NoraUI.toast("C'est enregistré.", 1500); });
+      var enlever = el('button', 'nora-btn btn-discret', 'Enlever');
+      enlever.type = 'button';
+      enlever.setAttribute('aria-label', 'Enlever la consigne ' + (i + 1));
+      enlever.addEventListener('click', function () {
+        lignesConsignes.splice(i, 1);
+        enregistrerConsignes(true);
+        dessinerConsignes(Math.min(i, lignesConsignes.length - 1));
+      });
+      li.appendChild(champ); li.appendChild(enlever);
+      ul.appendChild(li);
+    });
+    $('consignes-vide').hidden = lignesConsignes.length > 0;
+    if (typeof focusIndex === 'number' && focusIndex >= 0) $('consigne-' + focusIndex).focus();
+  }
+  $('c-ajouter').addEventListener('click', function () {
+    lignesConsignes.push('');
+    dessinerConsignes(lignesConsignes.length - 1);
+  });
+  $('c-remettre').addEventListener('click', function () {
+    var avant = lignesConsignes.filter(function (l) { return l.trim() !== ''; }).join('\n');
+    lignesConsignes = S.lignes(S.consignesRemises(avant, id));
+    enregistrerConsignes(true);
+    dessinerConsignes();
+  });
+
+  /* ---------- Remettre les réglages de départ : cette situation seulement ---------- */
+  $('btn-depart').addEventListener('click', function () {
+    NoraUI.confirm('Tu veux vraiment remettre les réglages de départ de ' + situation.nom + ' ? Tes consignes et tes choix pour cette situation seront remplacés.',
+      { danger: true, okLabel: 'Remettre', cancelLabel: 'Annuler' }).then(function (ok) {
+      if (!ok) return;
+      S.remettreDepart(id);
+      r = S.reglages(id);
+      maj();
+      lignesConsignes = S.lignes(r.consignes);
+      dessinerConsignes();
+      NoraUI.toast('Les réglages de départ de ' + situation.nom + ' sont remis.');
+    });
+  });
+
+  /* ---------- Première fois : la question « dire que je suis autiste », avec aperçu ---------- */
+  function montrerReglages() {
+    $('question').hidden = true;
+    $('reglages').hidden = false;
+    r = S.reglages(id);
+    maj();
+    lignesConsignes = S.lignes(r.consignes);
+    dessinerConsignes();
+    $('titre').focus({ preventScroll: true });
+  }
+  if (S.questionFaite()) {
+    montrerReglages();
+  } else {
+    var choix = null;
+    var t = titreDe(r.titre);
+    $('ap-titre').textContent = t ? t.nom : '';
+    $('ap-ligne').textContent = V2.APERCU_AUTISTE.non;   // rien n'est révélé tant que la question n'a pas de réponse
+    $('question').hidden = false;
+    var q = P.radios($('q-radios'), [
+      { v: 'oui', nom: "Oui, quand c'est utile" },
+      { v: 'non', nom: 'Non, jamais' }
+    ], null, function (v) {
+      choix = v;
+      $('ap-ligne').textContent = v === 'oui' ? V2.APERCU_AUTISTE.oui : V2.APERCU_AUTISTE.non;
+      $('q-suite').disabled = false;
+    });
+    $('q-suite').addEventListener('click', function () {
+      if (!choix) return;
+      S.repondreAutiste(choix === 'oui');
+      montrerReglages();
+    });
+    $('titre').focus({ preventScroll: true });
+  }
+});
+</script>
+<script src="nora-scroll.js"></script>
+<script src="sw-register.js"></script>
+</body>
+</html>

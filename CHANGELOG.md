@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 18 décembre 2026 — couvre jusqu'à v2.21.9
+> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.10
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,23 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.10] — 19 décembre 2026 — Écrire V2, page construite à côté (lot 9)
+
+### Ajouté
+- **`ecrire.html`** : nouvelle page, sans aucun lien depuis les pages actuelles.
+  - Champ « Écris ici » (5000 signes au plus) ; « Tout effacer » à côté du champ, **sans fenêtre de confirmation** : le texte s'efface et un bouton « Le remettre » apparaît (choix de Marine du 19/12, comme « Tout enlever » / « Les remettre » des lots 4 à 6).
+  - « Montrer en grand » : le texte en très gros, qui ne se ferme que par le bouton « Retour au texte » (ni toucher, ni Échap).
+  - « Lire à voix haute » (`fr-FR`) avec Pause / Reprendre ; rien n'est lu sans appui. Seule une voix du téléphone (`localService`) est utilisée : sans voix française locale, le bouton le dit (« Pas de voix française sur ce téléphone ») et ne lit pas, pour que le texte écrit en crise ne quitte jamais le téléphone.
+  - Le texte tapé s'affiche toujours avec `textContent`. En-tête qui défile s'il dépasse un quart de l'écran (zoom 200 %). Tailles en rem.
+- Clé **`ecrireTexte`** dans le registre de `nora-store.js` (question 17) : crise, stockage de session, `valide` (5000 signes). Le texte reste tant que l'appli est ouverte (aussi après un aller-retour vers une autre page), jamais après fermeture ; jamais sauvegardé ni importé.
+- Tests : nouveau `tests/v2-ecrire.spec.js` (24 tests) ; 7 vérifications de plus dans `verifier-store.js` ; page ajoutée à `securite`, `defilement` et `sw.js`.
+
+### À reprendre
+- La flèche ▼ de `nora-scroll.js` ne recouvre aucun bouton de cette page ; à 188 px elle recouvre seulement un coin du champ de texte. `nora-scroll.js` n'est pas modifié.
+- À la bascule : le bouton « Accueil » de l'en-tête devra ramener là d'où l'on vient (Ma carte), selon le lot 12.
 
 ---
 
