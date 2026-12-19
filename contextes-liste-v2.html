@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="nora-common.css">
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+<script src="nora-data.js" defer></script>
+<title>Nora – Mes situations (V2)</title>
+
+<style>
+/* ---------- PAGE ---------- */
+.nora-v2 main { padding: 0.75rem 1rem 2rem; }
+.nora-v2 .entete { height: auto; min-height: var(--header-height); padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.entete h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.25rem; outline: none; overflow-wrap: anywhere; }
+.intro { margin: 0 0 1rem; color: var(--light); line-height: 1.4; }
+.statut { min-height: 1.4em; margin: 0.75rem 0 0; font-size: 0.9375rem; color: var(--light-soft); line-height: 1.35; }
+
+/* ---------- LISTE DES SITUATIONS ---------- */
+.sit-liste { list-style: none; display: flex; flex-direction: column; gap: 1rem; margin: 0 0 1.25rem; padding: 0; }
+.sit { padding: 0.75rem; border: 1px solid var(--bord-vide); border-radius: var(--radius-md); background-color: rgba(245, 228, 204, 0.08); }
+.sit-lien {
+  display: flex; align-items: center; gap: 0.75rem;
+  min-height: 3rem; padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--light); color: var(--dark);
+  font-size: 1.125rem; font-weight: 700; line-height: 1.3; text-decoration: none;
+}
+.sit-lien .sit-emoji { flex: 0 0 1.75rem; text-align: center; font-size: 1.375rem; }
+.sit-lien .sit-nom { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.sit-lien .sit-fleche { flex: 0 0 auto; font-size: 1.5rem; }
+.nora-v2 .sit-lien:focus-visible { outline-color: var(--light); outline-offset: 3px; }
+.sit-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.nora-v2 .sit-actions .nora-btn {
+  flex: 0 1 auto; min-width: 2.75rem; padding: 0.5rem 0.75rem;
+  background-color: transparent; border: 2px solid var(--bord-vide); color: var(--light);
+  font-size: 0.9375rem; overflow-wrap: anywhere;
+}
+.nora-v2 .sit-actions .nora-btn--danger { background-color: var(--danger); border-color: transparent; }
+.sit-note { margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--light-soft); line-height: 1.35; }
+.nora-v2 .nora-btn--ajouter { display: block; width: 100%; font-size: 1.0625rem; }
+.nora-v2 .nora-btn--ajouter[hidden] { display: none; }
+
+/* ---------- FENÊTRE : NOM ET EMOJI ---------- */
+.fen-titre { margin: 0 0 1rem; font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; }
+.fen-champ { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1rem; }
+.fen-champ label, .fen-champ .fen-etiquette { font-size: 0.9375rem; color: var(--light); }
+.fen-champ input {
+  min-height: var(--touch-min); padding: 0.5rem 0.75rem;
+  border: 2px solid var(--light); border-radius: var(--radius-md);
+  background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1rem;
+}
+.fen-emojis { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.nora-v2 .fen-emoji {
+  width: 2.75rem; height: 2.75rem; padding: 0; border: 3px solid transparent; border-radius: var(--radius-md);
+  background-color: var(--light); color: var(--dark); font-size: 1.375rem; line-height: 1; cursor: pointer;
+}
+.nora-v2 .fen-emoji[aria-checked="true"] { background-color: var(--accent); border-color: var(--dark); box-shadow: var(--shadow-selected); }
+.fen-avert { min-height: 1.4em; margin: 0 0 1rem; font-size: 0.9375rem; line-height: 1.35; color: var(--light); }
+.nora-v2 .nora-modal-box--compact { max-width: 22rem; }
+.nora-v2 .nora-modal-box--compact :focus-visible { outline-color: var(--light); }
+.nora-v2 .nora-modal-actions .nora-btn { font-size: 1rem; }
+.nora-v2 .nora-modal-actions .nora-btn--primary { color: var(--dark); }
+</style>
+</head>
+<body class="nora-v2">
+<header class="header entete">
+  <button type="button" class="back-button" aria-label="Retour" data-nora-back="parametres.html"></button>
+  <h1 id="titre" tabindex="-1">Mes situations</h1>
+  <button type="button" class="header-icon" aria-label="Accueil" data-nora-go="index.html"></button>
+</header>
+
+<main id="contenu">
+  <p class="intro">Chaque situation a sa propre carte. Touche une situation pour régler sa carte.</p>
+  <ul class="sit-liste" id="liste"></ul>
+  <button type="button" class="nora-btn nora-btn--primary nora-btn--ajouter" id="btn-ajouter">Ajouter une situation</button>
+  <p class="statut" id="plein" hidden></p>
+  <p class="statut" id="statut" role="status" aria-live="polite"></p>
+</main>
+
+<div class="nora-modal" id="modale-nom" role="dialog" aria-modal="true" aria-labelledby="fen-titre">
+  <form class="nora-modal-box nora-modal-box--compact" id="form-nom" novalidate>
+    <h2 class="fen-titre" id="fen-titre"></h2>
+    <div class="fen-champ">
+      <label for="fen-nom">Nom de la situation</label>
+      <input type="text" id="fen-nom" maxlength="30" autocomplete="off" aria-describedby="fen-avert">
+    </div>
+    <div class="fen-champ" id="fen-bloc-emoji">
+      <span class="fen-etiquette" id="fen-etiq-emoji">Emoji</span>
+      <div class="fen-emojis" id="fen-emojis" role="radiogroup" aria-labelledby="fen-etiq-emoji"></div>
+    </div>
+    <p class="fen-avert" id="fen-avert" role="status" aria-live="polite"></p>
+    <div class="nora-modal-actions">
+      <button type="button" class="nora-btn nora-btn--secondary" id="fen-annuler">Annuler</button>
+      <button type="submit" class="nora-btn nora-btn--primary" id="fen-valider">Valider</button>
+    </div>
+  </form>
+</div>
+
+<script src="nora-situations-v2.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var S = window.NoraSituationsV2;
+  var liste = document.getElementById('liste');
+  var statut = document.getElementById('statut');
+  var modale = document.getElementById('modale-nom');
+  var champNom = document.getElementById('fen-nom');
+  var avert = document.getElementById('fen-avert');
+  var emojis = document.getElementById('fen-emojis');
+  var courant = null; // { mode, id, emoji }
+
+  function el(tag, classe, texte) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function dire(t) { statut.textContent = ''; statut.textContent = t; }
+
+  /* ---------- Liste ---------- */
+  function bouton(action, id, texte, nom, classe) {
+    var b = el('button', 'nora-btn' + (classe ? ' ' + classe : ''), texte);
+    b.type = 'button';
+    b.dataset.action = action;
+    b.dataset.id = id;
+    b.setAttribute('aria-label', texte + ' ' + nom);
+    return b;
+  }
+  function dessiner() {
+    var l = S.liste(), plein = l.length >= S.MAX;
+    liste.textContent = '';
+    l.forEach(function (c, i) {
+      var li = el('li', 'sit');
+      var a = el('a', 'sit-lien');
+      a.href = 'contexte-detail-v2.html?id=' + encodeURIComponent(c.id);
+      a.dataset.id = c.id;
+      var em = el('span', 'sit-emoji', c.emoji); em.setAttribute('aria-hidden', 'true');
+      var fl = el('span', 'sit-fleche', '›'); fl.setAttribute('aria-hidden', 'true');
+      a.appendChild(em); a.appendChild(el('span', 'sit-nom', c.nom)); a.appendChild(fl);
+      li.appendChild(a);
+      var g = el('div', 'sit-actions');
+      g.setAttribute('role', 'group');
+      g.setAttribute('aria-label', 'Actions pour ' + c.nom);
+      g.appendChild(bouton('renommer', c.id, 'Renommer', c.nom));
+      if (!plein) g.appendChild(bouton('dupliquer', c.id, 'Dupliquer', c.nom));
+      if (i > 0) g.appendChild(bouton('monter', c.id, 'Monter', c.nom));
+      if (i < l.length - 1) g.appendChild(bouton('descendre', c.id, 'Descendre', c.nom));
+      if (c.id !== 'exterieur') g.appendChild(bouton('supprimer', c.id, 'Supprimer', c.nom, 'nora-btn--danger'));
+      li.appendChild(g);
+      if (c.id === 'exterieur') li.appendChild(el('p', 'sit-note', "Extérieur ne peut pas être supprimée : c'est la carte que Nora ouvre quand tu ne choisis rien."));
+      liste.appendChild(li);
+    });
+    document.getElementById('btn-ajouter').hidden = plein;
+    var p = document.getElementById('plein');
+    p.hidden = !plein;
+    p.textContent = plein ? 'Tu as atteint le nombre maximum de situations (' + S.MAX + '). Supprime-en une pour en ajouter.' : '';
+  }
+  function focusAction(action, id) {
+    var b = liste.querySelector('button[data-action="' + action + '"][data-id="' + id + '"]');
+    if (b) b.focus();
+    return !!b;
+  }
+
+  /* ---------- Fenêtre : nom (et emoji) ---------- */
+  var choixEmoji = '📍';
+  function dessinerEmojis() {
+    emojis.textContent = '';
+    S.EMOJIS.forEach(function (e, i) {
+      var b = el('button', 'fen-emoji', e);
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(e === choixEmoji));
+      b.tabIndex = e === choixEmoji ? 0 : -1;
+      b.dataset.emoji = e;
+      emojis.appendChild(b);
+    });
+  }
+  function choisirEmoji(e, focus) {
+    choixEmoji = e;
+    dessinerEmojis();
+    if (focus) emojis.querySelector('[data-emoji="' + e + '"]').focus();
+  }
+  emojis.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.fen-emoji');
+    if (b) choisirEmoji(b.dataset.emoji, false);
+  });
+  emojis.addEventListener('keydown', function (ev) {
+    var pas = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0);
+    if (!pas) return;
+    ev.preventDefault();
+    var i = S.EMOJIS.indexOf(choixEmoji);
+    choisirEmoji(S.EMOJIS[(i + pas + S.EMOJIS.length) % S.EMOJIS.length], true);
+  });
+  function prevenir() {
+    var n = champNom.value;
+    avert.textContent = S.nomLong(n)
+      ? "Ce nom est long : il risque d'être coupé sur l'accueil. Tu peux le garder."
+      : '';
+  }
+  champNom.addEventListener('input', prevenir);
+
+  function ouvrir(mode, id) {
+    var c = id ? S.trouver(id) : null;
+    courant = { mode: mode, id: id };
+    var titres = { ajouter: 'Ajouter une situation', renommer: 'Renommer « ' + (c ? c.nom : '') + ' »', dupliquer: 'Dupliquer « ' + (c ? c.nom : '') + ' »' };
+    document.getElementById('fen-titre').textContent = titres[mode];
+    document.getElementById('fen-valider').textContent = { ajouter: 'Ajouter', renommer: 'Renommer', dupliquer: 'Dupliquer' }[mode];
+    champNom.value = mode === 'ajouter' ? '' : (mode === 'dupliquer' ? (c.nom + ' (copie)').slice(0, S.NOM_MAX) : c.nom);
+    choixEmoji = c ? c.emoji : '📍';
+    if (S.EMOJIS.indexOf(choixEmoji) === -1 && c) S.EMOJIS.push(choixEmoji);
+    document.getElementById('fen-bloc-emoji').hidden = mode === 'dupliquer';
+    dessinerEmojis();
+    avert.textContent = '';
+    prevenir();
+    NoraUI.openModal(modale, { initialFocus: champNom });
+    champNom.select();
+  }
+  function fermer() { NoraUI.closeModal(modale); }
+
+  document.getElementById('fen-annuler').addEventListener('click', fermer);
+  document.getElementById('form-nom').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var nom = S.nomValide(champNom.value);
+    if (!nom) { avert.textContent = 'Écris un nom pour la situation.'; champNom.focus(); return; }
+    var mode = courant.mode, id = courant.id, cible = null, message = '';
+    if (mode === 'ajouter') { cible = S.creer(choixEmoji, nom); message = '« ' + nom + ' » est ajoutée. Elle part des réglages d\'Extérieur.'; }
+    else if (mode === 'dupliquer') { cible = S.dupliquer(id, nom); message = '« ' + nom + ' » est une copie, avec les mêmes réglages.'; }
+    else { cible = S.renommer(id, nom, choixEmoji) ? id : null; message = 'Renommée : « ' + nom + ' ».'; }
+    if (!cible) { avert.textContent = "Ça n'a pas marché. Rien n'a changé."; return; }
+    fermer();
+    dessiner();
+    dire(message);
+    var lien = liste.querySelector('.sit-lien[data-id="' + cible + '"]');
+    if (lien) lien.focus();
+  });
+
+  /* ---------- Actions ---------- */
+  document.getElementById('btn-ajouter').addEventListener('click', function () { ouvrir('ajouter', null); });
+  liste.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-action]');
+    if (!b) return;
+    var action = b.dataset.action, id = b.dataset.id, c = S.trouver(id);
+    if (!c) return;
+    if (action === 'renommer' || action === 'dupliquer') { ouvrir(action, id); return; }
+    if (action === 'monter' || action === 'descendre') {
+      S.deplacer(id, action === 'monter' ? -1 : 1);
+      dessiner();
+      var pos = S.liste().map(function (x) { return x.id; }).indexOf(id) + 1;
+      dire('« ' + c.nom + ' » est maintenant en position ' + pos + '.');
+      if (!focusAction(action, id)) focusAction(action === 'monter' ? 'descendre' : 'monter', id);
+      return;
+    }
+    if (action === 'supprimer') {
+      NoraUI.confirm('Tu veux vraiment supprimer « ' + c.nom + ' » ? Ses réglages seront effacés.',
+        { danger: true, okLabel: 'Supprimer', cancelLabel: 'Annuler' }).then(function (ok) {
+        if (!ok) return;
+        S.supprimer(id);
+        dessiner();
+        dire('« ' + c.nom + ' » est supprimée.');
+        document.getElementById('titre').focus({ preventScroll: true });
+      });
+    }
+  });
+
+  dessiner();
+  document.getElementById('titre').focus({ preventScroll: true });
+});
+</script>
+<script src="nora-scroll.js"></script>
+<script src="sw-register.js"></script>
+</body>
+</html>

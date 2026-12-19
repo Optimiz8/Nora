@@ -558,23 +558,71 @@ const NORA_V2 = {
         ]
     },
 
-    // Titres de carte (réglage 1). Liste à écrire (question 16 du plan) : seul le titre de Travail est décidé.
+    // Titres de carte (réglage 1), question 16 (13/12). Le sous-titre est facultatif.
+    // « autiste: true » : titre qui dit le mot, proposé seulement si « dire que je suis autiste » est sur oui.
+    // Aucun titre décidé ne contient ce mot (choix de Marine, 19/12).
     TITRES_CARTE: [
-        { id: 'besoin-aide', nom: "J'ai besoin d'aide", autiste: false }
+        { id: 'besoin-aide-svp', nom: "J'ai besoin d'aide, svp", sousTitre: 'Je suis en difficulté.', autiste: false },
+        { id: 'difficulte', nom: 'Je suis en difficulté', autiste: false },
+        { id: 'besoin-aide', nom: "J'ai besoin d'aide", autiste: false },
+        { id: 'besoin-recuperer', nom: "J'ai besoin de récupérer", autiste: false }
     ],
 
     // Réglages de départ de Ma carte, par situation, dans l'ordre de l'accueil V2 (atelier 2b,
-    // décisions du 11 et du 12/12). titre null et consignes '' : pas encore écrits (question 16).
-    // direAutiste null = sans objet (« me connaissent »). Situation créée : ceux d'Extérieur.
+    // décisions du 11 et du 12/12, textes de la question 16). consignes : une consigne par ligne,
+    // chacune se modifie ou se supprime seule. Maison (tutoiement) : la 4e consigne n'est pas écrite,
+    // rien n'est affiché à sa place. direAutiste null = sans objet (« me connaissent »).
+    // Situation créée : ceux d'Extérieur.
     REGLAGES_DEPART: {
-        exterieur: { titre: null, connaissent: false, direAutiste: true, nomFamille: false,
-                     medical: 'replie', contacts: true, consignes: '', eviterUrgences: false },
-        travail:   { titre: 'besoin-aide', connaissent: false, direAutiste: false, nomFamille: false,
-                     medical: 'replie', contacts: true, consignes: '', eviterUrgences: false },
-        secours:   { titre: null, connaissent: false, direAutiste: true, nomFamille: true,
-                     medical: 'ouvert', contacts: true, consignes: '', eviterUrgences: false },
-        maison:    { titre: null, connaissent: true, direAutiste: null, nomFamille: false,
-                     medical: 'replie', contacts: false, consignes: '', eviterUrgences: false }
+        exterieur: { titre: 'besoin-aide-svp', connaissent: false, direAutiste: true, nomFamille: false,
+                     medical: 'replie', contacts: true, eviterUrgences: false,
+                     consignes: "Parlez-moi doucement et calmement.\nNe me touchez pas sans mon accord.\nLaissez-moi de l'espace.\nRéduisez au maximum les questions et les sollicitations.\nRestez à proximité si j'ai besoin d'aide." },
+        travail:   { titre: 'difficulte', connaissent: false, direAutiste: false, nomFamille: false,
+                     medical: 'replie', contacts: true, eviterUrgences: false,
+                     consignes: "Ne me touchez pas sans mon accord.\nRéduisez les sollicitations au maximum.\nParlez-moi calmement et simplement.\nLaissez-moi m'isoler si j'en ai besoin.\nNe me demandez pas de reprendre immédiatement mon activité." },
+        secours:   { titre: 'besoin-aide', connaissent: false, direAutiste: true, nomFamille: true,
+                     medical: 'ouvert', contacts: true, eviterUrgences: false,
+                     consignes: "Je peux avoir des difficultés à parler ou à répondre.\nParlez-moi lentement et avec des phrases simples.\nPrévenez-moi avant de me toucher, sauf urgence.\nLaissez-moi du temps pour comprendre et répondre.\nConsultez mes informations médicales ci-dessous." },
+        maison:    { titre: 'besoin-recuperer', connaissent: true, direAutiste: null, nomFamille: false,
+                     medical: 'replie', contacts: false, eviterUrgences: false,
+                     consignes: "Réduis le bruit et les stimulations.\nNe me touche pas sans mon accord.\nRéduis les sollicitations au maximum." }
+    },
+
+    // Phrases des 8 réglages de Ma carte (lot 8, validées par Marine le 19/12). Tutoiement.
+    // oui / non : la phrase qui dit ce qui se passe. Réglage 5 : ouvert / replie.
+    REGLAGES_PHRASES: {
+        titre: { nom: 'Titre de la carte', phrase: "C'est la première chose que la personne lit sur ta carte." },
+        connaissent: { nom: 'Les personnes ici me connaissent',
+            oui: 'Ta carte est pour un proche : ni prénom, ni nom de famille.',
+            non: 'Ta carte est pour quelqu\'un qui ne te connaît pas : ton prénom est écrit.',
+            fixe: "Extérieur est toujours pour des personnes qui ne te connaissent pas : ce réglage ne change pas." },
+        direAutiste: { nom: 'Dire que je suis autiste',
+            oui: 'La carte dit que tu es autiste et l\'explique.',
+            non: 'Le mot « autiste » n\'est écrit nulle part sur la carte.' },
+        nomFamille: { nom: 'Montrer mon nom de famille',
+            oui: 'Ton nom de famille est écrit sur la carte.',
+            non: 'Seul ton prénom est écrit.',
+            grise: 'Pas besoin ici : les personnes te connaissent, ta carte n\'a ni prénom ni nom.' },
+        medical: { nom: 'Infos médicales',
+            ouvert: 'Tes infos médicales sont lisibles dès que la carte s\'ouvre.',
+            replie: 'Elles sont sur la carte, mais fermées : il faut toucher pour les lire.' },
+        contacts: { nom: "Montrer mes contacts d'urgence",
+            oui: "Tes contacts d'urgence sont sur la carte.",
+            non: 'Ils ne sont pas sur la carte.' },
+        consignes: { nom: 'Mes consignes',
+            phrase: 'Ce que tu demandes aux autres. Tu peux changer ou enlever chaque consigne.',
+            attention: "Évite d'écrire ici de ne pas appeler les secours : utilise plutôt la case ci-dessous." },
+        eviterUrgences: { nom: 'Éviter les urgences',
+            oui: "Si possible, évitez de m'emmener aux urgences : les urgences me surchargent. En cas de doute médical, appelez le 15 : le médecin décidera.",
+            non: "Rien n'est écrit à ce sujet.",
+            grise: "Dans Secours, cette phrase n'est jamais affichée." }
+    },
+
+    // Aperçu de la première question « dire que je suis autiste » : première ligne du bloc « À savoir » (3c).
+    // La ligne « non » est à confirmer par Marine (3c, version B).
+    APERCU_AUTISTE: {
+        oui: 'Je suis en crise autistique ou en surcharge.',
+        non: 'Je ne vais pas bien, je suis peut-être en surcharge.'
     },
 
     _accordLu: null

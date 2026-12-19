@@ -115,6 +115,7 @@
         currentBesoins:           { type: J, forme: 'liste', cat: 'crise' },
         currentEtats:             { type: J, forme: 'liste', cat: 'crise' },
         currentSecurite:          { type: J, forme: 'liste', cat: 'crise' },   // « Pour ma sécurité », jamais dans le journal sans décision
+        ecrireTexte:              { type: S, cat: 'crise', session: true, valide: ecrireTexteValide }, // texte de l'écran Écrire : gardé tant que l'appli est ouverte, jamais sauvegardé ni exporté
         profilActuel:             { type: S, cat: 'crise' },
         lastCrisisCheck:          { type: S, cat: 'crise' },
 
@@ -173,6 +174,11 @@
         var d = new Date(Date.UTC(a, m - 1, j));
         if (d.getUTCFullYear() !== a || d.getUTCMonth() !== m - 1 || d.getUTCDate() !== j) return false;
         return a >= 1900 && d.getTime() <= Date.now();
+    }
+
+    // Texte tapé dans l'écran Écrire : 5000 signes au plus (le champ de la page a la même limite).
+    function ecrireTexteValide(raw) {
+        return typeof raw === 'string' && raw.length <= 5000;
     }
 
     function pictosValide(raw) {
