@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.17
+> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.18
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,20 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.21.18] — 19 décembre 2026 — V2 lot 14 : l'accueil (`index-v2.html`), construit à côté, pas encore mis en ligne
+
+### Ajouté
+- **`index-v2.html`** : plan de l'atelier 2b. En-tête Journal / Paramètres ; cadre pêche « Ma carte » avec les situations (Extérieur, Travail, Secours, Maison, puis les situations créées), boutons d'au moins 48 px, seuls les boutons réagissent ; Répondre, Écrire, Phrases prêtes ; M'apaiser ; pied de page Minuteur / Urgence, toujours visible. Aucun titre « De quoi as-tu besoin ? » affiché (gardé pour le lecteur d'écran). Lien d'accès rapide « Aller à Urgence », premier arrêt au clavier.
+- Toucher une situation écrit `profilActuel`, `criseEnCours`, `crisisStartTime` et ouvre `ma-carte.html?s=<id>`. Pendant une crise, la question « enregistrer la précédente ? » est gardée (avec « Annuler »).
+- **Bandeau de crise** (« Carte ouverte depuis 14 h 30 », Reprendre / C'est passé), seulement après l'ouverture de Ma carte. « C'est passé » ouvre la question actuelle « Enregistrer la crise ? » (maintenant, plus tard, non). La fenêtre automatique « Fin de crise ? » n'est pas reprise : le bandeau la remplace.
+- **« Une seule carte »** (clé `uneSeuleCarte`, lue seulement) : un grand bouton « Montrer ma carte » qui ouvre Extérieur ; les autres situations sont masquées, pas effacées.
+- Rappel de sauvegarde gardé ; première ouverture vers `prise-en-main-v2.html` ; fenêtre M'apaiser et retour `#calm` gardés.
+- Aucun débordement de 360×640 à 375×667, texte de 100 à 130 %, avec et sans bandeau. Test : `tests/v2-accueil.spec.js` (45 tests). Page ajoutée à `securite`, `defilement` et `sw.js`.
+
+### Pas fait
+- Bouton « Autre… » au-delà de 4 situations (non dessiné) : toutes s'affichent, 5 ou 6 avec le bandeau peuvent faire défiler.
+- Le bandeau « Terminer la configuration » de l'ancien accueil n'est pas repris.
 
 ## [2.21.17] — 19 décembre 2026 — V2 lot 13 : écran « Répondre » (`repondre.html`), pas encore lié depuis l'accueil
 

@@ -314,7 +314,7 @@ test('au clavier : Tab suit l\'ordre de la page, focus visible de 3 px', async (
 
 test('la V2 est construite à côté : aucune page actuelle ne pointe vers ecrire.html', async () => {
   const racine = path.resolve('.');
-  const fichiers = fs.readdirSync(racine).filter((f) => /\.(html|js|webmanifest)$/.test(f) && f !== 'ecrire.html' && f !== 'sw.js');
+  const fichiers = fs.readdirSync(racine).filter((f) => /\.(html|js|webmanifest)$/.test(f) && f !== 'ecrire.html' && f !== 'index-v2.html' && f !== 'sw.js');
   const trouves = fichiers.filter((f) => /["'(\/]ecrire\.html/.test(fs.readFileSync(path.join(racine, f), 'utf8')));
   expect(trouves).toEqual([]);
 });

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/images/favicone.png" sizes="1024x1024" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/images/icon-180.png">
+<link rel="stylesheet" href="nora-common.css">
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+<script>if (!NoraStore.has('onboardingDone') && !NoraStore.has('onboardingSkipped')) { location.replace('prise-en-main-v2.html'); }</script>
+<title>Nora – Accueil</title>
+
+<style>
+/* ---------- PAGE ---------- */
+/* Hauteurs des boutons en px (cibles tactiles, jamais sous 48 px) ; textes en rem. */
+body.nora-v2 { display: flex; flex-direction: column; }
+.nora-v2 [hidden] { display: none !important; }
+.nora-v2 main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 16px; }
+.nora-v2 main:focus { outline: none; }
+.nora-v2 svg { flex: 0 0 auto; }
+
+/* ---------- LIEN D'ACCÈS RAPIDE (visible seulement au clavier et au lecteur d'écran) ---------- */
+.lien-acces {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  top: -6rem;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--accent);
+  color: var(--dark);
+  font-weight: 800;
+  text-decoration: none;
+}
+.lien-acces:focus { top: 0.5rem; }
+
+/* ---------- EN-TÊTE : JOURNAL, PARAMÈTRES ---------- */
+.nora-v2 .entete { height: auto; min-height: 0; flex-wrap: wrap; row-gap: 4px; padding-top: 0; padding-bottom: 0; }
+.entete-btn {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 12px 0 44px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: rgba(245, 228, 204, 0.1);
+  background-repeat: no-repeat;
+  background-position: 8px center;
+  background-size: 28px 28px;
+  color: var(--light);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.entete-btn:active { opacity: 0.7; }
+
+/* ---------- BANDEAU DE CRISE ET RAPPEL DE SAUVEGARDE ---------- */
+.bandeau, .rappel-sauvegarde { padding: 6px 12px; border-radius: var(--radius-md); background-color: rgba(245, 228, 204, 0.12); }
+.bandeau p, .rappel-sauvegarde p { margin: 0 0 4px; font-size: 0.9375rem; font-weight: 700; line-height: 1.3; }
+.rappel-sauvegarde p { font-weight: 400; }
+.ligne-boutons { display: flex; gap: 8px; }
+.ligne-boutons button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 2px solid var(--bord-vide);
+  border-radius: 10px;
+  background: none;
+  color: var(--light);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ligne-boutons .principal { border-color: var(--accent); background-color: var(--accent); color: var(--dark); }
+
+/* ---------- CADRE « MA CARTE » ---------- */
+.cadre-carte { flex: 0 0 auto; padding: 10px; border-radius: 20px; background-color: var(--accent); box-shadow: var(--shadow-selected); color: var(--dark); }
+.cadre-carte :focus-visible { outline-color: var(--dark); }
+.cadre-carte h2 { display: flex; align-items: center; gap: 10px; margin: 0 4px 8px; font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
+.situations { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.situations button, .seule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--light);
+  color: var(--dark);
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.situations button:active, .seule:active { transform: scale(0.97); }
+.seule { min-height: 72px; font-size: 1.25rem; font-weight: 800; }
+
+/* ---------- ME FAIRE COMPRENDRE ---------- */
+.com { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gros {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 14px;
+  border-radius: 14px;
+  background-color: var(--light);
+  color: var(--dark);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.gros:active { transform: scale(0.97); }
+.com .large { grid-column: 1 / -1; min-height: 48px; }
+.com :focus-visible { outline-color: var(--light); }
+
+/* ---------- M'APAISER ---------- */
+.trait { flex: 0 0 auto; height: 1px; margin: 0 24px; border: 0; background-color: rgba(245, 228, 204, 0.2); }
+.apaiser {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 4px 14px;
+  border: 2px solid var(--bord-vide);
+  border-radius: 14px;
+  background-color: rgba(245, 228, 204, 0.08);
+  color: var(--light);
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.fl-a { fill: var(--accent); }
+.fl-l { fill: var(--light); }
+.fl-b { fill: var(--bg); }
+
+/* ---------- PIED DE PAGE : MINUTEUR, URGENCE (toujours visible) ---------- */
+.pied {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  gap: 10px;
+  padding: 6px 12px 8px;
+  border-top: 1px solid rgba(245, 228, 204, 0.2);
+  background-color: var(--bg);
+}
+.pied a {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 2px solid var(--bord-vide);
+  border-radius: var(--radius-md);
+  color: var(--light);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- FENÊTRES ---------- */
+.nora-v2 .nora-modal-title { font-size: 1.375rem; line-height: 1.25; }
+.nora-v2 .nora-modal-text { font-size: 1.0625rem; }
+.nora-v2 .nora-modal .nora-btn { min-height: 48px; font-size: 1rem; }
+.pile { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.pile .nora-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; text-decoration: none; }
+.pile .nora-btn small { margin-top: 2px; font-size: 0.875rem; font-weight: 400; }
+.pile .outil { flex-direction: row; justify-content: flex-start; gap: 12px; text-align: left; }
+.pile .outil span[aria-hidden] { flex: 0 0 1.75rem; text-align: center; }
+.pile .outil img { width: 1.5rem; height: 1.5rem; border-radius: 5px; vertical-align: middle; }
+.nora-sans-image .picto { display: none; }
+.note-fenetre { margin-bottom: 12px; font-size: 0.9375rem; text-align: center; }
+
+/* ---------- ÉCRAN ÉTROIT (zoom 200 %) ---------- */
+@media (max-width: 20rem) {
+  .nora-v2 .entete { position: static; }
+  .nora-v2 main { padding-left: 8px; padding-right: 8px; }
+  .pied { padding-left: 6px; padding-right: 6px; gap: 6px; }
+  .pied a { min-width: 0; overflow-wrap: anywhere; text-align: center; }
+  .pied svg { display: none; }
+  .situations, .com { grid-template-columns: 1fr; }
+  .ligne-boutons { flex-direction: column; }
+}
+</style>
+</head>
+<body class="nora-v2">
+<header class="header entete">
+  <a class="lien-acces" href="urgence.html" id="lien-urgence">Aller à Urgence</a>
+  <button type="button" class="entete-btn" aria-label="Journal" data-nora-go="journal.html">Journal</button>
+  <button type="button" class="entete-btn" aria-label="Paramètres" data-nora-go="parametres.html">Paramètres</button>
+</header>
+
+<main id="contenu">
+  <h1 class="nora-sr-only">De quoi as-tu besoin ?</h1>
+
+  <section class="bandeau" id="bandeau" aria-labelledby="bandeau-texte" hidden>
+    <p id="bandeau-texte"></p>
+    <div class="ligne-boutons">
+      <button type="button" id="btn-reprendre">Reprendre</button>
+      <button type="button" id="btn-passe">C'est passé</button>
+      <button type="button" id="btn-enregistrer" class="principal" hidden>Enregistrer</button>
+    </div>
+  </section>
+
+  <section class="rappel-sauvegarde" id="rappelSauvegarde" aria-label="Rappel de sauvegarde" hidden>
+    <p id="rappelSauvegardeTexte"></p>
+    <div class="ligne-boutons">
+      <button type="button" class="principal" id="btnRappelSauvegarder">Sauvegarder</button>
+      <button type="button" id="btnRappelPlusTard">Plus tard</button>
+    </div>
+  </section>
+
+  <section class="cadre-carte" id="cadre-carte" aria-labelledby="titre-carte">
+    <h2 id="titre-carte"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="1" y="1" width="24" height="18" rx="3"/><circle cx="8" cy="9" r="3"/><line x1="14" y1="7" x2="21" y2="7"/><line x1="14" y1="12" x2="21" y2="12"/></svg><span>Ma carte</span></h2>
+    <ul class="situations" id="situations"></ul>
+    <button type="button" class="seule" id="btn-seule" hidden>Montrer ma carte</button>
+  </section>
+
+  <section aria-labelledby="titre-com">
+    <h2 class="nora-sr-only" id="titre-com">Me faire comprendre</h2>
+    <div class="com">
+      <a class="gros" href="repondre.html?de=accueil"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 4h16v11H9l-5 4v-4H3z"/></svg>Répondre</a>
+      <a class="gros" href="ecrire.html"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M4 18l2-6 9-9 4 4-9 9z"/></svg>Écrire</a>
+      <a class="gros large" href="cartes-communication.html"><svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="7" y="2" width="15" height="11" rx="2"/><rect x="4" y="5" width="15" height="11" rx="2"/><rect x="1" y="8" width="15" height="11" rx="2" fill="currentColor"/></svg>Phrases prêtes</a>
+    </div>
+  </section>
+
+  <hr class="trait">
+
+  <button type="button" class="apaiser" id="btn-apaiser" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 38 38" aria-hidden="true" focusable="false"><circle class="fl-a" cx="19" cy="9" r="7"/><circle class="fl-a" cx="28.5" cy="15.9" r="7"/><circle class="fl-a" cx="24.9" cy="27.1" r="7"/><circle class="fl-a" cx="13.1" cy="27.1" r="7"/><circle class="fl-a" cx="9.5" cy="15.9" r="7"/><circle class="fl-l" cx="19" cy="19" r="5.5"/><circle class="fl-b" cx="19" cy="19" r="3.5"/></svg>M'apaiser</button>
+</main>
+
+<nav class="pied" aria-label="Minuteur et Urgence">
+  <a href="timer.html"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="10" cy="11" r="7"/><line x1="10" y1="11" x2="10" y2="7"/><line x1="8" y1="2" x2="12" y2="2"/></svg>Minuteur</a>
+  <a href="urgence.html" id="lien-pied-urgence">Urgence<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M4 2h4l2 5-3 2a11 11 0 0 0 4 4l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 2 4a2 2 0 0 1 2-2z"/></svg></a>
+</nav>
+
+<div class="nora-modal" id="modale-apaiser" aria-labelledby="titre-apaiser">
+  <div class="nora-modal-box nora-modal-box--compact">
+    <h2 class="nora-modal-title" id="titre-apaiser">Comment veux-tu t'apaiser ?</h2>
+    <ul class="pile" id="outils-apaiser">
+      <li><a class="nora-btn nora-btn--secondary outil" href="conseils.html"><span class="picto" aria-hidden="true">✓</span>Conseils</a></li>
+      <li><a class="nora-btn nora-btn--secondary outil" href="coherence.html"><span class="picto" aria-hidden="true"><img src="assets/images/shortcut-coherence.svg" alt=""></span>Respiration apaisante</a></li>
+      <li><a class="nora-btn nora-btn--secondary outil" href="sons.html"><span class="picto" aria-hidden="true">🎧</span>Sons relaxants</a></li>
+      <li><a class="nora-btn nora-btn--secondary outil" href="playlist.html"><span class="picto" aria-hidden="true">🎵</span>Playlist</a></li>
+      <li><a class="nora-btn nora-btn--secondary outil" href="fidgets.html"><span class="picto" aria-hidden="true">🧩</span>Fidget</a></li>
+      <li><a class="nora-btn nora-btn--secondary outil" href="harmonie-visuelle.html"><span class="picto" aria-hidden="true">☁️</span>Harmonie visuelle</a></li>
+    </ul>
+    <div class="nora-modal-actions"><button type="button" class="nora-btn nora-btn--secondary" id="apaiser-fermer">Fermer</button></div>
+  </div>
+</div>
+
+<div class="nora-modal" id="modale-enregistrer" aria-labelledby="titre-enregistrer">
+  <div class="nora-modal-box nora-modal-box--compact">
+    <h2 class="nora-modal-title" id="titre-enregistrer">Enregistrer la crise</h2>
+    <p class="nora-modal-text">Souhaites-tu enregistrer cette crise dans ton journal ?</p>
+    <div class="pile">
+      <button type="button" class="nora-btn nora-btn--primary" id="btn-enregistrer-maintenant">Enregistrer maintenant<small>Ajouter au journal avec les données de la crise</small></button>
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-enregistrer-plus-tard">Plus tard<small>On te redemandera demain</small></button>
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-enregistrer-non">Non, je ne souhaite pas</button>
+    </div>
+  </div>
+</div>
+
+<div class="nora-modal" id="modale-nouvelle" aria-labelledby="titre-nouvelle">
+  <div class="nora-modal-box nora-modal-box--compact">
+    <h2 class="nora-modal-title" id="titre-nouvelle">Une crise est déjà en cours</h2>
+    <p class="nora-modal-text">Veux-tu enregistrer la précédente ?</p>
+    <div class="pile">
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-nouvelle-oui">Oui, l'enregistrer</button>
+      <button type="button" class="nora-btn nora-btn--danger" id="btn-nouvelle-non">Non, l'effacer</button>
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-nouvelle-annuler">Annuler</button>
+    </div>
+    <p class="note-fenetre">Si tu l'effaces, elle ne sera pas dans ton journal.</p>
+  </div>
+</div>
+
+<script src="nora-situations-v2.js"></script>
+<script>
+/* ---------- Lecture du stockage ---------- */
+function lire(cle, defaut) {
+  try { var v = NoraStore.get(cle, defaut); return v === null || v === undefined ? defaut : v; }
+  catch (e) { return defaut; }
+}
+function el(tag, classe, texte) {
+  var e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texte !== undefined) e.textContent = texte;
+  return e;
+}
+function aujourdhui() { return new Date().toISOString().split('T')[0]; }
+
+document.addEventListener('DOMContentLoaded', function () {
+  var JOUR = 86400000;
+  var enAttente = null;   // situation demandée pendant qu'une crise est déjà en cours
+  var sansImage = lire('profilPictos', 'couleur') === 'sans';
+  if (sansImage) document.body.classList.add('nora-sans-image');
+
+  /* ---------- Ouvrir une situation ---------- */
+  function demarrer(id) {
+    NoraStore.set('profilActuel', id);
+    NoraStore.set('criseEnCours', true);
+    NoraStore.set('crisisStartTime', Date.now().toString());
+    NoraStore.remove(['currentCapacites', 'currentBesoins', 'currentEtats']);
+    NoraUI.goTo('ma-carte.html?s=' + encodeURIComponent(id));
+  }
+  function ouvrir(id) {
+    if (lire('criseEnCours', false) === true) {
+      enAttente = id;
+      NoraUI.openModal('modale-nouvelle');
+      return;
+    }
+    demarrer(id);
+  }
+
+  /* ---------- Cadre « Ma carte » ---------- */
+  var liste = document.getElementById('situations');
+  if (lire('uneSeuleCarte', false) === true) {
+    liste.hidden = true;
+    var seule = document.getElementById('btn-seule');
+    seule.hidden = false;
+    document.getElementById('titre-carte').classList.add('nora-sr-only');
+    seule.addEventListener('click', function () { ouvrir('exterieur'); });
+  } else {
+    NoraSituationsV2.liste().forEach(function (c) {
+      var li = el('li');
+      var b = el('button');
+      b.type = 'button';
+      b.dataset.situation = c.id;
+      if (!sansImage) { var e = el('span', 'picto', c.emoji); e.setAttribute('aria-hidden', 'true'); b.appendChild(e); }
+      b.appendChild(el('span', 'nom', c.nom));
+      b.addEventListener('click', function () { ouvrir(c.id); });
+      li.appendChild(b);
+      liste.appendChild(li);
+    });
+  }
+
+  /* ---------- Bandeau de crise (seulement après l'ouverture de Ma carte) ---------- */
+  function depuis(ts) {
+    var n = parseInt(ts, 10);
+    if (isNaN(n)) return 'Carte ouverte';
+    var d = new Date(n);
+    var heure = d.getHours() + ' h ' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    if (d.toDateString() === new Date().toDateString()) return 'Carte ouverte depuis ' + heure;
+    return 'Carte ouverte depuis le ' + d.getDate() + '/' + (d.getMonth() + 1) + ' à ' + heure;
+  }
+  function afficherBandeau() {
+    var bandeau = document.getElementById('bandeau');
+    if (lire('criseEnCours', false) !== true) { bandeau.hidden = true; return; }
+    bandeau.hidden = false;
+    var aTraiter = lire('criseATraiter', false) === true;
+    document.getElementById('bandeau-texte').textContent = aTraiter ? 'Crise à enregistrer' : depuis(lire('crisisStartTime', null));
+    document.getElementById('btn-reprendre').hidden = aTraiter;
+    document.getElementById('btn-passe').hidden = aTraiter;
+    document.getElementById('btn-enregistrer').hidden = !aTraiter;
+  }
+  afficherBandeau();
+
+  document.getElementById('btn-reprendre').addEventListener('click', function () {
+    var actuelle = lire('profilActuel', null);
+    var id = typeof actuelle === 'string' && NoraSituationsV2.trouver(actuelle) ? actuelle : 'exterieur';
+    NoraUI.goTo('ma-carte.html?s=' + encodeURIComponent(id));
+  });
+  document.getElementById('btn-passe').addEventListener('click', function () { NoraUI.openModal('modale-enregistrer'); });
+  document.getElementById('btn-enregistrer').addEventListener('click', function () { NoraUI.openModal('modale-enregistrer'); });
+
+  /* ---------- « C'est passé » : enregistrer la crise ---------- */
+  function nettoyerCrise() {
+    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'lastCrisisCheck', 'criseATraiter']);
+    afficherBandeau();
+  }
+  document.getElementById('btn-enregistrer-maintenant').addEventListener('click', function () {
+    NoraUI.closeModal('modale-enregistrer');
+    NoraUI.goTo('enregistrement-crise.html?mode=nouveau&retour=index');
+  });
+  document.getElementById('btn-enregistrer-plus-tard').addEventListener('click', function () {
+    NoraStore.set('lastCrisisCheck', aujourdhui());
+    NoraStore.set('criseATraiter', true);
+    NoraUI.closeModal('modale-enregistrer');
+    afficherBandeau();
+  });
+  document.getElementById('btn-enregistrer-non').addEventListener('click', function () {
+    NoraStore.set('lastCrisisCheck', aujourdhui());
+    nettoyerCrise();
+    NoraUI.closeModal('modale-enregistrer');
+  });
+
+  /* ---------- Nouvelle crise alors qu'une est en cours ---------- */
+  function ajouterAuJournal() {
+    var profil = lire('profilActuel', null) || 'commun';
+    var info = NoraSituationsV2.trouver(profil) || (profil === 'commun' ? { emoji: '🌐', nom: 'Profil commun' } : { emoji: '📍', nom: 'Contexte' });
+    var debut = lire('crisisStartTime', null);
+    var entree = {
+      horodatage: debut ? new Date(parseInt(debut, 10)).toISOString() : new Date().toISOString(),
+      profil: profil, profilNom: info.nom, profilEmoji: info.emoji,
+      capacites: lire('currentCapacites', {}), besoins: lire('currentBesoins', []), etats: lire('currentEtats', []),
+      typeCrise: '', typeManifestation: '', intensite: '', duree: '', declencheurs: [],
+      remarques: 'Enregistrement automatique', energie: '', chargeMentale: '', chargeSociale: '', manual: false
+    };
+    NoraStore.identifierCrise(entree);
+    var journal = lire('journalCrises', []);
+    journal.unshift(entree);
+    NoraStore.set('journalCrises', journal);
+  }
+  function relancer(enregistrer) {
+    NoraUI.closeModal('modale-nouvelle');
+    if (enregistrer) ajouterAuJournal();
+    nettoyerCrise();
+    var id = enAttente;
+    enAttente = null;
+    if (id) demarrer(id);
+  }
+  document.getElementById('btn-nouvelle-oui').addEventListener('click', function () { relancer(true); });
+  document.getElementById('btn-nouvelle-non').addEventListener('click', function () { relancer(false); });
+  document.getElementById('btn-nouvelle-annuler').addEventListener('click', function () { enAttente = null; NoraUI.closeModal('modale-nouvelle'); });
+
+  /* ---------- M'apaiser : la fenêtre se rouvre au retour d'un outil (#calm) ---------- */
+  function ouvrirApaiser() {
+    history.pushState({ modal: 'apaiser' }, '');
+    NoraUI.openModal('modale-apaiser', { onClose: function (raison) { if (raison === 'popstate') return; if (history.state && history.state.modal === 'apaiser') history.back(); } });
+  }
+  document.getElementById('btn-apaiser').addEventListener('click', ouvrirApaiser);
+  document.getElementById('apaiser-fermer').addEventListener('click', function () { NoraUI.closeModal('modale-apaiser'); });
+  document.getElementById('outils-apaiser').addEventListener('click', function (e) {
+    if (e.target.closest('a')) history.replaceState(null, '', '#calm');
+  });
+  window.addEventListener('popstate', function () {
+    if (NoraUI.isOpen('modale-apaiser')) NoraUI.closeModal('modale-apaiser', 'popstate');
+  });
+  if (location.hash === '#calm') {
+    history.replaceState(null, '', location.pathname);
+    ouvrirApaiser();
+  }
+
+  /* ---------- Rappel de sauvegarde ----------
+     Après 14 jours sans sauvegarde, ou 3 crises commencées depuis la dernière.
+     Jamais pendant une crise. « Plus tard » le masque 3 jours ; il se coupe dans Paramètres → Données. */
+  function afficherRappelSauvegarde() {
+    if (lire('criseEnCours', false)) return;
+    if (!lire('rappelSauvegarde', true)) return;
+    var maintenant = Date.now();
+    var plusTard = Date.parse(lire('rappelSauvegardePlusTard', '') || '');
+    if (!isNaN(plusTard) && maintenant < plusTard) return;
+
+    var derniere = Date.parse(lire('lastExportDate', '') || '');
+    var depart = derniere;
+    if (isNaN(derniere)) {
+      depart = Date.parse(lire('rappelSauvegardeDepart', '') || '');
+      if (isNaN(depart)) {
+        depart = maintenant;
+        NoraStore.set('rappelSauvegardeDepart', new Date(maintenant).toISOString());
+      }
+    }
+    var jours = Math.floor((maintenant - depart) / JOUR);
+    var crises = lire('journalCrises', []).filter(function (c) {
+      var t = Date.parse(c && c.horodatage);
+      return !isNaN(t) && (isNaN(derniere) || t > derniere);
+    }).length;
+    if (jours < 14 && crises < 3) return;
+
+    var texte;
+    if (isNaN(derniere)) texte = 'Tu n\'as pas encore fait de sauvegarde.';
+    else {
+      var ecart = Math.floor((maintenant - derniere) / JOUR);
+      texte = 'Ta dernière sauvegarde date ' + (ecart <= 0 ? 'd\'aujourd\'hui' : ecart === 1 ? 'd\'hier' : 'de ' + ecart + ' jours') + '.';
+    }
+    var p = document.getElementById('rappelSauvegardeTexte');
+    p.textContent = '';
+    if (!sansImage) { var e = el('span', 'picto', '💾 '); e.setAttribute('aria-hidden', 'true'); p.appendChild(e); }
+    p.appendChild(document.createTextNode(texte + ' Tu veux en faire une ?'));
+    var rappel = document.getElementById('rappelSauvegarde');
+    rappel.hidden = false;
+    document.getElementById('btnRappelSauvegarder').addEventListener('click', function () { NoraUI.goTo('parametres.html#sauvegarder'); });
+    document.getElementById('btnRappelPlusTard').addEventListener('click', function () {
+      NoraStore.set('rappelSauvegardePlusTard', new Date(Date.now() + 3 * JOUR).toISOString());
+      rappel.hidden = true;
+    });
+  }
+  afficherRappelSauvegarde();
+});
+</script>
+<script src="nora-scroll.js"></script>
+<script src="sw-register.js"></script>
+</body>
+</html>

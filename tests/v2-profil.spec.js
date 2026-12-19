@@ -210,7 +210,7 @@ test('import : date de naissance, accord, images et adaptations invalides mis de
 
 test('la V2 est construite à côté : aucune page actuelle ne pointe vers les pages du lot 7', async () => {
   const fs = await import('node:fs');
-  const fichiers = fs.readdirSync('.').filter((f) => /\.(html|js|webmanifest)$/.test(f) && !['prise-en-main-v2.html', 'mon-profil-v2.html', 'contexte-detail-v2.html', 'sw.js'].includes(f));
+  const fichiers = fs.readdirSync('.').filter((f) => /\.(html|js|webmanifest)$/.test(f) && !['prise-en-main-v2.html', 'mon-profil-v2.html', 'contexte-detail-v2.html', 'index-v2.html', 'sw.js'].includes(f));
   const trouves = fichiers.filter((f) => /prise-en-main-v2|mon-profil-v2|nora-profil-v2/.test(fs.readFileSync(f, 'utf8')));
   expect(trouves).toEqual([]);
 });

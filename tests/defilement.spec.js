@@ -11,7 +11,7 @@ import { test, expect } from '@playwright/test';
 test.use({ channel: 'chrome', serviceWorkers: 'block' });
 
 const PAGES = [
-  '404.html', 'a-propos.html', 'besoins.html', 'besoins-v2.html', 'etats-v2.html', 'capacites-v2.html', 'prise-en-main-v2.html', 'mon-profil-v2.html', 'contextes-liste-v2.html', 'contexte-detail-v2?id=maison', 'ecrire.html', 'urgence.html', 'ma-carte.html', 'repondre.html', 'capacites.html', 'carte-config.html', 'carte.html',
+  '404.html', 'a-propos.html', 'besoins.html', 'besoins-v2.html', 'etats-v2.html', 'capacites-v2.html', 'prise-en-main-v2.html', 'mon-profil-v2.html', 'contextes-liste-v2.html', 'contexte-detail-v2?id=maison', 'ecrire.html', 'urgence.html', 'ma-carte.html', 'repondre.html', 'index-v2.html', 'capacites.html', 'carte-config.html', 'carte.html',
   'cartes-com-config.html', 'cartes-communication.html', 'cliqueur.html', 'coherence.html',
   'confidentialite.html', 'conseils.html', 'contacts-urgence.html', 'contexte-commun.html',
   'contexte-detail.html?id=maison', 'contextes-liste.html', 'enregistrement-crise.html', 'etats.html',
