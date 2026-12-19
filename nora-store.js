@@ -45,6 +45,7 @@
         profilAdaptations:        { type: J, forme: 'objet', cat: 'reglage', valide: adaptationsValides },
         profilPictos:             { type: S, cat: 'reglage', valide: pictosValide },       // couleur | sans
         carteQuestionAutisteFaite: { type: B, cat: 'etat' },                               // « dire que je suis autiste » déjà posée
+        repondreVoix:             { type: B, cat: 'reglage' },                             // interrupteur « Voix » de l'écran Répondre (absent = éteint)
 
         // Contacts et informations médicales
         contactsUrgence:          { type: J, forme: 'liste', cat: 'donnee' },
@@ -1102,6 +1103,7 @@
         profilAdaptations: "Tes adaptations n'ont pas pu être reprises.",
         profilPictos: "Ton choix d'images dans les listes n'a pas pu être repris.",
         carteQuestionAutisteFaite: "Ta réponse sur le mot « autiste » n'a pas pu être reprise.",
+        repondreVoix: "Ton choix de voix pour l'écran Répondre n'a pas pu être repris.",
         contactsUrgence: "Tes contacts d'urgence n'ont pas pu être repris.",
         infosMedicales: "Tes informations médicales n'ont pas pu être reprises.",
         carteContacts: "Les contacts de ta carte d'urgence n'ont pas pu être repris.",

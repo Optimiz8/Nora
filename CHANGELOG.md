@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.16
+> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.17
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,22 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.21.17] — 19 décembre 2026 — V2 lot 13 : écran « Répondre » (`repondre.html`), pas encore lié depuis l'accueil
+
+### Ajouté
+- **`repondre.html`** : les 7 réponses de l'atelier 4a (OUI, NON, JE NE SAIS PAS, JE N'AI PAS COMPRIS, UN INSTANT, ENCORE, STOP). OUI et NON côte à côte ; la consigne « Une question simple à la fois. » passe à la ligne avant « Je réponds en touchant l'écran. ». Le mot touché s'affiche seul, en très grand (« Oui. », « Non. », « Je ne sais pas. », « Je n'ai pas compris. », « J'ai besoin d'un instant. », « Encore. », « Stop. » : « Encore » et « Stop » gardés par Marine) ; « Retour aux réponses » revient aux boutons ; toucher ailleurs ne fait rien. Aucune image ni emoji.
+- **Voix** : interrupteur « Voix » (mot Oui / Non à côté de la piste), gardé d'une fois sur l'autre (choix de Marine). La voix du téléphone (française, locale) dit la phrase une fois après l'appui sur une réponse ; « Lire à voix haute » la redit à chaque appui. Rien n'est jamais lu sans appui. Sans voix française ou sans synthèse : la page le dit.
+- **Retour** : « ‹ Ma carte » ; avec `?de=accueil`, « ‹ Accueil ». L'écran reste allumé (Wake Lock).
+- **Clé `repondreVoix`** dans le registre de `nora-store.js` (vrai/faux, réglage sauvegardé ; absente = éteint) et phrase de refus à l'import.
+
+### Pas fait
+- Bouton « Autres phrases prêtes › » du plan 4a : il attend la page Phrases prêtes (lot 15).
+
+### Tests
+- Nouveau `tests/v2-repondre.spec.js` (26 tests) : chaque réponse seule et en grand, retour aux boutons, rien dit sans appui, voix après appui, interrupteur gardé, voix absente, aller-retour avec Ma carte, 200 %, flèche ▼, axe-core. Page ajoutée à `securite.spec.js`, `defilement.spec.js` et `sw.js` ; `repondreVoix` ajoutée à `tests/socle/donnees-exemple.js`.
 
 ---
 

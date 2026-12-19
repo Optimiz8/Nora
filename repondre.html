@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="nora-common.css">
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+<title>Nora – Répondre</title>
+
+<style>
+/* ---------- PAGE ---------- */
+body.nora-v2 { display: flex; flex-direction: column; }
+.nora-v2 [hidden] { display: none !important; }
+.nora-v2 main { flex: 1 1 auto; display: flex; flex-direction: column; padding: 0.5rem 1rem 1.5rem; }
+.nora-v2 main:focus { outline: none; }
+
+/* ---------- HAUT : RETOUR ET VOIX ---------- */
+.haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+.bouton-haut {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 0.75rem;
+  border: 2px solid var(--bord-vide);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--light);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.interrupteur { border-color: transparent; gap: 0.5rem; padding: 0 0.25rem; }
+.interrupteur .valeur { min-width: 2.25rem; text-align: right; }
+.piste { position: relative; flex-shrink: 0; width: 2.875rem; height: 1.75rem; border: 2px solid var(--bord-vide); border-radius: 1rem; }
+.boule { position: absolute; top: 0.1875rem; left: 0.1875rem; width: 1.125rem; height: 1.125rem; border-radius: 50%; background-color: var(--light); transition: left 0.15s; }
+.interrupteur[aria-checked="true"] .piste { background-color: var(--accent); border-color: var(--dark); }
+.interrupteur[aria-checked="true"] .boule { left: 1.4375rem; background-color: var(--dark); }
+
+/* ---------- RÉPONSES ---------- */
+.consigne { margin: 0 0 0.75rem; color: var(--light); font-size: 1.0625rem; line-height: 1.4; }
+.rep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: 0.25rem 0.375rem;
+  border: 2px solid var(--bord-vide);
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--light);
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ouinon { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; margin-bottom: 0.625rem; }
+.ouinon .rep { min-height: 8.125rem; border: 3px solid var(--light); background-color: var(--light); color: var(--dark); font-size: 1.9rem; letter-spacing: 0.04em; }
+.autres { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+.autres .large { grid-column: 1 / -1; }
+
+/* ---------- RÉPONSE EN GRAND ---------- */
+.grand { flex: 1 1 auto; display: flex; flex-direction: column; gap: 0.75rem; }
+.grand-texte { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 1rem 0; color: var(--light); font-size: 2.75rem; font-weight: 800; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.parle { min-height: 1.5rem; margin: 0; color: var(--light-soft); font-size: 0.9375rem; text-align: center; }
+.relire { align-self: center; min-height: 3.25rem; padding: 0.25rem 1.25rem; border: none; border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1.0625rem; font-weight: 800; cursor: pointer; }
+.retour-rep { min-height: 3.25rem; border: 2px solid var(--bord-vide); border-radius: var(--radius-md); background: none; color: var(--light); font-family: inherit; font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+.nora-v2 .scroll-indicator { bottom: 0.75rem; }
+
+/* ---------- ÉCRAN ÉTROIT (zoom 200 %) ---------- */
+@media (max-width: 20rem) {
+  .nora-v2 main { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .ouinon .rep { font-size: 1.5rem; }
+  .grand-texte { font-size: 2.25rem; }
+}
+</style>
+</head>
+<body class="nora-v2">
+<main id="contenu">
+  <div class="haut">
+    <button type="button" class="bouton-haut" id="btn-retour" data-nora-back="ma-carte.html">‹ Ma carte</button>
+    <button type="button" class="bouton-haut interrupteur" id="btn-voix" role="switch" aria-checked="false" aria-labelledby="lib-voix">
+      <span id="lib-voix">Voix</span>
+      <span class="valeur" id="voix-valeur" aria-hidden="true">Non</span>
+      <span class="piste" aria-hidden="true"><span class="boule"></span></span>
+    </button>
+  </div>
+  <h1 class="nora-sr-only" id="titre">Répondre</h1>
+
+  <div id="liste">
+    <p class="consigne">Une question simple à la fois.<br>Je réponds en touchant l'écran.</p>
+    <div class="ouinon" id="ouinon"></div>
+    <div class="autres" id="autres"></div>
+  </div>
+
+  <div class="grand" id="grand" hidden>
+    <div class="grand-texte" id="grand-texte" role="status"></div>
+    <p class="parle" id="parle" role="status"></p>
+    <button type="button" class="relire" id="btn-relire">Lire à voix haute</button>
+    <button type="button" class="retour-rep" id="btn-retour-rep">Retour aux réponses</button>
+  </div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var REPONSES = [
+    ['OUI', 'Oui.'], ['NON', 'Non.'], ['JE NE SAIS PAS', 'Je ne sais pas.'], ["JE N'AI PAS COMPRIS", "Je n'ai pas compris."],
+    ['UN INSTANT', "J'ai besoin d'un instant."], ['ENCORE', 'Encore.'], ['STOP', 'Stop.']
+  ];
+  var phrase = null;   // { mot, texte } de la réponse montrée en grand
+
+  var liste = document.getElementById('liste');
+  var grand = document.getElementById('grand');
+  var parle = document.getElementById('parle');
+  var interrupteur = document.getElementById('btn-voix');
+
+  /* ---------- Retour : la carte, ou l'accueil si on vient de là ---------- */
+  var retour = document.getElementById('btn-retour');
+  if (new URLSearchParams(window.location.search).get('de') === 'accueil') {
+    retour.textContent = '‹ Accueil';
+    retour.setAttribute('data-nora-back', 'index.html');
+  }
+
+  /* ---------- Les 7 réponses (mot du bouton, texte écrit avec textContent) ---------- */
+  function bouton(r, classe) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rep' + (classe ? ' ' + classe : '');
+    b.textContent = r[0];
+    b.setAttribute('data-rep', r[0]);
+    return b;
+  }
+  REPONSES.forEach(function (r, i) {
+    document.getElementById(i < 2 ? 'ouinon' : 'autres').appendChild(bouton(r, i === 6 ? 'large' : ''));
+  });
+
+  /* ---------- Voix : voix du téléphone seulement, jamais rien de lu sans appui sur une réponse (R11) ---------- */
+  var synth = ('speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') ? window.speechSynthesis : null;
+  function voixFrancaise() {
+    if (!synth) return null;
+    var v = [];
+    try { v = synth.getVoices() || []; } catch (e) { v = []; }
+    var locales = v.filter(function (x) { return x.localService === true && /^fr/i.test(x.lang); });
+    return locales.filter(function (x) { return String(x.lang).replace('_', '-').toLowerCase() === 'fr-fr'; })[0] || locales[0] || null;
+  }
+  function quandVoixPretes(suite) {
+    if (!synth) { suite(); return; }
+    var fait = false;
+    function fin() { if (fait) return; fait = true; suite(); }
+    var deja = [];
+    try { deja = synth.getVoices() || []; } catch (e) { deja = []; }
+    if (deja.length) { fin(); return; }
+    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', fin);
+    setTimeout(fin, 800);
+  }
+  function dire(texte) {
+    if (!synth) { parle.textContent = 'Ce téléphone ne sait pas lire à voix haute.'; return; }
+    quandVoixPretes(function () {
+      var v = voixFrancaise();
+      if (!v) { parle.textContent = "Ce téléphone n'a pas de voix française : rien n'est lu."; return; }
+      var u = new SpeechSynthesisUtterance(texte);
+      u.lang = 'fr-FR';
+      u.voice = v;
+      try { synth.cancel(); synth.speak(u); } catch (e) { parle.textContent = "Ce téléphone n'a pas pu lire à voix haute."; return; }
+      parle.textContent = 'Dit à voix haute.';
+    });
+  }
+
+  /* ---------- Interrupteur « Voix » : gardé d'une fois sur l'autre ---------- */
+  function voixActive() { return interrupteur.getAttribute('aria-checked') === 'true'; }
+  function afficherVoix(oui) {
+    interrupteur.setAttribute('aria-checked', String(oui));
+    document.getElementById('voix-valeur').textContent = oui ? 'Oui' : 'Non';
+  }
+  afficherVoix(NoraStore.get('repondreVoix', false) === true);
+  interrupteur.addEventListener('click', function () {
+    var oui = !voixActive();
+    afficherVoix(oui);
+    NoraStore.set('repondreVoix', oui);
+  });
+
+  /* ---------- Une réponse touchée : elle s'affiche seule, en grand ---------- */
+  function montrerGrand(mot) {
+    var r = REPONSES.filter(function (x) { return x[0] === mot; })[0];
+    if (!r) return;
+    phrase = { mot: mot, texte: r[1] };
+    liste.hidden = true;
+    grand.hidden = false;
+    parle.textContent = '';
+    document.getElementById('grand-texte').textContent = r[1];
+    if (voixActive()) dire(r[1]);
+    document.getElementById('btn-relire').focus();
+    window.scrollTo(0, 0);
+  }
+  function montrerListe() {
+    if (synth) { try { synth.cancel(); } catch (e) { /* rien à faire */ } }
+    grand.hidden = true;
+    liste.hidden = false;
+    var b = liste.querySelector('[data-rep="' + (phrase ? phrase.mot : 'OUI').replace(/["\\]/g, '') + '"]');
+    if (b) b.focus();
+  }
+  liste.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rep]');
+    if (b) montrerGrand(b.getAttribute('data-rep'));
+  });
+  document.getElementById('btn-relire').addEventListener('click', function () { if (phrase) dire(phrase.texte); });
+  document.getElementById('btn-retour-rep').addEventListener('click', montrerListe);
+
+  /* ---------- L'écran reste allumé tant que Répondre est montré ---------- */
+  var verrou = null;
+  function demanderVerrou() {
+    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || verrou) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (v) {
+        verrou = v;
+        v.addEventListener('release', function () { if (verrou === v) verrou = null; });
+      }, function () {});
+    } catch (e) {}
+  }
+  demanderVerrou();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') demanderVerrou();
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) demanderVerrou(); });
+  window.addEventListener('pagehide', function () {
+    if (verrou) { try { verrou.release(); } catch (e) {} verrou = null; }
+    if (synth) { try { synth.cancel(); } catch (e) { /* rien à faire */ } }
+  });
+});
+</script>
+<script src="nora-scroll.js"></script>
+<script src="sw-register.js"></script>
+</body>
+</html>
