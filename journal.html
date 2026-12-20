@@ -2609,6 +2609,15 @@ ${entriesHtml}
             return getProfileConfig(NoraStore.get('profilActuel') || 'maison');
         }
 
+        // Garde-fou de la bascule V2 : un choix absent de la fenêtre (élément des listes V2,
+        // autre accord…) est gardé tel quel quand on valide.
+        var jBesAffiches = [], jEtatsAffiches = [];
+        function gardesNonAffiches(avant, affiches) {
+            return (avant || []).filter(function(x) {
+                return !affiches.some(function(i) { return x && (x.label === i.nom || (x.id && x.id === i.id)); });
+            });
+        }
+
         function toggleJItem(el) {
             el.classList.toggle('active');
         }
@@ -2618,6 +2627,7 @@ ${entriesHtml}
             var visibles = config.besoins.visibles || [];
             var allItems = BESOINS.concat(config.besoins.personnalisees || []);
             var items = allItems.filter(function(i) { return visibles.includes(i.id); });
+            jBesAffiches = items;
             document.getElementById('jBesContent').innerHTML = items.map(function(item) {
                 var active = jFormBes && jFormBes.some(function(b) { return b.label === item.nom || (b.id && b.id === item.id); });
                 return '<div class="j-item' + (active ? ' active' : '') + '" data-label="' + escapeHtml(item.nom) + '" data-icon="' + escapeHtml(item.emoji) + '">' +
@@ -2635,7 +2645,7 @@ ${entriesHtml}
 
         function validerJBes() {
             var actifs = document.querySelectorAll('#jBesContent .j-item.active');
-            jFormBes = Array.from(actifs).map(function(el) { return { label: el.dataset.label, icon: el.dataset.icon }; });
+            jFormBes = gardesNonAffiches(jFormBes, jBesAffiches).concat(Array.from(actifs).map(function(el) { return { label: el.dataset.label, icon: el.dataset.icon }; }));
             updateBesEtaCapsPreview();
             closeJBesModal();
         }
@@ -2645,6 +2655,7 @@ ${entriesHtml}
             var visibles = config.etats.visibles || [];
             var allItems = ETATS.concat(config.etats.personnalisees || []);
             var items = allItems.filter(function(i) { return visibles.includes(i.id); });
+            jEtatsAffiches = items;
             document.getElementById('jEtatsContent').innerHTML = items.map(function(item) {
                 var active = jFormEtats && jFormEtats.some(function(e) { return e.label === item.nom || (e.id && e.id === item.id); });
                 return '<div class="j-item' + (active ? ' active' : '') + '" data-label="' + escapeHtml(item.nom) + '" data-icon="' + escapeHtml(item.emoji) + '">' +
@@ -2662,7 +2673,7 @@ ${entriesHtml}
 
         function validerJEtats() {
             var actifs = document.querySelectorAll('#jEtatsContent .j-item.active');
-            jFormEtats = Array.from(actifs).map(function(el) { return { label: el.dataset.label, icon: el.dataset.icon }; });
+            jFormEtats = gardesNonAffiches(jFormEtats, jEtatsAffiches).concat(Array.from(actifs).map(function(el) { return { label: el.dataset.label, icon: el.dataset.icon }; }));
             updateBesEtaCapsPreview();
             closeJEtatsModal();
         }
@@ -2711,6 +2722,10 @@ ${entriesHtml}
 
         function validerJCaps() {
             var caps = { impossible: [], difficile: [], possible: [], incertain: [] };
+            var affiches = Array.from(document.querySelectorAll('#jCapsContent .j-cap-item')).map(function(el) { return el.dataset.label; });
+            Object.keys(caps).forEach(function(col) {
+                ((jFormCaps && Array.isArray(jFormCaps[col])) ? jFormCaps[col] : []).forEach(function(t) { if (!affiches.includes(t)) caps[col].push(t); });
+            });
             document.querySelectorAll('#jCapsContent .j-cap-item').forEach(function(el) {
                 var s = el.dataset.state;
                 var label = el.dataset.label;

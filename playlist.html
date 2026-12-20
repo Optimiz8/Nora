@@ -339,12 +339,8 @@
 
 <script>
 document.getElementById('btnRetour').addEventListener('click', function() {
-  if (NoraStore.get('calmSource') === 'recap') {
-    NoraStore.remove('calmSource');
-    NoraUI.goBack('recap.html');
-  } else {
-    NoraUI.goBack('index.html#calm');
-  }
+  NoraStore.remove('calmSource');   // posé seulement par l'ancien récapitulatif (V1)
+  NoraUI.goBack('index.html#calm');
 });
 document.getElementById('btnOpen').addEventListener('click', openPlaylist);
 document.getElementById('btnEdit').addEventListener('click', editPlaylist);

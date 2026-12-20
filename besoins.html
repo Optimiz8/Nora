@@ -4,305 +4,297 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="only light">
-    <meta name="theme-color" content="#384657">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="assets/images/favicone.png" type="image/png">
-    <link rel="apple-touch-icon" href="assets/images/logo.png">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
 <link rel="stylesheet" href="nora-common.css">
 <script src="nora-store.js"></script>
 <script src="nora-ui.js"></script>
 <script src="nora-data.js" defer></script>
-<title>Nora – Besoins</title>
+<title>Nora – J'ai besoin de</title>
 
 <style>
-body{
-padding-bottom:80px;
+/* ---------- PAGE ---------- */
+body.nora-v2 { display: flex; flex-direction: column; }
+.nora-v2 main { flex: 1 1 auto; padding: 0.75rem 1rem 1.5rem; }
+
+/* ---------- EN-TÊTE ---------- */
+.nora-v2 .entete {
+  height: auto;
+  min-height: var(--header-height);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.entete-texte { min-width: 0; overflow-wrap: anywhere; }
+.entete-texte h1 { font-size: 1.375rem; line-height: 1.2; font-weight: 700; color: var(--light); }
+.entete-texte h1:focus { outline: none; }
+.entete-texte p { margin-top: 0.125rem; font-size: 0.9375rem; line-height: 1.3; color: var(--accent); }
+
+/* ---------- POUR MA SÉCURITÉ ---------- */
+.securite { margin-top: 2rem; }
+.securite-consigne { margin: 0 0 0.5rem; font-size: 0.9375rem; line-height: 1.3; color: var(--light-soft); }
+.securite-ligne { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.5rem; }
+.securite-ligne .nora-choix-item { flex: 1 1 12rem; width: auto; min-width: 0; }
+.info-bouton {
+  flex: 0 0 auto;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  border: 3px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: var(--light);
+  color: var(--dark);
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.info-bouton[aria-expanded="true"] { border-color: var(--dark); }
+.securite-info {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: rgba(245, 228, 204, 0.12);
+  color: var(--light);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.securite-info[hidden] { display: none; }
+.securite-info p + p { margin-top: 0.5rem; }
+
+/* ---------- ÉCRAN ÉTROIT (zoom 200 %) : le mot garde la place, l'emoji décoratif s'efface ---------- */
+@media (max-width: 20rem) {
+  .nora-v2 main { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .nora-v2 .nora-choix-item { padding: 0.25rem 0.5rem; gap: 0.5rem; }
+  .nora-v2 .nora-choix-emoji { display: none; }
+  .bas .nora-btn--primary { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 1rem; }
 }
 
-.header-context-name{font-size:18px;font-weight:600}
-
-.main-content{padding:10px 20px}
-
-.page-title{
-font-size:22px;
-margin-bottom:2px;
+/* ---------- BAS : COMPTEUR, TOUT ENLEVER, ENREGISTRER ---------- */
+.bas {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+  padding: 0.5rem 1rem 0.75rem;
+  background-color: var(--bg);
+  border-top: 1px solid var(--bord-vide);
 }
-
-.instruction-text{
-  color:var(--accent);
-  font-size:15px;
-  margin-bottom:8px;
-  margin-top:2px;
+.ligne-compte { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.bouton-discret {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+  background-color: transparent;
+  border: 2px solid var(--bord-vide);
+  color: var(--light);
+  font-size: 0.9375rem;
 }
-
-.title-row{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-}
-
-.reset-btn{
-  background:rgba(245,228,204,.15);
-  border:1px solid rgba(245,228,204,.2);
-  color:var(--light);
-  border-radius:10px;
-  padding:6px 10px;
-  cursor:pointer;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:2px;
-  line-height:1;
-}
-.reset-btn .reset-icon{font-size:18px}
-.reset-btn .reset-label{font-size:10px;opacity:0.8}
-.reset-btn:active{background:rgba(245,228,204,.3)}
-
-.need-item{
-padding:14px 16px;
-border-radius:12px;
-margin-bottom:10px;
-cursor:pointer;
-transition: all 0.2s;
-user-select:none;
-touch-action:manipulation;
-
-border:2px solid var(--bg);
-background:var(--light);
-color:var(--dark);
-
-display:flex;
-align-items:center;
-gap:14px;
-}
-
-.need-item:active{transform:scale(.97)}
-
-.need-item.active{
-background:linear-gradient(to right, rgba(247,184,156,0.70), var(--light));
-color:var(--dark);
-border:2px solid var(--accent);
-box-shadow:0 2px 8px rgba(247,184,156,0.3);
-}
-
-.need-icon{font-size:24px}
-.need-text{flex:1;font-size:16px}
-
-.confirm-overlay{
-position:fixed;
-inset:0;
-background:rgba(0,0,0,.7);
-display:none;
-align-items:center;
-justify-content:center;
-z-index:100;
-}
-
-.confirm-overlay.show{display:flex}
-
-.confirm-dialog{
-background:var(--light);
-padding:24px;
-border-radius:16px;
-width:300px;
-color:var(--dark);
-}
-
-.confirm-buttons{
-display:flex;
-gap:12px;
-margin-top:20px;
-}
-
-.confirm-btn{
-flex:1;
-padding:12px;
-border-radius:8px;
-border:none;
-font-weight:600;
-cursor:pointer;
-}
-
-.confirm{background:var(--danger);color:var(--dark)}
-.cancel{background:#ddd}
+.ligne-compte .nora-choix-compteur { margin: 0 0 0 auto; text-align: right; }
+.bas .nora-btn--primary { width: 100%; font-size: 1.125rem; overflow-wrap: anywhere; }
+.nora-v2 .libre { position: static; }
+.nora-v2 .scroll-indicator { bottom: calc(var(--bas-hauteur, 0px) + 0.75rem); }
 </style>
 </head>
-
-<body>
-
-<header class="header">
-<h1 class="header-context-name" id="headerContextName" style="flex:1">Contexte</h1>
-<button id="btnAccueil" data-nora-go="index.html" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px;">🏠</button>
+<body class="nora-v2">
+<header class="header entete" id="entete">
+  <div class="entete-texte">
+    <h1 id="titre" tabindex="-1">J'ai besoin de</h1>
+    <p>Touche pour choisir, touche encore pour enlever. Plusieurs choix possibles.</p>
+  </div>
+  <button type="button" class="header-icon" aria-label="Accueil" data-nora-go="index.html"></button>
 </header>
 
-<main class="main-content">
-
-<div class="title-row">
-  <div>
-    <h2 class="page-title">Mes besoins actuels</h2>
-    <p class="instruction-text">Appuyez pour sélectionner.<br>Plusieurs sélections possibles.</p>
-  </div>
-  <button class="reset-btn" id="btnReset" aria-label="Réinitialiser">
-    <span class="reset-icon">↻</span>
-    <span class="reset-label">Réinit.</span>
-  </button>
-</div>
-
-<div id="needsContainer">
-<!-- Généré dynamiquement -->
-</div>
-
+<main id="contenu">
+  <div id="liste"></div>
+  <section class="securite" aria-labelledby="secu-titre" id="securite"></section>
 </main>
 
-<footer class="footer">
-  <button class="footer-button icon" id="btnBack" aria-label="Précédent">⬅️</button>
-  <button class="footer-button center" id="btnFinish">Voir le récapitulatif</button>
-  <button class="footer-button icon" id="btnNext" aria-label="Suivant">➡️</button>
-</footer>
-
-<div class="confirm-overlay" id="confirmOverlay">
-<div class="confirm-dialog">
-<h2>Réinitialiser ?</h2>
-<p>Tous les besoins seront remis à zéro.</p>
-<div class="confirm-buttons">
-<button class="confirm-btn cancel" id="btnCancelConfirm">Annuler</button>
-<button class="confirm-btn confirm" id="btnConfirmReset">Effacer</button>
-</div>
-</div>
+<div class="bas" id="bas">
+  <div class="ligne-compte">
+    <button type="button" class="nora-btn bouton-discret" id="btn-enlever" hidden>Tout enlever</button>
+    <button type="button" class="nora-btn bouton-discret" id="btn-remettre" hidden>Les remettre</button>
+    <p class="nora-choix-compteur" id="compteur" role="status" aria-live="polite">Aucun choisi</p>
+  </div>
+  <button type="button" class="nora-btn nora-btn--primary" id="btn-enregistrer">Enregistrer</button>
 </div>
 
 <script>
-let longPressTimer, isLongPress = false, touchX = 0, touchY = 0, lastTouch = 0;
-let profileConfig = null;
+document.addEventListener('DOMContentLoaded', function () {
+  var V2 = NORA_V2, SEC = V2.SECURITE;
+  var CARTE = 'ma-carte.html'; // Ma carte (lot 12)
+  var ids = [];        // éléments affichés, dans l'ordre : { id, emoji, label, bouton }
+  var secu = { actif: false, bouton: null };
+  var memo = null;     // copie gardée par « Tout enlever » pour « Les remettre »
 
-function toggleNeed(el){
-  if(isLongPress){ isLongPress = false; return; }
-  el.classList.toggle('active');
-  saveBesoins();
-}
-
-function attachLongPress(items){
-  items.forEach(i => {
-    // Après un toucher, le téléphone imite un clic de souris : on l'ignore
-    i.addEventListener('mousedown', () => { if (Date.now() - lastTouch > 1000) startLong(i); });
-    i.addEventListener('mouseup', clear);
-    i.addEventListener('mouseleave', clear);
-    i.addEventListener('touchstart', e => { lastTouch = Date.now(); touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; startLong(i); }, { passive: true });
-    i.addEventListener('touchmove', e => {
-      if (Math.abs(e.touches[0].clientX - touchX) > 10 || Math.abs(e.touches[0].clientY - touchY) > 10) clear();
-    }, { passive: true });
-    i.addEventListener('touchend', () => { lastTouch = Date.now(); clear(); });
-    i.addEventListener('touchcancel', clear);
-  });
-}
-
-function startLong(i){
-  isLongPress = false;
-  longPressTimer = setTimeout(() => {
-    isLongPress = true;
-    i.classList.remove('active');
-    saveBesoins();
-  }, 600);
-}
-
-function clear(){ clearTimeout(longPressTimer); }
-
-function buildNeedItems(){
-  const container = document.getElementById('needsContainer');
-  const config = profileConfig;
-  const visibles = config.besoins.visibles || [];
-  const personnalisees = config.besoins.personnalisees || [];
-  const allItems = [...BESOINS, ...personnalisees];
-  const visibleItems = allItems.filter(item => visibles.includes(item.id));
-
-  container.innerHTML = visibleItems.map(item =>
-    `<div class="need-item" data-need="${escapeHtml(item.nom)}" data-icon="${escapeHtml(item.emoji)}">
-      <div class="need-icon">${escapeHtml(item.emoji)}</div>
-      <div class="need-text">${escapeHtml(item.nom)}</div>
-    </div>`
-  ).join('');
-
-  attachLongPress(container.querySelectorAll('.need-item'));
-}
-
-function resetAllNeeds(){
-  NoraUI.openModal('confirmOverlay', { visibleClass: 'show' });
-}
-
-function hideConfirm(){
-  NoraUI.closeModal('confirmOverlay');
-}
-
-function confirmReset(){
-  document.querySelectorAll('.need-item').forEach(i => i.classList.remove('active'));
-  saveBesoins();
-  hideConfirm();
-}
-
-function saveBesoins(){
-  const besoins = [];
-  document.querySelectorAll('.need-item.active').forEach(item => {
-    besoins.push({
-      label: item.dataset.need || item.querySelector('.need-text').textContent,
-      icon: item.dataset.icon || item.querySelector('.need-icon').textContent
-    });
-  });
-  NoraStore.set('currentBesoins', besoins);
-}
-
-function loadBesoins(){
-  try {
-    const besoins = NoraStore.get('currentBesoins');
-    if(!besoins) return;
-    document.querySelectorAll('.need-item').forEach(item => {
-      const label = item.dataset.need || item.querySelector('.need-text').textContent;
-      if(besoins.some(b => b.label === label)) item.classList.add('active');
-    });
-  } catch(e) {
-    console.error('Erreur chargement besoins:', e);
+  function el(tag, classe, texte) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
   }
-}
+  function liste(cle) {
+    var v = null;
+    try { v = NoraStore.get(cle, []); } catch (e) { v = null; }
+    return Array.isArray(v) ? v : [];
+  }
 
-function goBack(){
-  saveBesoins();
-  NoraUI.goBack(getPrevPage('besoins.html', profileConfig));
-}
+  /* ---------- Réglages ---------- */
+  if (NoraStore.get('profilPictos') === 'sans') document.body.classList.add('nora-sans-image');
 
-function goNext(){
-  saveBesoins();
-  location.href = getNextPage('besoins.html', profileConfig);
-}
+  var situation = NoraStore.get('profilActuel') || 'exterieur';
+  if (situation === 'commun') situation = 'exterieur';
+  var cfg = null;
+  try { cfg = NoraStore.get('contexte_' + situation, null); } catch (e) { cfg = null; }
+  if (!cfg || typeof cfg !== 'object') cfg = {};
+  var reglage = (cfg.besoins && typeof cfg.besoins === 'object') ? cfg.besoins : {};
+  // Liste absente, ou vide et jamais réglée : tout est visible (comme la V1 et la migration 3).
+  var visibles = Array.isArray(reglage.visibles) ? reglage.visibles : null;
+  if (visibles && visibles.length === 0 && !cfg._userConfigured) visibles = null;
+  var ordre = Array.isArray(reglage.ordre) ? reglage.ordre : [];
+  var perso = (Array.isArray(reglage.personnalisees) ? reglage.personnalisees : []).filter(function (p) {
+    return p && typeof p === 'object' && typeof p.id === 'string' && typeof p.nom === 'string';
+  });
+  function visible(id) { return !visibles || visibles.indexOf(id) !== -1; }
 
-function finish(){
-  saveBesoins();
-  location.href = 'recap.html';
-}
+  /* ---------- Éléments à afficher, groupe par groupe ---------- */
+  function trier(elements) {
+    return elements.map(function (e, i) { var o = ordre.indexOf(e.id); return { e: e, k: o === -1 ? 1e9 : o, i: i }; })
+      .sort(function (a, b) { return a.k - b.k || a.i - b.i; })
+      .map(function (x) { return x.e; });
+  }
+  var groupes = V2.GROUPES_BESOINS.map(function (g) {
+    return { id: g.id, nom: g.nom, items: trier(V2.BESOINS.filter(function (b) { return b.groupe === g.id && visible(b.id); }).map(function (b) {
+      return { id: b.id, emoji: b.emoji, label: accorder(b.nom) };
+    })) };
+  });
+  var ajoutes = perso.filter(function (p) { return visible(p.id); }).map(function (p) {
+    return { id: p.id, emoji: typeof p.emoji === 'string' ? p.emoji : '', label: p.nom, perso: true };
+  });
+  if (ajoutes.length) groupes.push({ id: 'ajoutes', nom: 'Ajoutés par moi', items: trier(ajoutes) });
 
-document.getElementById('btnReset').addEventListener('click', resetAllNeeds);
-document.getElementById('btnBack').addEventListener('click', goBack);
-document.getElementById('btnFinish').addEventListener('click', finish);
-document.getElementById('btnNext').addEventListener('click', goNext);
-document.getElementById('btnCancelConfirm').addEventListener('click', hideConfirm);
-document.getElementById('btnConfirmReset').addEventListener('click', confirmReset);
-document.getElementById('needsContainer').addEventListener('click', function(e) {
-  var item = e.target.closest('.need-item');
-  if (item) toggleNeed(item);
-});
+  /* ---------- Dessin ---------- */
+  function ligne(item) {
+    var b = el('button', 'nora-choix-item');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    var co = el('span', 'nora-choix-coche'); co.setAttribute('aria-hidden', 'true');
+    if (item.emoji) {
+      var em = el('span', 'nora-choix-emoji', item.emoji); em.setAttribute('aria-hidden', 'true');
+      b.appendChild(em);
+    }
+    b.appendChild(el('span', 'nora-choix-nom', item.label)); b.appendChild(co);
+    return b;
+  }
+  var conteneur = document.getElementById('liste');
+  groupes.forEach(function (g) {
+    if (!g.items.length) return;
+    var section = el('section', 'nora-groupe');
+    var titre = el('h2', 'nora-groupe-titre', g.nom); titre.id = 'groupe-' + g.id;
+    section.setAttribute('aria-labelledby', titre.id);
+    var ul = el('ul', 'nora-choix');
+    g.items.forEach(function (item) {
+      item.bouton = ligne(item);
+      item.bouton.addEventListener('click', function () { basculer(item); });
+      var li = el('li'); li.appendChild(item.bouton); ul.appendChild(li);
+      ids.push(item);
+    });
+    section.appendChild(titre); section.appendChild(ul); conteneur.appendChild(section);
+  });
 
-document.addEventListener('DOMContentLoaded', function() {
-  const profilId = NoraStore.get('profilActuel') || 'maison';
-  profileConfig = getProfileConfig(profilId);
+  var zone = document.getElementById('securite');
+  var h2 = el('h2', 'nora-groupe-titre', SEC.titre); h2.id = 'secu-titre';
+  var consigne = el('p', 'securite-consigne', SEC.consigne); consigne.id = 'secu-consigne';
+  var ulS = el('ul', 'nora-choix'), liS = el('li', 'securite-ligne');
+  secu.bouton = ligne({ emoji: '', label: SEC.nom });
+  secu.bouton.setAttribute('aria-describedby', 'secu-consigne');
+  var info = el('div', 'securite-info'); info.id = 'secu-info'; info.hidden = true;
+  SEC.phrases.forEach(function (p) { info.appendChild(el('p', '', p)); });
+  var bi = el('button', 'info-bouton', 'ⓘ');
+  bi.type = 'button';
+  bi.setAttribute('aria-label', 'Explication : ' + SEC.nom);
+  bi.setAttribute('aria-expanded', 'false'); bi.setAttribute('aria-controls', 'secu-info');
+  bi.addEventListener('click', function () {
+    info.hidden = !info.hidden;
+    bi.setAttribute('aria-expanded', String(!info.hidden));
+  });
+  liS.appendChild(secu.bouton); liS.appendChild(bi); ulS.appendChild(liS);
+  zone.appendChild(h2); zone.appendChild(consigne); zone.appendChild(ulS); zone.appendChild(info);
+  secu.bouton.addEventListener('click', function () { memo = null; secu.actif = !secu.actif; enregistrer(); });
 
-  const info = getContexteInfo(profilId);
-  document.getElementById('headerContextName').textContent = info.emoji + ' ' + info.nom;
+  /* ---------- État : ce qui est déjà choisi ---------- */
+  var choisis = {}; // id → true
+  function lireChoix() {
+    choisis = {};
+    liste('currentBesoins').forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      var id = typeof e.id === 'string' ? e.id : NoraStore.identifiant('besoin', e.label);
+      if (id) choisis[id] = true;
+      // Besoin ajouté par la personne, enregistré sans identifiant : retrouvé par son texte.
+      ajoutes.forEach(function (a) { if (typeof e.label === 'string' && a.label === e.label) choisis[a.id] = true; });
+    });
+    secu.actif = liste('currentSecurite').some(function (e) { return e && e.id === SEC.id; });
+  }
+  function dessinerEtat() {
+    var n = secu.actif ? 1 : 0;
+    ids.forEach(function (it) {
+      var oui = !!choisis[it.id];
+      it.bouton.setAttribute('aria-pressed', String(oui));
+      if (oui) n++;
+    });
+    secu.bouton.setAttribute('aria-pressed', String(secu.actif));
+    document.getElementById('compteur').textContent = n === 0 ? 'Aucun choisi' : n + (n > 1 ? ' choisis' : ' choisi');
+    document.getElementById('btn-enlever').hidden = !!memo || n === 0;
+    document.getElementById('btn-remettre').hidden = !memo;
+  }
+  // Chaque choix va sur la carte dès qu'on le touche (décision du 13/12). Seuls les besoins affichés sont écrits.
+  function enregistrer() {
+    NoraStore.set('currentBesoins', ids.filter(function (it) { return choisis[it.id]; })
+      .map(function (it) { return { id: it.id, label: it.label, icon: it.emoji }; }));
+    NoraStore.set('currentSecurite', secu.actif ? [{ id: SEC.id, label: SEC.nom }] : []);
+    dessinerEtat();
+  }
+  function basculer(item) {
+    memo = null;
+    if (choisis[item.id]) delete choisis[item.id]; else choisis[item.id] = true;
+    enregistrer();
+  }
 
-  buildNeedItems();
-  loadBesoins();
+  /* ---------- Tout enlever / Les remettre (sans fenêtre de confirmation) ---------- */
+  document.getElementById('btn-enlever').addEventListener('click', function () {
+    memo = { besoins: liste('currentBesoins'), securite: liste('currentSecurite') };
+    choisis = {}; secu.actif = false;
+    enregistrer();
+    document.getElementById('btn-remettre').focus();
+  });
+  document.getElementById('btn-remettre').addEventListener('click', function () {
+    NoraStore.set('currentBesoins', memo.besoins);
+    NoraStore.set('currentSecurite', memo.securite);
+    memo = null;
+    lireChoix(); dessinerEtat();
+    document.getElementById('btn-enlever').focus();
+  });
+  document.getElementById('btn-enregistrer').addEventListener('click', function () {
+    NoraUI.goBack(null, { fallback: CARTE });
+  });
+
+  /* ---------- En-tête et bas : ils défilent avec la page s'ils prennent plus d'un quart de l'écran (R9) ---------- */
+  function ajusterCollants() {
+    var entete = document.getElementById('entete'), bas = document.getElementById('bas');
+    [entete, bas].forEach(function (e) { e.classList.remove('libre'); });
+    [entete, bas].forEach(function (e) {
+      if (e.getBoundingClientRect().height > window.innerHeight / 4) e.classList.add('libre');
+    });
+    document.documentElement.style.setProperty('--bas-hauteur', bas.classList.contains('libre') ? '0px' : bas.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', ajusterCollants);
+
+  lireChoix(); dessinerEtat(); ajusterCollants();
+  document.getElementById('titre').focus({ preventScroll: true });
 });
 </script>
-
-    <script src="nora-scroll.js"></script>
+<script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>
 </html>

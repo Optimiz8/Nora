@@ -95,22 +95,12 @@ const ACTIONS = {
 
 const PAGES = {
   'index.html': [CTX],
-  'carte.html': [AMI, ET],
-  'carte-config.html': [AMI],
   'contacts-urgence.html': [AMI, IMG],
   'contextes-liste.html': [CTX],
-  'contexte-detail?id=maison': [AMI, ET, IMG],
-  'contexte-commun.html': [AMI, ET, IMG],
-  'contextes-liste-v2.html': [CTX],
-  'contexte-detail-v2?id=custom_17': [CTX],
+  'contexte-detail?id=custom_17': [CTX],
   'besoins.html': [ET],
-  'besoins-v2.html': [ET],
-  'etats-v2.html': [AMI],
-  'capacites-v2.html': [IMG],
   'etats.html': [AMI],
   'capacites.html': [IMG],
-  'recap.html': [AMI, ET],
-  'recap-exemple.html': [],
   'enregistrement-crise?mode=edition&id=0&retour=journal': [AMI],
   'journal.html': [AMI, ET, IMG],
   'stats.html': [AMI],
@@ -124,18 +114,15 @@ const PAGES = {
   'conseils.html': [IMG],
   'timer.html': [],
   'mon-profil.html': [],
-  'mon-profil-v2.html': [],
   'ecrire.html': [],
   'urgence.html': [AMI, ET, IMG],
   'ma-carte.html': [AMI, ET, IMG],
   'repondre.html': [],
   'comment-m-aider.html': [],
-  'index-v2.html': [CTX],
-  'prise-en-main-v2.html': [],
+  'tutoriel.html': [],
   'infos-medicales.html': [],
   'parametres.html': [],
   'confidentialite.html': [],
-  'tutoriel.html': [],
   'a-propos.html': [],
   'faq.html': [],
   'fidgets.html': [],
@@ -279,12 +266,15 @@ test.describe('import de sauvegarde', () => {
     expect(etat.prenom).toBe('Alice');
     expect(JSON.parse(etat.contacts)[0].nom).toBe(AMI);
     expect(etat.lien).toBe('https://example.org/liste');
-    expect(etat.cles.sort()).toEqual(['contexte_maison', 'contexte_messageUnique']);
+    // Format 3 (bascule V2) : la migration 3 peut ajouter des situations de départ ; la clé piégée n'est jamais écrite.
+    expect(etat.cles).toContain('contexte_maison');
+    expect(etat.cles).toContain('contexte_messageUnique');
+    expect(etat.cles.every(k => /^contexte_[a-zA-Z0-9_-]+$/.test(k))).toBe(true);
 
-    // Après le rechargement automatique, les réglages de la carte affichent le contact tel quel.
+    // Après le rechargement automatique, la page des contacts affiche le contact tel quel.
     await page.waitForTimeout(3000);
     await page.waitForLoadState('load');
-    await page.goto('/carte-config.html');
+    await page.goto('/contacts-urgence.html');
     await page.waitForTimeout(500);
     expect(await texteDeLaPage(page)).toContain(AMI);
     expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
@@ -381,67 +371,13 @@ test.describe('QR code : contenu fabriqué par Nora', () => {
     return page.locator('#carte').textContent();
   }
 
-  test('carte : QR affiché tout de suite, nom complet, contacts avec numéros, pas de médical', async ({ page }) => {
-    await preparer(page, AVEC_NOM);
-    await page.goto('/carte.html');
-    await page.click('#btnQR');
-    await expect(page.locator('#qrcode canvas')).toBeVisible();
-    await expect(page.locator('#qrcode')).toContainText('touchez le lien');
-    expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
-
-    const texte = await lireLeQR(page);
-    for (const t of ['Alice', 'DUPONT', AMI, ET, '06 00 00 00 00', 'Merci pour votre aide bienveillante']) expect(texte).toContain(t);
-    expect(texte).not.toContain('A+');
-    expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
-  });
-
-  test('récap hors contexte Secours : nom complet, infos médicales affichées aussi dans le QR', async ({ page }) => {
-    await preparer(page, AVEC_NOM);
-    await page.goto('/recap.html');
+  test('Ma carte (Secours) : le QR relu par lire.html garde les textes piégés en texte', async ({ page }) => {
+    await preparer(page, { ...AVEC_NOM, profilActuel: 'secours' });
+    await page.goto('/ma-carte.html?s=secours');
     await page.waitForTimeout(600);
-    await expect(page.locator('#medicalSection')).toBeVisible();
-    const texte = await lireLeQR(page);
-    for (const t of ['Alice', 'DUPONT', ET, AMI, '06 00 00 00 00', 'A+']) expect(texte).toContain(t);
-  });
-
-  test('récap du contexte Secours : les infos médicales sont dans le QR, repliées', async ({ page }) => {
-    await preparer(page, { ...AVEC_NOM, profilActuel: 'secours', contexte_secours: JSON.stringify(PERSO) });
-    await page.goto('/recap.html');
-    await page.waitForTimeout(600);
-    await page.click('#btnShowQRCode');
-    await expect(page.locator('.nqr-zone canvas')).toBeVisible();
-    const texte = await lireLeQR(page);
-    expect(texte).toContain('A+');
-    expect(texte).toContain(IMG);
-    expect(texte).toContain('DUPONT');
-    const groupe = page.locator('.medical-info-value', { hasText: 'A+' });
-    await expect(groupe).toBeHidden();
-    await page.click('.medical summary');
-    await expect(groupe).toBeVisible();
     expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
-  });
-
-  test('récap avec infos médicales masquées dans le contexte : pas dans le QR', async ({ page }) => {
-    await preparer(page, { ...AVEC_NOM, profilActuel: 'secours', contexte_secours: JSON.stringify({ ...PERSO, medical: { inclure: false } }) });
-    await page.goto('/recap.html');
-    await page.waitForTimeout(600);
-    await expect(page.locator('#medicalSection')).toBeHidden();
     const texte = await lireLeQR(page);
-    expect(texte).toContain('DUPONT');
-    expect(texte).not.toContain('A+');
-  });
-
-  test('texte long : QR dense ; texte énorme : message au lieu du QR', async ({ page }) => {
-    await preparer(page, { ...DONNEES, carteRemarques: 'Phrase de test assez longue, avec accents éàù et emojis 😊🎧. '.repeat(25) });
-    await page.goto('/carte.html');
-    await page.click('#btnQR');
-    await expect(page.locator('#qrcode canvas')).toBeVisible();
-
-    const aleatoire = Array.from({ length: 6000 }, (_, i) => String.fromCharCode(0x4e00 + ((i * 7919) % 20000))).join('');
-    await preparer(page, { ...DONNEES, carteRemarques: aleatoire });
-    await page.goto('/carte.html');
-    await page.click('#btnQR');
-    await expect(page.locator('#qrcode')).toContainText('trop de texte');
-    await expect(page.locator('#qrcode canvas')).toHaveCount(0);
+    for (const t of [AMI, '06 00 00 00 00', 'A+']) expect(texte).toContain(t);
+    expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
   });
 });

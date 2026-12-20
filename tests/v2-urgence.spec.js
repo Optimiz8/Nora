@@ -18,7 +18,7 @@ const PAUL = { id: 2, nom: 'Paul', lien: 'Ami', telephone: '+33 7 98 76 54 32', 
 async function ouvrir(page, donnees = {}) {
   await page.goto('/robots.txt');
   await page.evaluate((d) => {
-    localStorage.clear(); sessionStorage.clear();
+    localStorage.clear(); localStorage.setItem('noraFormatVersion', '3'); // données déjà au format V2 (après la bascule) sessionStorage.clear();
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, donnees);
   await page.goto(URL);
@@ -331,11 +331,8 @@ test('la flèche ▼ de nora-scroll.js laisse passer le toucher : aucune ligne n
   expect(cache).toEqual([]);
 });
 
-test('la V2 est construite à côté : aucune page actuelle ne pointe vers urgence.html, sauf etats-v2.html ; la page garde les deux scripts de fin', async () => {
+test('la page garde les deux scripts de fin et ne touche pas directement au stockage', async () => {
   const racine = path.resolve('.');
-  const pages = fs.readdirSync(racine).filter((f) => f.endsWith('.html') && f !== 'urgence.html' && f !== 'etats-v2.html' && f !== 'index-v2.html');
-  const citent = pages.filter((f) => fs.readFileSync(path.join(racine, f), 'utf8').match(/(?<![-\w])urgence\.html/));
-  expect(citent).toEqual([]);
   const src = fs.readFileSync(path.join(racine, 'urgence.html'), 'utf8');
   expect(src).toMatch(/<script src="nora-scroll\.js"><\/script>\s*<script src="sw-register\.js"><\/script>\s*<\/body>/);
   expect(src).not.toMatch(/localStorage|sessionStorage|innerHTML/);

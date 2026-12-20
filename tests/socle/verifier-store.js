@@ -309,9 +309,10 @@ function legacyFile(version) {
     const { store, local } = load({ noraFormatVersion: String(FV), userPrenom: 'Ancien' });
     const r = store.importBackup(legacyFile(version));
     check('ancien ' + version + ' : ok', r.ok === true);
-    check('ancien ' + version + ' : liste des contextes restaurée', same(store.get('contextes', []).map(c => c.id), ['maison', 'custom_17']));
+    // Format 3 (bascule) : la migration 3 remet les situations de départ, dans l'ordre V2, puis les créées.
+    check('ancien ' + version + ' : liste des contextes restaurée', same(store.get('contextes', []).map(c => c.id), ['exterieur', 'travail', 'secours', 'maison', 'custom_17']));
     check('ancien ' + version + ' : profil commun restauré', same(store.get('contexte_commun'), { besoins: { inclure: true } }));
-    check('ancien ' + version + ' : réglages par contexte restaurés', same(store.get('contexte_custom_17'), { capacites: { inclure: true } }) && same(store.get('contexte_maison'), { etats: { inclure: false } }));
+    check('ancien ' + version + ' : réglages par contexte restaurés', same(store.get('contexte_custom_17').capacites, { inclure: true }) && same(store.get('contexte_maison').etats, { inclure: false }));
     check('ancien ' + version + ' : volumes 0–100 restaurés', local.getItem('mixer_pluie') === '60' && local.getItem('mixer_orage') === '0' && local.getItem("mixer_nuit d'été") === '30' && local.getItem('autre') === null);
     check('ancien ' + version + ' : identité et journal', store.get('userPrenom') === 'Alice' && store.get('journalCrises', []).length === 1);
     check('ancien ' + version + ' : champs vides non écrits (comme avant)', !store.has('carteInformations') && !store.has('customExhale') && !store.has('listeConseils'));
@@ -320,7 +321,7 @@ function legacyFile(version) {
 {
     const { store } = load({ noraFormatVersion: String(FV) });
     const r = store.importBackup({ version: '1.0', prenom: 'Alice', contextes: { messageUnique: true, maison: { besoins: true }, travail: {} } });
-    check('ancien v1 : contextes par identifiant', r.ok && same(store.get('contexte_maison'), { besoins: true }) && !store.has('contexte_travail'));
+    check('ancien v1 : contextes par identifiant', r.ok && store.get('contexte_maison').besoins === true && !store.has('contexte_travail'));
     check('ancien v1 : message unique', store.get('contexte_messageUnique', false) === true);
 }
 {
@@ -528,15 +529,15 @@ function situationsV1() {
     };
 }
 {
-    // Aujourd'hui (format 2) : la migration 3 existe mais ne tourne pas.
+    // Depuis le lot 16 (bascule, 20/12/2026) : format 3, la migration 3 tourne au démarrage.
     const avant = Object.assign({ noraFormatVersion: '2' }, situationsV1());
     const { store, local } = load(avant);
-    check('m3 : pas activée (format toujours 2)', FV === 2 && store.status === 'ok' && local.getItem('noraFormatVersion') === '2');
+    check('m3 : activée (format 3)', FV === 3 && store.status === 'ok' && local.getItem('noraFormatVersion') === '3');
     check('m3 : écrite (fonction présente)', typeof store._migrations[3] === 'function');
-    check('m3 : pas activée, données identiques au caractère près', same(local.dump(), avant));
+    check('m3 : copie faite avant la conversion', local.getItem('situationsAvantMigration3') !== null && local.getItem('uneSeuleCarte') === 'true');
     const v1 = load({ noraFormatVersion: '1', contexte_messageUnique: 'true', contexte_exterieur: ANCIENNE_EXTERIEUR });
-    check('m3 : pas lancée par une conversion depuis le format 1', v1.local.getItem('contexte_exterieur') === ANCIENNE_EXTERIEUR &&
-        v1.local.getItem('uneSeuleCarte') === null && v1.local.getItem('situationsAvantMigration3') === null);
+    check('m3 : lancée aussi depuis le format 1 (1 → 2 → 3)', v1.local.getItem('noraFormatVersion') === '3' &&
+        v1.local.getItem('uneSeuleCarte') === 'true' && v1.local.getItem('contexteExterieurAvantV2') === ANCIENNE_EXTERIEUR);
 }
 {
     const { store } = load();
@@ -666,15 +667,19 @@ function situationsV1() {
     check('bascule : import format 2 converti', rc.ok && c.store.get('contexteExterieurAvantV2').besoins.visibles[0] === 'manger' &&
         c.store.get('contexte_exterieur').besoins.visibles.includes('serrer-fort'));
     // Une page V1 restée en cache après la bascule : lecture seule, rien d'abîmé.
-    const ancienne = load({ noraFormatVersion: '3', contexte_exterieur: '{}' });
-    check('bascule : page V1 en cache → lecture seule', ancienne.store.status === 'obsolete' && ancienne.store.set('userPrenom', 'X') === false);
+    // (ancien nora-store.js, format 2, qui trouve des données au format 3)
+    const winV1 = { localStorage: fakeStorage({ noraFormatVersion: '3', contexte_exterieur: '{}' }), sessionStorage: fakeStorage() };
+    winV1.window = winV1;
+    vm.runInNewContext(SOURCE.replace(/var FORMAT_VERSION = \d+;/, 'var FORMAT_VERSION = 2;'), winV1);
+    check('bascule : page V1 en cache → lecture seule', winV1.NoraStore.status === 'obsolete' && winV1.NoraStore.set('userPrenom', 'X') === false &&
+        winV1.localStorage.getItem('contexte_exterieur') === '{}');
 }
 
 /* ---------- 13. Clés du profil V2 (lot 2 : déclarées, pas encore utilisées par les pages) ---------- */
 {
     const ok = JSON.stringify({ actif: true, vue: true, parole: 'non', audition: false, urgenceSms: true });
     const { store, local } = load({ noraFormatVersion: String(FV) });
-    check('profil V2 : le format ne change pas (reste 2)', FV === 2 && store.status === 'ok');
+    check('profil V2 : le format ne change pas (reste 3)', FV === 3 && store.status === 'ok');
     ['profilAccord', 'profilAccordDemande', 'profilAdaptations', 'profilPictos', 'carteQuestionAutisteFaite', 'currentSecurite'].forEach(k => {
         check('profil V2 : ' + k + ' absente → null', store.get(k) === null);
         let declaree = true; try { store.has(k); } catch (e) { declaree = false; }

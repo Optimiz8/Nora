@@ -37,7 +37,7 @@ async function fausseVoix(page, voix) {
 async function preparer(page, donnees = {}) {
   await page.goto('/robots.txt');
   await page.evaluate((d) => {
-    localStorage.clear(); sessionStorage.clear();
+    localStorage.clear(); localStorage.setItem('noraFormatVersion', '3'); // données déjà au format V2 (après la bascule) sessionStorage.clear();
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, donnees);
 }
@@ -312,9 +312,3 @@ test('au clavier : Tab suit l\'ordre de la page, focus visible de 3 px', async (
   expect(contour).toBeGreaterThanOrEqual(3);
 });
 
-test('la V2 est construite à côté : aucune page actuelle ne pointe vers ecrire.html', async () => {
-  const racine = path.resolve('.');
-  const fichiers = fs.readdirSync(racine).filter((f) => /\.(html|js|webmanifest)$/.test(f) && f !== 'ecrire.html' && f !== 'index-v2.html' && f !== 'sw.js');
-  const trouves = fichiers.filter((f) => /["'(\/]ecrire\.html/.test(fs.readFileSync(path.join(racine, f), 'utf8')));
-  expect(trouves).toEqual([]);
-});

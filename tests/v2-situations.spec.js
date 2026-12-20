@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-// Lot 8 de la V2 : liste des situations (contextes-liste-v2.html) et réglages d'une situation (contexte-detail-v2.html).
+// Lot 8 de la V2 : liste des situations (contextes-liste.html) et réglages d'une situation (contexte-detail.html).
 // Lancement : npx playwright test tests/v2-situations.spec.js
 
-const LISTE = '/contextes-liste-v2.html';
-const DETAIL = (id) => '/contexte-detail-v2?id=' + id;
+const LISTE = '/contextes-liste.html';
+const DETAIL = (id) => '/contexte-detail?id=' + id;
 const IMG = '<img src=x onerror="window.__pirate=(window.__pirate||0)+1">';
 const FAIT = { carteQuestionAutisteFaite: 'true' };
 
@@ -13,7 +13,7 @@ test.use({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
 async function preparer(page, donnees = {}) {
   await page.goto('/robots.txt');
   await page.evaluate((d) => {
-    localStorage.clear();
+    localStorage.clear(); localStorage.setItem('noraFormatVersion', '3'); // données déjà au format V2 (après la bascule)
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, donnees);
 }
@@ -34,7 +34,7 @@ test('liste : ordre de départ Extérieur, Travail, Secours, Maison, chaque nom 
   await preparer(page);
   await page.goto(LISTE);
   expect(await noms(page)).toEqual(['Extérieur', 'Travail', 'Secours', 'Maison']);
-  await expect(page.locator('#liste .sit-lien').nth(1)).toHaveAttribute('href', 'contexte-detail-v2.html?id=travail');
+  await expect(page.locator('#liste .sit-lien').nth(1)).toHaveAttribute('href', 'contexte-detail.html?id=travail');
   await expect(page.getByRole('heading', { level: 1, name: 'Mes situations' })).toBeVisible();
 });
 
@@ -352,7 +352,7 @@ test('première fois : « Oui, quand c\'est utile » garde les réglages de dép
 
 test('situation inconnue ou adresse sans identifiant : message et lien vers la liste', async ({ page }) => {
   await preparer(page, FAIT);
-  for (const url of ['/contexte-detail-v2?id=nexistepas', '/contexte-detail-v2', '/contexte-detail-v2?id=' + encodeURIComponent('<img src=x>')]) {
+  for (const url of ['/contexte-detail?id=nexistepas', '/contexte-detail', '/contexte-detail?id=' + encodeURIComponent('<img src=x>')]) {
     await page.goto(url);
     await expect(page.getByText("Cette situation n'existe pas.")).toBeVisible();
     await expect(page.getByRole('link', { name: 'Voir mes situations' })).toBeVisible();
@@ -402,11 +402,11 @@ test('la phrase « tu choisis quand » est sous le réglage et dans la première
   for (const [accord, fin] of [['feminin', 'ée'], ['masculin', 'é'], ['neutre', 'é(e)'], [null, 'é(e)']]) {
     const base = accord ? { profilAccord: accord } : {};
     await preparer(page, base);
-    await page.goto('/contexte-detail-v2?id=maison');
+    await page.goto('/contexte-detail?id=maison');
     await expect(page.locator('#question')).toBeVisible();
     await expect(page.locator('#q-libre')).toHaveText(phrase(fin));
     await preparer(page, Object.assign({}, FAIT, base));
-    await page.goto('/contexte-detail-v2?id=maison');
+    await page.goto('/contexte-detail?id=maison');
     await expect(page.locator('#p-libre')).toHaveText(phrase(fin));
   }
 });
@@ -414,12 +414,12 @@ test('la phrase « tu choisis quand » est sous le réglage et dans la première
 /* ---------- À propos de moi (anciens textes repris par la migration 3) ---------- */
 test('« À propos de moi » : absent sans texte ; sinon chaque texte se modifie ou se retire seul, avec confirmation', async ({ page }) => {
   await preparer(page, FAIT);
-  await page.goto('/contexte-detail-v2?id=travail');
+  await page.goto('/contexte-detail?id=travail');
   await expect(page.locator('#s-apropos')).toBeHidden();
 
   const piege = '<img src=x onerror="window.__x=1"> Je suis lent(e) le matin.';
   await preparer(page, Object.assign({}, FAIT, { contexte_travail: { carte: { aPropos: [piege, 'Deuxième texte.'] } }, contexte_maison: { carte: { aPropos: ['Texte maison.'] } } }));
-  await page.goto('/contexte-detail-v2?id=travail');
+  await page.goto('/contexte-detail?id=travail');
   await expect(page.locator('#s-apropos')).toBeVisible();
   await expect(page.locator('.apropos-texte')).toHaveText([piege, 'Deuxième texte.']);
   expect(await page.evaluate(() => window.__x)).toBeUndefined();
@@ -453,7 +453,7 @@ test('« À propos de moi » : absent sans texte ; sinon chaque texte se modifie
   // Les autres situations ne bougent pas
   expect((await objet(page, 'contexte_maison')).carte.aPropos).toEqual(['Texte maison.']);
   // « Remettre les réglages de départ » ne touche pas à ces textes
-  await page.goto('/contexte-detail-v2?id=maison');
+  await page.goto('/contexte-detail?id=maison');
   await page.getByRole('button', { name: 'Remettre les réglages de départ' }).click();
   await page.locator('#noraDialog').getByRole('button', { name: 'Remettre' }).click();
   await expect(page.locator('.apropos-texte')).toHaveText(['Texte maison.']);

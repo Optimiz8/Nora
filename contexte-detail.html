@@ -1,1757 +1,471 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="only light">
-    <meta name="theme-color" content="#384657">
-    <link rel="manifest" href="manifest.webmanifest">
-    <title>TSA App - Configuration contexte</title>
-    <link rel="stylesheet" href="nora-common.css">
-    <script src="nora-store.js"></script>
-    <script src="nora-ui.js"></script>
-    <script src="nora-data.js" defer></script>
-    <style>
-        :root {
-            --dark-rgb: 46, 58, 89;
-            --accent-rgb: 247, 184, 156;
-            --light-rgb: 245, 228, 204;
-        }
-
-        body {
-            padding-bottom: 100px;
-        }
-
-        .page-title {
-            flex: 1;
-        }
-
-        .main-content {
-            padding: 24px 20px;
-        }
-
-        /* SECTIONS */
-        .config-section {
-            margin-bottom: 28px;
-        }
-
-        .section-title {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--light);
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .section-hint {
-            font-size: 15px;
-            color: rgba(var(--light-rgb), 0.7);
-            margin-bottom: 12px;
-            line-height: 1.4;
-            font-style: italic;
-        }
-
-        .section-card {
-            background-color: var(--light);
-            border-radius: 12px;
-            padding: 18px 20px;
-        }
-
-        /* IDENTITÉ DU CONTEXTE */
-        .identity-row {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 16px;
-        }
-
-        .identity-row:last-child {
-            margin-bottom: 0;
-        }
-
-        .identity-label {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--dark);
-            min-width: 70px;
-        }
-
-        .emoji-picker {
-            font-size: 32px;
-            padding: 10px 16px;
-            background-color: var(--light);
-            border: 2px solid rgba(var(--dark-rgb), 0.2);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: border-color 0.2s;
-            min-width: 70px;
-            text-align: center;
-        }
-
-        .emoji-picker:hover {
-            border-color: var(--accent);
-        }
-
-        .name-input {
-            flex: 1;
-            padding: 12px 14px;
-            border: 2px solid rgba(var(--dark-rgb), 0.2);
-            border-radius: 8px;
-            font-size: 16px;
-            color: var(--dark);
-            background-color: var(--light);
-            font-family: inherit;
-        }
-
-        .name-input:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-
-        .delete-button {
-            background-color: rgba(var(--accent-rgb), 0.15);
-            color: var(--accent);
-            border: 2px solid rgba(var(--accent-rgb), 0.4);
-            padding: 12px 18px;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 16px;
-            transition: all 0.2s;
-        }
-
-        .delete-button:active {
-            transform: scale(0.98);
-            background-color: rgba(var(--accent-rgb), 0.25);
-        }
-
-        .delete-button.hidden {
-            display: none;
-        }
-
-        /* TOGGLE */
-        .toggle-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 16px;
-        }
-
-        .toggle-row:last-child {
-            margin-bottom: 0;
-        }
-
-        .toggle-label {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--dark);
-            flex: 1;
-        }
-
-        .toggle-switch {
-            position: relative;
-            width: 52px;
-            height: 30px;
-            background-color: rgba(var(--dark-rgb), 0.2);
-            border-radius: 15px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            flex-shrink: 0;
-        }
-
-        .toggle-switch.active {
-            background-color: var(--accent);
-        }
-
-        .toggle-slider {
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 24px;
-            height: 24px;
-            background-color: var(--light);
-            border-radius: 50%;
-            transition: transform 0.3s;
-        }
-
-        .toggle-switch.active .toggle-slider {
-            transform: translateX(22px);
-        }
-
-        /* TEXTAREA */
-        .textarea-field {
-            width: 100%;
-            min-height: 120px;
-            padding: 14px;
-            border: 2px solid rgba(var(--dark-rgb), 0.2);
-            border-radius: 8px;
-            font-size: 15px;
-            color: var(--dark);
-            background-color: var(--light);
-            font-family: inherit;
-            resize: vertical;
-            margin-top: 12px;
-        }
-
-        .textarea-field:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-
-        .textarea-field.hidden {
-            display: none;
-        }
-
-        /* BOUTON GÉRER */
-        .manage-button {
-            background-color: rgba(var(--dark-rgb), 0.1);
-            border: 2px solid rgba(var(--dark-rgb), 0.2);
-            color: var(--dark);
-            padding: 14px 18px;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 12px;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .manage-button:active {
-            transform: scale(0.98);
-            background-color: rgba(var(--dark-rgb), 0.15);
-        }
-
-        .manage-button.hidden {
-            display: none;
-        }
-
-        .manage-button-text {
-            flex: 1;
-            text-align: left;
-        }
-
-        .manage-button-count {
-            font-size: 15px;
-            opacity: 0.7;
-            margin-left: 8px;
-        }
-
-        .manage-button-arrow {
-            font-size: 18px;
-            opacity: 0.5;
-        }
-
-        /* LISTE EXPANDABLE */
-        .expandable-list {
-            margin-top: 12px;
-            border-top: 2px solid rgba(var(--dark-rgb), 0.1);
-            padding-top: 12px;
-        }
-
-        .expandable-list.hidden {
-            display: none;
-        }
-
-        .item-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(var(--dark-rgb), 0.08);
-        }
-
-        .item-row:last-child {
-            border-bottom: none;
-        }
-
-        .item-checkbox {
-            font-size: 22px;
-            cursor: pointer;
-            user-select: none;
-            min-width: 24px;
-        }
-
-        .item-emoji {
-            font-size: 20px;
-            min-width: 24px;
-        }
-
-        .item-text {
-            flex: 1;
-            font-size: 15px;
-            color: var(--dark);
-            cursor: pointer;
-        }
-
-        .item-delete {
-            font-size: 18px;
-            cursor: pointer;
-            opacity: 0.5;
-            padding: 4px;
-        }
-
-        .item-delete:active {
-            opacity: 1;
-        }
-
-        .item-delete.hidden {
-            display: none;
-        }
-
-        /* BOUTON AJOUTER */
-        .add-item-button {
-            background-color: rgba(var(--accent-rgb), 0.2);
-            border: 2px dashed var(--accent);
-            color: var(--dark);
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 12px;
-            transition: all 0.2s;
-        }
-
-        .add-item-button:active {
-            transform: scale(0.98);
-            background-color: rgba(var(--accent-rgb), 0.3);
-        }
-
-        /* Boutons sélection multiple */
-        .select-buttons {
-            display: flex;
-            gap: 8px;
-            margin: 12px 0 8px 0;
-        }
-
-        .select-btn {
-            flex: 1;
-            background: rgba(var(--accent-rgb), 0.1);
-            border: 1px solid rgba(var(--accent-rgb), 0.3);
-            color: var(--dark);
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .select-btn:active {
-            transform: scale(0.97);
-            background: rgba(var(--accent-rgb), 0.2);
-        }
-
-        /* CONTACTS */
-        .contact-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(var(--dark-rgb), 0.08);
-        }
-
-        .contact-row:last-child {
-            border-bottom: none;
-        }
-
-        .contact-checkbox {
-            font-size: 22px;
-            cursor: pointer;
-            user-select: none;
-            min-width: 24px;
-        }
-
-        .contact-info {
-            flex: 1;
-        }
-
-        .contact-name {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--dark);
-            margin-bottom: 2px;
-        }
-
-        .contact-relation {
-            font-size: 15px;
-            color: rgba(var(--dark-rgb), 0.6);
-        }
-
-        /* FOOTER */
-        .footer {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background-color: var(--bg);
-            border-top: 1px solid rgba(245, 228, 204, 0.1);
-            padding: 14px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .footer-button {
-            flex: 1;
-            padding: 14px;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-            transition: all 0.2s;
-        }
-
-        .footer-back {
-            background-color: rgba(245, 228, 204, 0.1);
-            color: var(--light);
-        }
-
-        .footer-save {
-            background-color: var(--accent);
-            color: var(--dark);
-        }
-
-        .footer-button:active {
-            transform: scale(0.96);
-        }
-
-
-        /* MODALS */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.75);
-            z-index: 200;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal.visible {
-            display: flex;
-        }
-
-        .modal-content {
-            background-color: var(--light);
-            border-radius: 16px;
-            padding: 28px 24px;
-            max-width: 400px;
-            width: 100%;
-        }
-
-        .modal-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--dark);
-            margin-bottom: 20px;
-        }
-
-        .modal-input {
-            width: 100%;
-            padding: 12px 14px;
-            border: 2px solid rgba(var(--dark-rgb), 0.2);
-            border-radius: 8px;
-            font-size: 16px;
-            color: var(--dark);
-            background-color: var(--light);
-            font-family: inherit;
-        }
-
-        .modal-input:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 24px;
-        }
-
-        .modal-button {
-            flex: 1;
-            padding: 14px;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: none;
-        }
-
-        .modal-button.secondary {
-            background-color: rgba(var(--dark-rgb), 0.1);
-            color: var(--dark);
-        }
-
-        .modal-button.primary {
-            background-color: var(--accent);
-            color: var(--dark);
-        }
-
-        .modal-button.danger {
-            background-color: var(--accent);
-            color: var(--dark);
-        }
-
-        .modal-button:active {
-            transform: scale(0.96);
-        }
-
-        .empty-message {
-            text-align: center;
-            color: rgba(var(--dark-rgb), 0.5);
-            font-size: 15px;
-            padding: 20px;
-            font-style: italic;
-        }
-
-        /* INTRO CONTEXTE */
-        .context-intro-banner {
-            background-color: rgba(var(--accent-rgb), 0.12);
-            border: 1px solid rgba(var(--accent-rgb), 0.25);
-            border-radius: 10px;
-            padding: 14px 16px;
-            margin-bottom: 28px;
-        }
-
-        .context-intro-text {
-            font-size: 14px;
-            color: rgba(245, 228, 204, 0.8);
-            line-height: 1.5;
-            margin: 0;
-            font-style: italic;
-        }
-
-        /* EMOJI PICKER MODAL */
-        .emoji-suggestions {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .emoji-suggestion {
-            font-size: 26px;
-            padding: 10px;
-            background-color: var(--light);
-            border: 2px solid rgba(var(--dark-rgb), 0.1);
-            border-radius: 8px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s;
-        }
-
-        .emoji-suggestion:active {
-            transform: scale(0.95);
-            border-color: var(--accent);
-        }
-
-        .emoji-input-label {
-            font-size: 15px;
-            color: var(--dark);
-            margin-bottom: 8px;
-            font-weight: 600;
-        }
-
-    </style>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="nora-common.css">
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+<script src="nora-data.js" defer></script>
+<title>Nora – Réglages d'une situation</title>
+
+<style>
+/* ---------- PAGE ---------- */
+.nora-v2 main { padding: 0.75rem 1rem 2rem; }
+.nora-v2 .entete { height: auto; min-height: var(--header-height); padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.entete h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.25rem; outline: none; overflow-wrap: anywhere; }
+.intro { margin: 0 0 1.25rem; color: var(--light); line-height: 1.4; }
+[hidden] { display: none !important; }
+
+/* ---------- RÉGLAGES ---------- */
+.reglage { margin-bottom: 1.75rem; }
+.reglage h2 { margin: 0 0 0.5rem; font-size: 1.125rem; line-height: 1.3; color: var(--light); }
+.phrase { margin: 0.5rem 0 0; color: var(--light); font-size: 0.9375rem; line-height: 1.4; overflow-wrap: anywhere; }
+.phrase--grise { color: var(--light-soft); }
+.nora-v2 .nora-radio:disabled { opacity: 1; background-color: rgba(245, 228, 204, 0.15); color: var(--light-soft); cursor: default; }
+.nora-v2 .nora-radio:disabled[aria-checked="true"] { border-color: var(--bord-vide); box-shadow: none; }
+.nora-v2 .nora-radio:disabled .nora-choix-coche { background-color: var(--light-soft); }
+.pv2-aide { display: block; font-size: 0.875rem; }
+.alerte-titre {
+  margin: 0.75rem 0 0; padding: 0.75rem 1rem;
+  border: 2px solid var(--accent); border-radius: var(--radius-md);
+  color: var(--light); line-height: 1.4;
+}
+.nora-v2 .alerte-titre .nora-btn { display: block; width: 100%; margin-top: 0.5rem; background-color: transparent; border: 2px solid var(--light); color: var(--light); font-size: 1rem; }
+
+/* ---------- CONSIGNES ---------- */
+.consignes { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin: 0 0 0.5rem; padding: 0; }
+.consigne { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.consigne input {
+  flex: 1 1 10rem; min-width: 0; min-height: var(--touch-min); padding: 0.5rem 0.75rem;
+  border: 2px solid var(--light); border-radius: var(--radius-md);
+  background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1rem;
+}
+.nora-v2 .btn-discret {
+  flex: 0 1 auto; padding: 0.5rem 0.75rem; background-color: transparent;
+  border: 2px solid var(--bord-vide); color: var(--light); font-size: 0.9375rem; overflow-wrap: anywhere;
+}
+/* ---------- À PROPOS DE MOI ---------- */
+.apropos { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; }
+.apropos li { display: flex; flex-direction: column; gap: 0.5rem; }
+.apropos-texte { margin: 0; padding: 0.5rem 0.75rem; border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-size: 1rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+.apropos-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.fen-champ textarea { display: block; width: 100%; min-height: 8rem; padding: 0.5rem 0.75rem; border: 2px solid var(--light); border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1rem; box-sizing: border-box; }
+.fen-champ label { display: block; margin-bottom: 0.5rem; }
+.nora-v2 .nora-modal-box--compact { max-width: 22rem; }
+.nora-v2 .nora-modal-box--compact :focus-visible { outline-color: var(--light); }
+.nora-v2 .nora-modal-actions .nora-btn { font-size: 1rem; }
+.nora-v2 .nora-modal-actions .nora-btn--primary { color: var(--dark); }
+.rangee { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.vide { margin: 0 0 0.5rem; color: var(--light-soft); font-size: 0.9375rem; }
+
+/* ---------- PREMIÈRE QUESTION (avec aperçu) ---------- */
+.apercu { margin: 0 0 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); }
+.apercu .etiq { display: block; font-size: 0.875rem; font-weight: 600; }
+.apercu .titre-carte { margin: 0.25rem 0 0.5rem; font-size: 1.375rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.apercu h3 { margin: 0 0 0.25rem; font-size: 0.875rem; letter-spacing: 0.04em; }
+.apercu ul { margin: 0; padding-left: 1.25rem; line-height: 1.4; }
+.question h2 { margin: 1rem 0 0.75rem; font-size: 1.25rem; line-height: 1.3; color: var(--light); }
+
+/* ---------- BAS ---------- */
+.bas { margin-top: 2rem; }
+.nora-v2 .bas .nora-btn { width: 100%; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.nora-v2 .nora-btn--primary { color: var(--dark); }
+@media (max-width: 20rem) {
+  .nora-v2 main { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .nora-v2 .nora-radio { padding: 0.25rem 0.5rem; gap: 0.5rem; }
+}
+</style>
 </head>
-<body>
-    <header class="header">
-        <button class="back-button" id="btnBack" aria-label="Retour">⬅️</button>
-        <h1 class="page-title" id="pageTitle">Configuration</h1>
-        <button class="back-button" id="btnHome" style="margin-left:auto;" aria-label="Accueil">🏠</button>
-    </header>
+<body class="nora-v2">
+<header class="header entete">
+  <button type="button" class="back-button" aria-label="Retour" data-nora-back="contextes-liste.html"></button>
+  <h1 id="titre" tabindex="-1">Réglages</h1>
+  <button type="button" class="header-icon" aria-label="Accueil" data-nora-go="index.html"></button>
+</header>
 
-    <main class="main-content">
+<main id="contenu">
+  <div id="absente" hidden>
+    <p class="intro">Cette situation n'existe pas.</p>
+    <a class="nora-btn nora-btn--primary" href="contextes-liste.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Voir mes situations</a>
+  </div>
 
-        <!-- IDENTITÉ DU CONTEXTE -->
-        <section class="config-section">
-            <h2 class="section-title">📝 Identité du contexte</h2>
-            <div class="section-card">
-                <div class="identity-row">
-                    <div class="identity-label">Emoji :</div>
-                    <div class="emoji-picker" id="emojiPicker">🏠</div>
-                </div>
-                <div class="identity-row">
-                    <div class="identity-label">Nom :</div>
-                    <input type="text" 
-                           class="name-input" 
-                           id="nameInput" 
-                           placeholder="Nom du contexte"
-                           maxlength="30"
-                           oninput="markAsModified()">
-                </div>
-                <div class="toggle-row">
-                    <div class="toggle-label">Afficher ce contexte à l'accueil</div>
-                    <div class="toggle-switch active" id="toggleVisible">
-                        <div class="toggle-slider"></div>
-                    </div>
-                </div>
-                <button class="delete-button" id="deleteButton">
-                    🗑️ Supprimer ce contexte
-                </button>
-            </div>
-        </section>
-
-        <!-- INTRO : ce que ce contexte va afficher -->
-        <div class="context-intro-banner">
-            <p class="context-intro-text">👇 Voici ce qui s'affichera dans ton récapitulatif à chaque fois que tu sélectionneras ce contexte lors d'une crise.</p>
-        </div>
-
-        <!-- TEXTE DE PRÉSENTATION -->
-        <section class="config-section">
-            <h2 class="section-title">✍️ Texte de présentation</h2>
-            <p class="section-hint">Ce texte s'affichera en haut de la carte pour te présenter</p>
-            <div class="section-card">
-                <div class="toggle-row">
-                    <div class="toggle-label">Afficher la présentation</div>
-                    <div class="toggle-switch active" id="togglePresentation" data-toggle-section="presentation">
-                        <div class="toggle-slider"></div>
-                    </div>
-                </div>
-                <textarea class="textarea-field"
-                          id="textePresentationField"
-                          placeholder="Ton texte de présentation..."
-                          oninput="markAsModified()"></textarea>
-                <div style="display: flex; gap: 8px; margin-top: 8px; justify-content: center;">
-                    <button id="btnInsertDefaultPresentation" style="background:rgba(var(--dark-rgb),0.18);border:1px solid rgba(var(--dark-rgb),0.3);color:var(--dark);font-size:13px;cursor:pointer;padding:6px 12px;border-radius:8px;display:flex;align-items:center;gap:4px;">📝 Message par défaut</button>
-                    <button id="btnClearPresentation" style="background:rgba(var(--dark-rgb),0.18);border:1px solid rgba(var(--dark-rgb),0.3);color:var(--dark);font-size:13px;cursor:pointer;padding:6px 12px;border-radius:8px;display:flex;align-items:center;gap:4px;">🗑️ Effacer</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- CAPACITÉS -->
-        <section class="config-section">
-            <h2 class="section-title">💬 Capacités</h2>
-            <p class="section-hint">Coche les éléments qui apparaîtront lors d'une crise dans ce contexte. Tu choisiras ensuite lesquels s'appliquent sur le moment.</p>
-            <div class="section-card">
-                <div class="toggle-row">
-                    <div class="toggle-label">Inclure les capacités</div>
-                    <div class="toggle-switch active" id="toggleCapacites" data-toggle-section="capacites">
-                        <div class="toggle-slider"></div>
-                    </div>
-                </div>
-                <button class="manage-button" id="btnCapacites" data-expandable="capacites">
-                    <span class="manage-button-text">Gérer les capacités</span>
-                    <span class="manage-button-count" id="countCapacites">(0/18)</span>
-                    <span class="manage-button-arrow">▼</span>
-                </button>
-                <div class="expandable-list hidden" id="listCapacites">
-                    <div class="select-buttons" id="selectCapacites">
-                        <button class="select-btn" data-select-all="capacites">✅ Tout afficher</button>
-                        <button class="select-btn" data-deselect-all="capacites">⚪ Tout masquer</button>
-                    </div>
-                    <div id="capacitesItems">
-                        <!-- Liste générée en JS -->
-                    </div>
-                </div>
-                <button class="add-item-button" data-add-item="capacite">
-                    ➕ Ajouter une capacité personnalisée
-                </button>
-            </div>
-        </section>
-
-        <!-- BESOINS -->
-        <section class="config-section">
-            <h2 class="section-title">🤲 Besoins</h2>
-            <p class="section-hint">Coche les besoins qui apparaîtront lors d'une crise dans ce contexte. Tu pourras ensuite indiquer ce dont tu as réellement besoin.</p>
-            <div class="section-card">
-                <div class="toggle-row">
-                    <div class="toggle-label">Inclure les besoins</div>
-                    <div class="toggle-switch active" id="toggleBesoins" data-toggle-section="besoins">
-                        <div class="toggle-slider"></div>
-                    </div>
-                </div>
-                <button class="manage-button" id="btnBesoins" data-expandable="besoins">
-                    <span class="manage-button-text">Gérer les besoins</span>
-                    <span class="manage-button-count" id="countBesoins">(0/21)</span>
-                    <span class="manage-button-arrow">▼</span>
-                </button>
-                <div class="expandable-list hidden" id="listBesoins">
-                    <div class="select-buttons" id="selectBesoins">
-                        <button class="select-btn" data-select-all="besoins">✅ Tout afficher</button>
-                        <button class="select-btn" data-deselect-all="besoins">⚪ Tout masquer</button>
-                    </div>
-                    <div id="besoinsItems">
-                        <!-- Liste générée en JS -->
-                    </div>
-                </div>
-                <button class="add-item-button" data-add-item="besoin">
-                    ➕ Ajouter un besoin personnalisé
-                </button>
-            </div>
-        </section>
-
-        <!-- ÉTATS / RESSENTIS -->
-        <section class="config-section">
-            <h2 class="section-title">😰 États / Ressentis</h2>
-            <p class="section-hint">Coche les états qui apparaîtront lors d'une crise dans ce contexte. Tu pourras ensuite indiquer comment tu te sens vraiment.</p>
-            <div class="section-card">
-                <div class="toggle-row">
-                    <div class="toggle-label">Inclure les états</div>
-                    <div class="toggle-switch active" id="toggleEtats" data-toggle-section="etats">
-                        <div class="toggle-slider"></div>
-                    </div>
-                </div>
-                <button class="manage-button" id="btnEtats" data-expandable="etats">
-                    <span class="manage-button-text">Gérer les états</span>
-                    <span class="manage-button-count" id="countEtats">(0/16)</span>
-                    <span class="manage-button-arrow">▼</span>
-                </button>
-                <div class="expandable-list hidden" id="listEtats">
-                    <div class="select-buttons" id="selectEtats">
-                        <button class="select-btn" data-select-all="etats">✅ Tout afficher</button>
-                        <button class="select-btn" data-deselect-all="etats">⚪ Tout masquer</button>
-                    </div>
-                    <div id="etatsItems">
-                        <!-- Liste générée en JS -->
-                    </div>
-                </div>
-                <button class="add-item-button" data-add-item="etat">
-                    ➕ Ajouter un état personnalisé
-                </button>
-            </div>
-        </section>
-
-        <!-- CONTACTS D'URGENCE -->
-        <section class="config-section">
-            <h2 class="section-title">📞 Contacts d'urgence</h2>
-            <p class="section-hint">Sélectionne jusqu'à 3 contacts à afficher dans ce contexte.</p>
-            <div class="section-card">
-                <div class="toggle-row">
-                    <div class="toggle-label">Inclure les contacts</div>
-                    <div class="toggle-switch active" id="toggleContacts" data-toggle-section="contacts">
-                        <div class="toggle-slider"></div>
-                    </div>
-                </div>
-                <div id="contactsContainer">
-                    <div class="empty-message">Aucun contact défini. Ajoutez-en dans "Mon profil".</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- INFORMATIONS MÉDICALES -->
-        <section class="config-section">
-            <h2 class="section-title">🚑 Informations médicales</h2>
-            <p class="section-hint">Section "Important" - tes informations médicales pour les secours</p>
-            <div class="section-card">
-                <div class="toggle-row">
-                    <div class="toggle-label">Afficher les infos médicales</div>
-                    <div class="toggle-switch active" id="toggleMedical" data-toggle-section="medical">
-                        <div class="toggle-slider"></div>
-                    </div>
-                </div>
-                <button class="manage-button" id="btnGoToInfosMedicales" style="margin-top: 12px;">
-                    <span class="manage-button-text">Modifier les informations médicales</span>
-                    <span class="manage-button-arrow">›</span>
-                </button>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Bouton Réinitialiser -->
-    <div style="padding: 0 20px 20px 20px;">
-        <button style="
-            width: 100%;
-            background: rgba(var(--accent-rgb), 0.15);
-            border: 2px solid rgba(var(--accent-rgb), 0.3);
-            color: var(--light);
-            padding: 14px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        " id="btnConfirmReset">
-            ↻ Réinitialiser les paramètres
-        </button>
+  <section class="question" id="question" aria-labelledby="q-titre" hidden>
+    <p class="intro">Ma carte, c'est ce que tu montres à quelqu'un quand tu ne peux plus parler. Elle lui dit ce dont tu as besoin.</p>
+    <div class="apercu" role="group" aria-label="Aperçu de la carte">
+      <span class="etiq">Aperçu</span>
+      <p class="titre-carte" id="ap-titre"></p>
+      <h3>À SAVOIR</h3>
+      <ul><li id="ap-ligne"></li></ul>
     </div>
+    <h2 id="q-titre">Veux-tu que ta carte dise que tu es autiste ?</h2>
+    <div class="nora-radios" role="radiogroup" aria-labelledby="q-titre" id="q-radios"></div>
+    <p class="phrase" id="q-libre"></p>
+    <p class="phrase">Tu pourras changer ce choix pour chaque situation, dans les réglages.</p>
+    <div class="bas"><button type="button" class="nora-btn nora-btn--primary" id="q-suite" disabled>Continuer ›</button></div>
+  </section>
 
-    <!-- FOOTER -->
-    <footer class="footer">
-        <button class="footer-button footer-back" id="btnAfficherExemple">
-            👁️ Voir l'exemple
-        </button>
-        <button class="footer-button footer-save" id="btnSaveData">
-            💾 Enregistrer
-        </button>
-    </footer>
+  <div id="reglages" hidden>
+    <p class="intro">Chaque situation est déjà réglée. Tu peux changer ce que tu veux ici.</p>
 
-    <!-- TOAST -->
+    <section class="reglage" aria-labelledby="h-titre">
+      <h2 id="h-titre">Titre de la carte</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-titre" id="r-titre"></div>
+      <p class="phrase" id="p-titre"></p>
+      <div class="alerte-titre" id="alerte-titre" role="status" hidden>
+        <span>Ton titre contient le mot autiste. Le modifier ?</span>
+        <button type="button" class="nora-btn" id="alerte-modifier">Choisir un autre titre</button>
+      </div>
+    </section>
 
-    <!-- MODAL EMOJI PICKER -->
-    <div class="modal" id="emojiModal" role="dialog" aria-modal="true" aria-label="Choisir un emoji">
-        <div class="modal-content">
-            <h2 class="modal-title">Choisir un emoji</h2>
-            <div class="emoji-suggestions" id="emojiSuggestions">
-                <div class="emoji-suggestion" data-emoji="🏠">🏠</div>
-                <div class="emoji-suggestion" data-emoji="🌍">🌍</div>
-                <div class="emoji-suggestion" data-emoji="💼">💼</div>
-                <div class="emoji-suggestion" data-emoji="🚑">🚑</div>
-                <div class="emoji-suggestion" data-emoji="🎯">🎯</div>
-                <div class="emoji-suggestion" data-emoji="📍">📍</div>
-                <div class="emoji-suggestion" data-emoji="🔔">🔔</div>
-                <div class="emoji-suggestion" data-emoji="⚡">⚡</div>
-                <div class="emoji-suggestion" data-emoji="🎧">🎧</div>
-                <div class="emoji-suggestion" data-emoji="💡">💡</div>
-                <div class="emoji-suggestion" data-emoji="✨">✨</div>
-                <div class="emoji-suggestion" data-emoji="🌙">🌙</div>
-            </div>
-            <div class="emoji-input-label">Ou tapez directement :</div>
-            <input type="text" 
-                   class="modal-input" 
-                   id="emojiInputField" 
-                   placeholder="🏠"
-                   maxlength="2">
-            <div class="modal-actions">
-                <button class="modal-button secondary" id="btnCloseEmojiModal">Annuler</button>
-                <button class="modal-button primary" id="btnSaveEmoji">Valider</button>
-            </div>
-        </div>
+    <section class="reglage" aria-labelledby="h-connaissent">
+      <h2 id="h-connaissent">Les personnes ici me connaissent</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-connaissent" id="r-connaissent"></div>
+      <p class="phrase" id="p-connaissent" aria-live="polite"></p>
+    </section>
+
+    <section class="reglage" id="s-autiste" aria-labelledby="h-autiste">
+      <h2 id="h-autiste">Dire que je suis autiste</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-autiste" id="r-autiste"></div>
+      <p class="phrase" id="p-autiste" aria-live="polite"></p>
+      <p class="phrase" id="p-libre"></p>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-nom">
+      <h2 id="h-nom">Montrer mon nom de famille</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-nom" id="r-nom"></div>
+      <p class="phrase" id="p-nom" aria-live="polite"></p>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-medical">
+      <h2 id="h-medical">Infos médicales</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-medical" id="r-medical"></div>
+      <p class="phrase" id="p-medical" aria-live="polite"></p>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-contacts">
+      <h2 id="h-contacts">Montrer mes contacts d'urgence</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-contacts" id="r-contacts"></div>
+      <p class="phrase" id="p-contacts" aria-live="polite"></p>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-consignes">
+      <h2 id="h-consignes">Mes consignes</h2>
+      <p class="phrase" id="p-consignes"></p>
+      <p class="phrase" id="p-consignes-att"></p>
+      <ul class="consignes" id="consignes"></ul>
+      <p class="vide" id="consignes-vide" hidden>Aucune consigne : rien n'est écrit sur la carte.</p>
+      <div class="rangee">
+        <button type="button" class="nora-btn btn-discret" id="c-ajouter">Ajouter une consigne</button>
+        <button type="button" class="nora-btn btn-discret" id="c-remettre">Remettre les consignes de départ</button>
+      </div>
+    </section>
+
+    <section class="reglage" id="s-apropos" aria-labelledby="h-apropos" hidden>
+      <h2 id="h-apropos">À propos de moi</h2>
+      <p class="phrase">Ces textes sont écrits sur la carte de cette situation, juste après les consignes.</p>
+      <ul class="apropos" id="apropos"></ul>
+    </section>
+
+    <section class="reglage" aria-labelledby="h-urgences">
+      <h2 id="h-urgences">Éviter les urgences</h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-urgences" id="r-urgences"></div>
+      <p class="phrase" id="p-urgences" aria-live="polite"></p>
+    </section>
+
+    <div class="bas">
+      <button type="button" class="nora-btn nora-btn--danger" id="btn-depart">Remettre les réglages de départ</button>
     </div>
+  </div>
+</main>
 
-    <!-- MODAL AJOUT ITEM -->
-    <div class="modal" id="addItemModal" role="dialog" aria-modal="true" aria-label="Ajouter un élément">
-        <div class="modal-content">
-            <h2 class="modal-title" id="modalTitle">Ajouter un item</h2>
-            
-            <div style="margin-bottom: 16px;">
-                <div style="font-size: 15px; font-weight: 600; color: var(--dark); margin-bottom: 8px;">Emoji</div>
-                <div id="itemEmojiPicker" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px;">
-                    <div style="font-size: 24px; padding: 6px; background-color: var(--light); border: 2px solid rgba(var(--dark-rgb), 0.1); border-radius: 8px; cursor: pointer; text-align: center; overflow: hidden;" data-item-emoji="🎯">🎯</div>
-                    <div style="font-size: 24px; padding: 6px; background-color: var(--light); border: 2px solid rgba(var(--dark-rgb), 0.1); border-radius: 8px; cursor: pointer; text-align: center; overflow: hidden;" data-item-emoji="🤲">🤲</div>
-                    <div style="font-size: 24px; padding: 6px; background-color: var(--light); border: 2px solid rgba(var(--dark-rgb), 0.1); border-radius: 8px; cursor: pointer; text-align: center; overflow: hidden;" data-item-emoji="😶">😶</div>
-                    <div style="font-size: 24px; padding: 6px; background-color: var(--light); border: 2px solid rgba(var(--dark-rgb), 0.1); border-radius: 8px; cursor: pointer; text-align: center; overflow: hidden;" data-item-emoji="💪">💪</div>
-                    <div style="font-size: 24px; padding: 6px; background-color: var(--light); border: 2px solid rgba(var(--dark-rgb), 0.1); border-radius: 8px; cursor: pointer; text-align: center; overflow: hidden;" data-item-emoji="🧠">🧠</div>
-                    <div style="font-size: 24px; padding: 6px; background-color: var(--light); border: 2px solid rgba(var(--dark-rgb), 0.1); border-radius: 8px; cursor: pointer; text-align: center; overflow: hidden;" data-item-emoji="❤️">❤️</div>
-                </div>
-                <div style="font-size: 15px; color: var(--dark); margin-bottom: 8px;">Ou tapez directement :</div>
-                <input type="text"
-                       style="width: 100%; padding: 12px 14px; border: 2px solid rgba(var(--dark-rgb), 0.2); border-radius: 8px; font-size: 16px; color: var(--dark); background-color: var(--light); font-family: inherit;"
-                       id="itemEmojiInput"
-                       placeholder="🎯">
-            </div>
-            
-            <input type="text" 
-                   class="modal-input" 
-                   id="itemNameInput" 
-                   placeholder="Nom de l'item"
-                   maxlength="50"
-                   style="margin-bottom: 20px;">
-            <div class="modal-actions">
-                <button class="modal-button secondary" id="btnCloseAddItemModal">Annuler</button>
-                <button class="modal-button primary" id="btnAddCustomItem">Ajouter</button>
-            </div>
-        </div>
+<div class="nora-modal" id="modale-apropos" role="dialog" aria-modal="true" aria-labelledby="ap-fen-titre">
+  <form class="nora-modal-box nora-modal-box--compact" id="form-apropos" novalidate>
+    <h2 class="nora-modal-title" id="ap-fen-titre">Modifier ce texte</h2>
+    <div class="fen-champ">
+      <label for="ap-fen-champ">Texte écrit sur ta carte</label>
+      <textarea id="ap-fen-champ" maxlength="1000"></textarea>
     </div>
-
-    <!-- MODAL CONFIRMATION SUPPRESSION -->
-    <div class="modal" id="deleteModal" role="dialog" aria-modal="true" aria-label="Confirmer la suppression">
-        <div class="modal-content">
-            <h2 class="modal-title">⚠️ Supprimer ce contexte ?</h2>
-            <p style="color: var(--dark); margin-bottom: 20px; line-height: 1.5;">
-                Cette action est définitive. Toutes les données de ce contexte seront perdues.
-            </p>
-            <div class="modal-actions">
-                <button class="modal-button secondary" id="btnCloseDeleteModal">Annuler</button>
-                <button class="modal-button danger" id="btnDeleteContexte">Supprimer</button>
-            </div>
-        </div>
+    <p class="phrase" id="ap-fen-avert" role="status" aria-live="polite"></p>
+    <div class="nora-modal-actions">
+      <button type="button" class="nora-btn nora-btn--secondary" id="ap-fen-annuler">Annuler</button>
+      <button type="submit" class="nora-btn nora-btn--primary">Enregistrer</button>
     </div>
-
-    <script>
-        // Les constantes CAPACITES, BESOINS, ETATS sont chargées depuis nora-data.js
-
-        // VARIABLES GLOBALES
-        let currentContexteId = '';
-        let currentItemType = '';
-        let contextData = {};
-
-        // RÉCUPÉRER L'ID DU CONTEXTE DEPUIS L'URL
-        function getContexteIdFromURL() {
-            const urlParams = new URLSearchParams(window.location.search);
-            return urlParams.get('id') || '';
-        }
-
-        // INITIALISATION
-        function init() {
-            currentContexteId = getContexteIdFromURL();
-            
-            if (!currentContexteId) {
-                NoraUI.toast('❌ Erreur : contexte non spécifié');
-                window.location.href = 'contextes-liste.html';
-                return;
-            }
-
-            if (loadContexteInfo() === false) return;
-            loadData();
-            renderCapacites();
-            renderBesoins();
-            renderEtats();
-            renderContacts();
-            updateCounts();
-
-            /* ---------- LISTENERS ---------- */
-            document.getElementById('btnBack').addEventListener('click', goBack);
-            document.getElementById('btnHome').addEventListener('click', function() { NoraUI.goTo('index.html'); });
-            document.getElementById('emojiPicker').addEventListener('click', openEmojiModal);
-            document.getElementById('toggleVisible').addEventListener('click', toggleVisibility);
-            document.getElementById('deleteButton').addEventListener('click', confirmDelete);
-
-            document.getElementById('togglePresentation').addEventListener('click', function() { toggleSection('presentation'); });
-            document.getElementById('btnInsertDefaultPresentation').addEventListener('click', insertDefaultPresentation);
-            document.getElementById('btnClearPresentation').addEventListener('click', clearPresentation);
-
-            document.getElementById('toggleCapacites').addEventListener('click', function() { toggleSection('capacites'); });
-            document.getElementById('btnCapacites').addEventListener('click', function() { toggleExpandable('capacites'); });
-            document.getElementById('toggleBesoins').addEventListener('click', function() { toggleSection('besoins'); });
-            document.getElementById('btnBesoins').addEventListener('click', function() { toggleExpandable('besoins'); });
-            document.getElementById('toggleEtats').addEventListener('click', function() { toggleSection('etats'); });
-            document.getElementById('btnEtats').addEventListener('click', function() { toggleExpandable('etats'); });
-            document.getElementById('toggleContacts').addEventListener('click', function() { toggleSection('contacts'); });
-            document.getElementById('toggleMedical').addEventListener('click', function() { toggleSection('medical'); });
-            document.getElementById('btnGoToInfosMedicales').addEventListener('click', goToInfosMedicales);
-
-            document.getElementById('btnConfirmReset').addEventListener('click', confirmReset);
-            document.getElementById('btnAfficherExemple').addEventListener('click', afficherExemple);
-            document.getElementById('btnSaveData').addEventListener('click', saveData);
-
-            document.querySelectorAll('[data-select-all]').forEach(function(btn) {
-                btn.addEventListener('click', function() { selectAll(btn.dataset.selectAll); });
-            });
-            document.querySelectorAll('[data-deselect-all]').forEach(function(btn) {
-                btn.addEventListener('click', function() { deselectAll(btn.dataset.deselectAll); });
-            });
-            document.querySelectorAll('[data-add-item]').forEach(function(btn) {
-                btn.addEventListener('click', function() { openAddItemModal(btn.dataset.addItem); });
-            });
-
-            document.getElementById('emojiSuggestions').addEventListener('click', function(e) {
-                var el = e.target.closest('[data-emoji]');
-                if (el) selectEmoji(el.dataset.emoji);
-            });
-            document.getElementById('btnCloseEmojiModal').addEventListener('click', closeEmojiModal);
-            document.getElementById('btnSaveEmoji').addEventListener('click', saveEmoji);
-
-            document.getElementById('itemEmojiPicker').addEventListener('click', function(e) {
-                var el = e.target.closest('[data-item-emoji]');
-                if (el) selectItemEmoji(el.dataset.itemEmoji);
-            });
-            document.getElementById('btnCloseAddItemModal').addEventListener('click', closeAddItemModal);
-            document.getElementById('btnAddCustomItem').addEventListener('click', addCustomItem);
-
-            document.getElementById('btnCloseDeleteModal').addEventListener('click', closeDeleteModal);
-            document.getElementById('btnDeleteContexte').addEventListener('click', deleteContexte);
-
-            ['capacitesItems', 'besoinsItems', 'etatsItems'].forEach(function(containerId) {
-                document.getElementById(containerId).addEventListener('click', function(e) {
-                    var row = e.target.closest('[data-item-type]');
-                    if (!row) return;
-                    var type = row.dataset.itemType;
-                    var id = row.dataset.itemId;
-                    if (e.target.closest('.item-delete')) {
-                        deleteCustomItem(type, id);
-                    } else if (e.target.closest('.item-toggle')) {
-                        toggleItem(type, id);
-                    }
-                });
-            });
-        }
-
-        // CHARGER INFOS DU CONTEXTE (emoji, nom, visible)
-        function loadContexteInfo() {
-            const contextes = NoraStore.get('contextes', []);
-            const ctx = contextes.find(c => c.id === currentContexteId);
-            
-            if (!ctx) {
-                NoraUI.toast('❌ Contexte introuvable');
-                window.location.href = 'contextes-liste.html';
-                return false;
-            }
-
-            // Afficher le titre
-            document.getElementById('pageTitle').textContent = ctx.nom;
-            
-            // Remplir les champs identité
-            document.getElementById('emojiPicker').textContent = ctx.emoji;
-            document.getElementById('nameInput').value = ctx.nom;
-            
-            // Cacher le bouton supprimer pour les contextes par défaut
-            if (ctx.default) {
-                document.getElementById('deleteButton').classList.add('hidden');
-            }
-        }
-
-        // CHARGER DONNÉES DU CONTEXTE
-        function loadData() {
-            const saved = NoraStore.get(`contexte_${currentContexteId}`, null);
-
-            if (saved) {
-                contextData = saved;
-
-                // Fallbacks de sécurité pour les propriétés manquantes
-                // Note : l'ancien format utilise des booléens (capacites: true), le nouveau utilise des objets
-                if (!contextData.presentation || typeof contextData.presentation !== 'object') {
-                    contextData.presentation = { inclure: contextData.presentation !== false && contextData.afficherPresentation !== false, texte: contextData.textePresentation || '' };
-                }
-                if (!contextData.capacites || typeof contextData.capacites !== 'object') {
-                    contextData.capacites = { inclure: contextData.capacites !== false, visibles: CAPACITES.map(c => c.id), personnalisees: [] };
-                }
-                if (!contextData.besoins || typeof contextData.besoins !== 'object') {
-                    contextData.besoins = { inclure: contextData.besoins !== false, visibles: BESOINS.map(b => b.id), personnalisees: [] };
-                }
-                if (!contextData.etats || typeof contextData.etats !== 'object') {
-                    contextData.etats = { inclure: contextData.etats !== false, visibles: ETATS.map(e => e.id), personnalisees: [] };
-                }
-                if (!contextData.contacts || typeof contextData.contacts !== 'object') {
-                    contextData.contacts = { inclure: true, selection: contextData.contactsVisibles || [] };
-                }
-                if (!contextData.medical || typeof contextData.medical !== 'object') {
-                    contextData.medical = { inclure: contextData.medical !== false && contextData.afficherMedical !== false };
-                }
-                if (!contextData.capacites.personnalisees) contextData.capacites.personnalisees = [];
-                if (!contextData.besoins.personnalisees) contextData.besoins.personnalisees = [];
-                if (!contextData.etats.personnalisees) contextData.etats.personnalisees = [];
-                if (!contextData.contacts.selection) contextData.contacts.selection = [];
-                // Migration : si visibles est absent ou vide (ancien format), initialiser avec tous les items
-                if (!contextData.capacites.visibles || (Array.isArray(contextData.capacites.visibles) && contextData.capacites.visibles.length === 0 && !contextData._userConfigured)) {
-                    contextData.capacites.visibles = CAPACITES.map(c => c.id);
-                }
-                if (!contextData.besoins.visibles || (Array.isArray(contextData.besoins.visibles) && contextData.besoins.visibles.length === 0 && !contextData._userConfigured)) {
-                    contextData.besoins.visibles = BESOINS.map(b => b.id);
-                }
-                if (!contextData.etats.visibles || (Array.isArray(contextData.etats.visibles) && contextData.etats.visibles.length === 0 && !contextData._userConfigured)) {
-                    contextData.etats.visibles = ETATS.map(e => e.id);
-                }
-
-                // Migration ancienne structure si nécessaire
-                if (contextData.textePresentation !== undefined && !contextData.presentation) {
-                    contextData.presentation = {
-                        inclure: contextData.afficherPresentation !== undefined ? contextData.afficherPresentation : true,
-                        texte: contextData.textePresentation || ''
-                    };
-                    delete contextData.textePresentation;
-                    delete contextData.afficherPresentation;
-                }
-                if (contextData.afficherMedical !== undefined && !contextData.medical) {
-                    contextData.medical = {
-                        inclure: contextData.afficherMedical
-                    };
-                    delete contextData.afficherMedical;
-                }
-                if (contextData.contactsVisibles !== undefined && !contextData.contacts) {
-                    contextData.contacts = {
-                        inclure: true,
-                        selection: contextData.contactsVisibles
-                    };
-                    delete contextData.contactsVisibles;
-                }
-            } else {
-                // PREMIÈRE FOIS : Tout cocher par défaut
-                contextData = {
-                    id: currentContexteId,
-                    emoji: '',
-                    nom: '',
-                    presentation: {
-                        inclure: true,
-                        texte: ''
-                    },
-                    capacites: {
-                        inclure: true,
-                        visibles: CAPACITES.map(c => c.id),
-                        personnalisees: []
-                    },
-                    besoins: {
-                        inclure: true,
-                        visibles: BESOINS.map(b => b.id),
-                        personnalisees: []
-                    },
-                    etats: {
-                        inclure: true,
-                        visibles: ETATS.map(e => e.id),
-                        personnalisees: []
-                    },
-                    contacts: {
-                        inclure: true,
-                        selection: []
-                    },
-                    medical: {
-                        inclure: true
-                    }
-                };
-            }
-
-            // Charger texte présentation (pré-remplir avec le texte par défaut si vide)
-            const textePres = contextData.presentation.texte || '';
-            document.getElementById('textePresentationField').value = textePres || getDefaultPresentationText();
-
-            // Charger toggles
-            updateToggle('togglePresentation', contextData.presentation.inclure);
-            updateToggle('toggleCapacites', contextData.capacites.inclure);
-            updateToggle('toggleBesoins', contextData.besoins.inclure);
-            updateToggle('toggleEtats', contextData.etats.inclure);
-            updateToggle('toggleContacts', contextData.contacts.inclure);
-            updateToggle('toggleMedical', contextData.medical.inclure);
-            updateToggle('toggleVisible', true); // Sera géré par la liste des contextes
-
-            // Afficher/masquer les éléments selon les toggles
-            document.getElementById('btnCapacites').classList.toggle('hidden', !contextData.capacites.inclure);
-            document.getElementById('btnBesoins').classList.toggle('hidden', !contextData.besoins.inclure);
-            document.getElementById('btnEtats').classList.toggle('hidden', !contextData.etats.inclure);
-            document.getElementById('textePresentationField').classList.toggle('hidden', !contextData.presentation.inclure);
-            document.getElementById('contactsContainer').classList.toggle('hidden', !contextData.contacts.inclure);
-        }
-
-        function updateToggle(id, active) {
-            const toggle = document.getElementById(id);
-            if (active) {
-                toggle.classList.add('active');
-            } else {
-                toggle.classList.remove('active');
-            }
-        }
-
-        // TOGGLE SECTIONS
-        function toggleSection(section) {
-            const toggle = document.getElementById(`toggle${section.charAt(0).toUpperCase() + section.slice(1)}`);
-            const isActive = toggle.classList.toggle('active');
-
-            if (section === 'presentation') {
-                contextData.presentation.inclure = isActive;
-                document.getElementById('textePresentationField').classList.toggle('hidden', !isActive);
-            } else if (section === 'capacites') {
-                contextData.capacites.inclure = isActive;
-                document.getElementById('btnCapacites').classList.toggle('hidden', !isActive);
-            } else if (section === 'besoins') {
-                contextData.besoins.inclure = isActive;
-                document.getElementById('btnBesoins').classList.toggle('hidden', !isActive);
-            } else if (section === 'etats') {
-                contextData.etats.inclure = isActive;
-                document.getElementById('btnEtats').classList.toggle('hidden', !isActive);
-            } else if (section === 'contacts') {
-                contextData.contacts.inclure = isActive;
-                document.getElementById('contactsContainer').classList.toggle('hidden', !isActive);
-            } else if (section === 'medical') {
-                contextData.medical.inclure = isActive;
-            }
-
-            markAsModified();
-        }
-
-        // TOGGLE VISIBILITÉ
-        function toggleVisibility() {
-            const toggle = document.getElementById('toggleVisible');
-            const isActive = toggle.classList.toggle('active');
-            
-            // Mettre à jour dans la liste des contextes
-            const contextes = NoraStore.get('contextes', []);
-            const ctx = contextes.find(c => c.id === currentContexteId);
-            if (ctx) {
-                ctx.visible = isActive;
-                NoraStore.set('contextes', contextes);
-            }
-        }
-
-        // TOGGLE EXPANDABLE
-        function toggleExpandable(type) {
-            const list = document.getElementById(`list${type.charAt(0).toUpperCase() + type.slice(1)}`);
-            const selectButtons = document.getElementById(`select${type.charAt(0).toUpperCase() + type.slice(1)}`);
-            list.classList.toggle('hidden');
-            if (selectButtons) {
-                selectButtons.classList.toggle('hidden');
-            }
-        }
-
-        function selectAll(type) {
-            const allItems = type === 'capacites' ? [...CAPACITES, ...contextData.capacites.personnalisees] :
-                            type === 'besoins' ? [...BESOINS, ...contextData.besoins.personnalisees] :
-                            [...ETATS, ...contextData.etats.personnalisees];
-
-            contextData[type].visibles = allItems.map(item => item.id);
-
-            if (type === 'capacites') renderCapacites();
-            else if (type === 'besoins') renderBesoins();
-            else renderEtats();
-
-            updateCounts();
-            markAsModified();
-        }
-
-        function deselectAll(type) {
-            contextData[type].visibles = [];
-
-            if (type === 'capacites') renderCapacites();
-            else if (type === 'besoins') renderBesoins();
-            else renderEtats();
-
-            updateCounts();
-            markAsModified();
-        }
-
-        // RENDER LISTES
-        function renderCapacites() {
-            const container = document.getElementById('capacitesItems');
-            const items = [...CAPACITES, ...contextData.capacites.personnalisees];
-
-            container.innerHTML = items.map(item => {
-                const isChecked = contextData.capacites.visibles.includes(item.id);
-                const isCustom = item.custom || false;
-
-                return `
-                    <div class="item-row" data-item-type="capacites" data-item-id="${escapeHtml(item.id)}">
-                        <div class="item-checkbox item-toggle">
-                            ${isChecked ? '✅' : '⚪'}
-                        </div>
-                        <div class="item-emoji item-toggle">${escapeHtml(item.emoji || '')}</div>
-                        <div class="item-text item-toggle">${escapeHtml(item.nom)}</div>
-                        <div class="item-delete ${isCustom ? '' : 'hidden'}">
-                            🗑️
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderBesoins() {
-            const container = document.getElementById('besoinsItems');
-            const items = [...BESOINS, ...contextData.besoins.personnalisees];
-            
-            container.innerHTML = items.map(item => {
-                const isChecked = contextData.besoins.visibles.includes(item.id);
-                const isCustom = item.custom || false;
-
-                return `
-                    <div class="item-row" data-item-type="besoins" data-item-id="${escapeHtml(item.id)}">
-                        <div class="item-checkbox item-toggle">
-                            ${isChecked ? '✅' : '⚪'}
-                        </div>
-                        <div class="item-emoji item-toggle">${escapeHtml(item.emoji || '')}</div>
-                        <div class="item-text item-toggle">${escapeHtml(item.nom)}</div>
-                        <div class="item-delete ${isCustom ? '' : 'hidden'}">
-                            🗑️
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderEtats() {
-            const container = document.getElementById('etatsItems');
-            const items = [...ETATS, ...contextData.etats.personnalisees];
-
-            container.innerHTML = items.map(item => {
-                const isChecked = contextData.etats.visibles.includes(item.id);
-                const isCustom = item.custom || false;
-
-                return `
-                    <div class="item-row" data-item-type="etats" data-item-id="${escapeHtml(item.id)}">
-                        <div class="item-checkbox item-toggle">
-                            ${isChecked ? '✅' : '⚪'}
-                        </div>
-                        <div class="item-emoji item-toggle">${escapeHtml(item.emoji || '')}</div>
-                        <div class="item-text item-toggle">${escapeHtml(item.nom)}</div>
-                        <div class="item-delete ${isCustom ? '' : 'hidden'}">
-                            🗑️
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderContacts() {
-            const contacts = NoraStore.get('contactsUrgence', []);
-            const container = document.getElementById('contactsContainer');
-
-            if (contacts.length === 0) {
-                container.innerHTML = '<div class="empty-message">Aucun contact défini. Ajoutez-en dans "Mon profil".</div>';
-                return;
-            }
-
-            // Migration : ajouter un ID aux contacts qui n'en ont pas
-            let needsSave = false;
-            contacts.forEach(contact => {
-                if (!contact.id) {
-                    contact.id = 'contact_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-                    needsSave = true;
-                }
-            });
-            if (needsSave) {
-                NoraStore.set('contactsUrgence', contacts);
-            }
-
-            // Par défaut : sélectionner tous les contacts (jusqu'à 3) si aucun n'a encore été choisi
-            if (contextData.contacts.selection.length === 0) {
-                contextData.contacts.selection = contacts.slice(0, 3).map(c => c.id);
-            }
-
-            container.innerHTML = '';
-
-            contacts.forEach((contact) => {
-                const isChecked = contextData.contacts.selection.includes(contact.id);
-
-                const row = document.createElement('div');
-                row.className = 'contact-row';
-                row.style.cursor = 'pointer';
-                row.onclick = () => toggleContact(contact.id);
-
-                const checkbox = document.createElement('div');
-                checkbox.className = 'contact-checkbox';
-                checkbox.textContent = isChecked ? '✅' : '⚪';
-
-                const info = document.createElement('div');
-                info.className = 'contact-info';
-
-                const name = document.createElement('div');
-                name.className = 'contact-name';
-                const lien = contact.lien ? ` (${contact.lien})` : '';
-                name.textContent = contact.nom + lien;
-
-                info.appendChild(name);
-
-                if (contact.remarque) {
-                    const remarque = document.createElement('div');
-                    remarque.className = 'contact-relation';
-                    remarque.style.fontStyle = 'italic';
-                    remarque.textContent = contact.remarque;
-                    info.appendChild(remarque);
-                }
-                row.appendChild(checkbox);
-                row.appendChild(info);
-                container.appendChild(row);
-            });
-        }
-
-        // TOGGLE ITEM
-        function toggleItem(type, id) {
-            const index = contextData[type].visibles.indexOf(id);
-            if (index > -1) {
-                contextData[type].visibles.splice(index, 1);
-            } else {
-                contextData[type].visibles.push(id);
-            }
-
-            if (type === 'capacites') renderCapacites();
-            if (type === 'besoins') renderBesoins();
-            if (type === 'etats') renderEtats();
-
-            updateCounts();
-            markAsModified();
-        }
-
-        // TOGGLE CONTACT
-        function toggleContact(contactId) {
-            const pos = contextData.contacts.selection.indexOf(contactId);
-            if (pos > -1) {
-                contextData.contacts.selection.splice(pos, 1);
-            } else {
-                // Limite de 3 contacts
-                if (contextData.contacts.selection.length >= 3) {
-                    NoraUI.toast('⚠️ Tu ne peux sélectionner que 3 contacts maximum');
-                    return;
-                }
-                contextData.contacts.selection.push(contactId);
-            }
-
-            renderContacts();
-            markAsModified();
-        }
-
-        // UPDATE COUNTS
-        function updateCounts() {
-            const capCount = contextData.capacites.visibles.length;
-            const capTotal = CAPACITES.length + contextData.capacites.personnalisees.length;
-            document.getElementById('countCapacites').textContent = `(${capCount}/${capTotal})`;
-
-            const besCount = contextData.besoins.visibles.length;
-            const besTotal = BESOINS.length + contextData.besoins.personnalisees.length;
-            document.getElementById('countBesoins').textContent = `(${besCount}/${besTotal})`;
-
-            const etaCount = contextData.etats.visibles.length;
-            const etaTotal = ETATS.length + contextData.etats.personnalisees.length;
-            document.getElementById('countEtats').textContent = `(${etaCount}/${etaTotal})`;
-        }
-
-        // MODAL EMOJI
-        function openEmojiModal() {
-            document.getElementById('emojiInputField').value = document.getElementById('emojiPicker').textContent;
-            NoraUI.openModal('emojiModal');
-        }
-
-        function closeEmojiModal() {
-            NoraUI.closeModal('emojiModal');
-        }
-
-        function selectEmoji(emoji) {
-            document.getElementById('emojiInputField').value = emoji;
-        }
-
-        function saveEmoji() {
-            const emoji = document.getElementById('emojiInputField').value.trim() || '📍';
-            document.getElementById('emojiPicker').textContent = emoji;
-            
-            // Mettre à jour dans la liste des contextes
-            const contextes = NoraStore.get('contextes', []);
-            const ctx = contextes.find(c => c.id === currentContexteId);
-            if (ctx) {
-                ctx.emoji = emoji;
-                NoraStore.set('contextes', contextes);
-            }
-            
-            closeEmojiModal();
-            markAsModified();
-        }
-
-        // MODAL AJOUT ITEM
-        function openAddItemModal(type) {
-            currentItemType = type;
-            const titles = {
-                capacite: 'Ajouter une capacité',
-                besoin: 'Ajouter un besoin',
-                etat: 'Ajouter un état'
-            };
-            
-            const defaultEmojis = {
-                capacite: '🎯',
-                besoin: '🤲',
-                etat: '😶'
-            };
-            
-            document.getElementById('modalTitle').textContent = titles[type];
-            document.getElementById('itemNameInput').value = '';
-            document.getElementById('itemEmojiInput').value = defaultEmojis[type];
-            NoraUI.openModal('addItemModal');
-        }
-
-        function selectItemEmoji(emoji) {
-            document.getElementById('itemEmojiInput').value = emoji;
-        }
-
-        function closeAddItemModal() {
-            NoraUI.closeModal('addItemModal');
-        }
-
-        function addCustomItem() {
-            const name = document.getElementById('itemNameInput').value.trim();
-            const emoji = document.getElementById('itemEmojiInput').value.trim() || '🎯';
-
-            if (!name) {
-                NoraUI.toast('⚠️ Veuillez entrer un nom');
-                return;
-            }
-
-            const newItem = {
-                id: 'custom_' + Date.now(),
-                emoji: emoji,
-                nom: name,
-                custom: true
-            };
-
-            const typeMap = {
-                capacite: 'capacites',
-                besoin: 'besoins',
-                etat: 'etats'
-            };
-
-            const key = typeMap[currentItemType];
-            contextData[key].personnalisees.push(newItem);
-            contextData[key].visibles.push(newItem.id);
-
-            if (currentItemType === 'capacite') renderCapacites();
-            if (currentItemType === 'besoin') renderBesoins();
-            if (currentItemType === 'etat') renderEtats();
-
-            updateCounts();
-            markAsModified();
-
-            // Réinitialiser les champs
-            document.getElementById('itemNameInput').value = '';
-            document.getElementById('itemEmojiInput').value = '';
-
-            // Fermer la modale
-            closeAddItemModal();
-
-            NoraUI.toast('✅ Item ajouté', 1500);
-        }
-
-        // SUPPRIMER ITEM PERSONNALISÉ
-        function deleteCustomItem(type, id) {
-            NoraUI.confirm('Supprimer cet item personnalisé ?', function() {
-                const index = contextData[type].personnalisees.findIndex(item => item.id === id);
-                if (index > -1) {
-                    contextData[type].personnalisees.splice(index, 1);
-                }
-
-                const visIndex = contextData[type].visibles.indexOf(id);
-                if (visIndex > -1) {
-                    contextData[type].visibles.splice(visIndex, 1);
-                }
-
-                if (type === 'capacites') renderCapacites();
-                if (type === 'besoins') renderBesoins();
-                if (type === 'etats') renderEtats();
-
-                updateCounts();
-                markAsModified();
-            });
-        }
-
-        // MODIFIER NOM DU CONTEXTE
-        function updateContexteName() {
-            const newName = document.getElementById('nameInput').value.trim();
-            if (!newName) return;
-
-            const contextes = NoraStore.get('contextes', []);
-            const ctx = contextes.find(c => c.id === currentContexteId);
-            if (ctx) {
-                ctx.nom = newName;
-                NoraStore.set('contextes', contextes);
-                document.getElementById('pageTitle').textContent = newName;
-            }
-        }
-
-        // SUPPRESSION DU CONTEXTE
-        function confirmDelete() {
-            NoraUI.openModal('deleteModal');
-        }
-
-        function closeDeleteModal() {
-            NoraUI.closeModal('deleteModal');
-        }
-
-        function deleteContexte() {
-            // Supprimer des données
-            NoraStore.remove(`contexte_${currentContexteId}`);
-            
-            // Supprimer de la liste
-            let contextes = NoraStore.get('contextes', []);
-            contextes = contextes.filter(c => c.id !== currentContexteId);
-            NoraStore.set('contextes', contextes);
-            
-            NoraUI.toast('✅ Contexte supprimé');
-            window.location.href = 'contextes-liste.html';
-        }
-
-        // Compare le texte au texte par défaut pour ne pas sauvegarder le défaut comme "personnalisé"
-        function getPresentationTexteToSave() {
-            const texte = document.getElementById('textePresentationField').value;
-            if (texte.trim() === getDefaultPresentationText().trim()) return '';
-            return texte;
-        }
-
-        // SAUVEGARDE
-        let hasUnsavedChanges = false;
-
-        function markAsModified() {
-            hasUnsavedChanges = true;
-            contextData.presentation.texte = getPresentationTexteToSave();
-            updateContexteName();
-        }
-
-        function saveData() {
-            contextData.presentation.texte = getPresentationTexteToSave();
-            updateContexteName();
-            contextData._userConfigured = true;
-            NoraStore.set(`contexte_${currentContexteId}`, contextData);
-            hasUnsavedChanges = false;
-            NoraUI.toast('✅ Modifications enregistrées');
-        }
-
-        // NAVIGATION
-        function goBack() {
-            NoraUI.goBack('contextes-liste.html', {
-                confirmIf: function () { return hasUnsavedChanges; },
-                message: 'Tu as des modifications non enregistrées. Quitter sans enregistrer ?'
-            });
-        }
-
-        function confirmReset() {
-            NoraUI.confirm('Réinitialiser ce contexte ? Toutes les modifications seront perdues et les paramètres par défaut seront restaurés.', function() {
-                resetToDefaults();
-            });
-        }
-
-        function resetToDefaults() {
-            // Réinitialiser aux valeurs par défaut
-            const defaultEmoji = getDefaultEmoji(currentContexteId);
-            const defaultNom = getDefaultName(currentContexteId);
-
-            contextData = {
-                id: currentContexteId,
-                emoji: defaultEmoji,
-                nom: defaultNom,
-                presentation: {
-                    inclure: true,
-                    texte: ''
-                },
-                capacites: {
-                    inclure: true,
-                    visibles: CAPACITES.map(c => c.id),
-                    personnalisees: []
-                },
-                besoins: {
-                    inclure: true,
-                    visibles: BESOINS.map(b => b.id),
-                    personnalisees: []
-                },
-                etats: {
-                    inclure: true,
-                    visibles: ETATS.map(e => e.id),
-                    personnalisees: []
-                },
-                contacts: {
-                    inclure: true,
-                    selection: []
-                },
-                medical: {
-                    inclure: true
-                }
-            };
-
-            // Mettre à jour aussi la liste des contextes pour l'emoji et le nom
-            const contextes = NoraStore.get('contextes', []);
-            const ctxIndex = contextes.findIndex(c => c.id === currentContexteId);
-            if (ctxIndex > -1) {
-                contextes[ctxIndex].emoji = defaultEmoji;
-                contextes[ctxIndex].nom = defaultNom;
-                NoraStore.set('contextes', contextes);
-            }
-
-            // Sauvegarder et recharger la page
-            NoraStore.set(`contexte_${currentContexteId}`, contextData);
-            hasUnsavedChanges = false;
-            NoraUI.toast('✅ Modifications enregistrées');
-            setTimeout(() => {
-                location.reload();
-            }, 500);
-        }
-
-        function getDefaultEmoji(id) {
-            const defaults = {
-                'maison': '🏠',
-                'exterieur': '🌍',
-                'travail': '💼',
-                'secours': '🙏'
-            };
-            return defaults[id] || '🏠';
-        }
-
-        function getDefaultName(id) {
-            const defaults = {
-                'maison': 'Maison',
-                'exterieur': 'Extérieur',
-                'travail': 'Travail / École',
-                'secours': 'Secours'
-            };
-            return defaults[id] || 'Contexte';
-        }
-
-        function goToInfosMedicales() {
-            // Sauvegarder d'où on vient
-            NoraStore.set('returnTo', `contexte-detail?id=${currentContexteId}`);
-            window.location.href = 'infos-medicales.html';
-        }
-
-        function insertDefaultPresentation() {
-            document.getElementById('textePresentationField').value = getDefaultPresentationText();
-            markAsModified();
-        }
-
-        function clearPresentation() {
-            document.getElementById('textePresentationField').value = '';
-            markAsModified();
-        }
-
-        function afficherExemple() {
-            // Sauvegarder les données actuelles
-            markAsModified();
-
-            // Récupérer les vraies données
-            const allContacts = NoraStore.get('contactsUrgence', []);
-            // Migration locale si nécessaire
-            allContacts.forEach(c => {
-                if (!c.id) c.id = 'contact_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-            });
-            const selectedContactIds = contextData.contacts.selection || [];
-            const contactsToShow = allContacts.filter(c => selectedContactIds.includes(c.id) || selectedContactIds.includes(c.nom));
-
-            const infosMed = NoraStore.get('infosMedicales', {});
-
-            // Générer un récap avec vraies données
-            const exempleDonnees = {
-                textePresentation: contextData.presentation.texte || '',
-                capacites: {
-                    // Pour l'exemple, distribuer les capacités visibles dans les 4 catégories
-                    _visibleNames: contextData.capacites.visibles.map(id => {
-                        const item = [...CAPACITES, ...contextData.capacites.personnalisees].find(c => c.id === id);
-                        return item ? item.nom : id;
-                    }),
-                    impossible: [],
-                    difficile: [],
-                    possible: [],
-                    incertain: []
-                },
-                besoins: contextData.besoins.visibles.map(id => {
-                    const item = [...BESOINS, ...contextData.besoins.personnalisees].find(b => b.id === id);
-                    return { icon: item?.emoji || '•', label: item?.nom || id };
-                }),
-                etats: contextData.etats.visibles.map(id => {
-                    const item = [...ETATS, ...contextData.etats.personnalisees].find(e => e.id === id);
-                    return { icon: item?.emoji || '😔', label: item?.nom || id };
-                }),
-                contacts: contactsToShow.map(c => ({
-                    nom: c.nom || 'Contact',
-                    lien: c.lien || '',
-                    telephone: c.telephone || ''
-                })),
-                medical: infosMed,
-                // Flags d'inclusion
-                inclurePresentation: contextData.presentation.inclure,
-                inclureCapacites: contextData.capacites.inclure,
-                inclureBesoins: contextData.besoins.inclure,
-                inclureEtats: contextData.etats.inclure,
-                inclureContacts: contextData.contacts.inclure,
-                inclureMedical: contextData.medical.inclure
-            };
-
-            // Sauvegarder pour la page d'exemple
-            NoraStore.set('exempleCrise', exempleDonnees);
-
-            // Ouvrir recap-exemple.html
-            window.open('recap-exemple.html', '_blank');
-        }
-
-        // INIT
-        window.addEventListener('DOMContentLoaded', init);
-
-        // Prévenir la perte de données si on quitte avec modifications non sauvegardées
-        window.addEventListener('beforeunload', (e) => {
-            if (hasUnsavedChanges) {
-                e.preventDefault();
-                e.returnValue = ''; // Chrome nécessite cette ligne
-                return ''; // Pour les anciens navigateurs
-            }
+  </form>
+</div>
+
+<script src="nora-profil-v2.js"></script>
+<script src="nora-situations-v2.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var V2 = NORA_V2, T = V2.REGLAGES_PHRASES, S = window.NoraSituationsV2, P = window.NoraProfilV2;
+  function $(id) { return document.getElementById(id); }
+  function el(tag, classe, texte) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  if (NoraStore.get('profilPictos') === 'sans') document.body.classList.add('nora-sans-image');
+  var adapt = NoraStore.get('profilAdaptations', {});
+  if (adapt && adapt.vue === true) document.body.classList.add('nora-vue');
+
+  /* ---------- Quelle situation ? ---------- */
+  var id = new URLSearchParams(location.search).get('id');
+  var situation = id ? S.trouver(id) : null;
+  if (!situation) { $('absente').hidden = false; $('titre').textContent = 'Réglages'; $('titre').focus({ preventScroll: true }); return; }
+  $('titre').textContent = situation.emoji + ' ' + situation.nom;
+  document.title = 'Nora – Réglages de ' + situation.nom;
+
+  var r = S.reglages(id);
+  var silence = false;
+  var groupes = {};
+
+  function titreDe(tid) { return V2.TITRES_CARTE.filter(function (t) { return t.id === tid; })[0] || null; }
+  function change(patch) {
+    S.ecrire(id, patch);
+    r = S.reglages(id);
+    maj();
+    NoraUI.toast("C'est enregistré.", 1500);
+  }
+  function radio(conteneur, options, valeur, onChange) {
+    var g = P.radios($(conteneur), options, valeur, function (v) { if (!silence) onChange(v); });
+    return g;
+  }
+  function mettre(g, v) {
+    if (!g || g.valeur === v) return;
+    silence = true; g.choisir(v); silence = false;
+  }
+  var OUI_NON = [{ v: 'oui', nom: 'Oui' }, { v: 'non', nom: 'Non' }];
+  function ouiNon(b) { return b === null || b === undefined ? null : (b ? 'oui' : 'non'); }
+
+  /* ---------- Titre : liste courte ---------- */
+  var titresCle = '';
+  function construireTitres() {
+    var options = V2.TITRES_CARTE.filter(function (t) { return !t.autiste || r.direAutiste === true || t.id === r.titre; })
+      .map(function (t) { return { v: t.id, nom: t.nom, aide: t.sousTitre || '' }; });
+    var cle = options.map(function (o) { return o.v; }).join('|');
+    if (cle === titresCle && groupes.titre) { mettre(groupes.titre, r.titre); return; }
+    titresCle = cle;
+    $('r-titre').textContent = '';
+    groupes.titre = radio('r-titre', options, r.titre, function (v) { change({ titre: v }); });
+  }
+
+  /* ---------- Les 7 autres réglages, créés une fois ---------- */
+  groupes.connaissent = situation.id === 'exterieur' ? null
+    : radio('r-connaissent', OUI_NON, ouiNon(r.connaissent), function (v) { change({ connaissent: v === 'oui' }); });
+  groupes.autiste = radio('r-autiste', OUI_NON, ouiNon(r.direAutiste), function (v) { change({ direAutiste: v === 'oui' }); });
+  groupes.nom = radio('r-nom', OUI_NON, ouiNon(r.nomFamille), function (v) { change({ nomFamille: v === 'oui' }); });
+  groupes.medical = radio('r-medical', [{ v: 'ouvert', nom: 'Ouvertes' }, { v: 'replie', nom: 'Repliées' }], r.medical,
+    function (v) { change({ medical: v }); });
+  groupes.contacts = radio('r-contacts', OUI_NON, ouiNon(r.contacts), function (v) { change({ contacts: v === 'oui' }); });
+  groupes.urgences = radio('r-urgences', OUI_NON, ouiNon(r.eviterUrgences), function (v) { change({ eviterUrgences: v === 'oui' }); });
+  construireTitres();
+
+  function desactiver(g, oui) {
+    if (!g) return;
+    g.boutons.forEach(function (b) { b.disabled = oui; });
+  }
+  function phrase(pid, texte, grise) {
+    var p = $(pid);
+    p.textContent = texte;
+    p.classList.toggle('phrase--grise', !!grise);
+  }
+  function maj() {
+    var fixe = situation.id === 'exterieur';
+    if (fixe) {
+      if (!$('r-connaissent').firstChild) {
+        var c = $('r-connaissent');
+        c.removeAttribute('role'); c.removeAttribute('aria-labelledby');
+        c.appendChild(el('p', 'phrase', 'Non'));
+      }
+      phrase('p-connaissent', T.connaissent.non + ' ' + T.connaissent.fixe);
+    } else {
+      mettre(groupes.connaissent, ouiNon(r.connaissent));
+      phrase('p-connaissent', r.connaissent ? T.connaissent.oui : T.connaissent.non);
+    }
+    $('s-autiste').hidden = r.connaissent === true;
+    mettre(groupes.autiste, ouiNon(r.direAutiste));
+    phrase('p-autiste', r.direAutiste ? T.direAutiste.oui : T.direAutiste.non);
+    phrase('p-libre', accorder(T.direAutiste.libre));
+    construireTitres();
+    phrase('p-titre', T.titre.phrase);
+    $('alerte-titre').hidden = !(r.connaissent !== true && r.direAutiste === false && S.titreContientAutiste(r.titre));
+
+    mettre(groupes.nom, ouiNon(r.nomFamille));
+    desactiver(groupes.nom, r.connaissent === true);
+    phrase('p-nom', r.connaissent ? T.nomFamille.grise : (r.nomFamille ? T.nomFamille.oui : T.nomFamille.non), r.connaissent);
+    mettre(groupes.medical, r.medical);
+    phrase('p-medical', T.medical[r.medical]);
+    mettre(groupes.contacts, ouiNon(r.contacts));
+    phrase('p-contacts', r.contacts ? T.contacts.oui : T.contacts.non);
+    var secours = situation.id === 'secours';
+    mettre(groupes.urgences, ouiNon(r.eviterUrgences));
+    desactiver(groupes.urgences, secours);
+    phrase('p-urgences', secours ? T.eviterUrgences.grise : (r.eviterUrgences ? T.eviterUrgences.oui : T.eviterUrgences.non), secours);
+    phrase('p-consignes', T.consignes.phrase);
+    phrase('p-consignes-att', T.consignes.attention);
+  }
+  $('alerte-modifier').addEventListener('click', function () {
+    var b = $('r-titre').querySelector('[aria-checked="true"]') || $('r-titre').querySelector('button');
+    if (b) b.focus();
+  });
+
+  /* ---------- Consignes : une par ligne, chacune se change ou s'enlève seule ---------- */
+  var lignesConsignes = [];
+  function enregistrerConsignes(avecToast) {
+    r.consignes = lignesConsignes.filter(function (l) { return l.trim() !== ''; }).join('\n');
+    S.ecrire(id, { consignes: r.consignes });
+    if (avecToast) NoraUI.toast("C'est enregistré.", 1500);
+  }
+  function dessinerConsignes(focusIndex) {
+    var ul = $('consignes');
+    ul.textContent = '';
+    lignesConsignes.forEach(function (texte, i) {
+      var li = el('li', 'consigne');
+      var champ = el('input');
+      champ.type = 'text'; champ.maxLength = 200; champ.value = texte;
+      champ.id = 'consigne-' + i;
+      champ.setAttribute('aria-label', 'Consigne ' + (i + 1));
+      champ.addEventListener('input', function () { lignesConsignes[i] = champ.value; enregistrerConsignes(false); });
+      champ.addEventListener('change', function () { NoraUI.toast("C'est enregistré.", 1500); });
+      var enlever = el('button', 'nora-btn btn-discret', 'Enlever');
+      enlever.type = 'button';
+      enlever.setAttribute('aria-label', 'Enlever la consigne ' + (i + 1));
+      enlever.addEventListener('click', function () {
+        lignesConsignes.splice(i, 1);
+        enregistrerConsignes(true);
+        dessinerConsignes(Math.min(i, lignesConsignes.length - 1));
+      });
+      li.appendChild(champ); li.appendChild(enlever);
+      ul.appendChild(li);
+    });
+    $('consignes-vide').hidden = lignesConsignes.length > 0;
+    if (typeof focusIndex === 'number' && focusIndex >= 0) $('consigne-' + focusIndex).focus();
+  }
+  $('c-ajouter').addEventListener('click', function () {
+    lignesConsignes.push('');
+    dessinerConsignes(lignesConsignes.length - 1);
+  });
+  $('c-remettre').addEventListener('click', function () {
+    var avant = lignesConsignes.filter(function (l) { return l.trim() !== ''; }).join('\n');
+    lignesConsignes = S.lignes(S.consignesRemises(avant, id));
+    enregistrerConsignes(true);
+    dessinerConsignes();
+  });
+
+  /* ---------- À propos de moi : chaque texte se modifie ou se retire seul ---------- */
+  var textesAPropos = [];
+  var modale = $('modale-apropos'), champAP = $('ap-fen-champ'), indexAP = -1, declencheurAP = null;
+  function dessinerAPropos(focusIndex) {
+    var ul = $('apropos');
+    ul.textContent = '';
+    textesAPropos.forEach(function (texte, i) {
+      var li = el('li');
+      li.appendChild(el('p', 'apropos-texte', texte));
+      var actions = el('div', 'apropos-actions');
+      var modifier = el('button', 'nora-btn btn-discret', 'Modifier');
+      modifier.type = 'button';
+      modifier.setAttribute('aria-label', 'Modifier le texte ' + (i + 1));
+      modifier.addEventListener('click', function () {
+        indexAP = i; declencheurAP = modifier;
+        champAP.value = textesAPropos[i];
+        $('ap-fen-avert').textContent = '';
+        NoraUI.openModal(modale, { initialFocus: champAP });
+      });
+      var retirer = el('button', 'nora-btn btn-discret', 'Retirer');
+      retirer.type = 'button';
+      retirer.setAttribute('aria-label', 'Retirer le texte ' + (i + 1));
+      retirer.addEventListener('click', function () {
+        NoraUI.confirm('Retirer ce texte de la carte ' + situation.nom + ' ? Il sera effacé.',
+          { danger: true, okLabel: 'Retirer', cancelLabel: 'Garder' }).then(function (ok) {
+          if (!ok) return;
+          textesAPropos.splice(i, 1);
+          S.ecrireAPropos(id, textesAPropos);
+          dessinerAPropos(textesAPropos.length ? Math.min(i, textesAPropos.length - 1) : -1);
+          NoraUI.toast('Le texte est retiré.', 1500);
         });
+      });
+      actions.appendChild(modifier); actions.appendChild(retirer);
+      li.appendChild(actions);
+      ul.appendChild(li);
+    });
+    $('s-apropos').hidden = textesAPropos.length === 0;
+    if (focusIndex >= 0) ul.children[focusIndex].querySelector('button').focus();
+    else if (focusIndex === -1 && textesAPropos.length === 0) $('titre').focus({ preventScroll: true });
+  }
+  $('ap-fen-annuler').addEventListener('click', function () { NoraUI.closeModal(modale); });
+  $('form-apropos').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var t = champAP.value.trim();
+    if (!t) { $('ap-fen-avert').textContent = 'Écris un texte, ou utilise « Retirer ».'; champAP.focus(); return; }
+    textesAPropos[indexAP] = t;
+    S.ecrireAPropos(id, textesAPropos);
+    NoraUI.closeModal(modale);
+    dessinerAPropos(indexAP);
+    NoraUI.toast("C'est enregistré.", 1500);
+  });
 
-    </script>
-    <script src="nora-scroll.js"></script>
+  /* ---------- Remettre les réglages de départ : cette situation seulement ---------- */
+  $('btn-depart').addEventListener('click', function () {
+    NoraUI.confirm('Tu veux vraiment remettre les réglages de départ de ' + situation.nom + ' ? Tes consignes et tes choix pour cette situation seront remplacés.',
+      { danger: true, okLabel: 'Remettre', cancelLabel: 'Annuler' }).then(function (ok) {
+      if (!ok) return;
+      S.remettreDepart(id);
+      r = S.reglages(id);
+      maj();
+      lignesConsignes = S.lignes(r.consignes);
+      dessinerConsignes();
+      NoraUI.toast('Les réglages de départ de ' + situation.nom + ' sont remis.');
+    });
+  });
+
+  /* ---------- Première fois : la question « dire que je suis autiste », avec aperçu ---------- */
+  function montrerReglages() {
+    $('question').hidden = true;
+    $('reglages').hidden = false;
+    r = S.reglages(id);
+    maj();
+    lignesConsignes = S.lignes(r.consignes);
+    dessinerConsignes();
+    textesAPropos = S.aPropos(id);
+    dessinerAPropos(-2);
+    $('titre').focus({ preventScroll: true });
+  }
+  if (S.questionFaite()) {
+    montrerReglages();
+  } else {
+    var choix = null;
+    var t = titreDe(r.titre);
+    $('ap-titre').textContent = t ? t.nom : '';
+    $('ap-ligne').textContent = V2.APERCU_AUTISTE.non;   // rien n'est révélé tant que la question n'a pas de réponse
+    $('question').hidden = false;
+    phrase('q-libre', accorder(T.direAutiste.libre));
+    var q = P.radios($('q-radios'), [
+      { v: 'oui', nom: "Oui, quand c'est utile" },
+      { v: 'non', nom: 'Non, jamais' }
+    ], null, function (v) {
+      choix = v;
+      $('ap-ligne').textContent = v === 'oui' ? V2.APERCU_AUTISTE.oui : V2.APERCU_AUTISTE.non;
+      $('q-suite').disabled = false;
+    });
+    $('q-suite').addEventListener('click', function () {
+      if (!choix) return;
+      S.repondreAutiste(choix === 'oui');
+      montrerReglages();
+    });
+    $('titre').focus({ preventScroll: true });
+  }
+});
+</script>
+<script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>
 </html>

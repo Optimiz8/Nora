@@ -947,11 +947,21 @@ function updateTriggersPreview() {
     }
 }
 
+/* ---------- GARDE-FOU (bascule V2) ---------- */
+// Un choix absent de la fenêtre (élément des listes V2, autre accord…) est gardé tel quel quand on valide.
+var besAffiches = [], etatsAffiches = [];
+function gardesNonAffiches(avant, affiches) {
+    return (avant || []).filter(function(x) {
+        return !affiches.some(function(i) { return x && (x.label === i.nom || (x.id && x.id === i.id)); });
+    });
+}
+
 /* ---------- BESOINS ---------- */
 function openBesModal() {
     var config   = getProfileConfig(NoraStore.get('profilActuel') || 'maison');
     var visibles = config.besoins.visibles || [];
     var items    = BESOINS.concat(config.besoins.personnalisees || []).filter(function(i) { return visibles.includes(i.id); });
+    besAffiches = items;
     document.getElementById('besContent').innerHTML = items.map(function(item) {
         var active = formBes && formBes.some(function(b) { return b.label === item.nom || (b.id && b.id === item.id); });
         return '<div class="sel-item' + (active ? ' active' : '') + '" data-id="' + escapeHtml(item.id) + '" data-nom="' + escapeHtml(item.nom) + '">' +
@@ -969,9 +979,9 @@ function openBesModal() {
 function closeBesModal() { NoraUI.closeModal('besModal'); }
 
 function validateBes() {
-    formBes = Array.from(document.querySelectorAll('#besContent .sel-item.active')).map(function(el) {
+    formBes = gardesNonAffiches(formBes, besAffiches).concat(Array.from(document.querySelectorAll('#besContent .sel-item.active')).map(function(el) {
         return { label: el.dataset.nom, value: el.dataset.id };
-    });
+    }));
     updateBesEtaCapsPreview();
     closeModalWithHistory('besModal', closeBesModal);
 }
@@ -981,6 +991,7 @@ function openEtatsModal() {
     var config   = getProfileConfig(NoraStore.get('profilActuel') || 'maison');
     var visibles = config.etats.visibles || [];
     var items    = ETATS.concat(config.etats.personnalisees || []).filter(function(i) { return visibles.includes(i.id); });
+    etatsAffiches = items;
     document.getElementById('etatsContent').innerHTML = items.map(function(item) {
         var active = formEtats && formEtats.some(function(e) { return e.label === item.nom || (e.id && e.id === item.id); });
         return '<div class="sel-item' + (active ? ' active' : '') + '" data-id="' + escapeHtml(item.id) + '" data-nom="' + escapeHtml(item.nom) + '">' +
@@ -998,9 +1009,9 @@ function openEtatsModal() {
 function closeEtatsModal() { NoraUI.closeModal('etatsModal'); }
 
 function validateEtats() {
-    formEtats = Array.from(document.querySelectorAll('#etatsContent .sel-item.active')).map(function(el) {
+    formEtats = gardesNonAffiches(formEtats, etatsAffiches).concat(Array.from(document.querySelectorAll('#etatsContent .sel-item.active')).map(function(el) {
         return { label: el.dataset.nom, value: el.dataset.id };
-    });
+    }));
     updateBesEtaCapsPreview();
     closeModalWithHistory('etatsModal', closeEtatsModal);
 }
@@ -1045,6 +1056,10 @@ function closeCapsModal() { NoraUI.closeModal('capsModal'); }
 
 function validateCaps() {
     var result = { impossible: [], difficile: [], possible: [], incertain: [] };
+    var affiches = Array.from(document.querySelectorAll('#capsContent .cap-item')).map(function(it) { return it.dataset.nom; });
+    Object.keys(result).forEach(function(col) {
+        ((formCaps && Array.isArray(formCaps[col])) ? formCaps[col] : []).forEach(function(t) { if (!affiches.includes(t)) result[col].push(t); });
+    });
     document.querySelectorAll('#capsContent .cap-item').forEach(function(it) {
         var s = it.dataset.status;
         if (s && result[s]) result[s].push(it.dataset.nom);
@@ -1166,7 +1181,7 @@ function saveEntry() {
 
 /* ---------- CLEANUP ---------- */
 function cleanupCrisisData() {
-    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'lastCrisisCheck', 'criseATraiter']);
+    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'currentSecurite', 'lastCrisisCheck', 'criseATraiter']);
 }
 
 /* ---------- HELPER POPSTATE ---------- */

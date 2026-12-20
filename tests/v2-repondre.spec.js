@@ -36,7 +36,7 @@ async function fausseVoix(page, voix) {
 async function preparer(page, donnees = {}) {
   await page.goto('/robots.txt');
   await page.evaluate((d) => {
-    localStorage.clear(); sessionStorage.clear();
+    localStorage.clear(); localStorage.setItem('noraFormatVersion', '3'); // données déjà au format V2 (après la bascule) sessionStorage.clear();
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, donnees);
 }

@@ -280,8 +280,8 @@
                 <div class="settings-card-content">
                     <div class="settings-icon">✏️</div>
                     <div class="settings-text">
-                        <div class="settings-label">Mon identité</div>
-                        <div class="settings-sublabel">Prénom et nom utilisés dans l'app</div>
+                        <div class="settings-label">Mon profil</div>
+                        <div class="settings-sublabel">Prénom, accord, adaptations, Comment m'aider</div>
                     </div>
                 </div>
                 <div class="settings-arrow">›</div>
@@ -308,67 +308,50 @@
                 </div>
                 <div class="settings-arrow">›</div>
             </div>
-
-            <div class="settings-card" data-page="carte-config.html">
-                <div class="settings-card-content">
-                    <div class="settings-icon">🪪</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Ma carte d'urgence numérique</div>
-                        <div class="settings-sublabel">Consignes, informations et contacts affichés</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
         </section>
 
-        <!-- 2) PARAMÈTRES DES CONTEXTES -->
+        <!-- 2) MES SITUATIONS -->
         <section class="section">
-            <h2 class="section-title">🌍 Paramètres des contextes</h2>
-            <p class="section-description">Personnalise ce qui s'affiche selon la situation</p>
+            <h2 class="section-title">🌍 Mes situations</h2>
+            <p class="section-description">Ce que montre Ma carte selon l'endroit où tu es</p>
 
             <div class="settings-card" data-page="contextes-liste.html">
                 <div class="settings-card-content">
                     <div class="settings-icon">⚙️</div>
                     <div class="settings-text">
-                        <div class="settings-label">Configurer les contextes</div>
-                        <div class="settings-sublabel">Maison, Extérieur, Travail, Secours</div>
+                        <div class="settings-label">Mes situations</div>
+                        <div class="settings-sublabel">Extérieur, Travail, Secours, Maison</div>
                     </div>
                 </div>
                 <div class="settings-arrow">›</div>
             </div>
+
+            <div class="settings-card" id="cardUneSeule" role="switch" aria-checked="false" tabindex="0">
+                <div class="settings-card-content">
+                    <div class="settings-icon">🪪</div>
+                    <div class="settings-text">
+                        <div class="settings-label">Une seule carte pour toutes les situations</div>
+                        <div class="settings-sublabel">L'accueil montre un seul bouton, « Montrer ma carte » (Extérieur). Tes autres situations sont gardées.</div>
+                    </div>
+                </div>
+                <div class="toggle-switch" id="uneSeuleToggle"><div class="toggle-knob"></div></div>
+            </div>
         </section>
 
-        <!-- CARTES DE COMMUNICATION -->
+        <!-- PHRASES PRÊTES -->
         <section class="section">
-            <h2 class="section-title">💬 Cartes de communication</h2>
-            <p class="section-description">Messages à montrer à ton interlocuteur quand la parole est difficile</p>
+            <h2 class="section-title">💬 Phrases prêtes</h2>
+            <p class="section-description">Phrases à montrer à ton interlocuteur quand la parole est difficile</p>
 
             <div class="settings-card" data-page="cartes-com-config.html">
                 <div class="settings-card-content">
                     <div class="settings-icon">💬</div>
                     <div class="settings-text">
-                        <div class="settings-label">Gérer mes cartes</div>
+                        <div class="settings-label">Gérer mes phrases</div>
                         <div class="settings-sublabel">Ajouter, modifier, supprimer</div>
                     </div>
                 </div>
                 <div class="settings-arrow">›</div>
-            </div>
-        </section>
-
-        <!-- PARTAGE -->
-        <section class="section">
-            <h2 class="section-title">📍 Partage</h2>
-            <p class="section-description">Ce qui est ajouté quand tu partages ton récapitulatif</p>
-
-            <div class="settings-card" id="cardPosition" role="switch" aria-checked="true" tabindex="0">
-                <div class="settings-card-content">
-                    <div class="settings-icon">📍</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Ajouter ma position</div>
-                        <div class="settings-sublabel">Un lien vers l'endroit où tu es est ajouté au message.</div>
-                    </div>
-                </div>
-                <div class="toggle-switch" id="positionToggle"><div class="toggle-knob"></div></div>
             </div>
         </section>
 
@@ -505,7 +488,7 @@
                 <h2 class="modal-title">📤 Sauvegarder et exporter mes données</h2>
             </div>
             <div class="modal-text">
-                L'export va créer un <strong>fichier de sauvegarde</strong> contenant toutes tes informations (profil, contacts, carte d'urgence, paramètres, journal de crises).<br><br>
+                L'export va créer un <strong>fichier de sauvegarde</strong> contenant toutes tes informations (profil, contacts, situations, phrases prêtes, paramètres, journal de crises).<br><br>
                 <span id="exportComment">Ce fichier sera téléchargé sur ton appareil.</span> Tu pourras l'utiliser pour :<br>
                 <ul>
                     <li>Sauvegarder tes données en lieu sûr</li>
@@ -768,22 +751,22 @@
             document.getElementById('btnCloseImportModal').addEventListener('click', closeImportModal);
             document.getElementById('btnDoImport').addEventListener('click', function() { importData(); closeImportModal(); });
 
-            const cardPosition = document.getElementById('cardPosition');
-            function afficherPosition() {
-                const actif = NoraStore.get('partageAvecPosition', true);
-                document.getElementById('positionToggle').classList.toggle('active', actif);
-                cardPosition.setAttribute('aria-checked', actif ? 'true' : 'false');
+            const cardUneSeule = document.getElementById('cardUneSeule');
+            function afficherUneSeule() {
+                const actif = NoraStore.get('uneSeuleCarte', false) === true;
+                document.getElementById('uneSeuleToggle').classList.toggle('active', actif);
+                cardUneSeule.setAttribute('aria-checked', actif ? 'true' : 'false');
             }
-            function basculerPosition() {
-                const actif = !NoraStore.get('partageAvecPosition', true);
-                NoraStore.set('partageAvecPosition', actif);
-                afficherPosition();
-                NoraUI.toast(actif ? 'Ta position sera ajoutée au partage' : 'Ta position ne sera plus ajoutée au partage', 2800);
+            function basculerUneSeule() {
+                const actif = NoraStore.get('uneSeuleCarte', false) !== true;
+                NoraStore.set('uneSeuleCarte', actif);
+                afficherUneSeule();
+                NoraUI.toast(actif ? 'Une seule carte : Extérieur' : 'Toutes tes situations sont de retour sur l\'accueil', 2800);
             }
-            afficherPosition();
-            cardPosition.addEventListener('click', basculerPosition);
-            cardPosition.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerPosition(); }
+            afficherUneSeule();
+            cardUneSeule.addEventListener('click', basculerUneSeule);
+            cardUneSeule.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerUneSeule(); }
             });
 
             const cardRappel = document.getElementById('cardRappel');

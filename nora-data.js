@@ -84,12 +84,12 @@ const CAPACITES = NORA_DATA.CAPACITES;
 const BESOINS = NORA_DATA.BESOINS;
 const ETATS = NORA_DATA.ETATS;
 
-// Contextes par défaut (toujours présents)
+// Contextes par défaut (toujours présents), dans l'ordre de la V2 (même ordre que la migration 3)
 const DEFAULT_CONTEXTES = [
-    { id: 'maison', emoji: '🏠', nom: 'Maison', default: true },
     { id: 'exterieur', emoji: '🌍', nom: 'Extérieur', default: true },
     { id: 'travail', emoji: '💼', nom: 'Travail', default: true },
-    { id: 'secours', emoji: '🚑', nom: 'Secours', default: true }
+    { id: 'secours', emoji: '🚑', nom: 'Secours', default: true },
+    { id: 'maison', emoji: '🏠', nom: 'Maison', default: true }
 ];
 
 // Garantit que les 4 contextes par défaut existent dans le stockage
@@ -538,6 +538,9 @@ const NORA_V2 = {
         'carte.parole-peu': "Je communique par écrit ou en montrant l'écran.",
         'carte.audition': "J'entends mal. Parlez en face, doucement, ou écrivez-moi.",
         'carte.vue': 'Je vois mal ou pas du tout. Dites-moi ce que vous faites avant de me toucher.',
+
+        // Liste des situations (décision du 12/12, texte validé par Marine le 20/12).
+        'situations.une-seule-carte': 'Tu préfères une seule carte pour toutes les situations ? Tu peux l\'activer dans Paramètres.',
 
         // « Comment m'aider » (lot 15) : modèle de 3.9, rubrique « Si je ne réponds plus » de 3c, tutoiement.
         'comment-aider.avant-signes': "Tu peux le voir quand : je parle moins, je m'agite ou je ne réponds plus.",

@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="nora-common.css">
     <script src="nora-store.js"></script>
     <script src="nora-ui.js"></script>
-    <title>Cartes de communication</title>
+    <title>Phrases prêtes</title>
     <style>
         .main-content {
             padding: 20px 16px var(--footer-height);
@@ -370,12 +370,12 @@
 <body>
     <header class="header">
         <button class="back-button" id="btnRetour" data-nora-back aria-label="Retour">⬅️</button>
-        <h1 class="page-title" style="flex:1">Cartes de communication</h1>
+        <h1 class="page-title" style="flex:1">Phrases prêtes</h1>
         <button class="back-button" id="btnAccueil" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
-        <p class="intro-text">Appuie sur une carte pour l'afficher en grand. Tu pourras la montrer à ton interlocuteur.</p>
+        <p class="intro-text">Appuie sur une phrase pour l'afficher en grand. Tu pourras la montrer à ton interlocuteur.</p>
 
         <!-- Toggle icônes -->
         <div class="icons-toggle-row">
@@ -389,16 +389,16 @@
     </main>
 
     <footer class="footer">
-        <button class="footer-button center" id="btnAddCard">+ Ajouter une carte</button>
+        <button class="footer-button center" id="btnAddCard">+ Ajouter une phrase</button>
     </footer>
 
     <!-- Modal ajout carte -->
-    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-label="Nouvelle carte">
+    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-label="Nouvelle phrase">
         <div class="modal-sheet" id="modalSheet">
-            <div class="modal-title">Nouvelle carte</div>
+            <div class="modal-title">Nouvelle phrase</div>
 
             <label class="modal-label">Emoji
-                <span class="modal-label-sub">Un seul emoji pour représenter la carte</span>
+                <span class="modal-label-sub">Un seul emoji pour représenter la phrase</span>
             </label>
             <div class="emoji-picker-row">
                 <div class="emoji-preview" id="emojiPreview">💬</div>
@@ -421,7 +421,7 @@
     </div>
 
     <!-- Fullscreen overlay -->
-    <div class="fullscreen-overlay" id="fullscreenOverlay" role="dialog" aria-modal="true" aria-label="Carte de communication">
+    <div class="fullscreen-overlay" id="fullscreenOverlay" role="dialog" aria-modal="true" aria-label="Phrase prête">
         <button class="overlay-close" id="btnCloseOverlay" aria-label="Fermer">×</button>
         <div class="overlay-icon-small" id="overlayIcon"></div>
         <div class="overlay-text" id="overlayText"></div>
@@ -464,7 +464,7 @@
             NoraStore.set('cartesShowIcons', !!isActive);
             document.getElementById('iconsToggle').classList.toggle('active', isActive);
             renderCards();
-            NoraUI.toast(isActive ? 'Icônes affichées sur les cartes' : 'Icônes masquées sur les cartes', 2500);
+            NoraUI.toast(isActive ? 'Icônes affichées sur les phrases' : 'Icônes masquées sur les phrases', 2500);
         }
 
         function initToggle() {
@@ -513,8 +513,8 @@
                 grid.innerHTML = `
                     <div class="empty-state" style="grid-column:1/-1">
                         <div class="empty-icon">💬</div>
-                        <div class="empty-title">Aucune carte</div>
-                        <div class="empty-sub">Ajoute une carte avec le bouton ci-dessous.</div>
+                        <div class="empty-title">Aucune phrase</div>
+                        <div class="empty-sub">Ajoute une phrase avec le bouton ci-dessous.</div>
                     </div>`;
                 return;
             }
@@ -589,7 +589,7 @@
             saveCards(cards);
             closeModal();
             renderCards();
-            NoraUI.toast('Carte ajoutée', 2500);
+            NoraUI.toast('Phrase ajoutée', 2500);
         }
 
         document.getElementById('iconsToggle').addEventListener('click', toggleIcons);

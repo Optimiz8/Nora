@@ -1,1398 +1,197 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="only light">
-    <meta name="theme-color" content="#384657">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="assets/images/favicone.png" type="image/png">
-    <link rel="apple-touch-icon" href="assets/images/logo.png">
-    <link rel="stylesheet" href="nora-common.css">
-    <script src="nora-store.js"></script>
-    <script src="nora-ui.js"></script>
-    <script src="nora-data.js" defer></script>
-    <title>Nora – Bienvenue</title>
-    <style>
-
-        /* ---------- HEADER ONBOARDING ---------- */
-
-        .onboarding-header {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            height: 52px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 20px;
-            background: var(--bg);
-            z-index: 100;
-        }
-
-        #headerCenter {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-
-        .discovery-indicator {
-            font-size: 14px;
-            font-weight: 600;
-            color: rgba(245, 228, 204, 0.8);
-            letter-spacing: 0.5px;
-        }
-
-        .progress-dots {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-
-        .dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: rgba(245, 228, 204, 0.2);
-            transition: all 0.35s ease;
-            flex-shrink: 0;
-        }
-
-        .dot.active {
-            background: var(--light);
-            width: 20px;
-            border-radius: 4px;
-            animation: dotActive 2.2s ease-in-out infinite;
-        }
-
-        .dot.done { background: rgba(245, 228, 204, 0.55); }
-
-        @keyframes dotActive {
-            0%, 100% { opacity: 1; }
-            50%       { opacity: 0.6; }
-        }
-
-        .skip-link {
-            background: none;
-            border: none;
-            color: rgba(245, 228, 204, 0.8);
-            font-size: 15px;
-            font-family: inherit;
-            cursor: pointer;
-            padding: 8px 0;
-        }
-
-
-        /* ---------- ÉTAPES ---------- */
-
-        .step {
-            display: none;
-            padding: 88px 24px 160px;
-            box-sizing: border-box;
-        }
-
-        .step.active {
-            display: block;
-            animation: stepIn 0.3s ease;
-        }
-
-        @keyframes stepIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ---------- TYPOGRAPHIE ---------- */
-
-        .step-title {
-            font-size: 26px;
-            font-weight: 700;
-            color: var(--light);
-            margin-bottom: 12px;
-            line-height: 1.25;
-        }
-
-        .step-text {
-            font-size: 17px;
-            color: rgba(245, 228, 204, 0.8);
-            line-height: 1.6;
-            margin-bottom: 20px;
-        }
-
-        /* ---------- FOOTER FIXE ---------- */
-
-        .step-footer {
-            position: fixed;
-            bottom: 0; left: 0; right: 0;
-            padding: 14px 24px;
-            padding-bottom: max(14px, env(safe-area-inset-bottom));
-            background: var(--bg);
-            border-top: 1px solid rgba(245, 228, 204, 0.1);
-            z-index: 50;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        /* ---------- BOUTONS ---------- */
-
-        .btn-primary {
-            background-color: var(--accent);
-            color: var(--dark);
-            border: none;
-            padding: 16px;
-            border-radius: 14px;
-            font-size: 17px;
-            font-weight: 700;
-            cursor: pointer;
-            width: 100%;
-            font-family: inherit;
-            transition: transform 0.15s;
-        }
-
-        .btn-primary:active { transform: scale(0.97); }
-
-        .btn-ghost {
-            background: none;
-            border: none;
-            color: rgba(245, 228, 204, 0.8);
-            font-size: 15px;
-            cursor: pointer;
-            width: 100%;
-            padding: 10px;
-            font-family: inherit;
-            text-align: center;
-        }
-
-        .btn-ghost-visible {
-            color: rgba(245, 228, 204, 0.85);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
-
-        .pwa-btn {
-            background: rgba(245, 228, 204, 0.08);
-            border: 2px solid rgba(245, 228, 204, 0.2);
-            color: var(--light);
-            padding: 14px;
-            border-radius: 14px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            font-family: inherit;
-            transition: transform 0.15s;
-        }
-
-        .pwa-btn:active { transform: scale(0.97); }
-
-        /* ---------- ÉTAPE 1 : BIENVENUE ---------- */
-
-        .welcome-logo {
-            display: block;
-            width: 108px;
-            height: 108px;
-            margin: 24px auto 28px;
-            border-radius: 24px;
-        }
-
-        .welcome-tagline {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--light);
-            margin-bottom: 16px;
-            text-align: center;
-        }
-
-        .welcome-intro {
-            font-size: 16px;
-            color: rgba(245, 228, 204, 0.75);
-            margin-bottom: 14px;
-            text-align: left;
-        }
-
-        .welcome-bullets {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 0 0;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            text-align: left;
-        }
-
-        .welcome-bullets li {
-            font-size: 16px;
-            color: var(--light);
-            padding: 10px 14px;
-            background: rgba(245, 228, 204, 0.07);
-            border-radius: 12px;
-            line-height: 1.4;
-        }
-
-        .tuto-note {
-            font-size: 13px;
-            color: rgba(245, 228, 204, 0.8);
-            margin-top: 20px;
-        }
-
-        /* ---------- ÉTAPE 3 : CARTES ANIMÉES ---------- */
-
-        .overview-cards {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            margin-top: 8px;
-        }
-
-        .overview-card {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            background: rgba(245, 228, 204, 0.07);
-            border-radius: 16px;
-            padding: 16px;
-            opacity: 0;
-        }
-
-        .step.active .overview-card { animation: itemFadeIn 0.4s ease forwards; }
-        .step.active .overview-card:nth-child(1) { animation-delay: 0.15s; }
-        .step.active .overview-card:nth-child(2) { animation-delay: 0.32s; }
-        .step.active .overview-card:nth-child(3) { animation-delay: 0.49s; }
-        .step.active .overview-card:nth-child(4) { animation-delay: 0.66s; }
-
-        .overview-card-icon { font-size: 26px; flex-shrink: 0; margin-top: 2px; }
-
-        .overview-card-title {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--light);
-            margin-bottom: 5px;
-        }
-
-        .overview-card-desc {
-            font-size: 14px;
-            color: rgba(245, 228, 204, 0.8);
-            line-height: 1.55;
-        }
-
-        /* ---------- DÉCOUVERTE : VUE D'ENSEMBLE ---------- */
-
-        .overview-list {
-            display: flex;
-            flex-direction: column;
-            gap: 22px;
-            margin-top: 12px;
-        }
-
-        .overview-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            padding: 4px 0;
-        }
-
-        .overview-item-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
-
-        .overview-item-title {
-            font-size: 19px;
-            font-weight: 700;
-            color: var(--light);
-            margin-bottom: 10px;
-        }
-
-        .overview-item-desc {
-            font-size: 14px;
-            color: rgba(245, 228, 204, 0.8);
-            line-height: 1.6;
-        }
-
-        .overview-item-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .overview-item-tag {
-            background: rgba(245, 228, 204, 0.1);
-            color: rgba(245, 228, 204, 0.75);
-            border-radius: 20px;
-            padding: 5px 12px;
-            font-size: 14px;
-        }
-
-        /* ---------- DÉCOUVERTE : PILIERS ---------- */
-
-        .pilier-card {
-            background: var(--light);
-            border-radius: 20px;
-            padding: 20px;
-        }
-
-        .pilier-items {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .pilier-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(46, 58, 89, 0.07);
-            opacity: 0;
-        }
-
-        .pilier-item:last-child { border-bottom: none; }
-
-        .step.active .pilier-item { animation: itemFadeIn 0.3s ease forwards; }
-        .step.active .pilier-item:nth-child(1) { animation-delay: 0.1s; }
-        .step.active .pilier-item:nth-child(2) { animation-delay: 0.18s; }
-        .step.active .pilier-item:nth-child(3) { animation-delay: 0.26s; }
-        .step.active .pilier-item:nth-child(4) { animation-delay: 0.34s; }
-        .step.active .pilier-item:nth-child(5) { animation-delay: 0.42s; }
-
-        @keyframes itemFadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ---------- STEP 3 : ANIMATION EN CASCADE ---------- */
-        #step-3.active .step-greeting,
-        #step-3.active h2.step-title { opacity: 0; animation: itemFadeIn 0.45s ease forwards; }
-        #step-3.active .step-greeting { animation-delay: 0s; }
-        #step-3.active h2.step-title  { animation-delay: 0.12s; }
-
-        .pilier-item-icon {
-            font-size: 18px;
-            min-width: 26px;
-            text-align: center;
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
-
-        .pilier-item-label {
-            font-size: 17px;
-            font-weight: 600;
-            color: var(--dark);
-            margin-bottom: 4px;
-        }
-
-        .pilier-item-desc {
-            font-size: 15px;
-            color: rgba(46, 58, 89, 0.8);
-            line-height: 1.5;
-        }
-
-        /* ---------- CONFIG : PRÉNOM ---------- */
-
-        .prenom-input {
-            width: 100%;
-            background: rgba(245, 228, 204, 0.08);
-            border: 2px solid rgba(245, 228, 204, 0.2);
-            border-radius: 12px;
-            padding: 16px;
-            font-size: 20px;
-            font-family: inherit;
-            color: var(--light);
-            box-sizing: border-box;
-            margin-bottom: 16px;
-            transition: border-color 0.2s;
-        }
-
-        .prenom-input:focus {
-            outline: none;
-            border-color: var(--light);
-        }
-
-        .prenom-input::placeholder { color: rgba(245, 228, 204, 0.3); }
-
-        .privacy-note {
-            font-size: 14px;
-            color: rgba(245, 228, 204, 0.8);
-            text-align: center;
-            margin-top: 8px;
-        }
-
-        .name-hint {
-            font-size: 14px;
-            color: rgba(245, 228, 204, 0.8);
-            line-height: 1.5;
-            margin-top: 10px;
-            padding: 10px 14px;
-            background: rgba(245, 228, 204, 0.05);
-            border-radius: 8px;
-        }
-
-        /* ---------- CONFIG : CARTE D'URGENCE ---------- */
-
-        .feature-icon {
-            font-size: 36px;
-            margin-bottom: 16px;
-            display: block;
-        }
-
-        .prefilled-hint {
-            font-size: 14px;
-            color: rgba(247, 184, 156, 0.9);
-            background: rgba(247, 184, 156, 0.08);
-            border: 1px solid rgba(247, 184, 156, 0.2);
-            border-radius: 8px;
-            padding: 10px 14px;
-            margin-bottom: 16px;
-            line-height: 1.5;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 20px;
-            margin-bottom: 16px;
-        }
-
-        .status-badge.configured {
-            background: rgba(100, 200, 130, 0.15);
-            color: #7dd9a0;
-            border: 1px solid rgba(100, 200, 130, 0.3);
-        }
-
-        .status-badge.empty {
-            background: rgba(247, 184, 156, 0.12);
-            color: var(--accent);
-            border: 1px solid rgba(247, 184, 156, 0.3);
-        }
-
-        .mini-carte {
-            background: var(--light);
-            border-radius: 12px;
-            padding: 14px 16px;
-            margin: 16px 0;
-        }
-
-        .mini-carte-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(46, 58, 89, 0.08);
-            font-size: 15px;
-            color: var(--dark);
-        }
-
-        .mini-carte-row:last-child { border-bottom: none; }
-        .mini-carte-row[data-action] { cursor: pointer; }
-        .mini-carte-row[data-action]:active { opacity: 0.7; }
-        .mini-carte-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
-
-        /* ---------- CONFIG : CARTES DE COM ---------- */
-
-        .cartes-preview-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin: 16px 0 8px;
-        }
-
-        .carte-preview-item {
-            background: var(--light);
-            border-radius: 10px;
-            padding: 14px 12px;
-            text-align: center;
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--dark);
-            line-height: 1.35;
-        }
-
-        .carte-preview-emoji {
-            font-size: 22px;
-            display: block;
-            margin-bottom: 6px;
-        }
-
-        .cartes-status-note {
-            font-size: 13px;
-            color: rgba(245, 228, 204, 0.8);
-            text-align: center;
-            font-style: italic;
-            margin-top: 4px;
-        }
-
-        /* ---------- CONFIG : C'EST PRÊT ---------- */
-
-        .summary-icon {
-            font-size: 56px;
-            text-align: center;
-            display: block;
-            margin-bottom: 20px;
-        }
-
-        .summary-list {
-            background: rgba(245, 228, 204, 0.06);
-            border-radius: 12px;
-            margin: 20px 0 12px;
-            overflow: hidden;
-        }
-
-        .summary-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 16px;
-            border-bottom: 1px solid rgba(245, 228, 204, 0.07);
-            font-size: 15px;
-            color: var(--light);
-            cursor: pointer;
-        }
-
-        .summary-item:last-child { border-bottom: none; }
-        .summary-item:active { background: rgba(245, 228, 204, 0.05); }
-        .summary-item-label { opacity: 0.8; }
-
-        .summary-item-status {
-            display: flex;
-            align-items: center;
-            animation: checkPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-        }
-
-        .summary-item:nth-child(2) .summary-item-status { animation-delay: 0.15s; }
-
-        @keyframes checkPop {
-            0%   { transform: scale(0.3); opacity: 0; }
-            70%  { transform: scale(1.25); }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        /* ---------- DÉCOUVERTE : NOTE HORS LIGNE ---------- */
-
-        .offline-note {
-            font-size: 13px;
-            color: rgba(245, 228, 204, 0.8);
-            text-align: center;
-            margin-top: 20px;
-            line-height: 1.5;
-        }
-
-        /* ---------- STEP 1 : GREETING PERSONNALISÉ ---------- */
-
-        .step-greeting {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--accent);
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        /* ---------- DÉCOUVERTE : CONTEXTES OPTIONS ---------- */
-
-        .contexte-option {
-            background: var(--light);
-            border-radius: 14px;
-            padding: 16px 18px;
-            margin-bottom: 12px;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: all 0.2s;
-        }
-
-        .contexte-option.active {
-            background: linear-gradient(to right, rgba(247,184,156,0.70), var(--light));
-            border: 2px solid var(--accent);
-            box-shadow: 0 2px 8px rgba(247,184,156,0.3);
-        }
-
-        .contexte-option-title {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--dark);
-            margin-bottom: 4px;
-        }
-
-        .contexte-option-desc {
-            font-size: 15px;
-            color: rgba(46, 58, 89, 0.8);
-            line-height: 1.45;
-        }
-
-        /* ---------- CHARNIÈRE : LISTE DE COMPLÉTION ---------- */
-
-        .config-check-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 18px;
-            background: rgba(245, 228, 204, 0.06);
-            border-radius: 12px;
-            margin-bottom: 10px;
-            cursor: pointer;
-        }
-
-        .config-check-item:active { background: rgba(245, 228, 204, 0.1); }
-
-        .config-check-label {
-            font-size: 16px;
-            font-weight: 500;
-            color: var(--light);
-        }
-
-        .config-check-status {
-            min-width: 26px;
-            text-align: right;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-        }
-
-        /* ---------- TRANSITION DÉCOUVERTE → CONFIG ---------- */
-
-        .transition-icon {
-            font-size: 48px;
-            text-align: center;
-            display: block;
-            margin: 8px 0 24px;
-        }
-
-        .config-note {
-            font-size: 13px;
-            color: rgba(245, 228, 204, 0.8);
-            text-align: center;
-            line-height: 1.5;
-        }
-
-    </style>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="nora-common.css">
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+<title>Nora – Première prise en main</title>
+
+<style>
+/* ---------- PAGE ---------- */
+body.nora-v2 { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
+/* ---------- BARRE DU HAUT : 1 / 3, logo, Passer ---------- */
+.pm-barre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem;
+  min-height: 3rem;
+}
+.pm-etape { flex: 0 0 auto; font-size: 0.875rem; color: var(--light-soft); }
+.pm-logo-zone { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; overflow: hidden; }
+.pm-logo { height: 2rem; width: auto; max-width: 100%; object-fit: contain; pointer-events: none; }
+.pm-passer {
+  flex: 0 0 auto;
+  min-height: var(--touch-min);
+  padding: 0 0.75rem;
+  background: none;
+  border: none;
+  color: var(--light);
+  font-family: inherit;
+  font-size: 1rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- ÉCRANS ---------- */
+.pm-main { flex: 1 1 auto; display: flex; flex-direction: column; }
+.pm-ecran { flex: 1 1 auto; display: flex; flex-direction: column; padding: 0 1rem 1rem; }
+.pm-ecran[hidden] { display: none; }
+.pm-corps { flex: 1 1 auto; }
+.pm-ecran h1 { font-size: 1.25rem; line-height: 1.25; margin: 0.5rem 0 0.75rem; color: var(--light); outline: none; }
+.pm-intro { font-size: 1rem; line-height: 1.35; margin: 0.25rem 0 0.5rem; color: var(--light); }
+.pm-aide { font-size: 0.875rem; line-height: 1.35; margin: 0.5rem 0; color: var(--light-soft); }
+.pm-champ { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.5rem; }
+.pm-champ label { font-size: 0.9375rem; color: var(--light); }
+.pm-champ input {
+  min-height: var(--touch-min);
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--light);
+  border-radius: var(--radius-md);
+  background-color: var(--light);
+  color: var(--dark);
+  font-family: inherit;
+  font-size: 1rem;
+}
+.pv2-exemple { font-style: italic; font-weight: 400; }
+.pv2-aide { display: block; font-size: 0.875rem; }
+.pv2-apercu {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  min-height: 2.75rem;
+  border: 1px solid rgba(46, 58, 89, 0.35);
+  border-radius: var(--radius-md);
+  background-color: rgba(245, 228, 204, 0.6);
+}
+.pm-bas { padding-top: 0.75rem; }
+.pm-bas .nora-btn { width: 100%; }
+.pm-question { margin-bottom: 1.25rem; }
+.pm-h2 { font-size: 1.125rem; line-height: 1.3; margin: 0 0 0.75rem; color: var(--light); }
+.pm-adapt[hidden] { display: none; }
+.pm-adapt .nora-groupe-titre { margin-top: 1rem; }
+.pm-annonce { font-size: 0.875rem; color: var(--light-soft); min-height: 1.2em; margin: 0.25rem 0 0; }
+</style>
 </head>
-<body>
+<body class="nora-v2">
+<div class="pm-barre">
+  <span class="pm-etape" id="etape">1 / 3</span>
+  <span class="pm-logo-zone"><img class="pm-logo" src="assets/images/logo.png" alt=""></span>
+  <button type="button" class="pm-passer" id="btn-passer" aria-label="Passer et aller à l'accueil">Passer ›</button>
+</div>
 
-    <!-- Header onboarding -->
-    <div class="onboarding-header">
-        <button class="back-button" id="backBtn" style="display:none"></button>
-        <div id="headerCenter"></div>
-        <button class="skip-link" id="skipLink" style="visibility:hidden">Passer ›</button>
+<main id="contenu" class="pm-main">
+  <!-- Écran 1 : prénom -->
+  <section class="pm-ecran" id="ecran-1" aria-labelledby="titre-1">
+    <div class="pm-corps">
+      <p class="pm-intro">Je m'appelle Nora. Je suis là pour t'aider, en cas de surcharge ou de crise, à chercher de l'aide et à t'apaiser.</p>
+      <h1 id="titre-1" tabindex="-1">Quel est ton prénom ?</h1>
+      <div class="pm-champ">
+        <label for="prenom">Prénom</label>
+        <input type="text" id="prenom" autocomplete="given-name" maxlength="60">
+      </div>
+      <div class="pm-champ">
+        <label for="nom">Nom de famille</label>
+        <input type="text" id="nom" autocomplete="family-name" maxlength="60">
+      </div>
+      <p class="pm-aide">Les deux peuvent rester vides. Ils aident les secours, qui les lisent sur ton écran. Tout est gardé sur ce téléphone.</p>
     </div>
+    <div class="pm-bas"><button type="button" class="nora-btn nora-btn--primary" id="suite-1">Continuer ›</button></div>
+  </section>
 
-    <!-- ÉTAPE 1 : Bienvenue -->
-    <div class="step active" id="step-1" style="text-align:center">
-        <img src="assets/images/logo.png" alt="Nora" class="welcome-logo">
-        <p class="welcome-tagline">Bienvenue</p>
-        <p class="welcome-intro">Nora est un outil conçu pour aider les autistes à&nbsp;:</p>
-        <ul class="welcome-bullets">
-            <li>Obtenir de l'aide en cas de crise</li>
-            <li>Communiquer quand les mots ne viennent plus</li>
-            <li>S'apaiser en cas de surcharge</li>
-            <li>Mieux comprendre ses déclencheurs au fil du temps</li>
-        </ul>
-        <p class="privacy-note" style="font-size:13px; opacity:0.45; margin-top:28px">Les données collectées ne sont stockées que sur cet appareil.</p>
+  <!-- Écran 2 : accord -->
+  <section class="pm-ecran" id="ecran-2" aria-labelledby="titre-2" hidden>
+    <div class="pm-corps">
+      <h1 id="titre-2" tabindex="-1">Comment veux-tu que je m'adresse à toi ?</h1>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="titre-2" id="radios-accord"></div>
     </div>
+    <div class="pm-bas"><button type="button" class="nora-btn nora-btn--primary" id="suite-2">Continuer ›</button></div>
+  </section>
 
-    <!-- ÉTAPE 2 : Prénom -->
-    <div class="step" id="step-2" style="text-align:center">
-        <h1 class="step-title" style="text-align:center; margin-bottom:28px">Pour commencer, comment t'appelles-tu&nbsp;?</h1>
-        <input type="text" id="prenomInput" class="prenom-input" placeholder="Ton prénom" autocomplete="given-name" maxlength="40">
-        <input type="text" id="nomInput" class="prenom-input" placeholder="Ton nom de famille (facultatif)" autocomplete="family-name" maxlength="60">
-    </div>
-
-    <!-- ÉTAPE 3 : Vue d'ensemble animée (1/4) -->
-    <div class="step" id="step-3">
-        <p class="step-greeting" id="step3Greeting"></p>
-        <h2 class="step-title" style="font-size:21px; margin-bottom:22px">Voilà comment Nora peut aider.</h2>
-        <div class="overview-cards">
-            <div class="overview-card">
-                <span class="overview-card-icon">🆘</span>
-                <div>
-                    <div class="overview-card-title">Obtenir de l'aide</div>
-                    <div class="overview-card-desc">Montrer aux secours ou aux personnes autour ce dont tu as besoin — même sans pouvoir parler.</div>
-                </div>
-            </div>
-            <div class="overview-card">
-                <span class="overview-card-icon"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M3 5Q3 3 5 3H27Q29 3 29 5V20Q29 22 27 22H10L5 27V22H5Q3 22 3 20V5Z" fill="none" stroke="#F5E4CC" stroke-width="2.5" stroke-linejoin="round"/><circle cx="10" cy="12" r="2.1" fill="#F7B89C"/><circle cx="16" cy="12" r="2.1" fill="#F7B89C"/><circle cx="22" cy="12" r="2.1" fill="#F7B89C"/></svg></span>
-                <div>
-                    <div class="overview-card-title">Communiquer</div>
-                    <div class="overview-card-desc">Carte d'urgence, cartes à montrer, messages adaptés à la situation.</div>
-                </div>
-            </div>
-            <div class="overview-card">
-                <span class="overview-card-icon"><svg width="26" height="26" viewBox="0 0 38 38" fill="none"><circle cx="19" cy="9" r="7" fill="#F7B89C"/><circle cx="28.51" cy="15.91" r="7" fill="#F7B89C"/><circle cx="24.88" cy="27.09" r="7" fill="#F7B89C"/><circle cx="13.12" cy="27.09" r="7" fill="#F7B89C"/><circle cx="9.49" cy="15.91" r="7" fill="#F7B89C"/><circle cx="19" cy="19" r="7" fill="#F7B89C"/><circle cx="19" cy="19" r="5.5" fill="#F5E4CC"/><circle cx="19" cy="19" r="3.5" fill="#384657"/></svg></span>
-                <div>
-                    <div class="overview-card-title">S'apaiser</div>
-                    <div class="overview-card-desc">En cas de surcharge sensorielle ou émotionnelle — respiration, sons, fidget, stimulation visuelle.</div>
-                </div>
-            </div>
-            <div class="overview-card">
-                <span class="overview-card-icon">📓</span>
-                <div>
-                    <div class="overview-card-title">Se comprendre</div>
-                    <div class="overview-card-desc">Un journal des crises pour garder une trace, identifier les déclencheurs et mieux se connaître.</div>
-                </div>
-            </div>
+  <!-- Écran 3 : images et adaptations -->
+  <section class="pm-ecran" id="ecran-3" aria-labelledby="titre-3" hidden>
+    <div class="pm-corps">
+      <div class="pm-question">
+        <h1 id="titre-3" tabindex="-1">Images dans les listes</h1>
+        <div class="nora-radios" role="radiogroup" aria-labelledby="titre-3" id="radios-pictos"></div>
+      </div>
+      <div class="pm-question">
+        <h2 class="pm-h2" id="q-adapt">J'ai besoin d'une adaptation</h2>
+        <div class="nora-radios" role="radiogroup" aria-labelledby="q-adapt" id="radios-actif"></div>
+        <div class="pm-adapt" id="adapt" hidden>
+          <p class="pm-aide">Choisis ce qui t'aide. Tu pourras le changer plus tard dans « Mon profil », dans les Paramètres.</p>
+          <div id="adapt-liste"></div>
+          <p class="pm-annonce" id="annonce" role="status" aria-live="polite"></p>
         </div>
+      </div>
     </div>
-
-    <!-- ÉTAPE 4 : Aide et communication (2/4) -->
-    <div class="step" id="step-4">
-        <h2 class="step-title">Communiquer</h2>
-        <p class="step-text">Pour les moments où les mots ne viennent plus.</p>
-        <div class="pilier-card">
-            <div class="pilier-items">
-                <div class="pilier-item">
-                    <span class="pilier-item-icon">🪪</span>
-                    <div>
-                        <div class="pilier-item-label">Carte d'urgence</div>
-                        <div class="pilier-item-desc">Tes infos, consignes et contacts — à montrer aux secours ou aux passants quand les mots ne viennent plus.</div>
-                    </div>
-                </div>
-                <div class="pilier-item">
-                    <span class="pilier-item-icon">🧭</span>
-                    <div>
-                        <div class="pilier-item-label">Mes contextes</div>
-                        <div class="pilier-item-desc">Des messages et informations adaptés selon la situation : à la maison, au travail, en extérieur, avec les secours.</div>
-                    </div>
-                </div>
-                <div class="pilier-item">
-                    <span class="pilier-item-icon"><svg width="18" height="18" viewBox="0 0 32 32" fill="none"><path d="M3 5Q3 3 5 3H27Q29 3 29 5V20Q29 22 27 22H10L5 27V22H5Q3 22 3 20V5Z" fill="none" stroke="#F5E4CC" stroke-width="2.5" stroke-linejoin="round"/><circle cx="10" cy="12" r="2.1" fill="#F7B89C"/><circle cx="16" cy="12" r="2.1" fill="#F7B89C"/><circle cx="22" cy="12" r="2.1" fill="#F7B89C"/></svg></span>
-                    <div>
-                        <div class="pilier-item-label">Cartes de communication</div>
-                        <div class="pilier-item-desc">Des messages courts à montrer à ton interlocuteur sans avoir à parler.</div>
-                    </div>
-                </div>
-                <div class="pilier-item">
-                    <span class="pilier-item-icon">⏱️</span>
-                    <div>
-                        <div class="pilier-item-label">Timer visuel</div>
-                        <div class="pilier-item-desc">Pour garder un repère sur le temps qui passe pendant une crise.</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ÉTAPE 5 : S'apaiser (3/4) -->
-    <div class="step" id="step-5">
-        <h2 class="step-title">S'apaiser</h2>
-        <p class="step-text">Des outils pour réguler et redescendre.</p>
-        <div class="pilier-card">
-            <div class="pilier-items">
-                <div class="pilier-item">
-                    <span class="pilier-item-icon"><img src="assets/images/shortcut-coherence.svg" alt="" style="width:18px;height:18px;border-radius:4px;vertical-align:middle"></span>
-                    <div>
-                        <div class="pilier-item-label">Cohérence cardiaque</div>
-                        <div class="pilier-item-desc">Respiration guidée avec animation visuelle — pour réguler le système nerveux progressivement.</div>
-                    </div>
-                </div>
-                <div class="pilier-item">
-                    <span class="pilier-item-icon">🎧</span>
-                    <div>
-                        <div class="pilier-item-label">Sons relaxants</div>
-                        <div class="pilier-item-desc">Fond sonore personnalisable et mixable — à garder en arrière-plan autant que nécessaire.</div>
-                    </div>
-                </div>
-                <div class="pilier-item">
-                    <span class="pilier-item-icon">🧩</span>
-                    <div>
-                        <div class="pilier-item-label">Fidget numérique</div>
-                        <div class="pilier-item-desc">Stimulation visuelle et tactile pour canaliser l'agitation des mains.</div>
-                    </div>
-                </div>
-                <div class="pilier-item">
-                    <span class="pilier-item-icon">☁️</span>
-                    <div>
-                        <div class="pilier-item-label">Harmonie visuelle</div>
-                        <div class="pilier-item-desc">Animation apaisante à regarder pour décrocher de l'environnement.</div>
-                    </div>
-                </div>
-                <div class="pilier-item">
-                    <span class="pilier-item-icon">✓</span>
-                    <div>
-                        <div class="pilier-item-label">Conseils</div>
-                        <div class="pilier-item-desc">Recommandations pratiques pour redescendre progressivement.</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ÉTAPE 6 : Comprendre et suivre (4/4) -->
-    <div class="step" id="step-6">
-        <h2 class="step-title">Se comprendre</h2>
-        <p class="step-text">Pour analyser tes crises dans la durée.</p>
-        <div class="pilier-card">
-            <div class="pilier-items">
-                <div class="pilier-item">
-                    <span class="pilier-item-icon">📓</span>
-                    <div>
-                        <div class="pilier-item-label">Journal</div>
-                        <div class="pilier-item-desc">Enregistre chaque épisode après coup : déclencheurs, intensité, durée, état avant et après. Les données restent sur ton téléphone.</div>
-                    </div>
-                </div>
-                <div class="pilier-item">
-                    <span class="pilier-item-icon"><svg width="18" height="18" viewBox="0 0 32 32" fill="none"><rect x="4" y="14" width="6" height="15" rx="3" fill="var(--light)"/><rect x="13" y="7" width="6" height="22" rx="3" fill="var(--accent)"/><rect x="22" y="17" width="6" height="12" rx="3" fill="var(--light)"/></svg></span>
-                    <div>
-                        <div class="pilier-item-label">Statistiques</div>
-                        <div class="pilier-item-desc">Identifie tes tendances dans le temps : déclencheurs fréquents, périodes à risque, évolution de l'intensité.</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ÉTAPE 7 : Transition découverte → configuration -->
-    <div class="step" id="step-7">
-        <span class="transition-icon">
-            <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M28 6 C28 6 29.5 19 37 28 C29.5 28 29.5 37 28 50 C28 50 26.5 37 19 28 C26.5 28 26.5 19 28 6 Z" fill="rgba(247,184,156,0.75)"/>
-                <path d="M6 28 C6 28 19 26.5 28 19 C28 26.5 37 26.5 50 28 C50 28 37 29.5 28 37 C28 29.5 19 29.5 6 28 Z" fill="rgba(247,184,156,0.5)"/>
-                <circle cx="28" cy="28" r="4.5" fill="rgba(247,184,156,0.95)"/>
-            </svg>
-        </span>
-        <h2 class="step-title">Configurons Nora</h2>
-        <p class="step-text">Maintenant, prenons cinq minutes pour configurer ce qui pourra t'aider en cas de crise.</p>
-        <div id="configCheckList"></div>
-        <p class="config-note">Tout est modifiable à tout moment depuis Paramètres.</p>
-    </div>
-
-    <!-- ÉTAPE 8 : Carte d'urgence (C1/3) -->
-    <div class="step" id="step-8">
-        <span class="feature-icon">🪪</span>
-        <h2 class="step-title">Ta carte d'urgence numérique</h2>
-        <p class="step-text">C'est le document à montrer sur ton téléphone quand il devient difficile, voire impossible, de parler ou de communiquer.</p>
-        <span class="status-badge" id="carteStatus"></span>
-        <div class="mini-carte">
-            <div class="mini-carte-row" data-action="goToCarteConfig">
-                <span class="mini-carte-icon">👤</span>
-                <span id="miniCarteNom">Ton identité</span>
-            </div>
-            <div class="mini-carte-row" data-action="goToCarteConfig">
-                <span class="mini-carte-icon">📋</span>
-                <span>Consignes pour les secours</span>
-            </div>
-            <div class="mini-carte-row" data-action="goToCarteConfig">
-                <span class="mini-carte-icon">💊</span>
-                <span>Infos médicales</span>
-            </div>
-            <div class="mini-carte-row" data-action="goToCarteConfig">
-                <span class="mini-carte-icon">📞</span>
-                <span>Contacts d'urgence</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- ÉTAPE 9 : Contextes (C2/3) -->
-    <div class="step" id="step-9">
-        <span class="feature-icon">🧭</span>
-        <h2 class="step-title">Mes contextes</h2>
-        <p class="step-text">Certaines situations se répètent : à la maison, au travail, en extérieur... Prépare un contexte pour chacune à l'avance — et si une crise arrive, tu peux y préciser ton état, tes besoins et tes capacités du moment.</p>
-        <div class="contexte-option" id="optSimple">
-            <div class="contexte-option-title">Mode simplifié</div>
-            <div class="contexte-option-desc">Le même contenu pour toutes les situations.</div>
-        </div>
-        <div class="contexte-option" id="optPerso">
-            <div class="contexte-option-title">Mode personnalisé</div>
-            <div class="contexte-option-desc">Un contenu différent selon le contexte. Tu peux créer autant de contextes que nécessaire.</div>
-        </div>
-    </div>
-
-    <!-- ÉTAPE 10 : Cartes de communication (C3/3) -->
-    <div class="step" id="step-10">
-        <span class="feature-icon">💬</span>
-        <h2 class="step-title">Tes cartes de communication</h2>
-        <p class="step-text">Des messages courts à montrer quand les mots sont difficiles ou impossibles. Personnalisables selon les besoins.</p>
-        <span class="status-badge" id="cartesComStatus"></span>
-        <div class="cartes-preview-grid">
-            <div class="carte-preview-item">
-                <span class="carte-preview-emoji">🤫</span>J'ai besoin de calme
-            </div>
-            <div class="carte-preview-item">
-                <span class="carte-preview-emoji">🚪</span>Laisse-moi seul(e)
-            </div>
-            <div class="carte-preview-item">
-                <span class="carte-preview-emoji">💧</span>J'ai besoin d'eau
-            </div>
-            <div class="carte-preview-item">
-                <span class="carte-preview-emoji">⏳</span>Attends un instant
-            </div>
-        </div>
-        <p class="cartes-status-note" id="cartesStatusNote"></p>
-    </div>
-
-    <!-- ÉTAPE 11 : C'est prêt (C4/4) -->
-    <div class="step" id="step-11">
-        <span class="summary-icon">✅</span>
-        <h2 class="step-title" id="finalTitle">Nora est prête&nbsp;!</h2>
-        <p class="step-text" id="finalSubtitle">Tu retrouveras ce tutoriel à tout moment dans Paramètres.</p>
-        <div class="summary-list" id="summaryList"></div>
-    </div>
-
-    <!-- Footer fixe -->
-    <div class="step-footer" id="footerActions"></div>
-
-    <script>
-        var currentStep = 1;
-        var deferredInstallPrompt = null;
-        var isReviewMode = NoraStore.has('onboardingDone') || NoraStore.has('onboardingSkipped');
-
-        var DISCOVERY_STEPS = [3, 4, 5, 6];
-        var CONFIG_STEPS    = [8, 9, 10, 11];
-
-        function isDiscovery(n) { return DISCOVERY_STEPS.indexOf(n) !== -1; }
-        function isConfig(n)    { return CONFIG_STEPS.indexOf(n) !== -1; }
-
-        /* ---------- PWA INSTALL ---------- */
-
-        window.addEventListener('beforeinstallprompt', function(e) {
-            e.preventDefault();
-            deferredInstallPrompt = e;
-            if (currentStep === 11) renderFooter(11);
-        });
-
-        function installPWA() {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            deferredInstallPrompt.userChoice.then(function() {
-                deferredInstallPrompt = null;
-                renderFooter(11);
-            });
-        }
-
-        /* ---------- NAVIGATION ---------- */
-
-        function goToStep(n) {
-            document.getElementById('step-' + currentStep).classList.remove('active');
-            currentStep = n;
-            document.getElementById('step-' + n).classList.add('active');
-            NoraStore.set('tutorielStep', n);
-            updateHeader();
-            renderFooter(n);
-            window.scrollTo(0, 0);
-
-            if (n === 2)  setTimeout(function() { document.getElementById('prenomInput').focus(); }, 350);
-            if (n === 3)  renderStep3();
-            if (n === 7)  renderStep7();
-            if (n === 8)  renderStep8();
-            if (n === 9)  renderStep9();
-            if (n === 10) renderStep10();
-            if (n === 11) renderStep11();
-        }
-
-        function goBack() {
-            if (currentStep > 1) {
-                goToStep(currentStep - 1);
-            } else if (isReviewMode) {
-                NoraUI.goTo('parametres.html');
-            }
-        }
-
-        function updateHeader() {
-            var center = document.getElementById('headerCenter');
-            var skip   = document.getElementById('skipLink');
-            var back   = document.getElementById('backBtn');
-
-            back.style.display = (currentStep <= 2 && !isReviewMode) ? 'none' : 'block';
-            skip.style.visibility = 'hidden';
-            center.innerHTML = '';
-
-            if (isDiscovery(currentStep)) {
-                var pos = DISCOVERY_STEPS.indexOf(currentStep) + 1;
-                center.innerHTML = '<span class="discovery-indicator">' + pos + '\u00a0/\u00a04</span>';
-                skip.style.visibility = 'visible';
-            } else if (isConfig(currentStep)) {
-                var dots = '<div class="progress-dots">';
-                for (var i = 0; i < CONFIG_STEPS.length; i++) {
-                    var cls = 'dot';
-                    if (CONFIG_STEPS[i] === currentStep) cls += ' active';
-                    else if (CONFIG_STEPS[i] < currentStep) cls += ' done';
-                    dots += '<span class="' + cls + '"></span>';
-                }
-                dots += '</div>';
-                center.innerHTML = dots;
-            }
-        }
-
-        /* ---------- FOOTER ---------- */
-
-        function renderFooter(n) {
-            var el = document.getElementById('footerActions');
-
-            if (n === 1) {
-                el.innerHTML =
-                    '<button class="btn-primary" data-action="goToStep" data-step="2">Commencer\u00a0›</button>' +
-                    (isReviewMode ? '<button class="btn-ghost" data-action="skipOnboarding">Aller à l\'accueil</button>' : '<button class="btn-ghost btn-ghost-visible" data-action="skipOnboarding">Passer et aller à l\'accueil</button>' +
-                        '<button class="btn-ghost btn-ghost-visible" data-action="restaurerSauvegarde">📥 Restaurer une sauvegarde</button>');
-            } else if (n === 2) {
-                el.innerHTML =
-                    '<button class="btn-primary" data-action="savePrenomAndContinue">Continuer\u00a0›</button>' +
-                    (isReviewMode ? '<button class="btn-ghost" data-action="skipOnboarding">Aller à l\'accueil</button>' : '');
-            } else if (n >= 3 && n <= 5) {
-                el.innerHTML = '<button class="btn-primary" data-action="goToStep" data-step="' + (n + 1) + '">Continuer\u00a0›</button>';
-            } else if (n === 6) {
-                el.innerHTML =
-                    '<button class="btn-primary" data-action="goToStep" data-step="7">Configurer Nora\u00a0›</button>' +
-                    '<button class="btn-ghost" data-action="skipOnboarding">Aller à l\'accueil</button>';
-            } else if (n === 7) {
-                var next = getFirstUncompletedStep();
-                var label = (next === 11) ? 'Voir le résumé\u00a0›' :
-                            (next === 8)  ? 'Commencer\u00a0›' : 'Continuer\u00a0›';
-                el.innerHTML =
-                    '<button class="btn-primary" data-action="goToStep" data-step="' + next + '">' + label + '</button>' +
-                    '<button class="btn-ghost" data-action="skipOnboarding">Aller à l\'accueil</button>';
-            } else if (n === 8) {
-                el.innerHTML =
-                    '<button class="btn-primary" data-action="goToCarteConfig">✏️ Configurer ma carte</button>' +
-                    '<button class="btn-ghost" data-action="goToStep" data-step="9">Passer pour l\'instant</button>';
-            } else if (n === 9) {
-                el.innerHTML = '<button class="btn-primary" data-action="saveContextesAndContinue">Continuer\u00a0›</button>';
-            } else if (n === 10) {
-                el.innerHTML =
-                    '<button class="btn-primary" data-action="goToCartesCom">💬 Voir mes cartes de communication</button>' +
-                    '<button class="btn-ghost" data-action="goToStep" data-step="11">Passer pour l\'instant</button>';
-            } else if (n === 11) {
-                var pwaHtml = deferredInstallPrompt
-                    ? '<button class="pwa-btn" data-action="installPWA">📲 Ajouter à mon écran d\'accueil</button>'
-                    : '';
-                el.innerHTML = pwaHtml + '<button class="btn-primary" data-action="finishOnboarding">Aller à l\'accueil</button>';
-            }
-        }
-
-        function skipOnboarding() {
-            NoraStore.set('onboardingSkipped', true);
-            NoraStore.remove('tutorielStep');
-            location.href = 'index.html';
-        }
-
-        function finishOnboarding() {
-            NoraStore.set('onboardingDone', true);
-            NoraStore.remove(['onboardingSkipped', 'tutorielStep']);
-            location.href = 'index.html';
-        }
-
-        /* ---------- RESTAURER UNE SAUVEGARDE (premier écran) ----------
-           Pour retrouver ses données quand Nora s'ouvre vide (téléphone changé,
-           données du navigateur effacées). Même contrôle que dans les Paramètres :
-           tout passe par NoraStore.importBackup, qui vérifie tout avant d'écrire. */
-
-        function restaurerSauvegarde() {
-            var input = document.createElement('input');
-            input.type = 'file';
-            input.accept = '.json,.txt,application/json,text/plain';
-            input.onchange = function (e) {
-                var file = e.target.files[0];
-                if (!file) return;
-                var reader = new FileReader();
-                reader.onload = function (event) {
-                    var data = null;
-                    try { data = JSON.parse(event.target.result); } catch (err) { data = null; }
-                    if (!data || typeof data !== 'object' || (!data.version && data.app !== 'nora')) {
-                        NoraUI.alert('❌ Fichier invalide');
-                        return;
-                    }
-                    var message = 'Restaurer cette sauvegarde ?';
-                    if (data.dateExport) {
-                        var d = new Date(data.dateExport);
-                        if (!isNaN(d)) message = 'Restaurer la sauvegarde du ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' ?';
-                    }
-                    NoraUI.confirm(message, { okLabel: 'Restaurer', onOk: function () { importerSauvegarde(data); } });
-                };
-                reader.readAsText(file);
-            };
-            input.click();
-        }
-
-        function importerSauvegarde(data) {
-            var res = NoraStore.importBackup(data);
-            if (!res.ok) {
-                if (res.erreur === 'sauvegarde-trop-recente') NoraUI.toast('❌ Cette sauvegarde vient d\'une version plus récente de Nora. Mets l\'application à jour.', 2800);
-                else if (res.erreur === 'stockage-plein') NoraUI.toast('❌ Import impossible : stockage plein. Tes données n\'ont pas changé.', 2800);
-                else NoraUI.toast('❌ Erreur lors de l\'import : fichier corrompu', 2800);
-                return;
-            }
-            // Les anciennes sauvegardes ne contiennent pas ce repère : sans lui, l'accueil renverrait ici.
-            if (!NoraStore.has('onboardingDone') && !NoraStore.has('onboardingSkipped')) NoraStore.set('onboardingDone', true);
-            NoraStore.remove('tutorielStep');
-            if (typeof ensureDefaultContextes === 'function') ensureDefaultContextes();
-            // Données abîmées mises de côté : on le dit simplement, puis on va à l'accueil.
-            var refus = NoraStore.messagesRefus(res.refusees);
-            if (refus.length) {
-                NoraUI.alert('✅ Ta sauvegarde est restaurée, sauf :\n\n' + refus.join('\n'), function () { location.href = 'index.html'; });
-                return;
-            }
-            NoraUI.toast('✅ Données importées avec succès !', 2800);
-            setTimeout(function () { location.href = 'index.html'; }, 2000);
-        }
-
-        /* ---------- ÉTAPE 1 : PRÉNOM ---------- */
-
-        function savePrenomAndContinue() {
-            var prenom = document.getElementById('prenomInput').value.trim();
-            var nom    = document.getElementById('nomInput').value.trim();
-            if (prenom) NoraStore.set('userPrenom', prenom);
-            if (nom)    NoraStore.set('userNom', nom);
-            goToStep(3);
-        }
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && currentStep === 2) savePrenomAndContinue();
-        });
-
-        /* ---------- ÉTAPE 3 : GREETING ---------- */
-
-        function renderStep3() {
-            var prenom = NoraStore.get('userPrenom') || '';
-            var el = document.getElementById('step3Greeting');
-            el.textContent = prenom ? 'Bonjour\u00a0' + prenom + '\u00a0!' : '';
-        }
-
-        /* ---------- ÉTAPE 7 : CHARNIÈRE ---------- */
-
-        function renderStep7() {
-            var carteOk = NoraStore.get('carteConfigured', false)
-                || NoraStore.has('carteShowIdentity');
-            var contextesOk = NoraStore.get('tutorielContextesFait', false);
-            var cartes = [];
-            cartes = NoraStore.get('cartesCommunication', []);
-            var cartesOk = cartes.length > 0;
-
-            var items = [
-                { label: '🪪\u00a0 Carte d\'urgence',         ok: carteOk,     step: 8 },
-                { label: '🧭\u00a0 Mes contextes',             ok: contextesOk, step: 9 },
-                { label: '💬\u00a0 Cartes de communication',   ok: cartesOk,    step: 10 }
-            ];
-
-            var html = '';
-            items.forEach(function(item) {
-                html += '<div class="config-check-item" data-step="' + item.step + '">' +
-                    '<span class="config-check-label">' + item.label + '</span>' +
-                    '<span class="config-check-status">' + (item.ok ? '<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="7" fill="#F7B89C"/><path d="M8 14L12 18L20 10" stroke="#2E3A59" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="3" y="3" width="22" height="22" rx="6" stroke="#F5E4CC" stroke-width="2.2" fill="none"/></svg>') + '</span>' +
-                '</div>';
-            });
-            document.getElementById('configCheckList').innerHTML = html;
-        }
-
-        /* ---------- ÉTAPE 8 : CARTE D'URGENCE ---------- */
-
-        function renderStep8() {
-            var prenom = NoraStore.get('userPrenom') || '';
-            var nom    = NoraStore.get('userNom') || '';
-            var nomComplet = [prenom, nom].filter(Boolean).join(' ');
-            document.getElementById('miniCarteNom').textContent = nomComplet || 'Ton identité';
-
-            var carteConfigured = NoraStore.get('carteConfigured', false)
-                || NoraStore.has('carteShowIdentity');
-            var badge = document.getElementById('carteStatus');
-            if (carteConfigured) {
-                badge.textContent = '✅ Configurée';
-                badge.className = 'status-badge configured';
-            } else {
-                badge.textContent = '⚠️ Non configurée';
-                badge.className = 'status-badge empty';
-            }
-        }
-
-        function goToCarteConfig() {
-            NoraStore.set('tutorielRetour', '7');
-            location.href = 'carte-config.html';
-        }
-
-        /* ---------- ÉTAPE 9 : CONTEXTES ---------- */
-
-        function renderStep9() {
-            var modeSimple = NoraStore.get('contexte_messageUnique', false);
-            document.getElementById('optSimple').classList.toggle('active', modeSimple);
-            document.getElementById('optPerso').classList.toggle('active', !modeSimple);
-
-            document.getElementById('optSimple').onclick = function() {
-                NoraStore.set('contexte_messageUnique', true);
-                document.getElementById('optSimple').classList.add('active');
-                document.getElementById('optPerso').classList.remove('active');
-            };
-            document.getElementById('optPerso').onclick = function() {
-                NoraStore.remove('contexte_messageUnique');
-                document.getElementById('optPerso').classList.add('active');
-                document.getElementById('optSimple').classList.remove('active');
-            };
-        }
-
-        function saveContextesAndContinue() {
-            NoraStore.set('tutorielContextesFait', true);
-            goToStep(7);
-        }
-
-        function getFirstUncompletedStep() {
-            var carteOk = NoraStore.get('carteConfigured', false)
-                || NoraStore.has('carteShowIdentity');
-            var contextesOk = NoraStore.get('tutorielContextesFait', false);
-            var cartes = [];
-            cartes = NoraStore.get('cartesCommunication', []);
-            var cartesOk = cartes.length > 0;
-            if (!carteOk)     return 8;
-            if (!contextesOk) return 9;
-            if (!cartesOk)    return 10;
-            return 11;
-        }
-
-        /* ---------- ÉTAPE 10 : CARTES DE COM ---------- */
-
-        function renderStep10() {
-            var cartes = [];
-            cartes = NoraStore.get('cartesCommunication', []);
-
-            var badge = document.getElementById('cartesComStatus');
-            var note  = document.getElementById('cartesStatusNote');
-
-            if (cartes.length > 0) {
-                badge.textContent = cartes.length + ' carte' + (cartes.length > 1 ? 's' : '') + ' configurée' + (cartes.length > 1 ? 's' : '');
-                badge.className = 'status-badge configured';
-                note.textContent = 'Exemples ci-dessus — tes vraies cartes s\'affichent dans l\'application.';
-            } else {
-                badge.textContent = 'Aucune carte configurée';
-                badge.className = 'status-badge empty';
-                note.textContent = 'Voici des exemples de cartes.';
-            }
-        }
-
-        function goToCartesCom() {
-            NoraStore.set('tutorielRetour', '10');
-            location.href = 'cartes-communication.html';
-        }
-
-        /* ---------- ÉTAPE 11 : RÉSUMÉ ---------- */
-
-        function renderStep11() {
-            var prenom   = NoraStore.get('userPrenom') || '';
-            var prenomOk = !!prenom;
-            var carteOk  = NoraStore.get('carteConfigured', false)
-                || NoraStore.has('carteShowIdentity');
-            var contextesOk = NoraStore.get('tutorielContextesFait', false);
-            var cartes  = [];
-            cartes = NoraStore.get('cartesCommunication', []);
-            var cartesOk = cartes.length > 0;
-            var allOk    = prenomOk && carteOk && contextesOk && cartesOk;
-
-            var title    = document.getElementById('finalTitle');
-            var subtitle = document.getElementById('finalSubtitle');
-
-            if (allOk) {
-                title.textContent    = prenom ? 'Tout est en place, ' + prenom + '\u00a0!' : 'Tout est en place\u00a0!';
-                subtitle.textContent = 'Tout ce que tu viens de configurer se retrouve dans Paramètres — tu peux modifier ou compléter à tout moment. Ce tutoriel aussi y est accessible.';
-            } else {
-                title.textContent    = prenom ? 'C\'est un bon début, ' + prenom + '\u00a0!' : 'C\'est un bon début\u00a0!';
-                subtitle.textContent = 'Tu pourras compléter la configuration dans Paramètres à tout moment. Ce tutoriel y est accessible aussi.';
-            }
-
-            document.getElementById('summaryList').innerHTML =
-                '<div class="summary-item">' +
-                    '<span class="summary-item-label">👤 Prénom / Nom</span>' +
-                    '<span class="summary-item-status">' + (prenomOk ? '<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="7" fill="#F7B89C"/><path d="M8 14L12 18L20 10" stroke="#2E3A59" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="3" y="3" width="22" height="22" rx="6" stroke="#F5E4CC" stroke-width="2.2" fill="none"/></svg>') + '</span>' +
-                '</div>' +
-                '<div class="summary-item" data-href="' + (carteOk ? 'carte.html' : '') + '" data-action="' + (carteOk ? '' : 'goToStep8') + '">' +
-                    '<span class="summary-item-label">🪪 Carte d\'urgence</span>' +
-                    '<span class="summary-item-status">' + (carteOk ? '<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="7" fill="#F7B89C"/><path d="M8 14L12 18L20 10" stroke="#2E3A59" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="3" y="3" width="22" height="22" rx="6" stroke="#F5E4CC" stroke-width="2.2" fill="none"/></svg>') + '</span>' +
-                '</div>' +
-                '<div class="summary-item" data-action="' + (contextesOk ? '' : 'goToStep9') + '">' +
-                    '<span class="summary-item-label">🧭 Mes contextes</span>' +
-                    '<span class="summary-item-status">' + (contextesOk ? '<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="7" fill="#F7B89C"/><path d="M8 14L12 18L20 10" stroke="#2E3A59" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="3" y="3" width="22" height="22" rx="6" stroke="#F5E4CC" stroke-width="2.2" fill="none"/></svg>') + '</span>' +
-                '</div>' +
-                '<div class="summary-item" data-href="cartes-communication.html">' +
-                    '<span class="summary-item-label">💬 Cartes de communication</span>' +
-                    '<span class="summary-item-status">' + (cartesOk ? '<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="7" fill="#F7B89C"/><path d="M8 14L12 18L20 10" stroke="#2E3A59" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="3" y="3" width="22" height="22" rx="6" stroke="#F5E4CC" stroke-width="2.2" fill="none"/></svg>') + '</span>' +
-                '</div>';
-        }
-
-        /* ---------- BFCACHE (retour depuis cartes-com ou carte-config) ---------- */
-
-        window.addEventListener('pageshow', function(e) {
-            if (!e.persisted) return;
-            var ret = parseInt(NoraStore.get('tutorielRetour') || '0');
-            if (ret >= 2 && ret <= 11) {
-                NoraStore.remove('tutorielRetour');
-                goToStep(ret);
-            }
-        });
-
-        /* ---------- INIT ---------- */
-
-        document.addEventListener('DOMContentLoaded', function() {
-            /* -- Listeners toujours enregistrés, quelle que soit l'étape de départ -- */
-            document.getElementById('backBtn').addEventListener('click', goBack);
-            document.getElementById('skipLink').addEventListener('click', function() {
-                goToStep(7);
-            });
-
-            document.addEventListener('click', function(e) {
-                var checkItem = e.target.closest('#configCheckList .config-check-item');
-                if (checkItem && checkItem.dataset.step) {
-                    goToStep(Number(checkItem.dataset.step));
-                    return;
-                }
-
-                var miniCarteRow = e.target.closest('.mini-carte-row[data-action]');
-                if (miniCarteRow) { goToCarteConfig(); return; }
-
-                var footerBtn = e.target.closest('#footerActions [data-action]');
-                if (footerBtn) {
-                    var action = footerBtn.dataset.action;
-                    if (action === 'goToStep')                    goToStep(Number(footerBtn.dataset.step));
-                    else if (action === 'skipOnboarding')         skipOnboarding();
-                    else if (action === 'savePrenomAndContinue')  savePrenomAndContinue();
-                    else if (action === 'saveContextesAndContinue') saveContextesAndContinue();
-                    else if (action === 'goToCarteConfig')        goToCarteConfig();
-                    else if (action === 'goToCartesCom')          goToCartesCom();
-                    else if (action === 'installPWA')             installPWA();
-                    else if (action === 'finishOnboarding')       finishOnboarding();
-                    else if (action === 'restaurerSauvegarde')    restaurerSauvegarde();
-                    return;
-                }
-
-                var summaryItem = e.target.closest('#summaryList .summary-item');
-                if (summaryItem) {
-                    if (summaryItem.dataset.action === 'goToStep8') { goToStep(8); return; }
-                    if (summaryItem.dataset.action === 'goToStep9') { goToStep(9); return; }
-                    if (summaryItem.dataset.href) { location.href = summaryItem.dataset.href; return; }
-                }
-            });
-
-            /* ---------- SWIPE GAUCHE / DROITE ---------- */
-            var _swipeStartX = 0, _swipeStartY = 0;
-            document.addEventListener('touchstart', function(e) {
-                _swipeStartX = e.touches[0].clientX;
-                _swipeStartY = e.touches[0].clientY;
-            }, { passive: true });
-            document.addEventListener('touchend', function(e) {
-                var dx = e.changedTouches[0].clientX - _swipeStartX;
-                var dy = e.changedTouches[0].clientY - _swipeStartY;
-                if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-                if (currentStep >= 7) return;
-                if (dx < 0) {
-                    var primaryBtn = document.querySelector('#footerActions .btn-primary');
-                    if (primaryBtn) primaryBtn.click();
-                } else {
-                    goBack();
-                }
-            }, { passive: true });
-
-            /* -- Navigation de départ -- */
-            var savedStep = parseInt(NoraStore.get('tutorielRetour') || '0');
-            if (savedStep >= 2 && savedStep <= 11) {
-                NoraStore.remove('tutorielRetour');
-                goToStep(savedStep);
-                return;
-            }
-
-            var resumeStep = parseInt(NoraStore.get('tutorielStep') || '1');
-            if (resumeStep >= 2 && resumeStep <= 11) {
-                goToStep(resumeStep);
-                return;
-            }
-
-            updateHeader();
-            renderFooter(1);
-            var prenom = NoraStore.get('userPrenom') || '';
-            if (prenom) document.getElementById('prenomInput').value = prenom;
-            var nom = NoraStore.get('userNom') || '';
-            if (nom) document.getElementById('nomInput').value = nom;
-        });
-    </script>
-    <script src="nora-scroll.js"></script>
-    <script src="sw-register.js"></script>
+    <div class="pm-bas"><button type="button" class="nora-btn nora-btn--primary" id="suite-3">Aller à l'accueil</button></div>
+  </section>
+</main>
+
+<script src="nora-profil-v2.js"></script>
+<script>
+(function () {
+  'use strict';
+  var P = window.NoraProfilV2;
+  var etat = P.lire();
+  var ecran = 1;
+
+  document.getElementById('prenom').value = etat.prenom;
+  document.getElementById('nom').value = etat.nom;
+  var accord = P.radios(document.getElementById('radios-accord'), P.ACCORDS, etat.accordDemande ? etat.accord : null, function (v) { accord.valeur = v; });
+  var pictos = P.radios(document.getElementById('radios-pictos'), P.PICTOS, etat.pictos, function (v) { pictos.valeur = v; });
+  var adapt = P.adaptations(document.getElementById('adapt-liste'), etat.adaptations, document.getElementById('annonce'));
+  var actif = P.radios(document.getElementById('radios-actif'), P.OUI_NON, etat.adaptations.actif ? 'oui' : 'non', function (v) {
+    actif.valeur = v;
+    document.getElementById('adapt').hidden = v !== 'oui';
+  });
+  document.getElementById('adapt').hidden = actif.valeur !== 'oui';
+
+  function montrer(n) {
+    ecran = n;
+    [1, 2, 3].forEach(function (i) { document.getElementById('ecran-' + i).hidden = i !== n; });
+    document.getElementById('etape').textContent = n + ' / 3';
+    window.scrollTo(0, 0);
+    document.getElementById('titre-' + n).focus();
+  }
+
+  // Chaque écran est gardé quand on appuie sur « Continuer ». « Passer » arrête tout, sans garder l'écran en cours.
+  document.getElementById('suite-1').addEventListener('click', function () {
+    P.ecrireNom(document.getElementById('prenom').value, document.getElementById('nom').value);
+    montrer(2);
+  });
+  document.getElementById('suite-2').addEventListener('click', function () {
+    if (accord.valeur) P.ecrireAccord(accord.valeur);
+    montrer(3);
+  });
+  document.getElementById('suite-3').addEventListener('click', function () {
+    NoraStore.set('profilPictos', pictos.valeur || 'couleur');
+    var a = adapt.valeur();
+    a.actif = actif.valeur === 'oui';
+    NoraStore.set('profilAdaptations', a);
+    NoraStore.set('onboardingDone', true);
+    NoraStore.remove('onboardingSkipped');
+    NoraUI.goTo('index.html');
+  });
+  document.getElementById('btn-passer').addEventListener('click', function () {
+    if (!NoraStore.has('onboardingDone')) NoraStore.set('onboardingSkipped', true);
+    NoraUI.goTo('index.html');
+  });
+})();
+</script>
+<script src="nora-scroll.js"></script>
+<script src="sw-register.js"></script>
 </body>
 </html>

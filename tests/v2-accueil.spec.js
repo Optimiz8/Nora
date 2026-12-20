@@ -1,14 +1,13 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import fs from 'node:fs';
-import { execSync } from 'node:child_process';
 
-// Lot 14 de la V2 : l'accueil (index-v2.html), construit à côté de index.html.
+// Lot 14 de la V2 : l'accueil (index.html), construit à côté de index.html.
 // Lancement : npx playwright test tests/v2-accueil.spec.js
 // axe-core : outil de test seulement (décision du 12/12).
 
 const AXE = path.resolve('node_modules/axe-core/axe.min.js');
-const URL = '/index-v2.html';
+const URL = '/index.html';
 const IMG = '<img src=x onerror="window.__pirate=(window.__pirate||0)+1">';
 
 test.use({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
@@ -18,7 +17,7 @@ const CRISE = { criseEnCours: true, profilActuel: 'exterieur', crisisStartTime: 
 async function preparer(page, donnees = {}, { debut = true } = {}) {
   await page.goto('/robots.txt');
   await page.evaluate(([d, depart]) => {
-    localStorage.clear(); sessionStorage.clear();
+    localStorage.clear(); localStorage.setItem('noraFormatVersion', '3'); // données déjà au format V2 (après la bascule) sessionStorage.clear();
     if (depart) localStorage.setItem('onboardingDone', 'true');
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, [donnees, debut]);
@@ -96,7 +95,7 @@ for (const [pourcent, w, h, bandeau] of [[150, 375, 667, true], [200, 375, 667, 
 }
 
 test('toutes les tailles de texte sont en rem', async () => {
-  const px = fs.readFileSync(path.resolve('index-v2.html'), 'utf8').match(/font-size:\s*[\d.]+px/g);
+  const px = fs.readFileSync(path.resolve('index.html'), 'utf8').match(/font-size:\s*[\d.]+px/g);
   expect(px).toBeNull();
 });
 
@@ -162,7 +161,7 @@ test('seuls les boutons réagissent : toucher le cadre en dehors d\'un bouton ne
   const r = await page.locator('#cadre-carte').boundingBox();
   await page.mouse.click(r.x + 3, r.y + 3);
   await page.waitForTimeout(300);
-  expect(page.url()).toContain('index-v2');
+  expect(await page.evaluate(() => location.pathname)).toMatch(/^\/(index\.html)?$/);   // le serveur de test raccourcit /index.html en /
   expect(await lire(page, 'criseEnCours')).toBeNull();
 });
 
@@ -253,7 +252,7 @@ test('« Une seule carte » : à 130 %, avec bandeau, rien ne déborde', async (
 test('première ouverture (ni onboardingDone ni onboardingSkipped) : vers la prise en main', async ({ page }) => {
   await preparer(page, {}, { debut: false });
   await page.goto(URL);
-  await expect(page).toHaveURL(/prise-en-main-v2/);
+  await expect(page).toHaveURL(/tutoriel/);
 });
 
 test('onboardingSkipped suffit : l\'accueil s\'ouvre', async ({ page }) => {
@@ -394,7 +393,3 @@ test('axe-core : aucune violation, avec et sans bandeau, fenêtre M\'apaiser ouv
 
 /* ---------- index.html n'est pas touché ---------- */
 
-test('index.html est inchangé (la page en ligne attend la bascule du lot 16)', async () => {
-  const etat = execSync('git status --porcelain -- index.html', { encoding: 'utf8' });
-  expect(etat.trim()).toBe('');
-});

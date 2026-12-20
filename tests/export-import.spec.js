@@ -77,7 +77,8 @@ test.describe('Export / Import', () => {
 
     // Nouveau format (NoraStore.exportBackup) : chaque clé telle qu'elle est rangée
     expect(content.app).toBe('nora');
-    expect(content.formatVersion).toBe(2);   // format 2 depuis le chantier 1f
+    expect(content.formatVersion).toBe(3);   // format 3 depuis la bascule V2 (lot 16)
+    expect(content.stockage.situationsAvantMigration3).toBeUndefined();
     expect(content.stockage.journalCrisesAvantMigration2).toBeUndefined();
     expect(content.dateExport).toBeTruthy();
     expect(content.stockage.userPrenom).toBe('Alice');
@@ -129,6 +130,7 @@ test.describe('Export / Import', () => {
     for (const k of Object.keys(avant)) {
       if (k === 'lastExportDate') continue; // date de sauvegarde : propre à l'appareil
       if (k === 'journalCrisesAvantMigration2') continue; // copie d'avant 1f : reste sur l'appareil, hors sauvegarde
+      if (k === 'situationsAvantMigration3') continue; // copie d'avant la bascule V2 : reste sur l'appareil, hors sauvegarde
       expect(apres[k], k).toBe(avant[k]);
     }
     expect(apres.mixer_orage).toBeUndefined();

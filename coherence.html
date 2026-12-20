@@ -1244,12 +1244,8 @@ function handleHeaderBack() {
     history.back();
     return;
   }
-  if (NoraStore.get('calmSource') === 'recap') {
-    NoraStore.remove('calmSource');
-    NoraUI.goBack('recap.html');
-  } else {
-    NoraUI.goBack('index.html#calm');
-  }
+  NoraStore.remove('calmSource');   // posé seulement par l'ancien récapitulatif (V1)
+  NoraUI.goBack('index.html#calm');
 }
 
 /* ---------- INFO MODAL ---------- */

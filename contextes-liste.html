@@ -1,715 +1,287 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="only light">
-    <meta name="theme-color" content="#384657">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="assets/images/favicone.png" type="image/png">
-    <link rel="apple-touch-icon" href="assets/images/logo.png">
-    <link rel="stylesheet" href="nora-common.css">
-    <script src="nora-store.js"></script>
-    <script src="nora-ui.js"></script>
-    <script src="nora-data.js" defer></script>
-    <title>Nora – Paramètres des contextes</title>
-    <style>
-        body {
-            padding-bottom: 20px;
-        }
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="nora-common.css">
+<script src="nora-store.js"></script>
+<script src="nora-ui.js"></script>
+<script src="nora-data.js" defer></script>
+<title>Nora – Mes situations</title>
 
-        .main-content {
-            padding: 24px 20px;
-        }
+<style>
+/* ---------- PAGE ---------- */
+.nora-v2 main { padding: 0.75rem 1rem 2rem; }
+.nora-v2 .entete { height: auto; min-height: var(--header-height); padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.entete h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.25rem; outline: none; overflow-wrap: anywhere; }
+.intro { margin: 0 0 1rem; color: var(--light); line-height: 1.4; }
+.statut { min-height: 1.4em; margin: 0.75rem 0 0; font-size: 0.9375rem; color: var(--light-soft); line-height: 1.35; }
 
-        /* SECTIONS */
-        .section {
-            margin-bottom: 40px;
-        }
+/* ---------- LISTE DES SITUATIONS ---------- */
+.sit-liste { list-style: none; display: flex; flex-direction: column; gap: 1rem; margin: 0 0 1.25rem; padding: 0; }
+.sit { padding: 0.75rem; border: 1px solid var(--bord-vide); border-radius: var(--radius-md); background-color: rgba(245, 228, 204, 0.08); }
+.sit-lien {
+  display: flex; align-items: center; gap: 0.75rem;
+  min-height: 3rem; padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--light); color: var(--dark);
+  font-size: 1.125rem; font-weight: 700; line-height: 1.3; text-decoration: none;
+}
+.sit-lien .sit-emoji { flex: 0 0 1.75rem; text-align: center; font-size: 1.375rem; }
+.sit-lien .sit-nom { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.sit-lien .sit-fleche { flex: 0 0 auto; font-size: 1.5rem; }
+.nora-v2 .sit-lien:focus-visible { outline-color: var(--light); outline-offset: 3px; }
+.sit-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.nora-v2 .sit-actions .nora-btn {
+  flex: 0 1 auto; min-width: 2.75rem; padding: 0.5rem 0.75rem;
+  background-color: transparent; border: 2px solid var(--bord-vide); color: var(--light);
+  font-size: 0.9375rem; overflow-wrap: anywhere;
+}
+.nora-v2 .sit-actions .nora-btn--danger { border-color: transparent; }
+.sit-note { margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--light-soft); line-height: 1.35; }
+.nora-v2 .nora-btn--ajouter { display: block; width: 100%; font-size: 1.0625rem; }
+.nora-v2 .nora-btn--ajouter[hidden] { display: none; }
+#une-seule-carte { margin: 1rem 0 0; }
 
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .section-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--light);
-        }
-
-        .section-description {
-            font-size: 15px;
-            color: rgba(245, 228, 204, 0.7);
-            line-height: 1.5;
-            margin-bottom: 20px;
-        }
-
-        /* TOGGLE */
-        .toggle-container {
-            background-color: var(--light);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 16px;
-        }
-
-        .toggle-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 8px;
-        }
-
-        .toggle-label {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--dark);
-            flex: 1;
-            line-height: 1.3;
-        }
-
-        .toggle-switch {
-            position: relative;
-            width: 52px;
-            height: 30px;
-            background-color: rgba(46, 58, 89, 0.2);
-            border-radius: 15px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            flex-shrink: 0;
-        }
-
-        .toggle-switch.active {
-            background-color: var(--accent);
-        }
-
-        .toggle-slider {
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 24px;
-            height: 24px;
-            background-color: white;
-            border-radius: 50%;
-            transition: transform 0.3s;
-        }
-
-        .toggle-switch.active .toggle-slider {
-            transform: translateX(22px);
-        }
-
-        .toggle-description {
-            font-size: 15px;
-            color: rgba(46, 58, 89, 0.8);
-            line-height: 1.4;
-        }
-
-        /* BOUTON CONFIGURER PROFIL COMMUN */
-        .config-commun-button {
-            background-color: var(--accent);
-            color: var(--dark);
-            border: none;
-            padding: 16px 20px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.2s;
-            margin-top: 12px;
-        }
-
-        .config-commun-button:active {
-            transform: scale(0.98);
-            filter: brightness(0.88);
-        }
-
-        .config-commun-button.hidden {
-            display: none;
-        }
-
-        /* CARTES CONTEXTES */
-        .contextes-grid {
-            display: grid;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .contexte-card {
-            background-color: var(--light);
-            border-radius: 12px;
-            padding: 18px 20px;
-            cursor: pointer;
-            border: 3px solid transparent;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            min-height: 70px;
-        }
-
-        .contexte-card:active {
-            transform: scale(0.98);
-            border-color: var(--accent);
-        }
-
-        .contexte-card.disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            position: relative;
-        }
-
-        .contexte-card.disabled:active {
-            transform: none;
-            border-color: transparent;
-        }
-
-        .contexte-card.disabled::after {
-            content: 'Mode simplifié activé';
-            position: absolute;
-            top: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--dark);
-            background: rgba(255, 255, 255, 0.8);
-            padding: 4px 10px;
-            border-radius: 6px;
-            opacity: 1;
-            pointer-events: none;
-        }
-
-        .contexte-emoji {
-            font-size: 32px;
-            min-width: 40px;
-            text-align: center;
-        }
-
-        .contexte-name {
-            font-size: 17px;
-            font-weight: 600;
-            color: var(--dark);
-            flex: 1;
-        }
-
-        .contexte-arrow {
-            font-size: 22px;
-            color: var(--dark);
-            opacity: 0.5;
-        }
-
-        /* BOUTON AJOUTER */
-        .add-button {
-            background-color: rgba(245, 228, 204, 0.15);
-            border: 2px dashed rgba(245, 228, 204, 0.4);
-            color: var(--light);
-            padding: 16px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.2s;
-        }
-
-        .add-button:active {
-            transform: scale(0.98);
-            background-color: rgba(245, 228, 204, 0.25);
-        }
-
-        .add-button.disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
-
-        .add-button.disabled:active {
-            transform: none;
-        }
-
-        /* MODAL AJOUT CONTEXTE */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.75);
-            z-index: 200;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal.visible {
-            display: flex;
-        }
-
-        .modal-content {
-            background-color: var(--light);
-            border-radius: 16px;
-            padding: 28px 24px;
-            max-width: 400px;
-            width: 100%;
-        }
-
-        .modal-header {
-            margin-bottom: 20px;
-        }
-
-        .modal-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--dark);
-        }
-
-        .modal-input-group {
-            margin-bottom: 18px;
-        }
-
-        .modal-label {
-            display: block;
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--dark);
-            margin-bottom: 8px;
-        }
-
-        .modal-input {
-            width: 100%;
-            padding: 12px 14px;
-            border: 2px solid rgba(46, 58, 89, 0.2);
-            border-radius: 8px;
-            font-size: 16px;
-            color: var(--dark);
-            background-color: white;
-            font-family: inherit;
-        }
-
-        .modal-input:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-
-        .emoji-input-wrapper {
-            position: relative;
-        }
-
-        .emoji-display {
-            font-size: 32px;
-            text-align: center;
-            padding: 12px;
-            background-color: white;
-            border: 2px solid rgba(46, 58, 89, 0.2);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: border-color 0.2s;
-            min-height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .emoji-display:hover {
-            border-color: var(--accent);
-        }
-
-        .emoji-suggestions {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 8px;
-            margin-top: 12px;
-        }
-
-        .emoji-suggestion {
-            font-size: 28px;
-            padding: 8px;
-            background-color: white;
-            border: 2px solid rgba(46, 58, 89, 0.1);
-            border-radius: 8px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s;
-        }
-
-        .emoji-suggestion:active {
-            transform: scale(0.95);
-            border-color: var(--accent);
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 24px;
-        }
-
-        .modal-button {
-            flex: 1;
-            padding: 14px;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: none;
-        }
-
-        .modal-button.secondary {
-            background-color: rgba(46, 58, 89, 0.1);
-            color: var(--dark);
-        }
-
-        .modal-button.primary {
-            background-color: var(--accent);
-            color: var(--dark);
-        }
-
-        .modal-button:active {
-            transform: scale(0.96);
-        }
-
-        /* MESSAGE INFO */
-        .info-message {
-            background-color: rgba(247, 184, 156, 0.2);
-            border-left: 4px solid var(--accent);
-            padding: 14px 16px;
-            border-radius: 8px;
-            margin-top: 12px;
-            font-size: 15px;
-            color: rgba(245, 228, 204, 0.9);
-            line-height: 1.5;
-        }
-    </style>
+/* ---------- FENÊTRE : NOM ET EMOJI ---------- */
+.fen-titre { margin: 0 0 1rem; font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; }
+.fen-champ { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1rem; }
+.fen-champ label, .fen-champ .fen-etiquette { font-size: 0.9375rem; color: var(--light); }
+.fen-champ input {
+  min-height: var(--touch-min); padding: 0.5rem 0.75rem;
+  border: 2px solid var(--light); border-radius: var(--radius-md);
+  background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1rem;
+}
+.fen-emojis { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.nora-v2 .fen-emoji {
+  width: 2.75rem; height: 2.75rem; padding: 0; border: 3px solid transparent; border-radius: var(--radius-md);
+  background-color: var(--light); color: var(--dark); font-size: 1.375rem; line-height: 1; cursor: pointer;
+}
+.nora-v2 .fen-emoji[aria-checked="true"] { background-color: var(--accent); border-color: var(--dark); box-shadow: var(--shadow-selected); }
+.fen-avert { min-height: 1.4em; margin: 0 0 1rem; font-size: 0.9375rem; line-height: 1.35; color: var(--light); }
+.nora-v2 .nora-modal-box--compact { max-width: 22rem; }
+.nora-v2 .nora-modal-box--compact :focus-visible { outline-color: var(--light); }
+.nora-v2 .nora-modal-actions .nora-btn { font-size: 1rem; }
+.nora-v2 .nora-modal-actions .nora-btn--primary { color: var(--dark); }
+</style>
 </head>
-<body>
-    <header class="header">
-        <button class="back-button" id="btnBack" data-nora-back="parametres.html" aria-label="Retour">⬅️</button>
-        <h1 class="page-title" style="flex:1">Paramètres des contextes</h1>
-        <button class="back-button" id="btnHome" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
-    </header>
+<body class="nora-v2">
+<header class="header entete">
+  <button type="button" class="back-button" aria-label="Retour" data-nora-back="parametres.html"></button>
+  <h1 id="titre" tabindex="-1">Mes situations</h1>
+  <button type="button" class="header-icon" aria-label="Accueil" data-nora-go="index.html"></button>
+</header>
 
-    <main class="main-content">
+<main id="contenu">
+  <p class="intro">Chaque situation a sa propre carte. Touche une situation pour régler sa carte.</p>
+  <ul class="sit-liste" id="liste"></ul>
+  <button type="button" class="nora-btn nora-btn--primary nora-btn--ajouter" id="btn-ajouter">Ajouter une situation</button>
+  <p class="intro" id="une-seule-carte" hidden></p>
+  <p class="statut" id="plein" hidden></p>
+  <p class="statut" id="statut" role="status" aria-live="polite"></p>
+</main>
 
-        <!-- MODE SIMPLIFIÉ -->
-        <section class="section">
-            <div class="section-header">
-                <h2 class="section-title">Mode simplifié</h2>
-            </div>
-            <p class="section-description">
-                Utilisez le même contenu pour toutes les situations
-            </p>
-
-            <div class="toggle-container">
-                <div class="toggle-header">
-                    <div class="toggle-label">
-                        Utiliser le même contenu pour toutes les situations
-                    </div>
-                    <div class="toggle-switch" id="toggleSimple">
-                        <div class="toggle-slider"></div>
-                    </div>
-                </div>
-                <div class="toggle-description">
-                    Tes capacités, besoins, états, contacts et présentation seront identiques partout
-                </div>
-            </div>
-
-            <button class="config-commun-button hidden" id="btnConfigCommun">
-                ⚙️ Configurer mon profil commun
-            </button>
-        </section>
-
-        <!-- MODE PERSONNALISÉ -->
-        <section class="section">
-            <div class="section-header">
-                <h2 class="section-title">Mode personnalisé</h2>
-            </div>
-            <p class="section-description">
-                Paramètre chaque contexte selon tes besoins
-            </p>
-
-            <div class="contextes-grid" id="contextesGrid">
-                <!-- Les contextes seront générés en JS -->
-            </div>
-
-            <button class="add-button" id="btnAddContexte">
-                ➕ Ajouter un contexte
-            </button>
-
-            <div class="info-message" id="maxContextesMessage" style="display: none;">
-                ℹ️ Tu as atteint le nombre maximum de contextes (6).
-            </div>
-        </section>
-
-    </main>
-
-    <!-- MODAL AJOUT CONTEXTE -->
-    <div class="modal" id="addContexteModal" role="dialog" aria-modal="true" aria-label="Ajouter un contexte">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Ajouter un contexte</h2>
-            </div>
-
-            <div class="modal-input-group">
-                <label class="modal-label">Emoji</label>
-                <div class="emoji-input-wrapper">
-                    <div class="emoji-display" id="emojiDisplay">
-                        📍
-                    </div>
-                    <input type="text" 
-                           id="emojiInput" 
-                           maxlength="2" 
-                           style="position: absolute; opacity: 0; pointer-events: none;"
-                           oninput="updateEmojiDisplay()">
-                </div>
-                <div class="emoji-suggestions">
-                    <div class="emoji-suggestion" data-emoji="🏠">🏠</div>
-                    <div class="emoji-suggestion" data-emoji="🌍">🌍</div>
-                    <div class="emoji-suggestion" data-emoji="💼">💼</div>
-                    <div class="emoji-suggestion" data-emoji="🚑">🚑</div>
-                    <div class="emoji-suggestion" data-emoji="🎯">🎯</div>
-                    <div class="emoji-suggestion" data-emoji="📍">📍</div>
-                    <div class="emoji-suggestion" data-emoji="🔔">🔔</div>
-                    <div class="emoji-suggestion" data-emoji="⚡">⚡</div>
-                    <div class="emoji-suggestion" data-emoji="🎧">🎧</div>
-                    <div class="emoji-suggestion" data-emoji="💡">💡</div>
-                    <div class="emoji-suggestion" data-emoji="✨">✨</div>
-                    <div class="emoji-suggestion" data-emoji="🌙">🌙</div>
-                </div>
-            </div>
-
-            <div class="modal-input-group">
-                <label class="modal-label">Nom du contexte</label>
-                <input type="text" 
-                       class="modal-input" 
-                       id="contexteNameInput" 
-                       placeholder="Ex: Transport, Sport..."
-                       maxlength="30">
-            </div>
-
-            <div class="modal-actions">
-                <button class="modal-button secondary" id="btnCloseAddModal">Annuler</button>
-                <button class="modal-button primary" id="btnAddContexteConfirm">Ajouter</button>
-            </div>
-        </div>
+<div class="nora-modal" id="modale-nom" role="dialog" aria-modal="true" aria-labelledby="fen-titre">
+  <form class="nora-modal-box nora-modal-box--compact" id="form-nom" novalidate>
+    <h2 class="fen-titre" id="fen-titre"></h2>
+    <div class="fen-champ">
+      <label for="fen-nom">Nom de la situation</label>
+      <input type="text" id="fen-nom" maxlength="30" autocomplete="off" aria-describedby="fen-avert">
     </div>
+    <div class="fen-champ" id="fen-bloc-emoji">
+      <span class="fen-etiquette" id="fen-etiq-emoji">Emoji</span>
+      <div class="fen-emojis" id="fen-emojis" role="radiogroup" aria-labelledby="fen-etiq-emoji"></div>
+    </div>
+    <p class="fen-avert" id="fen-avert" role="status" aria-live="polite"></p>
+    <div class="nora-modal-actions">
+      <button type="button" class="nora-btn nora-btn--secondary" id="fen-annuler">Annuler</button>
+      <button type="submit" class="nora-btn nora-btn--primary" id="fen-valider">Valider</button>
+    </div>
+  </form>
+</div>
 
-    <script>
-        // DEFAULT_CONTEXTES est défini dans nora-data.js
+<script src="nora-situations-v2.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var S = window.NoraSituationsV2;
+  var liste = document.getElementById('liste');
+  var statut = document.getElementById('statut');
+  var modale = document.getElementById('modale-nom');
+  var champNom = document.getElementById('fen-nom');
+  var avert = document.getElementById('fen-avert');
+  var emojis = document.getElementById('fen-emojis');
+  var courant = null; // { mode, id, emoji }
 
-        const MAX_CONTEXTES = 6;
+  function el(tag, classe, texte) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function dire(t) { statut.textContent = ''; statut.textContent = t; }
 
-        // INITIALISATION
-        function init() {
-            // Charger les contextes et garantir les 4 par défaut
-            let contextes = ensureDefaultContextes();
+  /* ---------- Option « Une seule carte » (signalée tant qu'elle n'est pas activée) ---------- */
+  var uneSeule = document.getElementById('une-seule-carte');
+  uneSeule.textContent = NORA_V2.TEXTES['situations.une-seule-carte'];
+  uneSeule.hidden = NoraStore.get('uneSeuleCarte', false) === true;
 
-            // Charger l'état du mode simplifié
-            const modeSimple = NoraStore.get('contexte_messageUnique', false);
-            if (modeSimple) {
-                document.getElementById('toggleSimple').classList.add('active');
-                document.getElementById('btnConfigCommun').classList.remove('hidden');
-            }
+  /* ---------- Liste ---------- */
+  function bouton(action, id, texte, nom, classe) {
+    var b = el('button', 'nora-btn' + (classe ? ' ' + classe : ''), texte);
+    b.type = 'button';
+    b.dataset.action = action;
+    b.dataset.id = id;
+    b.setAttribute('aria-label', texte + ' ' + nom);
+    return b;
+  }
+  function dessiner() {
+    var l = S.liste(), plein = l.length >= S.MAX;
+    liste.textContent = '';
+    l.forEach(function (c, i) {
+      var li = el('li', 'sit');
+      var a = el('a', 'sit-lien');
+      a.href = 'contexte-detail.html?id=' + encodeURIComponent(c.id);
+      a.dataset.id = c.id;
+      var em = el('span', 'sit-emoji', c.emoji); em.setAttribute('aria-hidden', 'true');
+      var fl = el('span', 'sit-fleche', '›'); fl.setAttribute('aria-hidden', 'true');
+      a.appendChild(em); a.appendChild(el('span', 'sit-nom', c.nom)); a.appendChild(fl);
+      li.appendChild(a);
+      var g = el('div', 'sit-actions');
+      g.setAttribute('role', 'group');
+      g.setAttribute('aria-label', 'Actions pour ' + c.nom);
+      g.appendChild(bouton('renommer', c.id, 'Renommer', c.nom));
+      if (!plein) g.appendChild(bouton('dupliquer', c.id, 'Dupliquer', c.nom));
+      if (i > 0) g.appendChild(bouton('monter', c.id, 'Monter', c.nom));
+      if (i < l.length - 1) g.appendChild(bouton('descendre', c.id, 'Descendre', c.nom));
+      if (c.id !== 'exterieur') g.appendChild(bouton('supprimer', c.id, 'Supprimer', c.nom, 'nora-btn--danger'));
+      li.appendChild(g);
+      if (c.id === 'exterieur') li.appendChild(el('p', 'sit-note', "Extérieur ne peut pas être supprimée : c'est la carte que Nora ouvre quand tu ne choisis rien."));
+      liste.appendChild(li);
+    });
+    document.getElementById('btn-ajouter').hidden = plein;
+    var p = document.getElementById('plein');
+    p.hidden = !plein;
+    p.textContent = plein ? 'Tu as atteint le nombre maximum de situations (' + S.MAX + '). Supprime-en une pour en ajouter.' : '';
+  }
+  function focusAction(action, id) {
+    var b = liste.querySelector('button[data-action="' + action + '"][data-id="' + id + '"]');
+    if (b) b.focus();
+    return !!b;
+  }
 
-            renderContextes();
-            updateAddButton();
-        }
+  /* ---------- Fenêtre : nom (et emoji) ---------- */
+  var choixEmoji = '📍';
+  function dessinerEmojis() {
+    emojis.textContent = '';
+    S.EMOJIS.forEach(function (e, i) {
+      var b = el('button', 'fen-emoji', e);
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(e === choixEmoji));
+      b.tabIndex = e === choixEmoji ? 0 : -1;
+      b.dataset.emoji = e;
+      emojis.appendChild(b);
+    });
+  }
+  function choisirEmoji(e, focus) {
+    choixEmoji = e;
+    dessinerEmojis();
+    if (focus) emojis.querySelector('[data-emoji="' + e + '"]').focus();
+  }
+  emojis.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.fen-emoji');
+    if (b) choisirEmoji(b.dataset.emoji, false);
+  });
+  emojis.addEventListener('keydown', function (ev) {
+    var pas = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0);
+    if (!pas) return;
+    ev.preventDefault();
+    var i = S.EMOJIS.indexOf(choixEmoji);
+    choisirEmoji(S.EMOJIS[(i + pas + S.EMOJIS.length) % S.EMOJIS.length], true);
+  });
+  function prevenir() {
+    var n = champNom.value;
+    avert.textContent = S.nomLong(n)
+      ? "Ce nom est long : il risque d'être coupé sur l'accueil. Tu peux le garder."
+      : '';
+  }
+  champNom.addEventListener('input', prevenir);
 
-        // RENDER CONTEXTES
-        function renderContextes() {
-            const contextes = NoraStore.get('contextes', []);
-            const grid = document.getElementById('contextesGrid');
-            const modeSimple = NoraStore.get('contexte_messageUnique', false);
+  function ouvrir(mode, id) {
+    var c = id ? S.trouver(id) : null;
+    courant = { mode: mode, id: id };
+    var titres = { ajouter: 'Ajouter une situation', renommer: 'Renommer « ' + (c ? c.nom : '') + ' »', dupliquer: 'Dupliquer « ' + (c ? c.nom : '') + ' »' };
+    document.getElementById('fen-titre').textContent = titres[mode];
+    document.getElementById('fen-valider').textContent = { ajouter: 'Ajouter', renommer: 'Renommer', dupliquer: 'Dupliquer' }[mode];
+    champNom.value = mode === 'ajouter' ? '' : (mode === 'dupliquer' ? (c.nom + ' (copie)').slice(0, S.NOM_MAX) : c.nom);
+    choixEmoji = c ? c.emoji : '📍';
+    if (S.EMOJIS.indexOf(choixEmoji) === -1 && c) S.EMOJIS.push(choixEmoji);
+    document.getElementById('fen-bloc-emoji').hidden = mode === 'dupliquer';
+    dessinerEmojis();
+    avert.textContent = '';
+    prevenir();
+    NoraUI.openModal(modale, { initialFocus: champNom });
+    champNom.select();
+  }
+  function fermer() { NoraUI.closeModal(modale); }
 
-            grid.innerHTML = contextes.map(ctx => `
-                <div class="contexte-card ${modeSimple ? 'disabled' : ''}"
-                     data-ctx-id="${escapeHtml(ctx.id)}">
-                    <div class="contexte-emoji">${escapeHtml(ctx.emoji)}</div>
-                    <div class="contexte-name">${escapeHtml(ctx.nom)}</div>
-                    <div class="contexte-arrow">›</div>
-                </div>
-            `).join('');
-        }
+  document.getElementById('fen-annuler').addEventListener('click', fermer);
+  document.getElementById('form-nom').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var nom = S.nomValide(champNom.value);
+    if (!nom) { avert.textContent = 'Écris un nom pour la situation.'; champNom.focus(); return; }
+    var mode = courant.mode, id = courant.id, cible = null, message = '';
+    if (mode === 'ajouter') { cible = S.creer(choixEmoji, nom); message = '« ' + nom + ' » est ajoutée. Elle part des réglages d\'Extérieur.'; }
+    else if (mode === 'dupliquer') { cible = S.dupliquer(id, nom); message = '« ' + nom + ' » est une copie, avec les mêmes réglages.'; }
+    else { cible = S.renommer(id, nom, choixEmoji) ? id : null; message = 'Renommée : « ' + nom + ' ».'; }
+    if (!cible) { avert.textContent = "Ça n'a pas marché. Rien n'a changé."; return; }
+    fermer();
+    dessiner();
+    dire(message);
+    var lien = liste.querySelector('.sit-lien[data-id="' + cible + '"]');
+    if (lien) lien.focus();
+  });
 
-        // TOGGLE MODE SIMPLE
-        function toggleModeSimple() {
-            const toggle = document.getElementById('toggleSimple');
-            const btn = document.getElementById('btnConfigCommun');
-            const isActive = toggle.classList.toggle('active');
+  /* ---------- Actions ---------- */
+  document.getElementById('btn-ajouter').addEventListener('click', function () { ouvrir('ajouter', null); });
+  liste.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-action]');
+    if (!b) return;
+    var action = b.dataset.action, id = b.dataset.id, c = S.trouver(id);
+    if (!c) return;
+    if (action === 'renommer' || action === 'dupliquer') { ouvrir(action, id); return; }
+    if (action === 'monter' || action === 'descendre') {
+      S.deplacer(id, action === 'monter' ? -1 : 1);
+      dessiner();
+      var pos = S.liste().map(function (x) { return x.id; }).indexOf(id) + 1;
+      dire('« ' + c.nom + ' » est maintenant en position ' + pos + '.');
+      if (!focusAction(action, id)) focusAction(action === 'monter' ? 'descendre' : 'monter', id);
+      return;
+    }
+    if (action === 'supprimer') {
+      NoraUI.confirm('Tu veux vraiment supprimer « ' + c.nom + ' » ? Ses réglages seront effacés.',
+        { danger: true, okLabel: 'Supprimer', cancelLabel: 'Annuler' }).then(function (ok) {
+        if (!ok) return;
+        S.supprimer(id);
+        dessiner();
+        dire('« ' + c.nom + ' » est supprimée.');
+        document.getElementById('titre').focus({ preventScroll: true });
+      });
+    }
+  });
 
-            NoraStore.set('contexte_messageUnique', !!isActive);
-
-            if (isActive) {
-                btn.classList.remove('hidden');
-            } else {
-                btn.classList.add('hidden');
-            }
-
-            renderContextes();
-        }
-
-        // NAVIGATION
-        function goToConfigCommun() {
-            window.location.href = 'contexte-commun.html';
-        }
-
-        function goToContexte(id) {
-            window.location.href = `contexte-detail.html?id=${id}`;
-        }
-
-        // MODAL AJOUT
-        function openAddContexteModal() {
-            const contextes = NoraStore.get('contextes', []);
-            if (contextes.length >= MAX_CONTEXTES) return;
-
-            document.getElementById('emojiDisplay').textContent = '📍';
-            document.getElementById('emojiInput').value = '📍';
-            document.getElementById('contexteNameInput').value = '';
-            NoraUI.openModal('addContexteModal');
-        }
-
-        function closeAddContexteModal() {
-            NoraUI.closeModal('addContexteModal');
-        }
-
-        // GESTION EMOJI
-        function focusEmojiInput() {
-            document.getElementById('emojiInput').focus();
-        }
-
-        function selectEmoji(emoji) {
-            document.getElementById('emojiDisplay').textContent = emoji;
-            document.getElementById('emojiInput').value = emoji;
-        }
-
-        function updateEmojiDisplay() {
-            const input = document.getElementById('emojiInput');
-            const display = document.getElementById('emojiDisplay');
-            display.textContent = input.value || '📍';
-        }
-
-        // AJOUTER CONTEXTE
-        function addContexte() {
-            const emoji = document.getElementById('emojiInput').value.trim() || '📍';
-            const nom = document.getElementById('contexteNameInput').value.trim();
-
-            if (!nom) {
-                NoraUI.toast('⚠️ Veuillez entrer un nom pour le contexte');
-                return;
-            }
-
-            const contextes = NoraStore.get('contextes', []);
-
-            if (contextes.length >= MAX_CONTEXTES) {
-                NoraUI.toast('⚠️ Nombre maximum de contextes atteint (6)');
-                return;
-            }
-
-            // Générer un ID unique
-            const id = 'custom_' + Date.now();
-
-            contextes.push({
-                id: id,
-                emoji: emoji,
-                nom: nom,
-                default: false
-            });
-
-            NoraStore.set('contextes', contextes);
-
-            // Créer un contexte vide dans le stockage avec la nouvelle structure
-            const newContexteData = {
-                id: id,
-                emoji: emoji,
-                nom: nom,
-                presentation: {
-                    inclure: true,
-                    texte: ''
-                },
-                capacites: {
-                    inclure: true,
-                    visibles: CAPACITES.map(c => c.id),
-                    personnalisees: []
-                },
-                besoins: {
-                    inclure: true,
-                    visibles: BESOINS.map(b => b.id),
-                    personnalisees: []
-                },
-                etats: {
-                    inclure: true,
-                    visibles: ETATS.map(e => e.id),
-                    personnalisees: []
-                },
-                contacts: {
-                    inclure: true,
-                    selection: []
-                },
-                medical: {
-                    inclure: true
-                }
-            };
-
-            NoraStore.set(`contexte_${id}`, newContexteData);
-
-            closeAddContexteModal();
-            renderContextes();
-            updateAddButton();
-        }
-
-        // UPDATE BOUTON AJOUTER
-        function updateAddButton() {
-            const contextes = NoraStore.get('contextes', []);
-            const btn = document.getElementById('btnAddContexte');
-            const message = document.getElementById('maxContextesMessage');
-
-            if (contextes.length >= MAX_CONTEXTES) {
-                btn.classList.add('disabled');
-                btn.style.pointerEvents = 'none';
-                message.style.display = 'block';
-            } else {
-                btn.classList.remove('disabled');
-                btn.style.pointerEvents = 'auto';
-                message.style.display = 'none';
-            }
-        }
-
-        // INIT AU CHARGEMENT
-        window.addEventListener('DOMContentLoaded', function() {
-            init();
-
-            document.getElementById('toggleSimple').addEventListener('click', toggleModeSimple);
-            document.getElementById('btnConfigCommun').addEventListener('click', goToConfigCommun);
-            document.getElementById('btnAddContexte').addEventListener('click', openAddContexteModal);
-            document.getElementById('emojiDisplay').addEventListener('click', focusEmojiInput);
-            document.getElementById('btnCloseAddModal').addEventListener('click', closeAddContexteModal);
-            document.getElementById('btnAddContexteConfirm').addEventListener('click', addContexte);
-
-            document.querySelector('.emoji-suggestions').addEventListener('click', function(e) {
-                var el = e.target.closest('.emoji-suggestion');
-                if (el && el.dataset.emoji) selectEmoji(el.dataset.emoji);
-            });
-
-            document.getElementById('contextesGrid').addEventListener('click', function(e) {
-                var card = e.target.closest('.contexte-card');
-                if (card && !card.classList.contains('disabled') && card.dataset.ctxId) {
-                    goToContexte(card.dataset.ctxId);
-                }
-            });
-        });
-    </script>
-    <script src="nora-scroll.js"></script>
+  dessiner();
+  document.getElementById('titre').focus({ preventScroll: true });
+});
+</script>
+<script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>
 </html>

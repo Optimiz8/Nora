@@ -2,12 +2,12 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import fs from 'node:fs';
 
-// Lot 5 de la V2 : « Comment je me sens » (etats-v2.html). Mêmes tests que le lot 4, appliqués aux états.
+// Lot 5 de la V2 : « Comment je me sens » (etats.html). Mêmes tests que le lot 4, appliqués aux états.
 // Lancement : npx playwright test tests/v2-etats.spec.js
 // axe-core : outil de test seulement (décision du 12/12).
 
 const AXE = path.resolve('node_modules/axe-core/axe.min.js');
-const URL = '/etats-v2.html';
+const URL = '/etats.html';
 const TETE = 'Je ne sais pas ce que je ressens';
 
 test.use({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
@@ -15,7 +15,7 @@ test.use({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
 async function preparer(page, donnees = {}) {
   await page.goto('/robots.txt');
   await page.evaluate((d) => {
-    localStorage.clear();
+    localStorage.clear(); localStorage.setItem('noraFormatVersion', '3'); // données déjà au format V2 (après la bascule)
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, donnees);
 }
@@ -182,7 +182,7 @@ test('« Tout enlever » puis « Les remettre » : sans fenêtre, sur la ligne d
 test('un seul bouton « Enregistrer » ; pas de « Tout effacer » ; il revient à la page d\'où l\'on vient', async ({ page }) => {
   await preparer(page);
   await page.goto('/ma-carte.html');
-  await page.evaluate(() => { location.href = '/etats-v2.html'; });
+  await page.evaluate(() => { location.href = '/etats.html'; });
   await expect(page.locator('#btn-enregistrer')).toBeVisible();
   expect(await page.getByRole('button', { name: 'Enregistrer' }).count()).toBe(1);
   expect(await page.getByText('Tout effacer').count()).toBe(0);
@@ -282,7 +282,7 @@ test('la maison est celle dessinée dans nora-common.css, pas l\'emoji', async (
 });
 
 test('toutes les tailles en rem : à texte 150 %, les textes grandissent ; aucune taille de police en px dans la page', async ({ page }) => {
-  const source = fs.readFileSync('etats-v2.html', 'utf8');
+  const source = fs.readFileSync('etats.html', 'utf8');
   const style = source.slice(source.indexOf('<style>'), source.indexOf('</style>'));
   expect(style).not.toMatch(/font-size:\s*[\d.]+px/);
   await ouvrir(page);
@@ -383,9 +383,3 @@ test('à 375×667 l\'en-tête et le bas restent collés pendant le défilement ;
   await expect(page.locator('#btn-enregistrer')).toBeInViewport();
 });
 
-test('la V2 est construite à côté : aucune page actuelle ne pointe vers etats-v2.html', async () => {
-  const racine = path.resolve('.');
-  const fichiers = fs.readdirSync(racine).filter((f) => /\.(html|js|webmanifest)$/.test(f) && f !== 'etats-v2.html' && f !== 'ma-carte.html' && f !== 'sw.js');
-  const trouves = fichiers.filter((f) => fs.readFileSync(path.join(racine, f), 'utf8').includes('etats-v2'));
-  expect(trouves).toEqual([]);
-});

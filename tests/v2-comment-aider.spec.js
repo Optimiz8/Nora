@@ -23,7 +23,7 @@ const MAL_DERNIERE = "Appelle le 15 ou le 18 si j'ai une blessure grave, si je p
 async function preparer(page, donnees = {}) {
   await page.goto('/robots.txt');
   await page.evaluate((d) => {
-    localStorage.clear(); sessionStorage.clear();
+    localStorage.clear(); localStorage.setItem('noraFormatVersion', '3'); // données déjà au format V2 (après la bascule) sessionStorage.clear();
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, donnees);
 }
@@ -260,13 +260,13 @@ test('Ma carte → Comment m\'aider → retour à Ma carte ; depuis Mon profil �
   await expect(page).toHaveURL(/ma-carte/);
 
   await preparer(page, {});
-  await page.goto('/mon-profil-v2.html');
+  await page.goto('/mon-profil.html');
   const lienProfil = page.getByRole('link', { name: /Lire ou changer la page pour mes proches/ });
   await expect(lienProfil).toHaveAttribute('href', 'comment-m-aider.html?de=profil');
   await page.goto('/comment-m-aider?de=profil');
   await expect(page.getByRole('button', { name: '‹ Mon profil' })).toBeVisible();
   await page.getByRole('button', { name: '‹ Mon profil' }).click();
-  await expect(page).toHaveURL(/mon-profil-v2/);
+  await expect(page).toHaveURL(/mon-profil/);
 });
 
 /* ---------- Répondre : « Autres phrases prêtes › » ---------- */

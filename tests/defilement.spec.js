@@ -11,14 +11,15 @@ import { test, expect } from '@playwright/test';
 test.use({ channel: 'chrome', serviceWorkers: 'block' });
 
 const PAGES = [
-  '404.html', 'a-propos.html', 'besoins.html', 'besoins-v2.html', 'etats-v2.html', 'capacites-v2.html', 'prise-en-main-v2.html', 'mon-profil-v2.html', 'contextes-liste-v2.html', 'contexte-detail-v2?id=maison', 'ecrire.html', 'urgence.html', 'ma-carte.html', 'repondre.html', 'comment-m-aider.html', 'index-v2.html', 'capacites.html', 'carte-config.html', 'carte.html',
+  '404.html', 'a-propos.html', 'besoins.html', 'etats.html', 'capacites.html', 'tutoriel.html', 'mon-profil.html',
+  'contextes-liste.html', 'contexte-detail.html?id=maison', 'ecrire.html', 'urgence.html', 'ma-carte.html', 'repondre.html',
+  'comment-m-aider.html', 'index.html',
   'cartes-com-config.html', 'cartes-communication.html', 'cliqueur.html', 'coherence.html',
-  'confidentialite.html', 'conseils.html', 'contacts-urgence.html', 'contexte-commun.html',
-  'contexte-detail.html?id=maison', 'contextes-liste.html', 'enregistrement-crise.html', 'etats.html',
-  'faq.html', 'fidgets.html', 'harmonie-visuelle.html', 'index.html', 'infos-medicales.html',
-  'journal.html', 'mon-profil.html', 'parametres.html', 'playlist.html', 'Pop-it.html',
-  'profil-crise.html', 'recap-exemple.html', 'recap.html', 'Slider.html', 'sons.html',
-  'stats-approfondie.html', 'stats.html', 'timer.html', 'tutoriel.html',
+  'confidentialite.html', 'conseils.html', 'contacts-urgence.html', 'enregistrement-crise.html',
+  'faq.html', 'fidgets.html', 'harmonie-visuelle.html', 'infos-medicales.html',
+  'journal.html', 'parametres.html', 'playlist.html', 'Pop-it.html',
+  'profil-crise.html', 'Slider.html', 'sons.html',
+  'stats-approfondie.html', 'stats.html', 'timer.html',
 ];
 
 const TAILLES = [{ width: 375, height: 667 }, { width: 412, height: 915 }];

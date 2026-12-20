@@ -178,16 +178,19 @@
             <div class="accordion-body">
                 <p class="acc-text">Selon ce que tu remplis dans l'application, Nora peut enregistrer :</p>
                 <ul class="acc-list">
-                    <li>Ton prénom et nom (optionnel)</li>
+                    <li>Ton prénom, ton nom et ta date de naissance (facultatifs)</li>
+                    <li>Ton profil : la façon d'accorder les mots (féminin, masculin, sans accord) et tes adaptations (parole, vue, audition)</li>
                     <li>Tes contacts d'urgence (nom, téléphone, relation)</li>
                     <li>Tes informations médicales (groupe sanguin, allergies, traitements…)</li>
-                    <li>Le contenu de ta carte d'urgence numérique</li>
-                    <li>Tes cartes de communication personnalisées</li>
-                    <li>Tes contextes et profils de crise</li>
+                    <li>Tes situations et le contenu de Ma carte (titre, consignes, textes « À propos de moi »…)</li>
+                    <li>Ce que tu coches pendant une crise (besoins, ressentis, capacités, « Pour ma sécurité »), jusqu'à la fin de la crise</li>
+                    <li>Tes phrases prêtes et les phrases que tu as changées dans « Comment m'aider »</li>
+                    <li>Le texte de « Écrire », seulement tant que Nora est ouverte</li>
+                    <li>Ton profil de crise</li>
                     <li>Ton journal de crises (date, intensité, déclencheurs, ressentis…)</li>
                     <li>Tes préréglages du mixeur sonore et volumes</li>
                     <li>Ta playlist musicale (nom et lien)</li>
-                    <li>Tes préférences d'affichage (paramètres timer, son, etc.)</li>
+                    <li>Tes réglages (minuteur, sons, voix de « Répondre », une seule carte…)</li>
                 </ul>
                 <p class="acc-text">Aucun de ces éléments n'est obligatoire — Nora fonctionne même sans rien renseigner.</p>
             </div>
@@ -267,8 +270,10 @@
             </div>
             <div class="accordion-body">
                 <p class="acc-text"><strong>Export JSON :</strong> Nora peut créer un fichier contenant toutes tes données, que tu peux enregistrer sur ton téléphone ou envoyer à quelqu'un. Tu es seul·e responsable de ce fichier une fois exporté.</p>
-                <p class="acc-text"><strong>QR code de ta carte et de ton récapitulatif :</strong> il est fabriqué dans ton téléphone, sans service extérieur. Il contient exactement ce qu'affiche la page. Pour retirer une information, masque-la dans les réglages de la page. Seule la personne qui le scanne voit ces informations, et elle peut les garder.</p>
-                <p class="acc-text"><strong>Ta position :</strong> quand tu touches « Partager » dans le récapitulatif, Nora ajoute ta position au message (un lien Google Maps), si ton téléphone l'autorise. La première fois, ton téléphone te demande la permission. Ta position n'est envoyée qu'avec le message, aux personnes que tu choisis. Si tu refuses, le message part sans ta position. Tu peux couper l'ajout de ta position dans Paramètres → Partage.</p>
+                <p class="acc-text"><strong>QR code de Ma carte :</strong> il est fabriqué dans ton téléphone, sans service extérieur. Il contient ce qu'affiche ta carte (les infos médicales seulement pour Secours). Pour retirer une information, change les réglages de la situation dans Paramètres → Mes situations. Seule la personne qui le scanne voit ces informations, et elle peut les garder.</p>
+                <p class="acc-text"><strong>« Comment m'aider » :</strong> le bouton « Envoyer à un proche » ouvre le partage de ton téléphone, seulement quand tu le touches. Le texte part par l'application que tu choisis (messages, mail…), aux personnes que tu choisis.</p>
+                <p class="acc-text"><strong>Lire à voix haute :</strong> Nora utilise seulement les voix installées dans ton téléphone. Le texte lu n'est envoyé nulle part.</p>
+                <p class="acc-text"><strong>Ta position :</strong> Nora ne la demande pas et ne l'envoie nulle part.</p>
             </div>
         </div>
 
@@ -286,7 +291,7 @@
         });
 
         // Données dynamiques
-        // Un contexte créé par l'utilisatrice n'a pas la marque « default » des 4 contextes fournis.
+        // Une situation créée par l'utilisatrice n'a pas la marque « default » des 4 contextes fournis.
         function hasCustomContextes() {
             var contextes = NoraStore.get('contextes', []);
             return Array.isArray(contextes) && contextes.some(function(c) { return c && !c.default; });
@@ -295,11 +300,17 @@
         function renderDynamicData() {
             var checks = [
                 { key: 'userPrenom', label: 'Prénom / nom' },
-                { key: 'carteConsignes', label: 'Carte d\'urgence' },
+                { key: 'userNaissance', label: 'Date de naissance' },
+                { key: 'profilAccord', label: 'Accord des mots' },
+                { key: 'profilAdaptations', label: 'Adaptations (parole, vue, audition)' },
+                { key: 'carteConsignes', label: 'Ancienne carte d\'urgence (gardée)' },
                 { key: 'contactsUrgence', label: 'Contacts d\'urgence' },
                 { key: 'infosMedicales', label: 'Informations médicales' },
-                { key: 'cartesCommunication', label: 'Cartes de communication' },
-                { label: 'Contextes personnalisés', test: hasCustomContextes },
+                { key: 'cartesCommunication', label: 'Phrases prêtes' },
+                { key: 'commentAider', label: 'Comment m\'aider (phrases changées)' },
+                { key: 'ecrireTexte', label: 'Texte de « Écrire » (jusqu\'à la fermeture)' },
+                { key: 'repondreVoix', label: 'Voix de « Répondre »' },
+                { label: 'Situations créées', test: hasCustomContextes },
                 { key: 'journalCrises', label: 'Journal de crises' },
                 { key: 'breathingSessions', label: 'Sessions de respiration' },
                 { key: 'mixerPresets', label: 'Ambiances sonores (préréglages)' },

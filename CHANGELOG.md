@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 19 décembre 2026 — couvre jusqu'à v2.21.20
+> Dernière mise à jour : 20 décembre 2026 — couvre jusqu'à v2.22
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,33 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.22] — 20 décembre 2026 — bascule : la V2 de Nora remplace la V1 (chantier 7, lot 16)
+
+### Changé
+- **Les pages V2 prennent la place des pages V1** : `index-v2.html` → `index.html`, `besoins-v2.html` → `besoins.html`, `etats-v2.html` → `etats.html`, `capacites-v2.html` → `capacites.html`, `mon-profil-v2.html` → `mon-profil.html`, `contextes-liste-v2.html` → `contextes-liste.html`, `contexte-detail-v2.html` → `contexte-detail.html`, `prise-en-main-v2.html` → `tutoriel.html` (le tutoriel garde son nom). Liens, retours, titres (sans « (V2) »), `sw.js` et tests mis à jour. `nora-profil-v2.js` et `nora-situations-v2.js` gardent leur nom jusqu'au lot 17.
+- **Format des données 3** (`FORMAT_VERSION = 3`, `nora-store.js`) : la migration 3 (situations au modèle V2, Mode simplifié → Extérieur + « Une seule carte », infos médicales jamais cachées, consignes recopiées, anciens textes dans « À propos de moi ») tourne à la première ouverture, après une copie complète gardée sur le téléphone (`situationsAvantMigration3`). Une ancienne page encore en cache passe en lecture seule. `DEFAULT_CONTEXTES` dans l'ordre Extérieur, Travail, Secours, Maison.
+- **Anciennes pages sans remplaçante** (`carte.html`, `recap.html`, `carte-config.html`, `contexte-commun.html`, `recap-exemple.html`) : petites pages qui renvoient aussitôt vers Urgence, Ma carte ou Mes situations ; gardées dans le cache pour un vieux raccourci ; retirées au lot 17.
+- **Paramètres** : « Mon profil » ouvre la page V2 ; « Mes situations » avec l'interrupteur « Une seule carte pour toutes les situations » (`uneSeuleCarte`) ; « Phrases prêtes » ; la ligne de l'ancienne carte d'urgence et le réglage « Ajouter ma position » sont retirés (la donnée `partageAvecPosition` est gardée ; le partage du récapitulatif n'est pas repris en V2).
+- **« Phrases prêtes »** remplace « Cartes de communication » / « Mes cartes » partout (pages, Paramètres, FAQ, confidentialité, à propos, messages de restauration) ; dans ces pages, une « carte » devient une « phrase ».
+- **Raccourcis du téléphone** (`manifest.webmanifest`) : « Urgence » ouvre `urgence.html` (au lieu de l'ancienne carte d'urgence) ; « Phrases prêtes » remplace « Communication ».
+- **FAQ et confidentialité** aux noms V2, avec les nouvelles données (date de naissance, accord, adaptations, « Comment m'aider », texte d'« Écrire », voix de « Répondre », une seule carte) ; la FAQ dit que les listes de besoins, d'états et de capacités ne se modifient pas encore, et que Nora ne demande pas la position.
+- Outils d'apaisement, phrases prêtes, contacts : les retours vers les anciennes pages (récapitulatif, tutoriel, ancienne carte) vont vers l'accueil (fenêtre M'apaiser) ou les Paramètres.
+
+### Ajouté
+- **Message de passage à la V2**, une seule fois, sur l'accueil, jamais pendant une crise (infos médicales qui étaient cachées, consignes ou textes masqués) ; textes validés par Marine.
+- **Mes situations** : la phrase « Tu préfères une seule carte pour toutes les situations ? Tu peux l'activer dans Paramètres. », masquée quand l'option est active (`NORA_V2.TEXTES['situations.une-seule-carte']`).
+- `tests/bascule.spec.js` (25 tests) : aucun lien vers une page V1 remplacée, pages de renvoi, raccourcis, format 3, message de passage, « Risque de me faire mal », Paramètres, garde-fou du journal, sauvegarde de la V1 restaurée après la bascule, phrase « Une seule carte ».
+
+### Corrigé
+- **« Risque de me faire mal »** (`currentSecurite`) est effacé à la fin d'une crise et au début d'une nouvelle (il restait coché d'une crise à l'autre).
+- **Journal et saisie d'une crise** : valider la fenêtre des besoins, des états ou des capacités garde les choix absents des anciennes listes (éléments V2), au lieu de les effacer. Les listes V2 dans ces fenêtres viendront dans un lot à part.
+
+### Tests
+- Tests adaptés au format 3 (`noraFormatVersion: '3'` dans les données des tests V2, verifier-store, import/export, identifiants) ; tests « construite à côté » et tests des anciennes pages V1 retirés. Série complète : 523 tests OK ; verifier-store 320, nora-carte 82, listes V2 744.
+
+### Connu, pas corrigé
+- Paramètres, « Envoyer (Drive, mail…) » : si le partage échoue pour une autre raison qu'un « Annuler », Nora télécharge le fichier sans rien dire.
 
 ## [2.21.20] — 19 décembre 2026 — préparation à la bascule de la V2 (rien ne change dans la version en ligne, sauf le bouton rouge des fenêtres de confirmation)
 

@@ -93,12 +93,8 @@
     </main>
     <script>
       document.getElementById('btnRetour').addEventListener('click', function() {
-        if (NoraStore.get('calmSource') === 'recap') {
-          NoraStore.remove('calmSource');
-          NoraUI.goBack('recap.html');
-        } else {
-          NoraUI.goBack('index.html#calm');
-        }
+        NoraStore.remove('calmSource');   // posé seulement par l'ancien récapitulatif (V1)
+        NoraUI.goBack('index.html#calm');
       });
       document.getElementById('btnCliqueur').addEventListener('click', function() { location.href = 'cliqueur.html'; });
       document.getElementById('btnSlider').addEventListener('click', function() { location.href = 'Slider.html'; });

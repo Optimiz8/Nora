@@ -10,8 +10,7 @@
  *   Format 2 (chantier 1f) = le journal porte aussi des identifiants, à côté des textes
  *   (voir « IDENTIFIANTS DU JOURNAL » et la migration 2).
  *   Format 3 (bascule V2) = situations au modèle V2 (voir « SITUATIONS V2 » et la migration 3).
- *   La migration 3 est écrite et testée mais PAS ACTIVÉE : FORMAT_VERSION reste à 2 jusqu'au
- *   lot de bascule, qui le passera à 3.
+ *   Activée au lot 16 (bascule, 20/12/2026).
  * - Les migrations sont des fonctions qui transforment une table { clé: texte brut }.
  *   Elles servent au démarrage ET à l'import d'une ancienne sauvegarde.
  *
@@ -23,7 +22,7 @@
 (function (global) {
     'use strict';
 
-    var FORMAT_VERSION = 2;
+    var FORMAT_VERSION = 3;
     var VERSION_KEY = 'noraFormatVersion';
 
     /* ---------- REGISTRE DES CLÉS ---------- */
@@ -81,7 +80,7 @@
         // Journal
         journalCrises:            { type: J, forme: 'liste', cat: 'donnee' },
 
-        // Cartes de communication
+        // Phrases prêtes (anciennement « cartes de communication »)
         cartesCommunication:      { type: J, forme: 'liste', cat: 'donnee' },
         cartesShowIcons:          { type: B, cat: 'reglage' },
 
@@ -741,9 +740,8 @@
             delete data.journalCrises;
             data.journalCrises = converti;
         },
-        // 2 → 3 (bascule V2) : situations au modèle V2. ÉCRITE ET TESTÉE, PAS ACTIVÉE :
-        // elle ne tourne que lorsque FORMAT_VERSION passe à 3, au lot de bascule (choix B de
-        // Marine, 12/12/2026). Les tests l'appellent directement (NoraStore._migrations[3]).
+        // 2 → 3 (bascule V2) : situations au modèle V2. Activée au lot 16 (choix B de
+        // Marine, 12/12/2026 : à la bascule, pas avant).
         3: function (data) {
             var k, i, changes = {}, suppressions = [];
 
@@ -1132,7 +1130,7 @@
         contexteExterieurAvantV2: "L'ancienne version de ta situation Extérieur n'a pas pu être reprise.",
         signalementBasculeV2: "Un message prévu pour le passage à la nouvelle version n'a pas pu être repris.",
         journalCrises: "Ton journal des crises n'a pas pu être repris.",
-        cartesCommunication: "Tes cartes de communication n'ont pas pu être reprises.",
+        cartesCommunication: "Tes phrases prêtes n'ont pas pu être reprises.",
         partageAvecPosition: "Ton réglage du partage de position n'a pas pu être repris.",
         rappelSauvegarde: "Ton réglage du rappel de sauvegarde n'a pas pu être repris.",
         mixerPresets: "Tes ambiances sonores enregistrées n'ont pas pu être reprises.",
@@ -1147,7 +1145,7 @@
         if (has(REFUS, key)) return REFUS[key];
         if (key.indexOf('carteShow') === 0 || key === 'carteMedical') return "Un réglage d'affichage de ta carte d'urgence n'a pas pu être repris.";
         if (key.indexOf('carte') === 0) return "L'état de configuration de ta carte d'urgence n'a pas pu être repris.";
-        if (key === 'cartesShowIcons') return "Un réglage de tes cartes de communication n'a pas pu être repris.";
+        if (key === 'cartesShowIcons') return "Un réglage de tes phrases prêtes n'a pas pu être repris.";
         if (key.indexOf('contexte_') === 0) return "Les réglages d'un de tes contextes n'ont pas pu être repris.";
         if (key.indexOf('mixer_') === 0) return "Le volume d'un son du mixeur n'a pas pu être repris.";
         if (key.indexOf('timer') === 0) return "Un réglage du minuteur n'a pas pu être repris.";

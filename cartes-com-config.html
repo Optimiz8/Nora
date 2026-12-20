@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="nora-common.css">
     <script src="nora-store.js"></script>
     <script src="nora-ui.js"></script>
-    <title>Cartes de communication</title>
+    <title>Phrases prêtes</title>
     <style>
         .main-content {
             padding: 20px 16px 40px;
@@ -410,18 +410,18 @@
 <body>
     <header class="header">
         <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
-        <h1 class="page-title" style="flex:1">Cartes de communication</h1>
+        <h1 class="page-title" style="flex:1">Phrases prêtes</h1>
         <button class="back-button" id="btnAccueil" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
     </header>
 
     <main class="main-content">
-        <p class="section-intro">Ces cartes s'affichent en plein écran quand tu appuies dessus. Tu peux les montrer à ton interlocuteur quand la parole est difficile.</p>
+        <p class="section-intro">Ces phrases s'affichent en plein écran quand tu appuies dessus. Tu peux les montrer à ton interlocuteur quand la parole est difficile.</p>
 
         <!-- Toggle icônes -->
         <div class="setting-row">
             <div>
                 <div class="setting-label">Afficher les icônes</div>
-                <div class="setting-sub">Petite icône en haut à gauche de chaque carte</div>
+                <div class="setting-sub">Petite icône en haut à gauche de chaque phrase</div>
             </div>
             <div class="toggle-switch" id="iconsToggle">
                 <div class="toggle-knob"></div>
@@ -429,17 +429,17 @@
         </div>
 
         <div class="cards-list" id="cardsList"></div>
-        <button class="add-card-btn" id="btnAddCard">+ Ajouter une carte</button>
-        <button class="reset-btn" id="btnReset">Réinitialiser les cartes par défaut</button>
+        <button class="add-card-btn" id="btnAddCard">+ Ajouter une phrase</button>
+        <button class="reset-btn" id="btnReset">Remettre les phrases de départ</button>
     </main>
 
     <!-- Modal ajout / modification -->
-    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-label="Carte de communication">
+    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-label="Phrase prête">
         <div class="modal-sheet" id="modalSheet">
-            <div class="modal-title" id="modalTitle">Nouvelle carte</div>
+            <div class="modal-title" id="modalTitle">Nouvelle phrase</div>
 
             <label class="modal-label">Emoji
-                <span class="modal-label-sub">Un seul emoji pour représenter la carte</span>
+                <span class="modal-label-sub">Un seul emoji pour représenter la phrase</span>
             </label>
             <div class="emoji-picker-row">
                 <div class="emoji-preview" id="emojiPreview">💬</div>
@@ -452,7 +452,7 @@
             <input type="text" class="modal-input" id="textInput" placeholder="Ex : Ne me touchez pas" maxlength="60">
 
             <div class="card-preview-wrap">
-                <div class="card-preview-label">Aperçu de la carte</div>
+                <div class="card-preview-label">Aperçu de la phrase</div>
                 <div class="card-preview">
                     <div class="card-preview-emoji-sm" id="cardPreviewEmoji" style="display:none"></div>
                     <div class="card-preview-text placeholder" id="cardPreviewText">Ton texte apparaîtra ici</div>
@@ -507,7 +507,7 @@
             NoraStore.set('cartesShowIcons', !!isActive);
             document.getElementById('iconsToggle').classList.toggle('active', isActive);
             renderCards();
-            NoraUI.toast(isActive ? 'Icônes affichées sur les cartes' : 'Icônes masquées sur les cartes', 2500);
+            NoraUI.toast(isActive ? 'Icônes affichées sur les phrases' : 'Icônes masquées sur les phrases', 2500);
         }
 
         function initToggle() {
@@ -523,7 +523,7 @@
                 list.innerHTML = `
                     <div class="empty-state">
                         <div class="empty-icon">💬</div>
-                        <div class="empty-text">Aucune carte pour l'instant.<br>Appuie sur le bouton ci-dessous pour en ajouter.</div>
+                        <div class="empty-text">Aucune phrase pour l'instant.<br>Appuie sur le bouton ci-dessous pour en ajouter.</div>
                     </div>`;
                 return;
             }
@@ -567,13 +567,13 @@
             if (id) {
                 const card = getCards().find(c => c.id === id);
                 if (!card) return;
-                title.textContent = 'Modifier la carte';
+                title.textContent = 'Modifier la phrase';
                 document.getElementById('emojiInput').value = card.emoji;
                 document.getElementById('emojiPreview').textContent = card.emoji;
                 document.getElementById('textInput').value = card.text;
                 document.getElementById('sousTexteInput').value = card.sousTexte || '';
             } else {
-                title.textContent = 'Nouvelle carte';
+                title.textContent = 'Nouvelle phrase';
                 document.getElementById('emojiInput').value = '';
                 document.getElementById('emojiPreview').textContent = '💬';
                 document.getElementById('textInput').value = '';
@@ -644,31 +644,30 @@
             saveCards(cards);
             closeModal();
             renderCards();
-            NoraUI.toast(editingId ? 'Carte modifiée' : 'Carte ajoutée', 2500);
+            NoraUI.toast(editingId ? 'Phrase modifiée' : 'Phrase ajoutée', 2500);
         }
 
         /* ---------- DELETE ---------- */
         function deleteCard(id) {
-            NoraUI.confirm('Supprimer cette carte ?', function() {
+            NoraUI.confirm('Supprimer cette phrase ?', function() {
                 saveCards(getCards().filter(c => c.id !== id));
                 renderCards();
-                NoraUI.toast('Carte supprimée', 2500);
+                NoraUI.toast('Phrase supprimée', 2500);
             });
         }
 
         /* ---------- RESET ---------- */
         function confirmReset() {
-            NoraUI.confirm('Remettre toutes les cartes par défaut ? Tes modifications seront perdues.', function() {
+            NoraUI.confirm('Remettre toutes les phrases de départ ? Tes modifications seront perdues.', function() {
                 NoraStore.set('cartesCommunication', DEFAULT_CARDS);
                 renderCards();
-                NoraUI.toast('Cartes réinitialisées', 2500);
+                NoraUI.toast('Phrases remises', 2500);
             });
         }
 
         function goBack() {
-            var tutorielRetour = NoraStore.get('tutorielRetour');
-            if (tutorielRetour) { NoraStore.remove('tutorielRetour'); NoraUI.goBack('tutoriel.html'); }
-            else { NoraUI.goBack('parametres.html'); }
+            NoraStore.remove('tutorielRetour');
+            NoraUI.goBack('parametres.html');
         }
 
         document.getElementById('btnRetour').addEventListener('click', goBack);

@@ -4,358 +4,374 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="only light">
-    <meta name="theme-color" content="#384657">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="assets/images/favicone.png" type="image/png">
-    <link rel="apple-touch-icon" href="assets/images/logo.png">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#384657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/images/favicone.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/logo.png">
 <link rel="stylesheet" href="nora-common.css">
 <script src="nora-store.js"></script>
 <script src="nora-ui.js"></script>
 <script src="nora-data.js" defer></script>
-<title>Nora – Capacités</title>
+<title>Nora – Ce que je peux faire maintenant</title>
 
 <style>
-body{
-  padding-bottom:calc(var(--footer-height) + 16px);
+/* ---------- PAGE ---------- */
+body.nora-v2 { display: flex; flex-direction: column; }
+.nora-v2 main { flex: 1 1 auto; padding: 0.75rem 1rem 1.5rem; }
+
+/* ---------- EN-TÊTE ---------- */
+.nora-v2 .entete {
+  height: auto;
+  min-height: var(--header-height);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.entete-texte { min-width: 0; overflow-wrap: anywhere; }
+.entete-texte h1 { font-size: 1.375rem; line-height: 1.2; font-weight: 700; color: var(--light); }
+.entete-texte h1:focus { outline: none; }
+.entete-texte p { margin-top: 0.125rem; font-size: 0.9375rem; line-height: 1.3; color: var(--accent); }
+
+/* ---------- COULEURS DES 4 ÉTATS (exception documentée dans CLAUDE.md : toujours avec la forme et le mot, seulement sur --bg) ---------- */
+.cap-zone {
+  --st-impossible: #f5a09a;
+  --st-difficile: #f2b566;
+  --st-possible: #9fd3a0;
+  --st-incertain: #b9c0cc;
+  --rond: 2.75rem;
+  --ecart: 0.5rem;
+  container-type: inline-size;
+  container-name: cap;
 }
 
-.header-context-name{font-size:18px;font-weight:600}
+/* ---------- MOTS AU-DESSUS DES COLONNES ---------- */
+.cap-tete {
+  position: sticky;
+  top: var(--entete-hauteur, 0px);
+  z-index: 5;
+  padding: 0.25rem 0;
+  background-color: var(--bg);
+  border-bottom: 1px solid var(--bord-vide);
+}
+.cap-tete, .cap-li { display: grid; grid-template-columns: minmax(0, 1fr) calc(4 * var(--rond) + 3 * var(--ecart)); column-gap: var(--ecart); align-items: center; }
+.cap-colonnes, .cap-ronds { display: grid; grid-template-columns: repeat(4, var(--rond)); gap: var(--ecart); }
+.cap-col { display: flex; align-items: center; align-self: start; gap: 0.25rem; justify-self: center; font-size: 0.75rem; font-weight: 700; line-height: 1.2; color: var(--light-soft); white-space: nowrap; }
+.cap-col:nth-child(even) { margin-top: 1.125rem; }
+.cap-col:last-child { justify-self: end; }
+.cap-col b { font-size: 1rem; font-weight: 800; line-height: 1; }
+.cap-col--impossible b { color: var(--st-impossible); }
+.cap-col--difficile b { color: var(--st-difficile); }
+.cap-col--possible b { color: var(--st-possible); }
+.cap-col--incertain b { color: var(--st-incertain); }
 
-.main-content{padding:10px 20px}
+/* ---------- LIGNES : NOM, PUIS 4 RONDS ---------- */
+.cap-liste { list-style: none; }
+.cap-li { padding: 0.25rem 0; border-bottom: 1px solid rgba(245, 228, 204, 0.12); }
+.cap-nom-zone { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.cap-nom-zone .nora-choix-emoji { color: var(--light); }
+.cap-nom { min-width: 0; overflow-wrap: anywhere; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; color: var(--light); }
+.rond {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.25rem;
+  width: var(--rond);
+  min-width: var(--rond);
+  min-height: var(--rond);
+  padding: 0;
+  border: 3px solid var(--bord-vide);
+  border-radius: 50%;
+  background: none;
+  color: var(--light);
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.rond .sym { visibility: hidden; }
+.rond .mot { display: none; }
+.rond[aria-checked="true"] { border-color: var(--light); color: var(--dark); box-shadow: var(--shadow-selected); }
+.rond[aria-checked="true"] .sym { visibility: visible; }
+.rond--impossible[aria-checked="true"] { background-color: var(--st-impossible); }
+.rond--difficile[aria-checked="true"] { background-color: var(--st-difficile); }
+.rond--possible[aria-checked="true"] { background-color: var(--st-possible); }
+.rond--incertain[aria-checked="true"] { background-color: var(--st-incertain); }
 
-.page-title{
-  font-size:22px;
-  margin-bottom:2px;
+/* ---------- ZONE ÉTROITE (zoom 200 %, texte 150 %) : nom au-dessus, ronds dessous, avec le mot écrit ---------- */
+@container cap (max-width: 20rem) {
+  .cap-tete { display: none; }
+  .cap-li { grid-template-columns: minmax(0, 1fr); row-gap: 0.25rem; }
+  .cap-ronds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rond { width: auto; min-width: 0; border-radius: 1.5rem; padding: 0.125rem 0.25rem; font-size: 0.8125rem; font-weight: 700; overflow-wrap: anywhere; }
+  .rond .sym { visibility: visible; }
+  .rond .mot { display: inline; }
+}
+@media (max-width: 20rem) {
+  .nora-v2 main { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .nora-groupe-titre::after { min-width: 0; }
+  .bas .nora-btn--primary { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 1rem; }
 }
 
-.instruction-text{
-  color:var(--accent);
-  font-size:15px;
-  margin-bottom:8px;
-  margin-top:2px;
+/* ---------- BAS : COMPTEUR, TOUT ENLEVER, ENREGISTRER ---------- */
+.bas {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+  padding: 0.5rem 1rem 0.75rem;
+  background-color: var(--bg);
+  border-top: 1px solid var(--bord-vide);
 }
-
-.title-row{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
+.ligne-compte { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.bouton-discret {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+  background-color: transparent;
+  border: 2px solid var(--bord-vide);
+  color: var(--light);
+  font-size: 0.9375rem;
 }
-
-.reset-btn{
-  background:rgba(245,228,204,.15);
-  border:1px solid rgba(245,228,204,.2);
-  color:var(--light);
-  border-radius:10px;
-  padding:6px 10px;
-  cursor:pointer;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:2px;
-  line-height:1;
-}
-.reset-btn .reset-icon{font-size:18px}
-.reset-btn .reset-label{font-size:10px;opacity:0.8}
-.reset-btn:active{background:rgba(245,228,204,.3)}
-
-.capacity-item{
-  background:var(--light);
-  color:var(--dark);
-  border-radius:14px;
-  padding:14px;
-  display:flex;
-  align-items:center;
-  gap:14px;
-  margin-bottom:10px;
-  user-select:none;
-  transition:.15s;
-}
-
-.capacity-item:active{transform:scale(.97)}
-
-/* Couleurs subtiles selon l'état */
-.capacity-item[data-state="possible"]{
-  background:linear-gradient(to right, rgba(76, 175, 80, 0.15), var(--light));
-}
-
-.capacity-item[data-state="difficult"]{
-  background:linear-gradient(to right, rgba(255, 152, 0, 0.15), var(--light));
-}
-
-.capacity-item[data-state="impossible"]{
-  background:linear-gradient(to right, rgba(244, 67, 54, 0.15), var(--light));
-}
-
-.capacity-item[data-state="unknown"]{
-  background:linear-gradient(to right, rgba(158, 158, 158, 0.15), var(--light));
-}
-
-.capacity-state{font-size:24px;min-width:32px;text-align:center}
-.capacity-icon{font-size:24px}
-.capacity-text{flex:1;font-size:16px}
-
-.more-toggle{
-  margin:22px 0;
-  background:none;
-  border:none;
-  color:var(--accent);
-  font-size:16px;
-  cursor:pointer;
-}
-
-.confirm-overlay{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.7);
-  display:none;
-  align-items:center;
-  justify-content:center;
-  z-index:100;
-}
-
-.confirm-overlay.show{display:flex}
-
-.confirm-dialog{
-  background:var(--light);
-  padding:24px;
-  border-radius:16px;
-  width:300px;
-  color:var(--dark);
-}
-
-.confirm-buttons{
-  display:flex;
-  gap:12px;
-  margin-top:20px;
-}
-
-.confirm-btn{
-  flex:1;
-  padding:12px;
-  border-radius:8px;
-  border:none;
-  font-weight:600;
-  cursor:pointer;
-}
-
-.confirm{background:var(--danger);color:var(--dark)}
-.cancel{background:#ddd}
+.ligne-compte .nora-choix-compteur { margin: 0 0 0 auto; text-align: right; }
+.bas .nora-btn--primary { width: 100%; font-size: 1.125rem; overflow-wrap: anywhere; }
+.nora-v2 .libre { position: static; }
+.nora-v2 .scroll-indicator { bottom: calc(var(--bas-hauteur, 0px) + 0.75rem); }
 </style>
 </head>
-
-<body>
-
-<header class="header">
-  <h1 class="header-context-name" id="headerContextName" style="flex:1">Contexte</h1>
-  <button id="btnHome" data-nora-go="index.html" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px;">🏠</button>
+<body class="nora-v2">
+<header class="header entete" id="entete">
+  <div class="entete-texte">
+    <h1 id="titre" tabindex="-1">Ce que je peux faire maintenant</h1>
+    <p>Touche un rond pour choisir. Touche-le encore pour l'enlever.</p>
+  </div>
+  <button type="button" class="header-icon" aria-label="Accueil" data-nora-go="index.html"></button>
 </header>
 
-<main class="main-content">
-
-<div class="title-row">
-  <div>
-    <h2 class="page-title">Mes capacités actuelles</h2>
-    <p class="instruction-text">Appuyez pour changer l'état.<br>Appui long pour remettre à zéro.</p>
-  </div>
-  <button class="reset-btn" id="btnReset" aria-label="Réinitialiser">
-    <span class="reset-icon">↻</span>
-    <span class="reset-label">Réinit.</span>
-  </button>
-</div>
-
-<div id="capacitiesContainer">
-<!-- Généré dynamiquement -->
-</div>
-
+<main id="contenu">
+  <div class="cap-zone" id="zone"></div>
 </main>
 
-<footer class="footer">
-  <button class="footer-button icon" id="btnGoBack" aria-label="Précédent">⬅️</button>
-  <button class="footer-button center" id="btnFinish">Voir le récapitulatif</button>
-  <button class="footer-button icon" id="btnGoNext" aria-label="Suivant">➡️</button>
-</footer>
-
-<div class="confirm-overlay" id="confirmOverlay">
-  <div class="confirm-dialog">
-    <h2>Réinitialiser ?</h2>
-    <p>Toutes les capacités seront effacées.</p>
-    <div class="confirm-buttons">
-      <button class="confirm-btn cancel" id="btnHideConfirm">Annuler</button>
-      <button class="confirm-btn confirm" id="btnConfirmReset">Effacer</button>
-    </div>
+<div class="bas" id="bas">
+  <div class="ligne-compte">
+    <button type="button" class="nora-btn bouton-discret" id="btn-enlever" hidden>Tout enlever</button>
+    <button type="button" class="nora-btn bouton-discret" id="btn-remettre" hidden>Les remettre</button>
+    <p class="nora-choix-compteur" id="compteur" role="status" aria-live="polite">Aucune choisie</p>
   </div>
+  <button type="button" class="nora-btn nora-btn--primary" id="btn-enregistrer">Enregistrer</button>
 </div>
 
 <script>
-const STATES={
-  empty:{emoji:'',next:'possible'},
-  possible:{emoji:'✅',next:'difficult'},
-  difficult:{emoji:'⚠️',next:'impossible'},
-  impossible:{emoji:'⛔',next:'unknown'},
-  unknown:{emoji:'❓',next:'empty'}
-};
+document.addEventListener('DOMContentLoaded', function () {
+  var V2 = NORA_V2;
+  var CARTE = 'ma-carte.html'; // Ma carte (lot 12)
+  var STATUTS = V2.STATUTS_CAPACITE; // impossible, difficile, possible, incertain
+  var items = [];      // capacités affichées, dans l'ordre : { id, emoji, label, formes, radios }
+  var etat = {};       // id → identifiant du statut choisi
+  var memo = null;     // copie gardée par « Tout enlever » pour « Les remettre »
 
-let longPressTimer,isLongPress=false,touchX=0,touchY=0,lastTouch=0;
-let profileConfig = null;
+  function el(tag, classe, texte) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
 
-function cycleState(el){
-  if(isLongPress){isLongPress=false;return}
-  const n=STATES[el.dataset.state].next;
-  el.dataset.state=n;
-  el.querySelector('.capacity-state').textContent=STATES[n].emoji;
-  saveCapacities();
-}
+  /* ---------- Réglages ---------- */
+  if (NoraStore.get('profilPictos') === 'sans') document.body.classList.add('nora-sans-image');
 
-function attachLongPress(items){
-  items.forEach(i=>{
-    // Après un toucher, le téléphone imite un clic de souris : on l'ignore
-    i.addEventListener('mousedown',()=>{if(Date.now()-lastTouch>1000)startLong(i);});
-    i.addEventListener('mouseup',clear);
-    i.addEventListener('mouseleave',clear);
-    i.addEventListener('touchstart',e=>{lastTouch=Date.now();touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;startLong(i);},{passive:true});
-    i.addEventListener('touchmove',e=>{
-      if(Math.abs(e.touches[0].clientX-touchX)>10||Math.abs(e.touches[0].clientY-touchY)>10)clear();
-    },{passive:true});
-    i.addEventListener('touchend',()=>{lastTouch=Date.now();clear();});
-    i.addEventListener('touchcancel',clear);
+  var situation = NoraStore.get('profilActuel') || 'exterieur';
+  if (situation === 'commun') situation = 'exterieur';
+  var cfg = null;
+  try { cfg = NoraStore.get('contexte_' + situation, null); } catch (e) { cfg = null; }
+  if (!cfg || typeof cfg !== 'object') cfg = {};
+  var reglage = (cfg.capacites && typeof cfg.capacites === 'object') ? cfg.capacites : {};
+  // Liste absente, ou vide et jamais réglée : tout est visible (comme la V1 et la migration 3).
+  var visibles = Array.isArray(reglage.visibles) ? reglage.visibles : null;
+  if (visibles && visibles.length === 0 && !cfg._userConfigured) visibles = null;
+  var ordre = Array.isArray(reglage.ordre) ? reglage.ordre : [];
+  var perso = (Array.isArray(reglage.personnalisees) ? reglage.personnalisees : []).filter(function (p) {
+    return p && typeof p === 'object' && typeof p.id === 'string' && typeof p.nom === 'string';
   });
-}
+  function visible(id) { return !visibles || visibles.indexOf(id) !== -1; }
 
-function startLong(i){
-  isLongPress=false;
-  longPressTimer=setTimeout(()=>{
-    isLongPress=true;
-    i.dataset.state='empty';
-    i.querySelector('.capacity-state').textContent='';
-    saveCapacities();
-  },600);
-}
-
-function clear(){clearTimeout(longPressTimer)}
-
-function resetAllCapacities(){
-  NoraUI.openModal('confirmOverlay', { visibleClass: 'show' });
-}
-
-function hideConfirm(){
-  NoraUI.closeModal('confirmOverlay');
-}
-
-function confirmReset(){
-  document.querySelectorAll('.capacity-item').forEach(i=>{
-    i.dataset.state='empty';
-    i.querySelector('.capacity-state').textContent='';
+  /* ---------- Éléments à afficher, groupe par groupe ---------- */
+  function trier(elements) {
+    return elements.map(function (e, i) { var o = ordre.indexOf(e.id); return { e: e, k: o === -1 ? 1e9 : o, i: i }; })
+      .sort(function (a, b) { return a.k - b.k || a.i - b.i; })
+      .map(function (x) { return x.e; });
+  }
+  function formesDe(nom) {
+    if (typeof nom === 'string') return [nom];
+    return ['feminin', 'masculin', 'neutre'].map(function (f) { return nom[f]; }).filter(function (t) { return typeof t === 'string'; });
+  }
+  var groupes = V2.GROUPES_CAPACITES.map(function (g) {
+    return { id: g.id, nom: g.nom, items: trier(V2.CAPACITES.filter(function (c) { return c.groupe === g.id && visible(c.id); }).map(function (c) {
+      return { id: c.id, emoji: c.emoji, label: accorder(c.nom), formes: formesDe(c.nom) };
+    })) };
   });
-  saveCapacities();
-  hideConfirm();
-}
-
-function buildCapacityItems(){
-  const container = document.getElementById('capacitiesContainer');
-  const config = profileConfig;
-  const visibles = config.capacites.visibles || [];
-  const personnalisees = config.capacites.personnalisees || [];
-
-  // Filtrer les items standards visibles
-  const allItems = [...CAPACITES, ...personnalisees];
-  const visibleItems = allItems.filter(item => visibles.includes(item.id));
-
-  container.innerHTML = visibleItems.map(item =>
-    `<div class="capacity-item" data-state="empty" data-label="${escapeHtml(item.nom)}">
-      <div class="capacity-state"></div>
-      <div class="capacity-icon">${escapeHtml(item.emoji)}</div>
-      <div class="capacity-text">${escapeHtml(item.nom)}</div>
-    </div>`
-  ).join('');
-
-  attachLongPress(container.querySelectorAll('.capacity-item'));
-}
-
-function saveCapacities(){
-  const capacites = { impossible: [], difficile: [], possible: [], incertain: [] };
-  document.querySelectorAll('.capacity-item').forEach(item => {
-    const state = item.dataset.state;
-    const label = item.dataset.label || item.querySelector('.capacity-text').textContent;
-    if(state === 'impossible') capacites.impossible.push(label);
-    else if(state === 'difficult') capacites.difficile.push(label);
-    else if(state === 'possible') capacites.possible.push(label);
-    else if(state === 'unknown') capacites.incertain.push(label);
+  var ajoutes = perso.filter(function (p) { return visible(p.id); }).map(function (p) {
+    return { id: p.id, emoji: typeof p.emoji === 'string' ? p.emoji : '', label: p.nom, formes: [p.nom] };
   });
-  NoraStore.set('currentCapacites', capacites);
-}
+  if (ajoutes.length) groupes.push({ id: 'ajoutes', nom: 'Ajoutés par moi', items: trier(ajoutes) });
 
-function loadCapacities(){
-  try {
-    const capacites = NoraStore.get('currentCapacites');
-    if(!capacites) return;
-    document.querySelectorAll('.capacity-item').forEach(item => {
-      const label = item.dataset.label || item.querySelector('.capacity-text').textContent;
-      if(capacites.impossible.includes(label)){
-        item.dataset.state = 'impossible';
-        item.querySelector('.capacity-state').textContent = '⛔';
-      } else if(capacites.difficile.includes(label)){
-        item.dataset.state = 'difficult';
-        item.querySelector('.capacity-state').textContent = '⚠️';
-      } else if(capacites.possible.includes(label)){
-        item.dataset.state = 'possible';
-        item.querySelector('.capacity-state').textContent = '✅';
-      } else if(capacites.incertain.includes(label)){
-        item.dataset.state = 'unknown';
-        item.querySelector('.capacity-state').textContent = '❓';
+  /* ---------- Dessin ---------- */
+  var zone = document.getElementById('zone');
+  var tete = el('div', 'cap-tete'); tete.setAttribute('aria-hidden', 'true');
+  var colonnes = el('div', 'cap-colonnes');
+  tete.appendChild(el('span'));
+  STATUTS.forEach(function (s) {
+    var c = el('span', 'cap-col cap-col--' + s.id);
+    c.appendChild(el('b', '', s.symbole)); c.appendChild(document.createTextNode(s.nom));
+    colonnes.appendChild(c);
+  });
+  tete.appendChild(colonnes);
+  zone.appendChild(tete);
+
+  groupes.forEach(function (g, gi) {
+    if (!g.items.length) return;
+    var section = el('section', 'nora-groupe');
+    var titre = el('h2', 'nora-groupe-titre', g.nom); titre.id = 'groupe-' + g.id;
+    section.setAttribute('aria-labelledby', titre.id);
+    var ul = el('ul', 'cap-liste');
+    g.items.forEach(function (item, ii) {
+      var li = el('li', 'cap-li');
+      var nomZone = el('div', 'cap-nom-zone');
+      if (item.emoji) {
+        var em = el('span', 'nora-choix-emoji', item.emoji); em.setAttribute('aria-hidden', 'true');
+        nomZone.appendChild(em);
       }
+      var nom = el('span', 'cap-nom', item.label); nom.id = 'cap-' + gi + '-' + ii;
+      nomZone.appendChild(nom);
+      var groupe = el('div', 'cap-ronds'); groupe.setAttribute('role', 'radiogroup'); groupe.setAttribute('aria-labelledby', nom.id);
+      item.radios = STATUTS.map(function (s) {
+        var r = el('button', 'rond rond--' + s.id);
+        r.type = 'button';
+        r.setAttribute('role', 'radio');
+        r.setAttribute('aria-checked', 'false');
+        r.setAttribute('aria-label', item.label + ' : ' + s.nom.toLowerCase());
+        var sym = el('span', 'sym', s.symbole); sym.setAttribute('aria-hidden', 'true');
+        var mot = el('span', 'mot', s.nom); mot.setAttribute('aria-hidden', 'true');
+        r.appendChild(sym); r.appendChild(mot);
+        r.addEventListener('click', function () { choisir(item, s.id); });
+        r.addEventListener('keydown', function (ev) { fleche(ev, item, s.id); });
+        groupe.appendChild(r);
+        return r;
+      });
+      li.appendChild(nomZone); li.appendChild(groupe); ul.appendChild(li);
+      items.push(item);
     });
-  } catch(e) {
-    console.error('Erreur chargement capacités:', e);
-  }
-}
-
-function goBack(){
-  saveCapacities();
-  NoraUI.goBack(getPrevPage('capacites.html', profileConfig));
-}
-
-function goNext(){
-  saveCapacities();
-  location.href = getNextPage('capacites.html', profileConfig);
-}
-
-function finish(){
-  saveCapacities();
-  location.href='recap.html';
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-  const profilId = NoraStore.get('profilActuel') || 'maison';
-  profileConfig = getProfileConfig(profilId);
-
-  // Header dynamique
-  const info = getContexteInfo(profilId);
-  document.getElementById('headerContextName').textContent = info.emoji + ' ' + info.nom;
-
-  // Construire les items filtrés
-  buildCapacityItems();
-  loadCapacities();
-
-  if (!NoraStore.get('crisisStartTime')) {
-    NoraStore.set('crisisStartTime', Date.now().toString());
-  }
-
-  document.getElementById('btnReset').addEventListener('click', resetAllCapacities);
-  document.getElementById('btnGoBack').addEventListener('click', goBack);
-  document.getElementById('btnFinish').addEventListener('click', finish);
-  document.getElementById('btnGoNext').addEventListener('click', goNext);
-  document.getElementById('btnHideConfirm').addEventListener('click', hideConfirm);
-  document.getElementById('btnConfirmReset').addEventListener('click', confirmReset);
-
-  document.getElementById('capacitiesContainer').addEventListener('click', function(e) {
-    var item = e.target.closest('.capacity-item');
-    if (item) cycleState(item);
+    section.appendChild(titre); section.appendChild(ul); zone.appendChild(section);
   });
+
+  /* ---------- État : ce qui est déjà choisi ---------- */
+  function lireChoix() {
+    etat = {};
+    var stocke = null;
+    try { stocke = NoraStore.get('currentCapacites', {}); } catch (e) { stocke = null; }
+    if (!stocke || typeof stocke !== 'object' || Array.isArray(stocke)) return;
+    STATUTS.forEach(function (s) {
+      if (!Array.isArray(stocke[s.id])) return;
+      stocke[s.id].forEach(function (texte) {
+        if (typeof texte !== 'string') return;
+        // Texte enregistré sous n'importe quel accord, ou avec l'ancien libellé : retrouvé par son identifiant.
+        var ident = NoraStore.identifiant('capacite', texte);
+        var trouve = items.filter(function (it) { return it.formes.indexOf(texte) !== -1 || (ident && it.id === ident); })[0];
+        if (trouve && !etat[trouve.id]) etat[trouve.id] = s.id;
+      });
+    });
+  }
+  function dessinerEtat() {
+    var n = 0;
+    items.forEach(function (it) {
+      var choisi = etat[it.id];
+      if (choisi) n++;
+      var actif = 0;
+      STATUTS.forEach(function (s, i) {
+        var oui = choisi === s.id;
+        it.radios[i].setAttribute('aria-checked', String(oui));
+        if (oui) actif = i;
+      });
+      // Un seul arrêt de Tab par capacité : le rond choisi, sinon le dernier touché, sinon le premier.
+      var cible = choisi ? actif : (it.dernier || 0);
+      it.radios.forEach(function (r, i) { r.tabIndex = i === cible ? 0 : -1; });
+    });
+    document.getElementById('compteur').textContent = n === 0 ? 'Aucune choisie' : n + (n > 1 ? ' choisies' : ' choisie');
+    document.getElementById('btn-enlever').hidden = !!memo || n === 0;
+    document.getElementById('btn-remettre').hidden = !memo;
+  }
+  // Chaque choix va sur la carte dès qu'on le touche (décision du 13/12). Même forme que la V1 : des textes rangés par statut.
+  function enregistrer() {
+    var sortie = { impossible: [], difficile: [], possible: [], incertain: [] };
+    items.forEach(function (it) { if (etat[it.id]) sortie[etat[it.id]].push(it.label); });
+    NoraStore.set('currentCapacites', sortie);
+    dessinerEtat();
+  }
+  function choisir(item, statut) {
+    memo = null;
+    item.dernier = STATUTS.map(function (s) { return s.id; }).indexOf(statut);
+    if (etat[item.id] === statut) delete etat[item.id]; else etat[item.id] = statut;
+    enregistrer();
+  }
+  // Flèches ← → (et ↑ ↓) : le choix passe au rond voisin, en boucle.
+  function fleche(ev, item, statut) {
+    var pas = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0);
+    if (!pas) return;
+    ev.preventDefault();
+    var i = STATUTS.map(function (s) { return s.id; }).indexOf(statut);
+    var j = (i + pas + STATUTS.length) % STATUTS.length;
+    memo = null;
+    etat[item.id] = STATUTS[j].id; item.dernier = j;
+    enregistrer();
+    item.radios[j].focus();
+  }
+
+  /* ---------- Tout enlever / Les remettre (sans fenêtre de confirmation) ---------- */
+  document.getElementById('btn-enlever').addEventListener('click', function () {
+    var avant = null;
+    try { avant = NoraStore.get('currentCapacites', {}); } catch (e) { avant = null; }
+    memo = { capacites: avant && typeof avant === 'object' ? avant : {} };
+    etat = {};
+    enregistrer();
+    document.getElementById('btn-remettre').focus();
+  });
+  document.getElementById('btn-remettre').addEventListener('click', function () {
+    NoraStore.set('currentCapacites', memo.capacites);
+    memo = null;
+    lireChoix(); dessinerEtat();
+    document.getElementById('btn-enlever').focus();
+  });
+  document.getElementById('btn-enregistrer').addEventListener('click', function () {
+    NoraUI.goBack(null, { fallback: CARTE });
+  });
+
+  /* ---------- En-tête et bas : ils défilent avec la page s'ils prennent plus d'un quart de l'écran (R9) ---------- */
+  function ajusterCollants() {
+    var entete = document.getElementById('entete'), bas = document.getElementById('bas');
+    [entete, bas].forEach(function (e) { e.classList.remove('libre'); });
+    [entete, bas].forEach(function (e) {
+      if (e.getBoundingClientRect().height > window.innerHeight / 4) e.classList.add('libre');
+    });
+    var racine = document.documentElement.style;
+    racine.setProperty('--bas-hauteur', bas.classList.contains('libre') ? '0px' : bas.offsetHeight + 'px');
+    racine.setProperty('--entete-hauteur', entete.classList.contains('libre') ? '0px' : entete.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', ajusterCollants);
+
+  /* La flèche ▼ est cliquable : à gauche (sur les noms) tant que les ronds sont à droite ; cachée en zone étroite, où les ronds prennent toute la largeur. */
+  function surveillerLargeur() {
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    document.body.classList.toggle('cap-etroit', zone.clientWidth <= 20 * rem);
+  }
+  if (window.ResizeObserver) new ResizeObserver(surveillerLargeur).observe(zone);
+  window.addEventListener('resize', surveillerLargeur);
+
+  lireChoix(); dessinerEtat(); ajusterCollants(); surveillerLargeur();
+  document.getElementById('titre').focus({ preventScroll: true });
 });
 </script>
-
-    <script src="nora-scroll.js"></script>
+<script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>
 </body>
 </html>

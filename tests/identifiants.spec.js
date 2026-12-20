@@ -43,7 +43,7 @@ test.describe('Identifiants dans le journal (1f)', () => {
       copie: localStorage.getItem('journalCrisesAvantMigration2'),
       journal: JSON.parse(localStorage.getItem('journalCrises')),
     }));
-    expect(r.version).toBe('2');
+    expect(r.version).toBe('3');   // 1 → 2 → 3 depuis la bascule (lot 16)
     expect(r.copie).toBe(brut);
     expect(r.journal[0].besoins[0]).toEqual({ label: "Qu'on m'explique calmement", icon: '💬', id: 'expliquer-situation' });
     expect(r.journal[0].declencheurs[1]).toEqual({ nom: 'Divers — Bruit du voisin', intensite: null, id: 'divers-autre' });

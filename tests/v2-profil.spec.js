@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-// Lot 7 de la V2 : première prise en main (prise-en-main-v2.html) et Mon profil (mon-profil-v2.html).
+// Lot 7 de la V2 : première prise en main (tutoriel.html) et Mon profil (mon-profil.html).
 // Lancement : npx playwright test tests/v2-profil.spec.js
 
-const PM = '/prise-en-main-v2.html';
+const PM = '/tutoriel.html';
 const IMG = '<img src=x onerror="window.__pirate=(window.__pirate||0)+1">';
 
 test.use({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
@@ -11,7 +11,7 @@ test.use({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
 async function preparer(page, donnees = {}) {
   await page.goto('/robots.txt');
   await page.evaluate((d) => {
-    localStorage.clear();
+    localStorage.clear(); localStorage.setItem('noraFormatVersion', '3'); // données déjà au format V2 (après la bascule)
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, donnees);
 }
@@ -120,7 +120,7 @@ test('prénom avec <img onerror> : affiché comme du texte dans le champ, jamais
 });
 
 /* ---------- Mon profil ---------- */
-const MP = '/mon-profil-v2.html';
+const MP = '/mon-profil.html';
 
 test('Mon profil : l\'accord est redemandé une seule fois, à la première ouverture', async ({ page }) => {
   await preparer(page, { onboardingSkipped: 'true' });
@@ -208,9 +208,3 @@ test('import : date de naissance, accord, images et adaptations invalides mis de
   expect(r.date).toBeNull();
 });
 
-test('la V2 est construite à côté : aucune page actuelle ne pointe vers les pages du lot 7', async () => {
-  const fs = await import('node:fs');
-  const fichiers = fs.readdirSync('.').filter((f) => /\.(html|js|webmanifest)$/.test(f) && !['prise-en-main-v2.html', 'mon-profil-v2.html', 'contexte-detail-v2.html', 'index-v2.html', 'comment-m-aider.html', 'sw.js'].includes(f));
-  const trouves = fichiers.filter((f) => /prise-en-main-v2|mon-profil-v2|nora-profil-v2/.test(fs.readFileSync(f, 'utf8')));
-  expect(trouves).toEqual([]);
-});

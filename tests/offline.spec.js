@@ -19,6 +19,11 @@ const SW_VERSION_B = SW_SOURCE.replace(`'${CACHE_VERSION}'`, `'nora-test-version
 const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && f !== 'preview-logo.html');
 // Pages qui renvoient ailleurs quand il manque un paramètre dans l'adresse (comportement voulu)
 const PAGES_WITH_PARAMS = ['contexte-detail.html'];
+// Anciennes pages V1 qui renvoient vers la V2 (lot 16, retirées au lot 17) : le titre attendu est celui de la page d'arrivée.
+const REDIRECTIONS = {
+  'carte.html': 'urgence.html', 'recap.html': 'ma-carte.html', 'carte-config.html': 'contextes-liste.html',
+  'contexte-commun.html': 'contextes-liste.html', 'recap-exemple.html': 'contextes-liste.html',
+};
 
 function titleOf(page) {
   return fs.readFileSync(path.join(ROOT, page), 'utf8').match(/<title>([^<]*)<\/title>/)[1].trim();
@@ -112,7 +117,7 @@ test.describe('Hors ligne, réseau coupé', () => {
 
     for (const p of PAGES.filter(p => p !== '404.html' && !PAGES_WITH_PARAMS.includes(p))) {
       await page.goto('/' + p);
-      await expect(page, `${p} hors ligne`).toHaveTitle(titleOf(p));
+      await expect(page, `${p} hors ligne`).toHaveTitle(titleOf(REDIRECTIONS[p] || p));
     }
   });
 
@@ -123,13 +128,15 @@ test.describe('Hors ligne, réseau coupé', () => {
     const cases = [
       ['enregistrement-crise.html?mode=nouveau&retour=index', 'enregistrement-crise.html'],
       ['enregistrement-crise.html?mode=nouveau&retour=journal', 'enregistrement-crise.html'],
-      ['carte.html?s=maison', 'carte.html'],
-      ['contexte-detail.html?id=maison', 'contexte-detail.html'],
+      ['ma-carte.html?s=maison', 'ma-carte.html'],
     ];
     for (const [url, file] of cases) {
       await page.goto('/' + url);
       await expect(page, `${url} hors ligne`).toHaveTitle(titleOf(file));
     }
+    // Le titre des réglages d'une situation porte son nom.
+    await page.goto('/contexte-detail.html?id=maison');
+    await expect(page, 'contexte-detail.html?id=maison hors ligne').toHaveTitle('Nora – Réglages de Maison');
   });
 
   test('une page inconnue affiche la page 404 hors ligne', async ({ page, context }) => {
@@ -161,7 +168,7 @@ test.describe('Mise à jour', () => {
     }, null, { timeout: 60000, polling: 500 });
 
     // Pendant la crise : l'accueil et les autres pages restent sur la version A
-    for (const p of ['index.html', 'recap.html', 'index.html']) {
+    for (const p of ['index.html', 'ma-carte.html', 'index.html']) {
       await page.goto('/' + p);
       await page.waitForTimeout(500);
     }

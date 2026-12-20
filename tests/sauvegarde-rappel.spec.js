@@ -53,14 +53,10 @@ test.describe('Rappel de sauvegarde', () => {
     await expect(page.locator('#rappelSauvegardeTexte')).toHaveText('💾 Tu n\'as pas encore fait de sauvegarde. Tu veux en faire une ?');
   });
 
-  test('jamais pendant une crise, ni pendant la configuration, ni s\'il est coupé', async ({ page }) => {
+  // V2 (lot 14) : plus de bandeau « Terminer la configuration » sur l'accueil.
+  test('jamais pendant une crise, ni s\'il est coupé', async ({ page }) => {
     await preparer(page, { lastExportDate: ilYa(30), criseEnCours: 'true' });
     await page.goto('/index.html');
-    await expect(bandeau(page)).toBeHidden();
-    await preparer(page, { lastExportDate: ilYa(30), carteConfigured: 'false' });
-    await page.evaluate(() => localStorage.removeItem('carteConfigured'));
-    await page.goto('/index.html');
-    await expect(page.locator('#setupBanner')).toBeVisible();
     await expect(bandeau(page)).toBeHidden();
     await preparer(page, { lastExportDate: ilYa(30), rappelSauvegarde: 'false' });
     await page.goto('/index.html');
@@ -168,16 +164,19 @@ test.describe('Envoi hors du téléphone', () => {
 test.describe('Restauration', () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('après une restauration depuis le tutoriel, pas de rappel « pas encore de sauvegarde »', async ({ page }) => {
+  // V2 (lot 7) : restaurer se fait seulement depuis les Paramètres.
+  test('après une restauration (Paramètres), pas de rappel « pas encore de sauvegarde »', async ({ page }) => {
     await page.goto('/lire.html');
     await page.evaluate(() => localStorage.clear());
-    await page.goto('/tutoriel.html');
+    await page.goto('/parametres.html');
     const choix = page.waitForEvent('filechooser');
-    await page.click('[data-action="restaurerSauvegarde"]');
+    await page.click('#cardImport');
     const vieilles = [crise(40), crise(35), crise(30), crise(25)];
-    await (await choix).setFiles({ name: 'nora-sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'nora', formatVersion: 1, dateExport: ilYa(20), stockage: { userPrenom: 'Léa', carteConfigured: 'true', journalCrises: JSON.stringify(vieilles), carteConsignes: 'Pouls < 60 ou > 120 : appeler le 15' } })) });
-    await expect(page.locator('#noraDialog')).toBeVisible();
-    await page.click('#noraDialog .nora-btn--primary');
+    await (await choix).setFiles({ name: 'nora-sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'nora', formatVersion: 1, dateExport: ilYa(20), stockage: { userPrenom: 'Léa', onboardingDone: 'true', carteConfigured: 'true', journalCrises: JSON.stringify(vieilles), carteConsignes: 'Pouls < 60 ou > 120 : appeler le 15' } })) });
+    await page.locator('#importModal.visible').waitFor();
+    await page.click('#btnDoImport');
+    await page.waitForTimeout(3000);
+    await page.goto('/index.html');
     await page.waitForSelector('#rappelSauvegarde', { state: 'attached', timeout: 8000 });
     await page.waitForTimeout(300);
     await expect(bandeau(page)).toBeHidden();
@@ -202,19 +201,5 @@ test.describe('Restauration', () => {
     await page.click('#noraDialog .nora-btn--primary');
     await page.waitForLoadState('load');
     await expect(page.locator('#noraDialog.visible')).toHaveCount(0);
-  });
-
-  test('donnée mise de côté depuis le tutoriel : message, puis accueil', async ({ page }) => {
-    await page.goto('/lire.html');
-    await page.evaluate(() => localStorage.clear());
-    await page.goto('/tutoriel.html');
-    const choix = page.waitForEvent('filechooser');
-    await page.click('[data-action="restaurerSauvegarde"]');
-    await (await choix).setFiles({ name: 'nora-sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'nora', formatVersion: 1, stockage: { userPrenom: 'Léa', carteConfigured: 'true', lienPlaylist: 'http://exemple.fr/liste' } })) });
-    await page.click('#noraDialog .nora-btn--primary');
-    await expect(page.locator('#noraDialogMsg')).toContainText('Le lien de ta playlist n\'a pas pu être repris');
-    expect(await page.evaluate(() => localStorage.getItem('userPrenom'))).toBe('Léa');
-    await page.click('#noraDialog .nora-btn--primary');
-    await page.waitForSelector('#rappelSauvegarde', { state: 'attached', timeout: 8000 });
   });
 });

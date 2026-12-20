@@ -20,7 +20,7 @@ const BASE = { profilActuel: 'exterieur', criseEnCours: true, userPrenom: 'Camil
 async function preparer(page, donnees = {}) {
   await page.goto('/robots.txt');
   await page.evaluate((d) => {
-    localStorage.clear(); sessionStorage.clear();
+    localStorage.clear(); localStorage.setItem('noraFormatVersion', '3'); // données déjà au format V2 (après la bascule) sessionStorage.clear();
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, donnees);
 }
@@ -65,9 +65,9 @@ test('de l\'accueil (simulé) à une carte avec deux besoins en 5 gestes', async
 test('retour à la carte depuis chaque écran de choix (Enregistrer et retour du navigateur)', async ({ page }) => {
   await ouvrir(page);
   const ecrans = [
-    ['Besoins', /besoins-v2/, () => page.locator('.nora-choix-item', { hasText: 'Dormir' }).first().click(), 'besoins', 'Dormir'],
-    ['Capacités', /capacites-v2/, () => page.getByRole('radio', { name: 'Lire : possible', exact: true }).click(), 'capacites', 'Lire'],
-    ['Je me sens', /etats-v2/, () => page.locator('.nora-choix-item', { hasText: 'Triste' }).first().click(), 'etats', 'Triste'],
+    ['Besoins', /besoins/, () => page.locator('.nora-choix-item', { hasText: 'Dormir' }).first().click(), 'besoins', 'Dormir'],
+    ['Capacités', /capacites/, () => page.getByRole('radio', { name: 'Lire : possible', exact: true }).click(), 'capacites', 'Lire'],
+    ['Je me sens', /etats/, () => page.locator('.nora-choix-item', { hasText: 'Triste' }).first().click(), 'etats', 'Triste'],
   ];
   for (const [bouton, adresse, choisir, bloc, mot] of ecrans) {
     await page.getByRole('button', { name: bouton, exact: true }).click();
