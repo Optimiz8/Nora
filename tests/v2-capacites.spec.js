@@ -221,7 +221,7 @@ test('mots au-dessus des colonnes, avec la forme : ✕ Impossible, ~ Difficile, 
   await ouvrir(page);
   const tete = await page.locator('.cap-col').allTextContents();
   expect(tete).toEqual(['✕Impossible', '~Difficile', '✓Possible', '?Peut-être']);
-  await expect(page.locator('.entete-texte p')).toHaveText("Touche un rond pour choisir. Touche-le encore pour l'enlever.");
+  await expect(page.locator('main .consigne')).toHaveText("Touche un rond pour choisir. Touche-le encore pour l'enlever.");
   // Les quatre mots ne se chevauchent pas
   const boites = await page.locator('.cap-col').evaluateAll((c) => c.map((e) => { const r = e.getBoundingClientRect(); return { x1: r.left, x2: r.right, y1: r.top, y2: r.bottom }; }));
   for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {

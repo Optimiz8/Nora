@@ -280,14 +280,26 @@
         global.location.href = url;
     }
 
-    // goBack('parametres.html')            va à cette page
+    // Vrai si la page d'avant (même site) est celle que nomme le bouton : on peut y revenir sans l'empiler une 2e fois.
+    function venuDe(url) {
+        try {
+            var avant = new URL(doc.referrer);
+            var cible = new URL(url, global.location.href);
+            if (avant.origin !== global.location.origin || /[#?]/.test(url)) return false;
+            var nom = function (u) { return (u.pathname.split('/').pop() || 'index.html').replace(/\.html$/, ''); };
+            return nom(avant) === nom(cible) && global.history.length > 1;
+        } catch (e) { return false; }
+    }
+
+    // goBack('parametres.html')            revient à cette page (en arrière dans l'historique si on en vient, sinon on l'ouvre)
     // goBack(null, { fallback })           page précédente de l'historique, sinon « fallback » (défaut : index.html)
     // options : { confirmIf: fonction → true s'il faut demander, message, before: fonction appelée juste avant de partir }
     function goBack(url, options) {
         var o = options || {};
         function go() {
             if (typeof o.before === 'function') o.before();
-            if (url) goTo(url);
+            if (url && venuDe(url)) global.history.back();
+            else if (url) goTo(url);
             else if (global.history.length > 1) global.history.back();
             else goTo(o.fallback || 'index.html');
         }

@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 20 décembre 2026 — couvre jusqu'à v2.22.1
+> Dernière mise à jour : 20 décembre 2026 — couvre jusqu'à v2.22.2
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,21 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.22.2] — 20 décembre 2026 — bandeaux, retours et Mes situations après les essais de Marine (retours V2, groupes 2 et 3)
+
+### Changé
+- **Le bandeau du haut ne porte que le titre** : la phrase d'explication passe juste dessous, dans la page (`p.consigne`), sur J'ai besoin de, Comment je me sens, Ce que je peux faire maintenant, Écrire et Urgence. Bandeau moins haut.
+- **Phrase de la carte** (texte de Marine, `TEXTES['situations.phrase-carte']` dans `nora-data.js`) : « Cette carte, c'est ce que tu montres quand tu ne peux plus parler… », à la première ouverture d'une situation et en haut de ses réglages.
+- **Mes situations** : Renommer, Dupliquer, Monter, Descendre, Supprimer deviennent des icônes dessinées (crayon, deux pages, flèches, corbeille ; SVG en `currentColor`, 48 px, nom lu par les lecteurs d'écran « Renommer Travail »), toutes pareilles ; « Tu veux vraiment supprimer ? » gardé. Interrupteur « Une seule carte pour toutes les situations » en bas de la liste (aussi dans Paramètres), en plus de la phrase. La page suit le réglage « Sans image » ; lien « Images dans les listes : régler dans Mon profil › ».
+
+### Corrigé
+- **Cadre autour du titre** dans le bandeau de Mes situations, d'une situation, de Mon profil et de la prise en main : le contour de focus commun l'emportait sur la règle de la page.
+- **Retour** : un bouton « Retour » qui nomme une page (`data-nora-back="parametres.html"`) revient maintenant en arrière dans l'historique quand on vient de cette page, au lieu de l'empiler une 2e fois. Le geste retour du téléphone ne ramène plus vers Mes situations depuis Paramètres. Paramètres et Mes situations se remettent à jour quand elles reviennent du cache.
+- **Touche retour du téléphone** dans Paramètres : elle ferme d'abord la fenêtre de sauvegarde au lieu de quitter la page.
+
+### Tests
+- Nouveau `tests/v2-retours-essais.spec.js` (23 tests) ; `tests/v2-capacites.spec.js` adapté. Série complète : 565 tests OK.
 
 ## [2.22.1] — 20 décembre 2026 — écran Répondre après les essais de Marine (retours V2, groupe 1)
 

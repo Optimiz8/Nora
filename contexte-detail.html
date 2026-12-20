@@ -19,7 +19,8 @@
 /* ---------- PAGE ---------- */
 .nora-v2 main { padding: 0.75rem 1rem 2rem; }
 .nora-v2 .entete { height: auto; min-height: var(--header-height); padding-top: 0.5rem; padding-bottom: 0.5rem; }
-.entete h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.25rem; outline: none; overflow-wrap: anywhere; }
+.entete h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+.nora-v2 .entete h1:focus { outline: none; }
 .intro { margin: 0 0 1.25rem; color: var(--light); line-height: 1.4; }
 [hidden] { display: none !important; }
 
@@ -97,7 +98,7 @@
   </div>
 
   <section class="question" id="question" aria-labelledby="q-titre" hidden>
-    <p class="intro">Ma carte, c'est ce que tu montres à quelqu'un quand tu ne peux plus parler. Elle lui dit ce dont tu as besoin.</p>
+    <p class="intro phrase-carte"></p>
     <div class="apercu" role="group" aria-label="Aperçu de la carte">
       <span class="etiq">Aperçu</span>
       <p class="titre-carte" id="ap-titre"></p>
@@ -112,6 +113,7 @@
   </section>
 
   <div id="reglages" hidden>
+    <p class="intro phrase-carte"></p>
     <p class="intro">Chaque situation est déjà réglée. Tu peux changer ce que tu veux ici.</p>
 
     <section class="reglage" aria-labelledby="h-titre">
@@ -216,6 +218,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (NoraStore.get('profilPictos') === 'sans') document.body.classList.add('nora-sans-image');
   var adapt = NoraStore.get('profilAdaptations', {});
   if (adapt && adapt.vue === true) document.body.classList.add('nora-vue');
+
+  document.querySelectorAll('.phrase-carte').forEach(function (p) { p.textContent = V2.TEXTES['situations.phrase-carte']; });
 
   /* ---------- Quelle situation ? ---------- */
   var id = new URLSearchParams(location.search).get('id');

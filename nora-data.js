@@ -541,6 +541,8 @@ const NORA_V2 = {
 
         // Liste des situations (décision du 12/12, texte validé par Marine le 20/12).
         'situations.une-seule-carte': 'Tu préfères une seule carte pour toutes les situations ? Tu peux l\'activer dans Paramètres.',
+        // Phrase de la carte, en haut de chaque situation (texte validé par Marine le 20/12).
+        'situations.phrase-carte': "Cette carte, c'est ce que tu montres quand tu ne peux plus parler, quand tu as besoin d'aide, quand tu es en surcharge. Elle dit à la personne ce dont tu as besoin.",
 
         // « Comment m'aider » (lot 15) : modèle de 3.9, rubrique « Si je ne réponds plus » de 3c, tutoiement.
         'comment-aider.avant-signes': "Tu peux le voir quand : je parle moins, je m'agite ou je ne réponds plus.",

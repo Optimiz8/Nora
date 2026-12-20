@@ -689,9 +689,18 @@
                 .then(goHome);
         }
 
+        // La touche retour du téléphone ferme d'abord la fenêtre de sauvegarde (au lieu de quitter Paramètres).
         function confirmExport() {
-            NoraUI.openModal('exportModal');
+            history.pushState({ noraFenetre: 'export' }, '');
+            NoraUI.openModal('exportModal', {
+                onClose: function (raison) {
+                    if (raison !== 'retour-telephone' && history.state && history.state.noraFenetre === 'export') history.back();
+                }
+            });
         }
+        window.addEventListener('popstate', function () {
+            if (document.getElementById('exportModal').classList.contains('visible')) NoraUI.closeModal('exportModal', 'retour-telephone');
+        });
 
         function closeExportModal() {
             NoraUI.closeModal('exportModal');
@@ -764,6 +773,10 @@
                 NoraUI.toast(actif ? 'Une seule carte : Extérieur' : 'Toutes tes situations sont de retour sur l\'accueil', 2800);
             }
             afficherUneSeule();
+            // Retour à Paramètres par l'historique : la page peut revenir du cache, on remet les interrupteurs à jour.
+            window.addEventListener('pageshow', function (e) {
+                if (e.persisted) { afficherUneSeule(); afficherRappel(); updateExportSublabel(); }
+            });
             cardUneSeule.addEventListener('click', basculerUneSeule);
             cardUneSeule.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerUneSeule(); }

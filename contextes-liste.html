@@ -19,7 +19,8 @@
 /* ---------- PAGE ---------- */
 .nora-v2 main { padding: 0.75rem 1rem 2rem; }
 .nora-v2 .entete { height: auto; min-height: var(--header-height); padding-top: 0.5rem; padding-bottom: 0.5rem; }
-.entete h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.25rem; outline: none; overflow-wrap: anywhere; }
+.entete h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+.nora-v2 .entete h1:focus { outline: none; }
 .intro { margin: 0 0 1rem; color: var(--light); line-height: 1.4; }
 .statut { min-height: 1.4em; margin: 0.75rem 0 0; font-size: 0.9375rem; color: var(--light-soft); line-height: 1.35; }
 
@@ -39,15 +40,40 @@
 .nora-v2 .sit-lien:focus-visible { outline-color: var(--light); outline-offset: 3px; }
 .sit-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 .nora-v2 .sit-actions .nora-btn {
-  flex: 0 1 auto; min-width: 2.75rem; padding: 0.5rem 0.75rem;
+  display: flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; width: 3rem; min-width: 48px; height: 3rem; min-height: 48px; padding: 0;
   background-color: transparent; border: 2px solid var(--bord-vide); color: var(--light);
-  font-size: 0.9375rem; overflow-wrap: anywhere;
 }
-.nora-v2 .sit-actions .nora-btn--danger { border-color: transparent; }
+.sit-actions svg { width: 1.5rem; height: 1.5rem; }
+.nora-sans-image .sit-emoji { display: none; }
 .sit-note { margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--light-soft); line-height: 1.35; }
 .nora-v2 .nora-btn--ajouter { display: block; width: 100%; font-size: 1.0625rem; }
 .nora-v2 .nora-btn--ajouter[hidden] { display: none; }
 #une-seule-carte { margin: 1rem 0 0; }
+
+/* ---------- INTERRUPTEUR « UNE SEULE CARTE » ET LIEN VERS MON PROFIL ---------- */
+.nora-v2 .sit-interrupteur {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%;
+  min-height: 3rem; margin: 1.5rem 0 0; padding: 0.5rem 0.75rem;
+  border: 2px solid var(--bord-vide); border-radius: var(--radius-md);
+  background-color: transparent; color: var(--light);
+  font-family: inherit; font-size: 1rem; line-height: 1.3; text-align: left; cursor: pointer;
+}
+.sit-interrupteur-nom { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.sit-interrupteur-piste {
+  position: relative; flex: 0 0 auto; width: 3rem; height: 1.75rem;
+  border: 2px solid var(--light); border-radius: 1rem; background-color: transparent;
+}
+.sit-interrupteur-bouton {
+  position: absolute; top: 0.125rem; left: 0.125rem; width: 1.25rem; height: 1.25rem;
+  border-radius: 50%; background-color: var(--light); transition: transform 0.2s ease;
+}
+.sit-interrupteur[aria-checked="true"] .sit-interrupteur-piste { background-color: var(--accent); border-color: var(--accent); }
+.sit-interrupteur[aria-checked="true"] .sit-interrupteur-bouton { transform: translateX(1.25rem); background-color: var(--dark); }
+.sit-lien-profil {
+  display: flex; align-items: center; min-height: 3rem; margin: 1rem 0 0;
+  color: var(--light); font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere;
+}
 
 /* ---------- FENÊTRE : NOM ET EMOJI ---------- */
 .fen-titre { margin: 0 0 1rem; font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; }
@@ -83,6 +109,11 @@
   <ul class="sit-liste" id="liste"></ul>
   <button type="button" class="nora-btn nora-btn--primary nora-btn--ajouter" id="btn-ajouter">Ajouter une situation</button>
   <p class="intro" id="une-seule-carte" hidden></p>
+  <button type="button" class="sit-interrupteur" id="interrupteur-une-seule" role="switch" aria-checked="false">
+    <span class="sit-interrupteur-nom">Une seule carte pour toutes les situations</span>
+    <span class="sit-interrupteur-piste" aria-hidden="true"><span class="sit-interrupteur-bouton"></span></span>
+  </button>
+  <a class="sit-lien-profil" href="mon-profil.html">Images dans les listes : régler dans Mon profil ›</a>
   <p class="statut" id="plein" hidden></p>
   <p class="statut" id="statut" role="status" aria-live="polite"></p>
 </main>
@@ -130,15 +161,54 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---------- Option « Une seule carte » (signalée tant qu'elle n'est pas activée) ---------- */
   var uneSeule = document.getElementById('une-seule-carte');
   uneSeule.textContent = NORA_V2.TEXTES['situations.une-seule-carte'];
-  uneSeule.hidden = NoraStore.get('uneSeuleCarte', false) === true;
+  var interrupteur = document.getElementById('interrupteur-une-seule');
+  function afficherUneSeule() {
+    var actif = NoraStore.get('uneSeuleCarte', false) === true;
+    uneSeule.hidden = actif;
+    interrupteur.setAttribute('aria-checked', String(actif));
+  }
+  interrupteur.addEventListener('click', function () {
+    var actif = NoraStore.get('uneSeuleCarte', false) !== true;
+    NoraStore.set('uneSeuleCarte', actif);
+    afficherUneSeule();
+    NoraUI.toast(actif ? 'Une seule carte : Extérieur' : 'Toutes tes situations sont de retour sur l\'accueil', 2800);
+  });
+  afficherUneSeule();
+  if (NoraStore.get('profilPictos') === 'sans') document.body.classList.add('nora-sans-image');
 
-  /* ---------- Liste ---------- */
-  function bouton(action, id, texte, nom, classe) {
-    var b = el('button', 'nora-btn' + (classe ? ' ' + classe : ''), texte);
+  /* ---------- Liste : boutons en icônes dessinées (nom lu par les lecteurs d'écran : « Renommer Travail ») ---------- */
+  var ICONES = {
+    renommer: ['M4 20h4L19 9l-4-4L4 16z', 'M13 7l4 4'],
+    dupliquer: ['M9 9h11v11H9z', 'M15 9V4H4v11h5'],
+    monter: ['M12 20V5', 'M6 11l6-6 6 6'],
+    descendre: ['M12 4v15', 'M6 13l6 6 6-6'],
+    supprimer: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v6', 'M14 11v6']
+  };
+  var SVG = 'http://www.w3.org/2000/svg';
+  function icone(action) {
+    var svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    ICONES[action].forEach(function (d) {
+      var p = document.createElementNS(SVG, 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  function bouton(action, id, texte, nom) {
+    var b = el('button', 'nora-btn');
     b.type = 'button';
     b.dataset.action = action;
     b.dataset.id = id;
     b.setAttribute('aria-label', texte + ' ' + nom);
+    b.appendChild(icone(action));
     return b;
   }
   function dessiner() {
@@ -160,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!plein) g.appendChild(bouton('dupliquer', c.id, 'Dupliquer', c.nom));
       if (i > 0) g.appendChild(bouton('monter', c.id, 'Monter', c.nom));
       if (i < l.length - 1) g.appendChild(bouton('descendre', c.id, 'Descendre', c.nom));
-      if (c.id !== 'exterieur') g.appendChild(bouton('supprimer', c.id, 'Supprimer', c.nom, 'nora-btn--danger'));
+      if (c.id !== 'exterieur') g.appendChild(bouton('supprimer', c.id, 'Supprimer', c.nom));
       li.appendChild(g);
       if (c.id === 'exterieur') li.appendChild(el('p', 'sit-note', "Extérieur ne peut pas être supprimée : c'est la carte que Nora ouvre quand tu ne choisis rien."));
       liste.appendChild(li);
@@ -279,6 +349,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   dessiner();
   document.getElementById('titre').focus({ preventScroll: true });
+  // Retour par l'historique (depuis une situation) : la page peut revenir du cache, on la remet à jour.
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { afficherUneSeule(); dessiner(); }
+  });
 });
 </script>
 <script src="nora-scroll.js"></script>
