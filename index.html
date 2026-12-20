@@ -68,6 +68,7 @@ body.nora-v2 { display: flex; flex-direction: column; }
   cursor: pointer;
 }
 .entete-btn:active { opacity: 0.7; }
+.entete-btn--nouveau { position: relative; }
 
 /* ---------- BANDEAU DE CRISE ET RAPPEL DE SAUVEGARDE ---------- */
 .bandeau, .rappel-sauvegarde { padding: 6px 12px; border-radius: var(--radius-md); background-color: rgba(245, 228, 204, 0.12); }
@@ -309,6 +310,7 @@ body.nora-v2 { display: flex; flex-direction: column; }
 </div>
 
 <script src="nora-situations-v2.js"></script>
+<script src="nora-profil-v2.js"></script>
 <script>
 /* ---------- Lecture du stockage ---------- */
 function lire(cle, defaut) {
@@ -328,6 +330,18 @@ document.addEventListener('DOMContentLoaded', function () {
   var enAttente = null;   // situation demandée pendant qu'une crise est déjà en cours
   var sansImage = lire('profilPictos', 'couleur') === 'sans';
   if (sansImage) document.body.classList.add('nora-sans-image');
+
+  /* ---------- Point rose sur Paramètres : nouvelles questions de Mon profil pas encore répondues ---------- */
+  if (window.NoraProfilV2 && NoraProfilV2.aDesNouveautes()) {
+    var btnParam = document.querySelector('.entete [data-nora-go="parametres.html"]');
+    btnParam.classList.add('entete-btn--nouveau');
+    // Le nom « Paramètres » ne change pas (l'icône en dépend) : « nouveau » est lu en description.
+    var lu = el('span', 'nora-sr-only', 'Nouveau : des questions à compléter dans Mon profil.');
+    lu.id = 'param-nouveau';
+    btnParam.after(lu);
+    btnParam.setAttribute('aria-describedby', 'param-nouveau');
+    btnParam.appendChild(NoraProfilV2.point('nora-point-nouveau--coin'));
+  }
 
   /* ---------- Ouvrir une situation ---------- */
   function demarrer(id) {

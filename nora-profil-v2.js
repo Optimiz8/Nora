@@ -1,16 +1,23 @@
-/* Nora V2 : briques communes à la première prise en main et à Mon profil (lot 7).
+/* Nora V2 : briques communes à la première prise en main et à Mon profil (lot 7),
+   et points roses des nouveautés (accueil, Paramètres, Mon profil).
    Tout passe par NoraStore ; tous les textes sont posés avec textContent. */
 (function (global) {
     'use strict';
 
+    // Accord : sélecteur à trois cases sur une ligne, l'exemple est dessous (retours des essais, groupe 5).
     var ACCORDS = [
-        { v: 'feminin', nom: 'Au féminin', ex: '(ex : je suis fatiguée)' },
-        { v: 'masculin', nom: 'Au masculin', ex: '(ex : je suis fatigué)' },
-        { v: 'neutre', nom: 'Sans accord', ex: '(ex : je suis fatigué(e))' }
+        { v: 'feminin', nom: 'Féminin' },
+        { v: 'masculin', nom: 'Masculin' },
+        { v: 'neutre', nom: 'Sans accord' }
     ];
     var PICTOS = [
-        { v: 'couleur', nom: 'Avec emojis', apercu: '🔇', apercuTexte: 'Réduire le bruit' },
-        { v: 'sans', nom: 'Sans image', apercu: '', apercuTexte: 'Réduire le bruit' }
+        { v: 'couleur', nom: 'Avec emojis' },
+        { v: 'sans', nom: 'Sans image' }
+    ];
+    // Faux boutons de l'exemple « Ex : » sous le choix des illustrations : deux vrais besoins de la liste.
+    var EXEMPLES_PICTOS = [
+        { emoji: '🎧', nom: 'Casque / écouteurs' },
+        { emoji: '🍽️', nom: 'Manger' }
     ];
     var OUI_NON = [{ v: 'oui', nom: 'Oui' }, { v: 'non', nom: 'Non' }];
     var PAROLE = [
@@ -62,21 +69,14 @@
         nom.appendChild(document.createTextNode(o.nom));
         if (o.ex) { nom.appendChild(document.createTextNode(' ')); nom.appendChild(el('span', 'pv2-exemple', o.ex)); }
         if (o.aide) { nom.appendChild(el('span', 'pv2-aide', o.aide)); }
-        // Exemple de la taille d'un vrai bouton (4b), caché au lecteur d'écran : le nom du choix suffit.
-        if (o.apercuTexte) {
-            var ap = el('span', 'pv2-apercu');
-            ap.setAttribute('aria-hidden', 'true');
-            if (o.apercu) ap.appendChild(el('span', 'nora-choix-emoji', o.apercu));
-            ap.appendChild(el('span', '', o.apercuTexte));
-            nom.appendChild(ap);
-        }
         bouton.appendChild(nom);
         var coche = el('span', 'nora-choix-coche'); coche.setAttribute('aria-hidden', 'true');
         bouton.appendChild(coche);
     }
 
     // Groupe de boutons radio (R2, R3) : un appui choisit, les flèches passent au voisin, un seul arrêt de Tab.
-    function radios(conteneur, options, valeur, onChange) {
+    // segment : vrai = cases côte à côte sur une ligne, le nom seul (sélecteur de l'accord).
+    function radios(conteneur, options, valeur, onChange, segment) {
         var g = { valeur: valeur || null, boutons: [] };
         function dessiner() {
             var actif = g.valeur ? options.map(function (o) { return o.v; }).indexOf(g.valeur) : -1;
@@ -92,11 +92,11 @@
             if (onChange) onChange(v);
         };
         options.forEach(function (o, i) {
-            var b = el('button', 'nora-radio');
+            var b = el('button', segment ? 'pv2-seg' : 'nora-radio');
             b.type = 'button';
             b.setAttribute('role', 'radio');
             b.dataset.valeur = o.v;
-            contenuChoix(b, o);
+            if (segment) b.textContent = o.nom; else contenuChoix(b, o);
             b.addEventListener('click', function () { g.choisir(o.v); });
             b.addEventListener('keydown', function (ev) {
                 var pas = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0);
@@ -170,6 +170,62 @@
         };
     }
 
+    // Exemple « Ex : » des illustrations : l'emoji des faux boutons apparaît ou disparaît selon le choix.
+    // Caché au lecteur d'écran : ce n'est pas un vrai bouton, le nom du choix suffit.
+    function apercuPictos(conteneur, valeur) {
+        var boite = el('div', 'pv2-apercu');
+        boite.setAttribute('aria-hidden', 'true');
+        boite.appendChild(el('span', 'pv2-apercu-ex', 'Ex :'));
+        EXEMPLES_PICTOS.forEach(function (x) {
+            var f = el('span', 'pv2-faux');
+            f.appendChild(el('span', 'nora-choix-emoji', x.emoji));
+            f.appendChild(el('span', '', x.nom));
+            boite.appendChild(f);
+        });
+        conteneur.appendChild(boite);
+        function mettre(v) { boite.classList.toggle('pv2-apercu--sans', v === 'sans'); }
+        mettre(valeur);
+        return { mettre: mettre };
+    }
+
+    // Textes validés (NORA_V2.TEXTES, nora-data.js), accordés au profil, posés avec textContent.
+    function texte(cle, accord) {
+        if (typeof NORA_V2 === 'undefined' || typeof accorder !== 'function') return '';
+        return accorder(NORA_V2.TEXTES[cle], accord);
+    }
+    function poserTextes(racine) {
+        Array.prototype.forEach.call((racine || document).querySelectorAll('[data-texte]'), function (e) {
+            var t = texte(e.getAttribute('data-texte'));
+            if (t) e.textContent = t;
+        });
+    }
+
+    // Nouveautés de la V2 (points roses) : une question compte comme répondue dès que sa clé existe.
+    // Toucher un choix, même celui déjà coché, écrit la clé.
+    function nouveautes() {
+        function manque(cle) { try { return !NoraStore.has(cle); } catch (e) { return false; } }
+        return { accord: manque('profilAccord'), pictos: manque('profilPictos'), adapt: manque('profilAdaptations') };
+    }
+    function aDesNouveautes() {
+        var n = nouveautes();
+        return n.accord || n.pictos || n.adapt;
+    }
+    // Point rose, caché au lecteur d'écran : le mot « nouveau » est donné à part (texte masqué ou aria-label).
+    function point(classe) {
+        var p = el('span', 'nora-point-nouveau' + (classe ? ' ' + classe : ''));
+        p.setAttribute('aria-hidden', 'true');
+        return p;
+    }
+
+    // Pose un point rose et le mot « nouveau » (lu seulement par le lecteur d'écran) à la fin d'un élément.
+    // Renvoie la fonction qui les enlève.
+    function marquerNouveau(cible, classe) {
+        var p = point(classe), lu = el('span', 'nora-sr-only', ' (nouveau)');
+        cible.appendChild(p);
+        cible.appendChild(lu);
+        return function () { p.remove(); lu.remove(); };
+    }
+
     // Même règle que la clé userNaissance de nora-store.js : vraie date AAAA-MM-JJ, entre 1900 et aujourd'hui.
     function dateValide(raw) {
         if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
@@ -182,6 +238,7 @@
     global.NoraProfilV2 = {
         ACCORDS: ACCORDS, PICTOS: PICTOS, OUI_NON: OUI_NON, PAROLE: PAROLE,
         lire: lire, dateValide: dateValide, ecrireNom: ecrireNom, ecrireAccord: ecrireAccord, ecrireTexte: ecrireTexte,
-        radios: radios, adaptations: adaptations
+        radios: radios, adaptations: adaptations, apercuPictos: apercuPictos,
+        texte: texte, poserTextes: poserTextes, nouveautes: nouveautes, aDesNouveautes: aDesNouveautes, point: point, marquerNouveau: marquerNouveau
     };
 })(window);

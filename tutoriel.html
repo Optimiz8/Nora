@@ -28,7 +28,16 @@ body.nora-v2 { display: flex; flex-direction: column; min-height: 100vh; min-hei
 }
 .pm-etape { flex: 0 0 auto; font-size: 0.875rem; color: var(--light-soft); }
 .pm-logo-zone { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; overflow: hidden; }
-.pm-logo { height: 2rem; width: auto; max-width: 100%; object-fit: contain; pointer-events: none; }
+.pm-logo {
+  height: 2rem;
+  width: 8rem;
+  max-width: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
 .pm-passer {
   flex: 0 0 auto;
   min-height: var(--touch-min);
@@ -53,6 +62,7 @@ body.nora-v2 { display: flex; flex-direction: column; min-height: 100vh; min-hei
 .pm-aide { font-size: 0.875rem; line-height: 1.35; margin: 0.5rem 0; color: var(--light-soft); }
 .pm-champ { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.5rem; }
 .pm-champ label { font-size: 0.9375rem; color: var(--light); }
+.pm-obligatoire { min-height: 1.4em; margin: 0.5rem 0 0; color: var(--light); font-weight: 700; line-height: 1.4; }
 .pm-champ input {
   min-height: var(--touch-min);
   padding: 0.5rem 0.75rem;
@@ -63,21 +73,25 @@ body.nora-v2 { display: flex; flex-direction: column; min-height: 100vh; min-hei
   font-family: inherit;
   font-size: 1rem;
 }
-.pv2-exemple { font-style: italic; font-weight: 400; }
 .pv2-aide { display: block; font-size: 0.875rem; }
-.pv2-apercu {
+
+/* ---------- PIED DE PAGE FIXE : Retour, Continuer (toujours visibles) ---------- */
+.pm-pied {
+  position: sticky;
+  bottom: 0;
   display: flex;
-  align-items: center;
   gap: 0.5rem;
-  margin-top: 0.375rem;
-  padding: 0.5rem 0.75rem;
-  min-height: 2.75rem;
-  border: 1px solid rgba(46, 58, 89, 0.35);
-  border-radius: var(--radius-md);
-  background-color: rgba(245, 228, 204, 0.6);
+  padding: 0.625rem 1rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
+  background-color: var(--bg);
+  box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.2);
 }
-.pm-bas { padding-top: 0.75rem; }
-.pm-bas .nora-btn { width: 100%; }
+.pm-pied .nora-btn { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pm-pied .pm-retour {
+  flex: 0 1 auto;
+  border: 2px solid rgba(245, 228, 204, 0.5);
+  background: none;
+  color: var(--light);
+}
 .pm-question { margin-bottom: 1.25rem; }
 .pm-h2 { font-size: 1.125rem; line-height: 1.3; margin: 0 0 0.75rem; color: var(--light); }
 .pm-adapt[hidden] { display: none; }
@@ -96,7 +110,7 @@ body.nora-v2 { display: flex; flex-direction: column; min-height: 100vh; min-hei
   <!-- Écran 1 : prénom -->
   <section class="pm-ecran" id="ecran-1" aria-labelledby="titre-1">
     <div class="pm-corps">
-      <p class="pm-intro">Je m'appelle Nora. Je suis là pour t'aider, en cas de surcharge ou de crise, à chercher de l'aide et à t'apaiser.</p>
+      <p class="pm-intro" data-texte="tutoriel.bonjour">Bonjour. Je m'appelle Nora. Je suis là pour t'aider, en cas de surcharge ou de crise, à chercher de l'aide et à t'apaiser.</p>
       <h1 id="titre-1" tabindex="-1">Quel est ton prénom ?</h1>
       <div class="pm-champ">
         <label for="prenom">Prénom</label>
@@ -108,28 +122,31 @@ body.nora-v2 { display: flex; flex-direction: column; min-height: 100vh; min-hei
       </div>
       <p class="pm-aide">Les deux peuvent rester vides. Ils aident les secours, qui les lisent sur ton écran. Tout est gardé sur ce téléphone.</p>
     </div>
-    <div class="pm-bas"><button type="button" class="nora-btn nora-btn--primary" id="suite-1">Continuer ›</button></div>
   </section>
 
   <!-- Écran 2 : accord -->
   <section class="pm-ecran" id="ecran-2" aria-labelledby="titre-2" hidden>
     <div class="pm-corps">
-      <h1 id="titre-2" tabindex="-1">Comment veux-tu que je m'adresse à toi ?</h1>
-      <div class="nora-radios" role="radiogroup" aria-labelledby="titre-2" id="radios-accord"></div>
+      <h1 id="titre-2" tabindex="-1" data-texte="profil.accord-titre">Comment veux-tu que j'écrive les mots qui parlent de toi ?</h1>
+      <div class="pv2-segment" role="radiogroup" aria-labelledby="titre-2" aria-describedby="accord-ex" id="radios-accord"></div>
+      <p class="pv2-accord-ex" id="accord-ex"></p>
+      <p class="pm-obligatoire" id="accord-msg" role="status" aria-live="polite"></p>
     </div>
-    <div class="pm-bas"><button type="button" class="nora-btn nora-btn--primary" id="suite-2">Continuer ›</button></div>
   </section>
 
   <!-- Écran 3 : images et adaptations -->
   <section class="pm-ecran" id="ecran-3" aria-labelledby="titre-3" hidden>
     <div class="pm-corps">
       <div class="pm-question">
-        <h1 id="titre-3" tabindex="-1">Images dans les listes</h1>
-        <div class="nora-radios" role="radiogroup" aria-labelledby="titre-3" id="radios-pictos"></div>
+        <h1 id="titre-3" tabindex="-1" data-texte="profil.pictos-titre">Souhaites-tu des illustrations dans l'application ?</h1>
+        <p class="pv2-aide-question" id="pictos-aide" data-texte="profil.pictos-aide"></p>
+        <div class="nora-radios" role="radiogroup" aria-labelledby="titre-3" aria-describedby="pictos-aide" id="radios-pictos"></div>
+        <div id="pictos-apercu"></div>
       </div>
       <div class="pm-question">
         <h2 class="pm-h2" id="q-adapt">J'ai besoin d'une adaptation</h2>
-        <div class="nora-radios" role="radiogroup" aria-labelledby="q-adapt" id="radios-actif"></div>
+        <p class="pv2-aide-question" id="adapt-aide" data-texte="profil.adapt-aide"></p>
+        <div class="nora-radios" role="radiogroup" aria-labelledby="q-adapt" aria-describedby="adapt-aide" id="radios-actif"></div>
         <div class="pm-adapt" id="adapt" hidden>
           <p class="pm-aide">Choisis ce qui t'aide. Tu pourras le changer plus tard dans « Mon profil », dans les Paramètres.</p>
           <div id="adapt-liste"></div>
@@ -137,10 +154,15 @@ body.nora-v2 { display: flex; flex-direction: column; min-height: 100vh; min-hei
         </div>
       </div>
     </div>
-    <div class="pm-bas"><button type="button" class="nora-btn nora-btn--primary" id="suite-3">Aller à l'accueil</button></div>
   </section>
 </main>
 
+<div class="pm-pied">
+  <button type="button" class="nora-btn pm-retour" id="btn-retour" hidden>‹ Retour</button>
+  <button type="button" class="nora-btn nora-btn--primary" id="btn-suite">Continuer ›</button>
+</div>
+
+<script src="nora-data.js"></script>
 <script src="nora-profil-v2.js"></script>
 <script>
 (function () {
@@ -148,11 +170,29 @@ body.nora-v2 { display: flex; flex-direction: column; min-height: 100vh; min-hei
   var P = window.NoraProfilV2;
   var etat = P.lire();
   var ecran = 1;
+  var btnRetour = document.getElementById('btn-retour');
+  var btnSuite = document.getElementById('btn-suite');
+  var accordEx = document.getElementById('accord-ex');
+  var accordMsg = document.getElementById('accord-msg');
+  P.poserTextes();
 
   document.getElementById('prenom').value = etat.prenom;
   document.getElementById('nom').value = etat.nom;
-  var accord = P.radios(document.getElementById('radios-accord'), P.ACCORDS, etat.accordDemande ? etat.accord : null, function (v) { accord.valeur = v; });
-  var pictos = P.radios(document.getElementById('radios-pictos'), P.PICTOS, etat.pictos, function (v) { pictos.valeur = v; });
+  // Accord obligatoire (atelier 2a) : rien n'est coché d'avance, sauf un accord déjà choisi.
+  function montrerExemple(v) {
+    accordEx.textContent = v ? P.texte('profil.accord-exemple', v) : '';
+    accordEx.classList.remove('pv2-anim');
+    void accordEx.offsetWidth;
+    accordEx.classList.add('pv2-anim');
+  }
+  var accord = P.radios(document.getElementById('radios-accord'), P.ACCORDS, NoraStore.has('profilAccord') ? etat.accord : null, function (v) {
+    accord.valeur = v;
+    accordMsg.textContent = '';
+    montrerExemple(v);
+  }, true);
+  if (accord.valeur) accordEx.textContent = P.texte('profil.accord-exemple', accord.valeur);
+  var apercu = P.apercuPictos(document.getElementById('pictos-apercu'), etat.pictos);
+  var pictos = P.radios(document.getElementById('radios-pictos'), P.PICTOS, etat.pictos, function (v) { pictos.valeur = v; apercu.mettre(v); });
   var adapt = P.adaptations(document.getElementById('adapt-liste'), etat.adaptations, document.getElementById('annonce'));
   var actif = P.radios(document.getElementById('radios-actif'), P.OUI_NON, etat.adaptations.actif ? 'oui' : 'non', function (v) {
     actif.valeur = v;
@@ -164,20 +204,51 @@ body.nora-v2 { display: flex; flex-direction: column; min-height: 100vh; min-hei
     ecran = n;
     [1, 2, 3].forEach(function (i) { document.getElementById('ecran-' + i).hidden = i !== n; });
     document.getElementById('etape').textContent = n + ' / 3';
+    btnRetour.hidden = n === 1;
+    btnSuite.textContent = n === 3 ? (P.texte('tutoriel.valider') || 'Valider et commencer') : 'Continuer ›';
     window.scrollTo(0, 0);
     document.getElementById('titre-' + n).focus();
   }
 
-  // Chaque écran est gardé quand on appuie sur « Continuer ». « Passer » arrête tout, sans garder l'écran en cours.
-  document.getElementById('suite-1').addEventListener('click', function () {
-    P.ecrireNom(document.getElementById('prenom').value, document.getElementById('nom').value);
-    montrer(2);
-  });
-  document.getElementById('suite-2').addEventListener('click', function () {
-    if (accord.valeur) P.ecrireAccord(accord.valeur);
-    montrer(3);
-  });
-  document.getElementById('suite-3').addEventListener('click', function () {
+  // Chaque écran est gardé quand on appuie sur « Continuer ». « Retour » revient sans rien effacer.
+  // « Passer » arrête tout, sans garder l'écran en cours.
+  function suite() {
+    if (ecran === 1) {
+      P.ecrireNom(document.getElementById('prenom').value, document.getElementById('nom').value);
+      montrer(2);
+    } else if (ecran === 2) {
+      if (!accord.valeur) {
+        accordMsg.textContent = '';
+        accordMsg.textContent = P.texte('profil.accord-obligatoire');
+        return;
+      }
+      P.ecrireAccord(accord.valeur);
+      montrer(3);
+    } else {
+      terminer();
+    }
+  }
+  function retour() { if (ecran > 1) montrer(ecran - 1); }
+  btnSuite.addEventListener('click', suite);
+  btnRetour.addEventListener('click', retour);
+
+  // Glissement du doigt : vers la gauche = Continuer, vers la droite = Retour. Les boutons restent toujours là.
+  var depart = null;
+  var zone = document.getElementById('contenu');
+  zone.addEventListener('touchstart', function (ev) {
+    var t = ev.touches[0];
+    depart = (ev.touches.length === 1 && !ev.target.closest('input')) ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  zone.addEventListener('touchend', function (ev) {
+    if (!depart) return;
+    var t = ev.changedTouches[0];
+    var dx = t.clientX - depart.x, dy = t.clientY - depart.y;
+    depart = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) suite(); else retour();
+  }, { passive: true });
+
+  function terminer() {
     NoraStore.set('profilPictos', pictos.valeur || 'couleur');
     var a = adapt.valeur();
     a.actif = actif.valeur === 'oui';
@@ -185,7 +256,7 @@ body.nora-v2 { display: flex; flex-direction: column; min-height: 100vh; min-hei
     NoraStore.set('onboardingDone', true);
     NoraStore.remove('onboardingSkipped');
     NoraUI.goTo('index.html');
-  });
+  }
   document.getElementById('btn-passer').addEventListener('click', function () {
     if (!NoraStore.has('onboardingDone')) NoraStore.set('onboardingSkipped', true);
     NoraUI.goTo('index.html');

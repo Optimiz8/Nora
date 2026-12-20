@@ -13,6 +13,7 @@
     <script src="nora-store.js"></script>
     <script src="nora-ui.js"></script>
     <script src="nora-data.js" defer></script>
+    <script src="nora-profil-v2.js"></script>
     <title>Nora – Paramètres</title>
     <style>
         body {
@@ -57,6 +58,8 @@
             justify-content: space-between;
             min-height: 52px;
         }
+
+        .pm-point-ligne { margin-left: 8px; vertical-align: middle; }
 
         .settings-card:active {
             transform: scale(0.98);
@@ -280,7 +283,7 @@
                 <div class="settings-card-content">
                     <div class="settings-icon">✏️</div>
                     <div class="settings-text">
-                        <div class="settings-label">Mon profil</div>
+                        <div class="settings-label" id="label-mon-profil">Mon profil</div>
                         <div class="settings-sublabel">Prénom, accord, adaptations, Comment m'aider</div>
                     </div>
                 </div>
@@ -811,6 +814,12 @@
                 confirmExport();
             }
         });
+    </script>
+    <script>
+    /* ---------- Point rose sur Mon profil : nouvelles questions pas encore répondues ---------- */
+    if (window.NoraProfilV2 && NoraProfilV2.aDesNouveautes()) {
+        NoraProfilV2.marquerNouveau(document.getElementById('label-mon-profil'), 'pm-point-ligne');
+    }
     </script>
     <script src="nora-scroll.js"></script>
 <script src="sw-register.js"></script>

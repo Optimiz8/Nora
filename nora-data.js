@@ -544,6 +544,21 @@ const NORA_V2 = {
         // Phrase de la carte, en haut de chaque situation (texte validé par Marine le 20/12).
         'situations.phrase-carte': "Cette carte, c'est ce que tu montres quand tu ne peux plus parler, quand tu as besoin d'aide, quand tu es en surcharge. Elle dit à la personne ce dont tu as besoin.",
 
+        // Mon profil et première prise en main (retours des essais, groupe 5, textes validés par Marine le 20/12).
+        'profil.identite': 'Mon identité',
+        'profil.accord-titre': "Comment veux-tu que j'écrive les mots qui parlent de toi ?",
+        'profil.accord-exemple': {
+            feminin: 'Ex : je suis fatiguée',
+            masculin: 'Ex : je suis fatigué',
+            neutre: 'Ex : je suis fatigué(e)'
+        },
+        'profil.accord-obligatoire': 'Choisis une réponse pour continuer. Tu pourras la changer plus tard.',
+        'profil.pictos-titre': "Souhaites-tu des illustrations dans l'application ?",
+        'profil.pictos-aide': "Les emojis peuvent t'aider à trouver un bouton sans lire, surtout en crise. Mais trop d'images peut surcharger. Tu pourras changer ce choix plus tard, dans Mon profil.",
+        'profil.adapt-aide': "Si tu vois mal, entends mal ou parles peu, Nora peut s'adapter. Par exemple, ta carte dit à la personne en face comment communiquer avec toi, et Urgence te propose d'abord d'envoyer un SMS. Tu pourras changer ce choix plus tard, dans Mon profil.",
+        'tutoriel.bonjour': "Bonjour. Je m'appelle Nora. Je suis là pour t'aider, en cas de surcharge ou de crise, à chercher de l'aide et à t'apaiser.",
+        'tutoriel.valider': 'Valider et commencer',
+
         // « Comment m'aider » (lot 15) : modèle de 3.9, rubrique « Si je ne réponds plus » de 3c, tutoiement.
         'comment-aider.avant-signes': "Tu peux le voir quand : je parle moins, je m'agite ou je ne réponds plus.",
         'comment-aider.avant-aide': "Ce qui m'aide : me proposer de sortir, baisser le bruit et la lumière, ne pas insister.",

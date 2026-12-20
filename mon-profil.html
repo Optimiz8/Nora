@@ -37,15 +37,7 @@
   font-size: 1rem;
 }
 .mp-statut { font-size: 0.875rem; color: var(--light-soft); min-height: 1.3em; margin: 0.25rem 0 0; }
-.mp-note {
-  margin: 0 0 1.25rem;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--accent);
-  border-radius: var(--radius-md);
-  color: var(--light);
-  line-height: 1.35;
-}
-.mp-note[hidden], .mp-relire[hidden], .mp-adapt[hidden] { display: none; }
+.mp-relire[hidden], .mp-adapt[hidden] { display: none; }
 .mp-relire { margin-top: 0.75rem; color: var(--light); line-height: 1.35; }
 .mp-lien {
   display: flex;
@@ -56,19 +48,8 @@
   text-decoration: underline;
 }
 .mp-adapt .nora-groupe-titre { margin-top: 1rem; }
-.pv2-exemple { font-style: italic; font-weight: 400; }
+.mp-section h2 .nora-point-nouveau { margin-left: 0.375rem; vertical-align: middle; }
 .pv2-aide { display: block; font-size: 0.875rem; }
-.pv2-apercu {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.375rem;
-  padding: 0.5rem 0.75rem;
-  min-height: 2.75rem;
-  border: 1px solid rgba(46, 58, 89, 0.35);
-  border-radius: var(--radius-md);
-  background-color: rgba(245, 228, 204, 0.6);
-}
 </style>
 </head>
 <body class="nora-v2">
@@ -79,10 +60,8 @@
 </header>
 
 <main id="contenu">
-  <p class="mp-note" id="note-accord" hidden>Tu n'as pas encore choisi comment je m'adresse à toi. Tu peux le choisir plus bas, dans « Ma façon d'écrire ». Je ne te le redemanderai pas.</p>
-
   <section class="mp-section" aria-labelledby="t-nom">
-    <h2 id="t-nom">Mon nom</h2>
+    <h2 id="t-nom" data-texte="profil.identite">Mon identité</h2>
     <div class="mp-champ">
       <label for="prenom">Prénom</label>
       <input type="text" id="prenom" autocomplete="given-name" maxlength="60">
@@ -99,8 +78,9 @@
   </section>
 
   <section class="mp-section" aria-labelledby="t-accord">
-    <h2 id="t-accord">Ma façon d'écrire</h2>
-    <div class="nora-radios" role="radiogroup" aria-labelledby="t-accord" id="radios-accord"></div>
+    <h2 id="t-accord"><span data-texte="profil.accord-titre">Comment veux-tu que j'écrive les mots qui parlent de toi ?</span></h2>
+    <div class="pv2-segment" role="radiogroup" aria-labelledby="t-accord" aria-describedby="accord-ex" id="radios-accord"></div>
+    <p class="pv2-accord-ex" id="accord-ex"></p>
     <div class="mp-relire" id="relire" role="status" aria-live="polite" hidden>
       <p>Les textes que tu as écrits toi-même ne changent pas tout seuls. Tu peux les relire dans tes situations.</p>
       <a class="mp-lien" href="contextes-liste.html">Relire mes situations ›</a>
@@ -108,13 +88,16 @@
   </section>
 
   <section class="mp-section" aria-labelledby="t-pictos">
-    <h2 id="t-pictos">Images dans les listes</h2>
-    <div class="nora-radios" role="radiogroup" aria-labelledby="t-pictos" id="radios-pictos"></div>
+    <h2 id="t-pictos"><span data-texte="profil.pictos-titre">Souhaites-tu des illustrations dans l'application ?</span></h2>
+    <p class="pv2-aide-question" id="pictos-aide" data-texte="profil.pictos-aide"></p>
+    <div class="nora-radios" role="radiogroup" aria-labelledby="t-pictos" aria-describedby="pictos-aide" id="radios-pictos"></div>
+    <div id="pictos-apercu"></div>
   </section>
 
   <section class="mp-section" aria-labelledby="t-adapt">
-    <h2 id="t-adapt">J'ai besoin d'une adaptation</h2>
-    <div class="nora-radios" role="radiogroup" aria-labelledby="t-adapt" id="radios-actif"></div>
+    <h2 id="t-adapt"><span>J'ai besoin d'une adaptation</span></h2>
+    <p class="pv2-aide-question" id="adapt-aide" data-texte="profil.adapt-aide"></p>
+    <div class="nora-radios" role="radiogroup" aria-labelledby="t-adapt" aria-describedby="adapt-aide" id="radios-actif"></div>
     <div class="mp-adapt" id="adapt" hidden>
       <p class="mp-statut">Choisis ce qui t'aide.</p>
       <div id="adapt-liste"></div>
@@ -133,6 +116,7 @@
   </section>
 </main>
 
+<script src="nora-data.js"></script>
 <script src="nora-profil-v2.js"></script>
 <script>
 (function () {
@@ -140,6 +124,16 @@
   var P = window.NoraProfilV2;
   var etat = P.lire();
   var statut = document.getElementById('statut-nom');
+  P.poserTextes();
+
+  /* ---------- Points roses : questions de la V2 pas encore répondues ; le point part dès qu'on touche un choix ---------- */
+  var nouv = P.nouveautes();
+  function pointSi(manque, idTitre) {
+    return manque ? P.marquerNouveau(document.getElementById(idTitre)) : function () {};
+  }
+  var enleverPointAccord = pointSi(nouv.accord, 't-accord');
+  var enleverPointPictos = pointSi(nouv.pictos, 't-pictos');
+  var enleverPointAdapt = pointSi(nouv.adapt, 't-adapt');
 
   /* ---------- Nom, prénom, date de naissance : gardés dès qu'on quitte le champ ---------- */
   var champs = { prenom: 'userPrenom', nom: 'userNom' };
@@ -162,20 +156,30 @@
     statut.textContent = "C'est enregistré.";
   });
 
-  /* ---------- Accord : redemandé une seule fois, la première fois qu'on ouvre Mon profil ---------- */
-  if (!etat.accordDemande) {
-    document.getElementById('note-accord').hidden = false;
-    NoraStore.set('profilAccordDemande', true);
-  }
+  /* ---------- Accord : sélecteur sur une ligne, l'exemple dessous suit le choix ---------- */
   var accordDepart = NoraStore.has('profilAccord') ? etat.accord : null;
+  var accordEx = document.getElementById('accord-ex');
+  function montrerExemple(v, anime) {
+    accordEx.textContent = v ? P.texte('profil.accord-exemple', v) : '';
+    if (!anime) return;
+    accordEx.classList.remove('pv2-anim');
+    void accordEx.offsetWidth;
+    accordEx.classList.add('pv2-anim');
+  }
+  montrerExemple(accordDepart, false);
   P.radios(document.getElementById('radios-accord'), P.ACCORDS, accordDepart, function (v) {
     P.ecrireAccord(v);
+    montrerExemple(v, true);
+    enleverPointAccord();
     document.getElementById('relire').hidden = v === accordDepart;
-  });
+  }, true);
 
-  /* ---------- Images dans les listes ---------- */
+  /* ---------- Illustrations : l'exemple « Ex : » montre ou cache l'emoji ---------- */
+  var apercu = P.apercuPictos(document.getElementById('pictos-apercu'), etat.pictos);
   P.radios(document.getElementById('radios-pictos'), P.PICTOS, etat.pictos, function (v) {
     NoraStore.set('profilPictos', v);
+    apercu.mettre(v);
+    enleverPointPictos();
   });
 
   /* ---------- Adaptations : chaque changement est gardé tout de suite ---------- */
@@ -185,6 +189,7 @@
     var a = adapt.valeur();
     a.actif = actif.valeur === 'oui';
     NoraStore.set('profilAdaptations', a);
+    enleverPointAdapt();
   }
   var adapt = P.adaptations(document.getElementById('adapt-liste'), etat.adaptations, document.getElementById('annonce'), garderAdaptations);
   actif = P.radios(document.getElementById('radios-actif'), P.OUI_NON, etat.adaptations.actif ? 'oui' : 'non', function (v) {

@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 20 décembre 2026 — couvre jusqu'à v2.22.3
+> Dernière mise à jour : 20 décembre 2026 — couvre jusqu'à v2.22.4
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,24 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.22.4] — 20 décembre 2026 — Mon profil et première prise en main après les essais de Marine (retours V2, groupe 5)
+
+### Changé
+- **Accord** (Mon profil et tutoriel) : question « Comment veux-tu que j'écrive les mots qui parlent de toi ? », sélecteur sur une ligne « Féminin | Masculin | Sans accord », avec dessous un seul exemple qui change selon le choix (« Ex : je suis fatiguée »), sans animation si le téléphone demande de les réduire.
+- **Illustrations** : titre « Souhaites-tu des illustrations dans l'application ? », explication (aide en crise, risque de surcharge, se change plus tard). Un seul exemple « Ex : » avec deux faux boutons, 🎧 Casque / écouteurs et 🍽️ Manger : l'emoji apparaît ou disparaît selon le choix. « Réduire le bruit » n'est plus l'exemple.
+- **Adaptations** : une phrase dit ce que ça change (phrase sur la carte, SMS en premier dans Urgence).
+- **Mon profil** : « Mon nom » devient « Mon identité ».
+- **Tutoriel** : « Bonjour » au premier écran ; pied de page fixe avec « ‹ Retour » et « Continuer › » toujours visibles ; glissement du doigt pour changer d'étape, en plus des boutons ; dernier bouton « Valider et commencer » ; logo du même cadre, recadré sur le mot pour être lisible (image d'origine).
+
+### Corrigé
+- **Tutoriel, accord** : obligatoire comme décidé à l'atelier 2a. Rien n'est coché d'avance (« Sans accord » l'était chez une personne qui avait déjà ouvert Mon profil) ; « Continuer » sans choix affiche « Choisis une réponse pour continuer. Tu pourras la changer plus tard. » « Passer » reste possible.
+
+### Ajouté
+- **Points roses de nouveauté** pour les personnes qui avaient déjà Nora : sur Paramètres (accueil), sur Mon profil (Paramètres) et en face de chaque question sans réponse dans Mon profil (accord, illustrations, adaptations). Un point part dès qu'on touche un choix. Remplace la note « Je ne te le redemanderai pas ».
+
+### Tests
+- `tests/v2-profil.spec.js` : 27 tests (sélecteur, accord obligatoire, Retour, pied fixe à 130 %, glissement, exemple des illustrations, points roses, logo). Série complète : 583 tests OK.
 
 ## [2.22.3] — 20 décembre 2026 — Capacités, Ma carte et enregistrement après les essais de Marine (retours V2, groupe 4)
 

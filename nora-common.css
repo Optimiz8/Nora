@@ -509,6 +509,73 @@ html, body, .header-icon, .back-button {
   gap: var(--space-2);
 }
 
+/* ---------- V2 : SÉLECTEUR SUR UNE LIGNE (accord : Féminin | Masculin | Sans accord) ---------- */
+.pv2-segment {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.1875rem;
+  border: 2px solid rgba(245, 228, 204, 0.5);
+  border-radius: var(--radius-lg);
+}
+.pv2-seg {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0.25rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--light);
+  font-family: inherit;
+  font-size: min(1rem, 4.4vw);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+.pv2-seg[aria-checked="true"] {
+  background-color: var(--accent);
+  color: var(--dark);
+  box-shadow: var(--shadow-selected);
+}
+.pv2-seg:focus-visible { outline: 3px solid var(--light); outline-offset: 2px; }
+.pv2-accord-ex { min-height: 1.4em; margin: 0.5rem 0 0; color: var(--light); font-style: italic; line-height: 1.4; }
+.pv2-accord-ex.pv2-anim { animation: pv2-apparait 250ms ease-out; }
+@keyframes pv2-apparait { from { opacity: 0; transform: translateY(-0.25rem); } }
+
+/* ---------- V2 : EXEMPLE « Ex : » DES ILLUSTRATIONS (faux boutons, l'emoji suit le choix) ---------- */
+.pv2-aide-question { margin: 0 0 0.75rem; color: var(--light-soft); font-size: 0.9375rem; line-height: 1.4; }
+.pv2-apercu { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.625rem; pointer-events: none; }
+.pv2-apercu-ex { color: var(--light); font-style: italic; }
+.pv2-faux {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-md);
+  background-color: rgba(245, 228, 204, 0.85);
+  color: var(--dark);
+}
+.pv2-apercu--sans .nora-choix-emoji { display: none; }
+
+/* ---------- V2 : POINT ROSE DE NOUVEAUTÉ (questions de la V2 pas encore répondues) ---------- */
+.nora-point-nouveau {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--dark);
+}
+.nora-point-nouveau--coin { position: absolute; top: 4px; right: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv2-accord-ex.pv2-anim { animation: none; }
+}
+
 /* ---------- V2 : BOUTON DANGER GROS ET GRAS (R5, décision du 12/12) ---------- */
 /* Seulement sur fond --bg ou --dark. Toujours gros pour la suppression ultime ;
    pour les autres boutons rouges, seulement quand <body> porte la classe nora-vue
