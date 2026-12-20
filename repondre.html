@@ -18,39 +18,43 @@
 /* ---------- PAGE ---------- */
 body.nora-v2 { display: flex; flex-direction: column; }
 .nora-v2 [hidden] { display: none !important; }
-.nora-v2 main { flex: 1 1 auto; display: flex; flex-direction: column; padding: 0.5rem 1rem 1.5rem; }
+.nora-v2 main { flex: 1 1 auto; display: flex; flex-direction: column; padding: 0.5rem 0.75rem 0.75rem; }
 .nora-v2 main:focus { outline: none; }
 
-/* ---------- HAUT : RETOUR ET VOIX ---------- */
-.haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+/* ---------- HAUT : RETOUR ET INTERRUPTEUR AFFICHAGE / VOIX ---------- */
+.haut { display: flex; align-items: stretch; gap: 0.5rem; margin-bottom: 0.5rem; }
 .bouton-haut {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  min-height: var(--touch-min);
-  padding: 0 0.75rem;
+  min-height: 3.25rem;
+  padding: 0 0.625rem;
   border: 2px solid var(--bord-vide);
   border-radius: var(--radius-md);
   background: none;
   color: var(--light);
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: min(1rem, 4.6vw);
   font-weight: 700;
   cursor: pointer;
 }
-.interrupteur { border-color: transparent; gap: 0.5rem; padding: 0 0.25rem; }
-.interrupteur .valeur { min-width: 2.25rem; text-align: right; }
-.piste { position: relative; flex-shrink: 0; width: 2.875rem; height: 1.75rem; border: 2px solid var(--bord-vide); border-radius: 1rem; }
-.boule { position: absolute; top: 0.1875rem; left: 0.1875rem; width: 1.125rem; height: 1.125rem; border-radius: 50%; background-color: var(--light); transition: left 0.15s; }
-.interrupteur[aria-checked="true"] .piste { background-color: var(--accent); border-color: var(--dark); }
-.interrupteur[aria-checked="true"] .boule { left: 1.4375rem; background-color: var(--dark); }
+.mode { flex: 1 1 auto; min-width: 0; display: flex; gap: 0.25rem; margin: 0; padding: 0.1875rem; border: 2px solid var(--bord-vide); border-radius: var(--radius-lg); }
+.mode label { flex: 1 1 50%; min-width: 0; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; padding: 0 0.125rem; border-radius: var(--radius-md); color: var(--light); font-size: min(1.0625rem, 5vw); font-weight: 800; text-align: center; cursor: pointer; }
+.mode input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.mode label:has(input:checked) { background-color: var(--accent); color: var(--dark); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); }
+.mode label:has(input:focus-visible) { outline: 3px solid var(--light); outline-offset: 2px; }
+
+/* ---------- CADRE DU MOT (en haut, prend la place libre) ---------- */
+.reponses { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.cadre { flex: 1 1 0; min-height: 9rem; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.625rem; padding: 0.75rem; border-radius: var(--radius-lg); background-color: var(--dark); text-align: center; }
+.consigne { margin: 0; color: var(--light); font-size: 1.0625rem; line-height: 1.4; }
 
 /* ---------- RÉPONSES ---------- */
-.consigne { margin: 0 0 0.75rem; color: var(--light); font-size: 1.0625rem; line-height: 1.4; }
 .rep {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 3.5rem;
+  min-height: 3.25rem;
   padding: 0.25rem 0.375rem;
   border: 2px solid var(--bord-vide);
   border-radius: var(--radius-lg);
@@ -64,23 +68,44 @@ body.nora-v2 { display: flex; flex-direction: column; }
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.ouinon { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; margin-bottom: 0.625rem; }
-.ouinon .rep { min-height: 8.125rem; border: 3px solid var(--light); background-color: var(--light); color: var(--dark); font-size: 1.9rem; letter-spacing: 0.04em; }
-.autres { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+.rep, .bouton-haut, .suite { min-height: max(48px, min(3.25rem, 7.5vh)); }
+.ouinon { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem; }
+.ouinon .rep { min-height: max(56px, min(4.5rem, 11vh)); border: 3px solid var(--light); background-color: var(--light); color: var(--dark); font-size: 1.75rem; letter-spacing: 0.04em; }
+.autres { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .autres .large { grid-column: 1 / -1; }
-.suite { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3.25rem; margin-top: 0.75rem; padding: 0.25rem 0.75rem; border: 2px solid var(--bord-vide); border-radius: var(--radius-md); background-color: rgba(245, 228, 204, 0.12); color: var(--light); font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.nora-v2 .rep[aria-current="true"] { border-color: var(--accent); background-color: var(--accent); color: var(--dark); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); }
+.suite { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 0.5rem; padding: 0.25rem 0.75rem; border: 2px solid var(--bord-vide); border-radius: var(--radius-md); background-color: rgba(245, 228, 204, 0.12); color: var(--light); font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
 
-/* ---------- RÉPONSE EN GRAND ---------- */
-.grand { flex: 1 1 auto; display: flex; flex-direction: column; gap: 0.75rem; }
-.grand-texte { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 1rem 0; color: var(--light); font-size: 2.75rem; font-weight: 800; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
-.parle { min-height: 1.5rem; margin: 0; color: var(--light-soft); font-size: 0.9375rem; text-align: center; }
-.relire { align-self: center; min-height: 3.25rem; padding: 0.25rem 1.25rem; border: none; border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1.0625rem; font-weight: 800; cursor: pointer; }
-.retour-rep { min-height: 3.25rem; border: 2px solid var(--bord-vide); border-radius: var(--radius-md); background: none; color: var(--light); font-family: inherit; font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+/* ---------- LE MOT, DANS LE CADRE ---------- */
+.grand { flex: 1 1 auto; align-self: stretch; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; }
+.grand-texte { flex: 0 1 auto; min-height: 0; max-width: 100%; overflow: hidden; color: var(--light); font-size: max(2.75rem, 8vh); font-weight: 800; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.grand-texte.long { font-size: max(1.375rem, 3.6vh); font-weight: 700; line-height: 1.3; }
+.parle { margin: 0; color: var(--light-soft); font-size: 0.9375rem; text-align: center; }
+.parle:empty { display: none; }
+.relire { flex-shrink: 0; min-height: 48px; padding: 0.25rem 1.25rem; border: none; border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1.0625rem; font-weight: 800; cursor: pointer; }
 .nora-v2 .scroll-indicator { bottom: 0.75rem; }
+
+/* ---------- PHRASES PRÊTES (dépliables) ---------- */
+.phrases { display: flex; flex-direction: column; gap: 0.5rem; }
+.phrases-titre { margin: 0 0 0.25rem; color: var(--light); font-size: 1.25rem; font-weight: 800; }
+.ph-titre { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; min-height: 3.25rem; padding: 0.5rem 1rem; border: 2px solid var(--bord-vide); border-radius: var(--radius-lg); background: none; color: var(--light); font-family: inherit; font-size: 1.0625rem; font-weight: 700; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.ph-titre[aria-expanded="true"] { border-color: var(--accent); background-color: var(--accent); color: var(--dark); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); }
+.ph-fleche { flex-shrink: 0; width: 0.625rem; height: 0.625rem; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(-45deg); }
+.ph-titre[aria-expanded="true"] .ph-fleche { transform: rotate(45deg); }
+.ph-corps { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem 0.25rem 0.75rem; }
+.ph-texte { margin: 0; color: var(--light); font-size: 1.1875rem; line-height: 1.4; overflow-wrap: anywhere; }
+.ph-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ph-actions button { flex: 1 1 8rem; min-height: 3.25rem; padding: 0.25rem 0.75rem; border: 2px solid var(--light); border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; }
+.ph-actions .ph-lire { background: none; color: var(--light); border-color: var(--bord-vide); }
+.ph-parle { margin: 0; color: var(--light-soft); font-size: 0.9375rem; }
+.ph-parle:empty { display: none; }
+.ph-vide { margin: 0; color: var(--light); font-size: 1.0625rem; }
+.ph-modifier { align-self: center; min-height: 48px; margin-top: 0.25rem; padding: 0 0.75rem; border: none; background: none; color: var(--light); font-family: inherit; font-size: 1rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
 /* ---------- ÉCRAN ÉTROIT (zoom 200 %) ---------- */
 @media (max-width: 20rem) {
   .nora-v2 main { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .haut { flex-wrap: wrap; }
   .ouinon .rep { font-size: 1.5rem; }
   .grand-texte { font-size: 2.25rem; }
 }
@@ -90,27 +115,34 @@ body.nora-v2 { display: flex; flex-direction: column; }
 <main id="contenu">
   <div class="haut">
     <button type="button" class="bouton-haut" id="btn-retour" data-nora-back="ma-carte.html">‹ Ma carte</button>
-    <button type="button" class="bouton-haut interrupteur" id="btn-voix" role="switch" aria-checked="false" aria-labelledby="lib-voix">
-      <span id="lib-voix">Voix</span>
-      <span class="valeur" id="voix-valeur" aria-hidden="true">Non</span>
-      <span class="piste" aria-hidden="true"><span class="boule"></span></span>
-    </button>
+    <fieldset class="mode" id="mode">
+      <legend class="nora-sr-only">Mode</legend>
+      <label><input type="radio" name="mode" value="affichage" id="mode-affichage" checked>Affichage</label>
+      <label><input type="radio" name="mode" value="voix" id="mode-voix">Voix</label>
+    </fieldset>
   </div>
   <h1 class="nora-sr-only" id="titre">Répondre</h1>
 
-  <div id="liste">
-    <p class="consigne">Une question simple à la fois.<br>Je réponds en touchant l'écran.</p>
+  <div class="reponses" id="liste">
+    <div class="cadre" id="cadre">
+      <p class="consigne" id="consigne">Une question simple à la fois.<br>Je réponds en touchant l'écran.</p>
+      <div class="grand" id="grand" hidden>
+        <div class="grand-texte" id="grand-texte" role="status"></div>
+        <p class="parle" id="parle" role="status"></p>
+        <button type="button" class="relire" id="btn-relire">Lire à voix haute</button>
+      </div>
+    </div>
     <div class="ouinon" id="ouinon"></div>
     <div class="autres" id="autres"></div>
-    <button type="button" class="suite" id="btn-phrases" data-nora-go="cartes-communication.html">Autres phrases prêtes ›</button>
+    <button type="button" class="suite" id="btn-phrases">Autres phrases prêtes ›</button>
   </div>
 
-  <div class="grand" id="grand" hidden>
-    <div class="grand-texte" id="grand-texte" role="status"></div>
-    <p class="parle" id="parle" role="status"></p>
-    <button type="button" class="relire" id="btn-relire">Lire à voix haute</button>
-    <button type="button" class="retour-rep" id="btn-retour-rep">Retour aux réponses</button>
-  </div>
+  <section class="phrases" id="phrases" aria-labelledby="phrases-titre" hidden>
+    <h2 class="phrases-titre" id="phrases-titre" tabindex="-1">Phrases prêtes</h2>
+    <div class="phrases" id="phrases-liste"></div>
+    <p class="ph-vide" id="phrases-vide" hidden>Tu n'as aucune phrase prête.</p>
+    <button type="button" class="ph-modifier" data-nora-go="cartes-communication.html">Modifier mes phrases ›</button>
+  </section>
 </main>
 
 <script>
@@ -119,19 +151,39 @@ document.addEventListener('DOMContentLoaded', function () {
     ['OUI', 'Oui.'], ['NON', 'Non.'], ['JE NE SAIS PAS', 'Je ne sais pas.'], ["JE N'AI PAS COMPRIS", "Je n'ai pas compris."],
     ['UN INSTANT', "J'ai besoin d'un instant."], ['ENCORE', 'Encore.'], ['STOP', 'Stop.']
   ];
-  var phrase = null;   // { mot, texte } de la réponse montrée en grand
+  // Phrases prêtes de départ, les mêmes que dans cartes-communication.html (lues seulement si la personne n'a encore rien enregistré).
+  var PHRASES_DEPART = [
+    ['Ne me touchez pas', 'Ne me touchez pas, même pour aider. Merci.'],
+    ['Je ne peux pas parler', "Je suis temporairement mutique. Je vous entends mais je ne peux pas répondre verbalement. C'est involontaire"],
+    ['Besoin de silence', "J'ai besoin de calme et de silence complet. Merci de ne pas me parler svp."],
+    ["Besoin de m'isoler", "Je suis en surcharge sensorielle. J'ai besoin de m'isoler dans un endroit calme."],
+    ["J'ai besoin d'aide", 'Je fais une crise autistique. Aidez-moi svp à trouver un endroit calme et sombre.'],
+    ['Passage prioritaire CMI', "Je bénéficie d'une CMI mention priorité. Pourriez-vous me laisser passer en priorité svp ?"],
+    ['Ouvrir une caisse', 'Pourriez-vous ouvrir une caisse prioritaire svp ? Je suis en situation de handicap.'],
+    ['Laissez-moi', "J'ai besoin de temps. Je reviendrai vers vous quand je pourrai."],
+    ['Je suis en surcharge', "Merci de me laisser tranquille et de m'aider à réduire au maximum les stimulations sensorielles."]
+  ];
+  var phrase = null;   // { mot, texte } montré dans le cadre (mot = null pour une phrase prête)
+  var phrasesLues = [];
 
   var liste = document.getElementById('liste');
+  var consigne = document.getElementById('consigne');
   var grand = document.getElementById('grand');
+  var grandTexte = document.getElementById('grand-texte');
   var parle = document.getElementById('parle');
-  var interrupteur = document.getElementById('btn-voix');
+  var modeVoix = document.getElementById('mode-voix');
+  var modeAffichage = document.getElementById('mode-affichage');
+  var boitePhrases = document.getElementById('phrases');
+  var btnPhrases = document.getElementById('btn-phrases');
 
-  /* ---------- Retour : la carte, ou l'accueil si on vient de là ---------- */
+  /* ---------- Retour : la carte, ou l'accueil si on vient de là ; « ‹ Réponses » depuis les phrases ---------- */
   var retour = document.getElementById('btn-retour');
   if (new URLSearchParams(window.location.search).get('de') === 'accueil') {
     retour.textContent = '‹ Accueil';
     retour.setAttribute('data-nora-back', 'index.html');
   }
+  var retourTexte = retour.textContent;
+  var retourCible = retour.getAttribute('data-nora-back');
 
   /* ---------- Les 7 réponses (mot du bouton, texte écrit avec textContent) ---------- */
   function bouton(r, classe) {
@@ -165,58 +217,175 @@ document.addEventListener('DOMContentLoaded', function () {
     if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', fin);
     setTimeout(fin, 800);
   }
-  function dire(texte) {
-    if (!synth) { parle.textContent = 'Ce téléphone ne sait pas lire à voix haute.'; return; }
+  function dire(texte, sortie) {
+    sortie = sortie || parle;
+    if (!synth) { sortie.textContent = 'Ce téléphone ne sait pas lire à voix haute.'; return; }
     quandVoixPretes(function () {
       var v = voixFrancaise();
-      if (!v) { parle.textContent = "Ce téléphone n'a pas de voix française : rien n'est lu."; return; }
+      if (!v) { sortie.textContent = "Ce téléphone n'a pas de voix française : rien n'est lu."; return; }
       var u = new SpeechSynthesisUtterance(texte);
       u.lang = 'fr-FR';
       u.voice = v;
-      try { synth.cancel(); synth.speak(u); } catch (e) { parle.textContent = "Ce téléphone n'a pas pu lire à voix haute."; return; }
-      parle.textContent = 'Dit à voix haute.';
+      try { synth.cancel(); synth.speak(u); } catch (e) { sortie.textContent = "Ce téléphone n'a pas pu lire à voix haute."; return; }
+      sortie.textContent = 'Dit à voix haute.';
     });
   }
+  function taireVoix() { if (synth) { try { synth.cancel(); } catch (e) { /* rien à faire */ } } }
 
-  /* ---------- Interrupteur « Voix » : gardé d'une fois sur l'autre ---------- */
-  function voixActive() { return interrupteur.getAttribute('aria-checked') === 'true'; }
-  function afficherVoix(oui) {
-    interrupteur.setAttribute('aria-checked', String(oui));
-    document.getElementById('voix-valeur').textContent = oui ? 'Oui' : 'Non';
-  }
-  afficherVoix(NoraStore.get('repondreVoix', false) === true);
-  interrupteur.addEventListener('click', function () {
-    var oui = !voixActive();
-    afficherVoix(oui);
-    NoraStore.set('repondreVoix', oui);
+  /* ---------- Interrupteur Affichage / Voix : gardé d'une fois sur l'autre (clé repondreVoix) ---------- */
+  function voixActive() { return modeVoix.checked; }
+  (NoraStore.get('repondreVoix', false) === true ? modeVoix : modeAffichage).checked = true;
+  document.getElementById('mode').addEventListener('change', function () {
+    NoraStore.set('repondreVoix', modeVoix.checked);
   });
 
-  /* ---------- Une réponse touchée : elle s'affiche seule, en grand ---------- */
-  function montrerGrand(mot) {
-    var r = REPONSES.filter(function (x) { return x[0] === mot; })[0];
-    if (!r) return;
-    phrase = { mot: mot, texte: r[1] };
-    liste.hidden = true;
+  /* ---------- Le mot dans le cadre du haut : la taille baisse seulement s'il ne tient pas ---------- */
+  function ajusterTaille() {
+    grandTexte.style.fontSize = '';
+    if (grand.hidden) return;
+    var taille = parseFloat(getComputedStyle(grandTexte).fontSize);
+    while (taille > 16 && (grand.scrollHeight > grand.clientHeight + 1 || grandTexte.scrollHeight > grandTexte.clientHeight + 1)) {
+      taille -= 2;
+      grandTexte.style.fontSize = taille + 'px';
+    }
+  }
+  window.addEventListener('resize', ajusterTaille);
+
+  /* ---------- Une réponse touchée : elle s'écrit en haut, les 7 réponses restent dessous ---------- */
+  function montrer(texte, mot) {
+    phrase = { mot: mot, texte: texte };
+    consigne.hidden = true;
     grand.hidden = false;
     parle.textContent = '';
-    document.getElementById('grand-texte').textContent = r[1];
-    if (voixActive()) dire(r[1]);
-    document.getElementById('btn-relire').focus();
-    window.scrollTo(0, 0);
-  }
-  function montrerListe() {
-    if (synth) { try { synth.cancel(); } catch (e) { /* rien à faire */ } }
-    grand.hidden = true;
-    liste.hidden = false;
-    var b = liste.querySelector('[data-rep="' + (phrase ? phrase.mot : 'OUI').replace(/["\\]/g, '') + '"]');
-    if (b) b.focus();
+    grandTexte.textContent = texte;
+    grandTexte.classList.toggle('long', texte.length > 25);
+    liste.querySelectorAll('[data-rep]').forEach(function (b) {
+      b.setAttribute('aria-current', String(b.getAttribute('data-rep') === mot));
+    });
+    ajusterTaille();
+    if (voixActive()) dire(texte);
   }
   liste.addEventListener('click', function (e) {
     var b = e.target.closest('[data-rep]');
-    if (b) montrerGrand(b.getAttribute('data-rep'));
+    if (!b) return;
+    var r = REPONSES.filter(function (x) { return x[0] === b.getAttribute('data-rep'); })[0];
+    if (r) montrer(r[1], r[0]);
   });
   document.getElementById('btn-relire').addEventListener('click', function () { if (phrase) dire(phrase.texte); });
-  document.getElementById('btn-retour-rep').addEventListener('click', montrerListe);
+
+  /* ---------- Phrases prêtes : lues seulement (jamais écrites ici), dépliées une à la fois ---------- */
+  function lirePhrases() {
+    var l = NoraStore.getRaw('cartesCommunication') ? NoraStore.get('cartesCommunication', []) :
+      PHRASES_DEPART.map(function (p) { return { text: p[0], sousTexte: p[1] }; });
+    if (!Array.isArray(l)) return [];
+    return l.filter(function (c) { return c && typeof c.text === 'string' && c.text.trim(); }).map(function (c) {
+      var long = typeof c.sousTexte === 'string' && c.sousTexte.trim() ? c.sousTexte : c.text;
+      return { titre: c.text, texte: long };
+    });
+  }
+  function petitBouton(texte, classe, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = classe;
+    b.textContent = texte;
+    b.setAttribute('data-i', String(i));
+    return b;
+  }
+  function dessinerPhrases() {
+    var boite = document.getElementById('phrases-liste');
+    boite.textContent = '';
+    phrasesLues = lirePhrases();
+    document.getElementById('phrases-vide').hidden = phrasesLues.length > 0;
+    phrasesLues.forEach(function (p, i) {
+      var item = document.createElement('div');
+      var titre = petitBouton('', 'ph-titre', i);
+      titre.setAttribute('aria-expanded', 'false');
+      titre.setAttribute('aria-controls', 'ph-corps-' + i);
+      var nom = document.createElement('span');
+      nom.textContent = p.titre;
+      var fleche = document.createElement('span');
+      fleche.className = 'ph-fleche';
+      fleche.setAttribute('aria-hidden', 'true');
+      titre.appendChild(nom);
+      titre.appendChild(fleche);
+      var corps = document.createElement('div');
+      corps.className = 'ph-corps';
+      corps.id = 'ph-corps-' + i;
+      corps.hidden = true;
+      var texte = document.createElement('p');
+      texte.className = 'ph-texte';
+      texte.textContent = p.texte;
+      var actions = document.createElement('div');
+      actions.className = 'ph-actions';
+      actions.appendChild(petitBouton('Montrer en grand', 'ph-montrer', i));
+      actions.appendChild(petitBouton('Lire à voix haute', 'ph-lire', i));
+      var sortie = document.createElement('p');
+      sortie.className = 'ph-parle';
+      sortie.setAttribute('role', 'status');
+      corps.appendChild(texte);
+      corps.appendChild(actions);
+      corps.appendChild(sortie);
+      item.appendChild(titre);
+      item.appendChild(corps);
+      boite.appendChild(item);
+    });
+  }
+  function deplier(i) {
+    document.querySelectorAll('#phrases-liste .ph-titre').forEach(function (t) {
+      var ouvre = t.getAttribute('data-i') === String(i) && t.getAttribute('aria-expanded') !== 'true';
+      t.setAttribute('aria-expanded', String(ouvre));
+      var corps = document.getElementById(t.getAttribute('aria-controls'));
+      corps.hidden = !ouvre;
+      corps.querySelector('.ph-parle').textContent = '';
+    });
+  }
+  function ouvrirPhrases() {
+    taireVoix();
+    dessinerPhrases();
+    liste.hidden = true;
+    boitePhrases.hidden = false;
+    retour.textContent = '‹ Réponses';
+    retour.removeAttribute('data-nora-back');
+    history.pushState({ repondre: 'phrases' }, '');
+    document.getElementById('phrases-titre').focus();
+    window.scrollTo(0, 0);
+    window.dispatchEvent(new Event('resize'));   // la flèche ▼ de nora-scroll.js se recalcule
+  }
+  function fermerPhrases(remettreFocus) {
+    if (boitePhrases.hidden) return;
+    taireVoix();
+    boitePhrases.hidden = true;
+    liste.hidden = false;
+    retour.textContent = retourTexte;
+    retour.setAttribute('data-nora-back', retourCible);
+    window.scrollTo(0, 0);
+    window.dispatchEvent(new Event('resize'));   // recalcule la taille du mot et la flèche ▼
+    if (remettreFocus) btnPhrases.focus();
+  }
+  function phrasesDansHistorique() { return !!(history.state && history.state.repondre === 'phrases'); }
+  btnPhrases.addEventListener('click', ouvrirPhrases);
+  retour.addEventListener('click', function () {
+    if (boitePhrases.hidden) return;   // sinon, data-nora-back (NoraUI) s'en charge
+    if (phrasesDansHistorique()) history.back(); else fermerPhrases(true);
+  });
+  window.addEventListener('popstate', function () {
+    if (!phrasesDansHistorique()) fermerPhrases(true);
+  });
+  document.getElementById('phrases-liste').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-i]');
+    if (!b) return;
+    var i = Number(b.getAttribute('data-i'));
+    var p = phrasesLues[i];
+    if (!p) return;
+    if (b.classList.contains('ph-titre')) { deplier(i); return; }
+    if (b.classList.contains('ph-lire')) { dire(p.texte, b.parentNode.parentNode.querySelector('.ph-parle')); return; }
+    if (b.classList.contains('ph-montrer')) {
+      fermerPhrases(false);
+      if (phrasesDansHistorique()) history.back();
+      montrer(p.texte, null);
+      document.getElementById('btn-relire').focus();
+    }
+  });
 
   /* ---------- L'écran reste allumé tant que Répondre est montré ---------- */
   var verrou = null;

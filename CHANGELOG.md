@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 20 décembre 2026 — couvre jusqu'à v2.22
+> Dernière mise à jour : 20 décembre 2026 — couvre jusqu'à v2.22.1
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,25 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.22.1] — 20 décembre 2026 — écran Répondre après les essais de Marine (retours V2, groupe 1)
+
+### Changé
+- **Un seul écran pour enchaîner les réponses** (`repondre.html`) : la réponse touchée s'écrit en très gros en haut, dans un cadre foncé ; les 7 réponses restent toujours dessous, la réponse montrée en pêche (`aria-current`). « Oui », puis « Je n'ai pas compris », puis « Non » : un appui chacun, sans « Retour aux réponses » (retiré). Propositions et choix de Marine (A) : `audits/repondre-ux-retours.md`.
+- **Interrupteur à deux côtés, « Affichage » | « Voix »**, plus gros, dans la barre du haut (deux boutons radio, le côté choisi en pêche). Même clé `repondreVoix`, gardée d'une fois sur l'autre.
+- **Tout tient dans la hauteur de l'écran** à 375×667 et 360×640, texte de 100 à 130 % : hauteurs qui suivent l'écran (jamais sous 48 px), mot plus grand sur un grand écran, taille baissée seulement s'il ne tient pas.
+
+### Ajouté
+- **Phrases prêtes dans Répondre** : « Autres phrases prêtes › » ouvre la liste dans la page (titres sans emoji) ; chaque phrase se déplie, « Montrer en grand » la met dans le cadre du haut (dite une fois en mode Voix), « Lire à voix haute » la lit ; « Modifier mes phrases › » ouvre `cartes-communication.html`. Lues seulement, jamais écrites ; phrases de départ si la personne n'en a encore aucune.
+
+### Corrigé
+- **Retour** : depuis les phrases prêtes, « ‹ Réponses » et le geste retour du téléphone reviennent à Répondre (entrée d'historique), plus à Ma carte.
+- La flèche ▼ ne reste plus affichée après le retour des phrases prêtes.
+
+### Tests
+- `tests/v2-repondre.spec.js` (40 tests) : enchaînement de trois réponses, retour depuis les phrases, aucun défilement à 375×667 et 360×640 de 100 à 130 %, interrupteur Affichage / Voix (et clavier), phrases qui se déplient, se montrent et se lisent, phrases piégées écrites en texte. 2 tests Répondre de `tests/v2-comment-aider.spec.js` adaptés. 542 tests OK.
 
 ---
 

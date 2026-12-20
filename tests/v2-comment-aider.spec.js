@@ -271,7 +271,7 @@ test('Ma carte → Comment m\'aider → retour à Ma carte ; depuis Mon profil �
 
 /* ---------- Répondre : « Autres phrases prêtes › » ---------- */
 
-test('Répondre : « Autres phrases prêtes › » est un bouton sous STOP qui ouvre les Phrases prêtes', async ({ page }) => {
+test('Répondre : « Autres phrases prêtes › » est un bouton sous STOP qui ouvre les Phrases prêtes dans Répondre', async ({ page }) => {
   await preparer(page, {});
   await page.goto('/repondre.html');
   const b = page.getByRole('button', { name: 'Autres phrases prêtes ›' });
@@ -280,15 +280,16 @@ test('Répondre : « Autres phrases prêtes › » est un bouton sous STOP qui o
   expect((await b.boundingBox()).y).toBeGreaterThan(yStop);
   expect(await page.locator('[data-rep]').count()).toBe(7);
   await b.click();
+  await expect(page).toHaveURL(/repondre/);
+  await expect(page.getByRole('heading', { name: 'Phrases prêtes' })).toBeVisible();
+  await page.getByRole('button', { name: 'Modifier mes phrases ›' }).click();
   await expect(page).toHaveURL(/cartes-communication/);
 });
 
-test('Répondre : le bouton n\'est plus là quand une réponse est montrée en grand', async ({ page }) => {
+test('Répondre : le bouton reste là quand une réponse est montrée (enchaîner sans revenir)', async ({ page }) => {
   await preparer(page, {});
   await page.goto('/repondre.html');
   await page.locator('[data-rep="OUI"]').click();
-  await expect(page.getByRole('button', { name: 'Autres phrases prêtes ›' })).toBeHidden();
-  await page.getByRole('button', { name: 'Retour aux réponses' }).click();
   await expect(page.getByRole('button', { name: 'Autres phrases prêtes ›' })).toBeVisible();
 });
 
