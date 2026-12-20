@@ -224,3 +224,50 @@ for (const [w, h] of [[375, 667], [360, 640]]) {
     });
   }
 }
+
+/* ---------- Groupe 4 : enregistrement de la crise, accord de Mon profil ---------- */
+const CRISE_JOURNAL = {
+  horodatage: '2026-12-19T10:00:00.000Z', profil: 'exterieur',
+  besoins: [{ id: 'etre-seule', label: 'Être seule' }],
+  etats: [{ id: 'fatigue', label: 'Fatiguée' }, { label: 'Fatigué(e)', value: 'fatigue' }],
+  capacites: { impossible: ['Être touchée'], difficile: [], possible: [], incertain: ['Lire'] },
+};
+async function ouvrirModification(page, accord) {
+  await preparer(page, { profilActuel: 'exterieur', profilAccord: accord, journalCrises: [CRISE_JOURNAL] });
+  await page.goto('/enregistrement-crise?mode=edition&id=0&retour=journal');   // sans .html : le serveur de test perd la fin de l'adresse
+  await expect(page.locator('#sectionEtat')).toBeVisible();
+}
+
+for (const [accord, mots] of [['feminin', ['Être seule', 'Fatiguée', 'Être touchée']], ['masculin', ['Être seul', 'Fatigué', 'Être touché']], ['neutre', ['Être seul(e)', 'Fatigué(e)', 'Être touché(e)']]]) {
+  test(`Modifier une crise : les fenêtres suivent l'accord de Mon profil (${accord})`, async ({ page }) => {
+    await ouvrirModification(page, accord);
+    const r = await page.evaluate(() => {
+      openBesModal(); const b = Array.from(document.querySelectorAll('#besContent .sel-text')).map((e) => e.textContent); validateBes();
+      openEtatsModal(); const e = Array.from(document.querySelectorAll('#etatsContent .sel-text')).map((x) => x.textContent); validateEtats();
+      openCapsModal(); const c = Array.from(document.querySelectorAll('#capsContent .cap-text')).map((x) => x.textContent); validateCaps();
+      return { b, e, c, formBes, formEtats, formCaps };
+    });
+    expect(r.b).toContain(mots[0]);
+    expect(r.e).toContain(mots[1]);
+    expect(r.c).toContain(mots[2]);
+    // Rien n'est réécrit sans accord ni mis en double : « Fatiguée » et l'ancien « Fatigué(e) » ne font plus qu'un, au bon accord.
+    expect(r.formBes.map((x) => x.label)).toEqual([mots[0]]);
+    expect(r.formEtats.map((x) => x.label)).toEqual([mots[1]]);
+    expect(r.formCaps.impossible).toEqual([mots[2]]);
+    expect(r.formCaps.incertain).toEqual(['Lire']);
+  });
+}
+
+test('Modifier une crise : « Peut-être » dans les capacités, avec la forme ; aucune ligne sans accord en profil féminin', async ({ page }) => {
+  await ouvrirModification(page, 'feminin');
+  await page.evaluate(() => openCapsModal());
+  const ligne = page.locator('#capsContent .cap-item', { hasText: 'Lire' });
+  await expect(ligne.locator('.cap-status')).toHaveText('? Peut-être');
+  await expect(page.locator('#capsContent .cap-hint')).toContainText('peut-être');
+  await page.locator('#capsContent .cap-item', { hasText: 'Parler' }).click();
+  await expect(page.locator('#capsContent .cap-item', { hasText: 'Parler' }).locator('.cap-status')).toHaveText('✕ Impossible');
+  const textes = await page.locator('#capsContent .cap-text').allTextContents();
+  expect(textes.filter((t) => /\(e\)/.test(t))).toEqual([]);
+  await page.evaluate(() => validateCaps());
+  await expect(page.locator('#capsPreview')).toContainText('Peut-être\u00a0: Lire');
+});

@@ -36,7 +36,7 @@ const texteCarte = (page) => page.locator('#carte').innerText();
 async function carteAttendueEtVue(page) {
   return page.evaluate(() => {
     const attendu = NoraCarte.composer(entreeCarte()).map((b) => ({ id: b.id, titre: b.titre || null, lignes: b.lignes }));
-    const vu = Array.from(document.querySelectorAll('#carte > [data-bloc]')).map((n) => {
+    const vu = Array.from(document.querySelectorAll('#carte [data-bloc]')).map((n) => {
       const cibles = n.matches('p') ? [n] : Array.from(n.querySelectorAll('p, li, h1 span'));
       const t = n.querySelector('h2, summary');
       return { id: n.getAttribute('data-bloc'), titre: t ? t.textContent : null, lignes: cibles.map((c) => c.textContent) };
@@ -178,7 +178,8 @@ test('le haut défile avec la carte ; le titre n\'est pas un bouton ; pas d\'ima
   await ouvrir(page, { ...BASE, currentBesoins: Array.from({ length: 30 }, (_, i) => ({ label: 'Besoin ' + i })) });
   expect(await page.locator('h1').count()).toBe(1);
   expect(await page.locator('h1 button, h1 a, button h1, a h1').count()).toBe(0);
-  expect(await page.locator('main img, main svg').count()).toBe(0);
+  // Seul dessin permis : l'icône des haut-parleurs (un bouton, pas une image de la carte).
+  expect(await page.locator('main img, main svg').evaluateAll((l) => l.filter((e) => !e.closest('button.lire-partie')).length)).toBe(0);
   const avant = await page.getByRole('button', { name: '✕ Fermer' }).evaluate((e) => e.getBoundingClientRect().top);
   await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
@@ -269,9 +270,10 @@ test('« autiste » n\'apparaît jamais sans accord : question non posée, ou r�
 /* ---------- Capacités : couleurs, forme et mot ---------- */
 
 test('capacités : 4 couleurs, toujours la forme et le mot, jamais sur crème', async ({ page }) => {
-  await ouvrir(page, { ...BASE, currentCapacites: { impossible: ['Parler'], difficile: ['Marcher'], possible: ['Lire'], incertain: ['Écrire'] } });
+  await ouvrir(page, { ...BASE, currentCapacites: { incertain: ['Écrire'], possible: ['Lire'], impossible: ['Parler', 'Bouger'], difficile: ['Marcher'] } });
   const lignes = await page.locator('[data-bloc="capacites"] li').allInnerTexts();
-  expect(lignes).toEqual(['✕ Impossible : Parler', '~ Difficile : Marcher', '✓ Possible : Lire', '? Peut-être : Écrire']);
+  // Une seule ligne par catégorie, toujours dans l'ordre Impossible, Difficile, Possible, Peut-être (essais V2, 20/12).
+  expect(lignes).toEqual(['✕ Impossible : Parler, Bouger', '~ Difficile : Marcher', '✓ Possible : Lire', '? Peut-être : Écrire']);
   const couleurs = await page.locator('[data-bloc="capacites"] li').evaluateAll((l) => l.map((e) => getComputedStyle(e).color));
   expect(couleurs).toEqual(['rgb(245, 160, 154)', 'rgb(242, 181, 102)', 'rgb(159, 211, 160)', 'rgb(185, 192, 204)']);
   const fond = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -341,7 +343,7 @@ async function verifierLisible(page) {
   expect(mesure.debord).toBeLessThanOrEqual(0);
   expect(mesure.debordent).toEqual([]);
   expect(mesure.coupes).toEqual([]);
-  for (const nom of ['✕ Fermer', 'QR code', 'Besoins', 'Capacités', 'Je me sens', 'Répondre par oui ou par non', 'Lire à voix haute']) {
+  for (const nom of ['✕ Fermer', 'QR code', 'Besoins', 'Capacités', 'Je me sens', 'Répondre par oui ou par non', 'Tout lire']) {
     const b = page.getByRole('button', { name: nom, exact: true });
     await b.evaluate((e) => e.scrollIntoView({ block: 'center' }));   // au milieu : jamais sous le bas fixe
     await expect(b).toBeVisible();
@@ -501,7 +503,7 @@ test('voix : rien n\'est lu tout seul ; seulement la voix du téléphone ; pause
   await page.locator('#carte').click({ position: { x: 5, y: 5 } });
   expect(await page.evaluate(() => window.__voix.dites.length)).toBe(0);
   await expect(page.getByRole('button', { name: 'Pause' })).toBeHidden();
-  await page.getByRole('button', { name: 'Lire à voix haute' }).click();
+  await page.getByRole('button', { name: 'Tout lire' }).click();
   await expect.poll(() => page.evaluate(() => window.__voix.dites.length)).toBeGreaterThan(5);
   const v = await page.evaluate(() => window.__voix);
   expect(v.utterances.every((u) => u.lang === 'fr-FR' && u.local === true)).toBe(true);
@@ -520,9 +522,41 @@ test('voix : rien n\'est lu tout seul ; seulement la voix du téléphone ; pause
 test('voix : sans voix du téléphone en français, on le dit par un texte, jamais en silence', async ({ page }) => {
   await page.addInitScript(fauxSynth([{ lang: 'fr-FR', localService: false }]));
   await ouvrir(page);
-  await page.getByRole('button', { name: 'Lire à voix haute' }).click();
+  await page.getByRole('button', { name: 'Tout lire' }).click();
   await expect(page.locator('#voix-message')).toContainText('pas de voix française');
   expect(await page.evaluate(() => window.__voix.dites.length)).toBe(0);
+});
+
+test('voix : un haut-parleur par partie, de 48 px, avec un nom ; il ne lit que sa partie', async ({ page }) => {
+  await page.addInitScript(fauxSynth([{ lang: 'fr-FR', localService: true, name: 'locale' }]));
+  await ouvrir(page, { ...RICHE, currentCapacites: { impossible: ['Parler', 'Lire'] } });
+  const parties = await page.locator('#carte [data-bloc]').evaluateAll((l) => l.map((n) => n.getAttribute('data-bloc')));
+  const boutons = page.locator('.lire-partie');
+  // Toutes les parties sauf « merci » ont leur haut-parleur.
+  expect(await boutons.evaluateAll((l) => l.map((b) => b.getAttribute('data-lire')))).toEqual(parties.filter((p) => p !== 'merci'));
+  const tailles = await boutons.evaluateAll((l) => l.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }));
+  expect(tailles.every(([w, h]) => w >= 48 && h >= 48)).toBe(true);
+  expect(await boutons.evaluateAll((l) => l.every((b) => b.querySelector('svg') && !/\p{Extended_Pictographic}/u.test(b.textContent)))).toBe(true);
+  await page.getByRole('button', { name: 'Lire à voix haute : Ce que je peux faire maintenant' }).click();
+  await expect.poll(() => page.evaluate(() => window.__voix.dites)).toEqual(['Ce que je peux faire maintenant', 'Impossible : Parler, Lire']);
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await page.getByRole('button', { name: 'Lire à voix haute : les consignes' }).click();
+  const dites = await page.evaluate(() => window.__voix.dites.slice(2));
+  expect(dites).toEqual(['Ne me touchez pas.', 'Parlez doucement.']);
+});
+
+test('voix : les infos médicales ne sont jamais lues avec « Tout lire », même dépliées ; leur haut-parleur les lit', async ({ page }) => {
+  await page.addInitScript(fauxSynth([{ lang: 'fr-FR', localService: true, name: 'locale' }]));
+  await ouvrir(page, { ...BASE, infosMedicales: MEDICAL, contexte_exterieur: { carte: { medical: 'ouvert' } } });
+  await expect(page.locator('[data-bloc="medical"]')).toHaveJSProperty('open', true);
+  await page.getByRole('button', { name: 'Tout lire' }).click();
+  await expect.poll(() => page.evaluate(() => window.__voix.dites.length)).toBeGreaterThan(3);
+  const tout = await page.evaluate(() => window.__voix.dites.join(' '));
+  expect(tout).not.toContain('Pénicilline');
+  expect(tout).not.toContain('Informations médicales');
+  const avant = await page.evaluate(() => window.__voix.dites.length);
+  await page.getByRole('button', { name: 'Lire à voix haute : Informations médicales' }).click();
+  await expect.poll(() => page.evaluate((n) => window.__voix.dites.slice(n).join(' '), avant)).toContain('Allergies : Pénicilline');
 });
 
 /* ---------- Accessibilité ---------- */

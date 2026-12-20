@@ -220,7 +220,8 @@ test('un seul bouton « Enregistrer » ; pas de « Tout effacer » ; il revient 
 test('mots au-dessus des colonnes, avec la forme : ✕ Impossible, ~ Difficile, ✓ Possible, ? Peut-être ; règle sous le titre', async ({ page }) => {
   await ouvrir(page);
   const tete = await page.locator('.cap-col').allTextContents();
-  expect(tete).toEqual(['✕Impossible', '~Difficile', '✓Possible', '?Peut-être']);
+  // Le mot, puis le symbole dessous (essais V2, 20/12).
+  expect(tete).toEqual(['Impossible✕', 'Difficile~', 'Possible✓', 'Peut-être?']);
   await expect(page.locator('main .consigne')).toHaveText("Touche un rond pour choisir. Touche-le encore pour l'enlever.");
   // Les quatre mots ne se chevauchent pas
   const boites = await page.locator('.cap-col').evaluateAll((c) => c.map((e) => { const r = e.getBoundingClientRect(); return { x1: r.left, x2: r.right, y1: r.top, y2: r.bottom }; }));
@@ -230,6 +231,7 @@ test('mots au-dessus des colonnes, avec la forme : ✕ Impossible, ~ Difficile, 
     expect(dedans, `mots ${i} et ${j} qui se chevauchent`).toBe(false);
   }
   for (const b of boites) { expect(b.x1).toBeGreaterThanOrEqual(0); expect(b.x2).toBeLessThanOrEqual(375); }
+  await expectColonnesCentrees(page);
   // La tête de colonnes reste visible quand on défile, sous le titre
   await page.evaluate(() => window.scrollTo(0, 900));
   const m = await page.evaluate(() => ({ tete: document.querySelector('.cap-tete').getBoundingClientRect().top, entete: document.getElementById('entete').getBoundingClientRect().bottom }));
@@ -333,6 +335,32 @@ test('toutes les tailles en rem : à texte 150 %, les textes grandissent ; aucun
   expect(await taille('#compteur')).toBeCloseTo(avant.compteur * 1.5, 0);
 });
 
+// Chaque colonne : mot au-dessus, symbole plus gros dessous, tous deux centrés sur le rond de leur colonne.
+async function expectColonnesCentrees(page) {
+  const c = await page.evaluate(() => {
+    const ronds = Array.from(document.querySelector('.cap-li').querySelectorAll('.rond')).map((e) => e.getBoundingClientRect());
+    return Array.from(document.querySelectorAll('.cap-col')).map((col, i) => {
+      const mot = col.querySelector('.cap-mot').getBoundingClientRect(), sym = col.querySelector('b').getBoundingClientRect();
+      const centre = (r) => (r.left + r.right) / 2;
+      return { mot: centre(mot) - centre(ronds[i]), sym: centre(sym) - centre(ronds[i]), dessous: sym.top >= mot.bottom - 0.5,
+               plusGros: parseFloat(getComputedStyle(col.querySelector('b')).fontSize) > parseFloat(getComputedStyle(col.querySelector('.cap-mot')).fontSize) };
+    });
+  });
+  for (const col of c) {
+    expect(Math.abs(col.mot)).toBeLessThanOrEqual(1);
+    expect(Math.abs(col.sym)).toBeLessThanOrEqual(1);
+    expect(col.dessous && col.plusGros).toBe(true);
+  }
+}
+test('360×640 : les quatre colonnes restent centrées sur leurs ronds, sans se chevaucher ni déborder', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await ouvrir(page);
+  await expectColonnesCentrees(page);
+  const boites = await page.locator('.cap-col').evaluateAll((c) => c.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
+  for (let i = 1; i < 4; i++) expect(boites[i][0] - boites[i - 1][1]).toBeGreaterThanOrEqual(2);   // un vrai espace entre deux mots
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
 test('375×667 : ronds de 44 px, 8 px entre deux ronds (côte à côte et d\'une ligne à l\'autre), nom à côté des ronds', async ({ page }) => {
   await ouvrir(page);
   const m = await page.evaluate(() => {
@@ -395,7 +423,8 @@ for (const t of TAILLES) {
       }
       const m = await page.evaluate(() => ({
         doc: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        coupes: Array.from(document.querySelectorAll('main *, .bas *, .entete *')).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.className || e.tagName),
+        // Les mots de l'en-tête sont centrés sur leurs ronds et peuvent en dépasser (rien n'est coupé : vérifié par le test des colonnes).
+        coupes: Array.from(document.querySelectorAll('main *, .bas *, .entete *')).filter((e) => !e.matches('.cap-colonnes') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.className || e.tagName),
         dehors: Array.from(document.querySelectorAll('button')).filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).length,
         petits: Array.from(document.querySelectorAll('button')).filter((b) => b.offsetParent !== null).map((b) => { const r = b.getBoundingClientRect(); return [b.getAttribute('aria-label') || b.textContent.trim(), r.width, r.height]; }).filter((x) => x[1] < 43.5 || x[2] < 43.5),
         collants: ['entete', 'bas'].map((id) => {

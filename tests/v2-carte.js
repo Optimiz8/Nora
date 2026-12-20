@@ -172,7 +172,15 @@ const autisteVisible = entree => {
     check('Masculin', same(bloc(m, 'besoins').lignes.slice(0, 1), ['Être seul']) && same(bloc(m, 'etats').lignes, ['Épuisé']) && bloc(m, 'capacites').lignes[0] === '✕ Impossible : Être touché');
     const n = carte('Sans accord', { crise, profil: { accord: 'n_importe_quoi' } });
     check('Sans accord (ou accord invalide)', bloc(n, 'besoins').lignes[0] === 'Être seul(e)' && bloc(n, 'etats').lignes[0] === 'Épuisé(e)' && bloc(n, 'capacites').lignes[0] === '✕ Impossible : Être touché(e)');
-    check('Ordre : besoins, capacités, je me sens, puis consignes', pos(f, 'besoins') < pos(f, 'capacites') && pos(f, 'capacites') < pos(f, 'etats') && pos(f, 'etats') < pos(f, 'consignes'));
+    check('Ordre (essais V2, 20/12) : À savoir, consignes, besoins, capacités, je me sens', pos(f, 'a-savoir') < pos(f, 'consignes') && pos(f, 'consignes') < pos(f, 'besoins') && pos(f, 'besoins') < pos(f, 'capacites') && pos(f, 'capacites') < pos(f, 'etats'));
+    const ap = carte('À propos collé aux consignes', { crise, config: { carte: { aPropos: ['Je porte un casque.'] } } });
+    check('« À propos de moi » juste après les consignes, avant les besoins', pos(ap, 'a-propos') === pos(ap, 'consignes') + 1 && pos(ap, 'a-propos') < pos(ap, 'besoins'));
+    const plusieurs = carte('Une ligne par statut', { crise: { capacites: { possible: ['Lire'], impossible: ['Parler', 'Être touché', 'Marcher'], incertain: ['Me lever'] } }, profil: { accord: 'feminin' } });
+    check('Une seule ligne par statut, dans l\'ordre Impossible, Difficile, Possible, Peut-être', same(bloc(plusieurs, 'capacites').lignes,
+        ['✕ Impossible : Parler, Être touchée, Marcher', '✓ Possible : Lire', '? Peut-être : Me lever']));
+    const sans = carte('Capacité perso « autiste », réglage non', { reglages: { direAutiste: false }, crise: { capacites: { impossible: ['Parler', 'Dire que je suis autiste'] } } });
+    check('Réglage non : seule la capacité qui contient le mot s\'en va, la ligne reste', same(bloc(sans, 'capacites').lignes, ['✕ Impossible : Parler']) &&
+        same(bloc(sans, 'capacites').groupes[0].elements, ['Parler']));
     check('Jamais d\'image sur la carte (emoji du profil ignoré)', !tout(f).includes('👤') && !tout(f).includes('🪫'));
 }
 

@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 20 décembre 2026 — couvre jusqu'à v2.22.2
+> Dernière mise à jour : 20 décembre 2026 — couvre jusqu'à v2.22.3
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,21 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.22.3] — 20 décembre 2026 — Capacités, Ma carte et enregistrement après les essais de Marine (retours V2, groupe 4)
+
+### Changé
+- **Écran Capacités** : au-dessus des 4 colonnes, le mot puis, dessous, le symbole plus gros (✕ ~ ✓ ?), centrés sur leur rond. Fini le décalage en escalier.
+- **Ma carte, capacités** : une seule ligne par catégorie, dans l'ordre Impossible, Difficile, Possible, Peut-être (« ✕ Impossible : Parler, Lire »). Calculé par le moteur `nora-carte.js` : le QR montre la même chose.
+- **Ma carte, consignes** : elles viennent juste après « À savoir », avant Besoins, Capacités et Je me sens (elles semblaient faire partie de « Je me sens ») ; « À propos de moi » reste collé dessous.
+- **Lire à voix haute** : un petit haut-parleur (48 px) à droite de chaque partie lit seulement cette partie. Le gros bouton devient « Tout lire » et ne lit jamais les infos médicales, qui ont leur propre haut-parleur. Toujours la voix du téléphone en français, jamais sans appui, avec Pause.
+- **Modifier une crise** (depuis le journal) : les fenêtres Besoins, Je me sens et Capacités montrent les listes V2, accordées selon Mon profil, avec « Peut-être ». Certains mots changent comme dans les écrans V2 (ex. « En surcharge »).
+
+### Corrigé
+- **Modifier une crise** : un choix accordé (« Fatiguée ») n'est plus réécrit en « Fatigué(e) » quand on valide ; une capacité accordée (« Être touchée ») est reconnue et ne peut plus être cochée en double.
+
+### Tests
+- `tests/v2-carte.js`, `tests/v2-carte.spec.js`, `tests/v2-capacites.spec.js`, `tests/v2-retours-essais.spec.js` (accord dans Modifier une crise), `tests/bascule.spec.js` adaptés. Série complète : 572 tests OK.
 
 ## [2.22.2] — 20 décembre 2026 — bandeaux, retours et Mes situations après les essais de Marine (retours V2, groupes 2 et 3)
 

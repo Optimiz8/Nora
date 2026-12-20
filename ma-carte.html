@@ -91,7 +91,23 @@ body.nora-v2 { display: flex; flex-direction: column; }
 .carte details > div { padding-bottom: 0.5rem; }
 .carte details p + p { margin-top: 0.5rem; }
 
-/* ---------- LIRE À VOIX HAUTE ---------- */
+/* ---------- LIRE À VOIX HAUTE : UN HAUT-PARLEUR PAR PARTIE, ET « TOUT LIRE » ---------- */
+.section { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; column-gap: 0.25rem; align-items: start; }
+.lire-partie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-top: 0.375rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--light-soft);
+  cursor: pointer;
+}
+.lire-partie svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .voix { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 .voix .bouton-haut { flex: 1 1 8rem; justify-content: center; }
 .voix-message { margin: 0.5rem 0 0; color: var(--light-soft); font-size: 0.9375rem; }
@@ -191,7 +207,7 @@ body.nora-v2 { display: flex; flex-direction: column; }
   </div>
   <div class="carte" id="carte"></div>
   <div class="voix">
-    <button type="button" class="bouton-haut" id="btn-lire">Lire à voix haute</button>
+    <button type="button" class="bouton-haut" id="btn-lire">Tout lire</button>
     <button type="button" class="bouton-haut" id="btn-pause" hidden>Pause</button>
     <button type="button" class="bouton-haut" id="btn-aider" data-nora-go="comment-m-aider.html" hidden>Comment m'aider</button>
   </div>
@@ -325,15 +341,14 @@ function noeudBloc(b) {
       n = el('div');
       n.appendChild(el('h2', '', b.titre));
       var ul = el('ul', 'cap-liste');
+      // Une ligne par statut, toutes ses capacités à la suite (l'ordre vient du moteur).
       (b.groupes || []).forEach(function (g) {
-        g.elements.forEach(function (c) {
-          var li = el('li', 'cap-' + g.statut);
-          var sym = el('span', '', g.symbole);
-          sym.setAttribute('aria-hidden', 'true');
-          li.appendChild(sym);
-          li.appendChild(document.createTextNode(' ' + g.nom + ' : ' + c));
-          ul.appendChild(li);
-        });
+        var li = el('li', 'cap-' + g.statut);
+        var sym = el('span', '', g.symbole);
+        sym.setAttribute('aria-hidden', 'true');
+        li.appendChild(sym);
+        li.appendChild(document.createTextNode(' ' + g.nom + ' : ' + g.elements.join(', ')));
+        ul.appendChild(li);
       });
       n.appendChild(ul);
       return n;
@@ -367,7 +382,12 @@ function afficher() {
   blocsMontres.forEach(function (b) {
     var n = noeudBloc(b);
     n.setAttribute('data-bloc', b.id);
-    zone.appendChild(n);
+    if (b.id === 'merci') { zone.appendChild(n); return; }
+    // Chaque partie a son haut-parleur, à droite : il lit seulement cette partie.
+    var section = el('div', 'section');
+    section.appendChild(n);
+    section.appendChild(boutonLire(b));
+    zone.appendChild(section);
   });
   ajusterBas();
 }
@@ -439,18 +459,49 @@ function confirmerFermeture() {
 
 /* ---------- Lire à voix haute : voix du téléphone seulement, rien n'est lu tout seul (R11) ---------- */
 var lecture = 0;   // numéro de la lecture en cours, pour ignorer les fins d'une lecture remplacée
+// Nom donné aux lecteurs d'écran pour les parties sans titre.
+var NOMS_PARTIES = { titre: 'le titre', respiration: 'la respiration', identite: 'mon nom',
+                     adaptations: 'ma façon de communiquer', securite: 'le risque', consignes: 'les consignes' };
+function phrasesDe(b) {
+  var p = [];
+  if (b.titre) p.push(b.titre);
+  if (b.groupes) {
+    b.groupes.forEach(function (g) { p.push(g.nom + ' : ' + g.elements.join(', ')); });
+  } else {
+    b.lignes.forEach(function (l) { p.push(l); });
+  }
+  return p;
+}
+// « Tout lire » : ni ce qui est replié, ni les infos médicales (elles ont leur propre haut-parleur).
 function phrasesLues() {
   var p = [];
   blocsMontres.forEach(function (b) {
-    if (b.replie === true) return;   // ce qui est replié n'est pas lu
-    if (b.titre) p.push(b.titre);
-    if (b.groupes) {
-      b.groupes.forEach(function (g) { g.elements.forEach(function (c) { p.push(g.nom + ' : ' + c); }); });
-    } else {
-      b.lignes.forEach(function (l) { p.push(l); });
-    }
+    if (b.replie === true || b.id === 'medical') return;
+    p = p.concat(phrasesDe(b));
   });
   return p;
+}
+var SVG_NS = 'http://www.w3.org/2000/svg';
+function iconeHautParleur() {
+  var svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  [['path', 'M4 9h4l5-4v14l-5-4H4z'], ['path', 'M16 9a4 4 0 0 1 0 6'], ['path', 'M18.5 6.5a7.5 7.5 0 0 1 0 11']].forEach(function (d) {
+    var t = document.createElementNS(SVG_NS, d[0]);
+    t.setAttribute('d', d[1]);
+    svg.appendChild(t);
+  });
+  return svg;
+}
+function boutonLire(b) {
+  var bt = el('button', 'lire-partie');
+  bt.type = 'button';
+  bt.setAttribute('aria-label', 'Lire à voix haute : ' + (b.titre || NOMS_PARTIES[b.id] || 'cette partie'));
+  bt.setAttribute('data-lire', b.id);
+  bt.appendChild(iconeHautParleur());
+  bt.addEventListener('click', function () { lireAVoixHaute(phrasesDe(b)); });
+  return bt;
 }
 function messageVoix(t) { document.getElementById('voix-message').textContent = t; }
 function finDeLecture() {
@@ -472,7 +523,7 @@ function quandVoixPretes(suite) {
   synth.addEventListener('voiceschanged', fin);
   setTimeout(fin, 1000);
 }
-function lireAVoixHaute() {
+function lireAVoixHaute(phrases) {
   if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
     messageVoix("Ce téléphone ne sait pas lire à voix haute.");
     return;
@@ -480,7 +531,7 @@ function lireAVoixHaute() {
   quandVoixPretes(function () {
     var voix = voixFrancaise();
     if (!voix) { messageVoix("Ce téléphone n'a pas de voix française : la lecture à voix haute n'est pas possible."); return; }
-    var synth = window.speechSynthesis, moi = ++lecture, p = phrasesLues();
+    var synth = window.speechSynthesis, moi = ++lecture, p = phrases;
     synth.cancel();
     messageVoix('');
     p.forEach(function (texte, i) {
@@ -523,7 +574,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('btn-fermer').addEventListener('click', confirmerFermeture);
   document.getElementById('btn-qr').addEventListener('click', ouvrirQR);
   document.getElementById('qr-fermer').addEventListener('click', function () { NoraUI.closeModal('qr-modal'); });
-  document.getElementById('btn-lire').addEventListener('click', lireAVoixHaute);
+  document.getElementById('btn-lire').addEventListener('click', function () { lireAVoixHaute(phrasesLues()); });
   document.getElementById('btn-pause').addEventListener('click', pauseVoix);
   document.getElementById('btn-plier').addEventListener('click', function () {
     var plie = this.getAttribute('aria-expanded') === 'true';   // dépliée à chaque ouverture, jamais mémorisée

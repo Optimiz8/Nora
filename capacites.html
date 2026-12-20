@@ -49,16 +49,15 @@ body.nora-v2 { display: flex; flex-direction: column; }
   position: sticky;
   top: var(--entete-hauteur, 0px);
   z-index: 5;
-  padding: 0.25rem 0;
+  padding: 0.25rem 0.1875rem 0.25rem 0;   /* à droite : place pour « Peut-être », plus large que son rond */
   background-color: var(--bg);
   border-bottom: 1px solid var(--bord-vide);
 }
 .cap-tete, .cap-li { display: grid; grid-template-columns: minmax(0, 1fr) calc(4 * var(--rond) + 3 * var(--ecart)); column-gap: var(--ecart); align-items: center; }
 .cap-colonnes, .cap-ronds { display: grid; grid-template-columns: repeat(4, var(--rond)); gap: var(--ecart); }
-.cap-col { display: flex; align-items: center; align-self: start; gap: 0.25rem; justify-self: center; font-size: 0.75rem; font-weight: 700; line-height: 1.2; color: var(--light-soft); white-space: nowrap; }
-.cap-col:nth-child(even) { margin-top: 1.125rem; }
-.cap-col:last-child { justify-self: end; }
-.cap-col b { font-size: 1rem; font-weight: 800; line-height: 1; }
+/* Chaque colonne : le mot, puis le symbole plus gros dessous, centrés sur leur rond (essais V2, 20/12). */
+.cap-col { display: flex; flex-direction: column; align-items: center; align-self: end; justify-self: center; gap: 0.125rem; font-size: 0.6875rem; font-weight: 700; line-height: 1.2; color: var(--light-soft); white-space: nowrap; text-align: center; }
+.cap-col b { font-size: 1.375rem; font-weight: 800; line-height: 1; }
 .cap-col--impossible b { color: var(--st-impossible); }
 .cap-col--difficile b { color: var(--st-difficile); }
 .cap-col--possible b { color: var(--st-possible); }
@@ -66,7 +65,7 @@ body.nora-v2 { display: flex; flex-direction: column; }
 
 /* ---------- LIGNES : NOM, PUIS 4 RONDS ---------- */
 .cap-liste { list-style: none; }
-.cap-li { padding: 0.25rem 0; border-bottom: 1px solid rgba(245, 228, 204, 0.12); }
+.cap-li { padding: 0.25rem 0.1875rem 0.25rem 0; border-bottom: 1px solid rgba(245, 228, 204, 0.12); }
 .cap-nom-zone { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .cap-nom-zone .nora-choix-emoji { color: var(--light); }
 .cap-nom { min-width: 0; overflow-wrap: anywhere; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; color: var(--light); }
@@ -102,7 +101,7 @@ body.nora-v2 { display: flex; flex-direction: column; }
 /* ---------- ZONE ÉTROITE (zoom 200 %, texte 150 %) : nom au-dessus, ronds dessous, avec le mot écrit ---------- */
 @container cap (max-width: 20rem) {
   .cap-tete { display: none; }
-  .cap-li { grid-template-columns: minmax(0, 1fr); row-gap: 0.25rem; }
+  .cap-li { grid-template-columns: minmax(0, 1fr); row-gap: 0.25rem; padding-right: 0; }
   .cap-ronds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rond { width: auto; min-width: 0; border-radius: 1.5rem; padding: 0.125rem 0.25rem; font-size: 0.8125rem; font-weight: 700; overflow-wrap: anywhere; }
   .rond .sym { visibility: visible; }
@@ -223,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
   tete.appendChild(el('span'));
   STATUTS.forEach(function (s) {
     var c = el('span', 'cap-col cap-col--' + s.id);
-    c.appendChild(el('b', '', s.symbole)); c.appendChild(document.createTextNode(s.nom));
+    c.appendChild(el('span', 'cap-mot', s.nom)); c.appendChild(el('b', '', s.symbole));
     colonnes.appendChild(c);
   });
   tete.appendChild(colonnes);

@@ -209,7 +209,8 @@ test('saisie d\'une crise : même garde-fou pour les besoins, les états et les 
     openCapsModal(); validateCaps();
     return { b: formBes.map((x) => x.label), e: formEtats.map((x) => x.label), c: formCaps.impossible };
   });
-  expect(r.b).toEqual(['Qu\'on me serre fort']);
+  // Depuis les essais V2 (20/12), la fenêtre montre les listes V2 : un choix reconnu par son identifiant reprend le mot V2.
+  expect(r.b).toEqual(['Me serrer fort']);
   expect(r.e).toEqual(['Je ne sais pas ce que je ressens']);
   expect(r.c).toEqual(['Supporter le bruit']);
 });

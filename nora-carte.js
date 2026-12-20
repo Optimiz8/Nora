@@ -146,7 +146,18 @@
         savoir.push(A.gestes, A.quinze);
         bloc('a-savoir', A.titre, savoir, { fixe: true });
 
-        // 6 à 8. Besoins, capacités, je me sens : seulement s'ils contiennent quelque chose
+        // 6. Consignes, juste après « À savoir » (essais V2, Marine 20/12), puis la phrase « éviter les urgences » (jamais dans Secours, effacée par respiration ou sécurité)
+        var consignes = lignesDe(r.consignes);
+        if (paroleNon) consignes = consignes.filter(function (l) { return l !== V2().CONSIGNE_DOUBLON_PAROLE; });
+        if (r.eviterUrgences && base !== 'secours' && !respiration && !securite) consignes.push(V2().REGLAGES_PHRASES.eviterUrgences.oui);
+        if (consignes.length) bloc('consignes', null, consignes);
+
+        // 7. Anciens textes libres (question 6), juste après les consignes
+        var aPropos = [];
+        situation.aPropos.forEach(function (x) { aPropos = aPropos.concat(lignesDe(x)); });
+        if (aPropos.length) bloc('a-propos', B.aPropos, aPropos);
+
+        // 8 à 10. Besoins, capacités, je me sens : seulement s'ils contiennent quelque chose
         var besoins = liste(crise.besoins).map(function (b) { return nomElement(b, V2().BESOINS, accord); }).filter(Boolean);
         if (besoins.length) bloc('besoins', B.besoins, besoins);
         var caps = estObjet(crise.capacites) ? crise.capacites : {};
@@ -155,23 +166,12 @@
             var el = liste(caps[s.id]).map(function (c) { return nomCapacite(c, accord); }).filter(Boolean);
             if (!el.length) return;
             groupes.push({ statut: s.id, symbole: s.symbole, nom: s.nom, elements: el });
-            el.forEach(function (c) { lignesCaps.push(s.symbole + ' ' + s.nom + ' : ' + c); });
+            lignesCaps.push(s.symbole + ' ' + s.nom + ' : ' + el.join(', '));   // une seule ligne par statut (essais V2, 20/12)
         });
         if (groupes.length) bloc('capacites', B.capacites, lignesCaps, { groupes: groupes });
         var etats = liste(crise.etats).filter(function (x) { return !(estObjet(x) && x.id === V2().RESPIRATION.id); })
             .map(function (x) { return nomElement(x, V2().ETATS, accord); }).filter(Boolean);
         if (etats.length) bloc('etats', B.etats, etats);
-
-        // 9. Consignes, puis la phrase « éviter les urgences » (jamais dans Secours, effacée par respiration ou sécurité)
-        var consignes = lignesDe(r.consignes);
-        if (paroleNon) consignes = consignes.filter(function (l) { return l !== V2().CONSIGNE_DOUBLON_PAROLE; });
-        if (r.eviterUrgences && base !== 'secours' && !respiration && !securite) consignes.push(V2().REGLAGES_PHRASES.eviterUrgences.oui);
-        if (consignes.length) bloc('consignes', null, consignes);
-
-        // 10. Anciens textes libres (question 6), juste après les consignes
-        var aPropos = [];
-        situation.aPropos.forEach(function (x) { aPropos = aPropos.concat(lignesDe(x)); });
-        if (aPropos.length) bloc('a-propos', B.aPropos, aPropos);
 
         // 11. Contacts : la sélection de la situation, ou tous si rien n'est choisi (comme recap.html)
         if (r.contacts) {
@@ -223,6 +223,8 @@
                 c.groupes = b.groupes.map(function (g) {
                     return Object.assign({}, g, { elements: g.elements.filter(function (x) { return !MOT_AUTISTE.test(x); }) });
                 }).filter(function (g) { return g.elements.length; });
+                // Une ligne par statut : seule la capacité qui contient le mot s'en va, pas toute la ligne.
+                c.lignes = c.groupes.map(function (g) { return g.symbole + ' ' + g.nom + ' : ' + g.elements.join(', '); });
             }
             return c;
         }).filter(function (b) { return b.lignes.length > 0 && (!b.titre || !MOT_AUTISTE.test(b.titre)); });

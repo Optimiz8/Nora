@@ -383,6 +383,7 @@
         .cap-item.impossible { border-color: rgba(255,80,80,0.35); background: rgba(255,80,80,0.06); }
         .cap-item.difficile  { border-color: rgba(255,160,50,0.35); background: rgba(255,160,50,0.06); }
         .cap-item.possible   { border-color: rgba(80,200,100,0.35); background: rgba(80,200,100,0.06); }
+        .cap-item.incertain  { border-color: rgba(245,228,204,0.35); background: rgba(245,228,204,0.06); }
         .cap-emoji { font-size: 18px; }
         .cap-text { font-size: 15px; color: var(--light); flex: 1; }
         .cap-status { font-size: 12px; color:rgba(245,228,204,0.8); }
@@ -644,11 +645,8 @@ var formBes  = null;
 var formEtats = null;
 var formCaps  = null;
 
-var CAP_STATUTS = [
-    { key: 'impossible', label: '❌ Impossible' },
-    { key: 'difficile',  label: '⚠️ Difficile'  },
-    { key: 'possible',   label: '✅ Possible'   }
-];
+// Statuts des capacités : ceux de la V2, avec leur forme (✕ ~ ✓ ?) et « Peut-être ».
+var CAP_STATUTS = NORA_V2.STATUTS_CAPACITE.map(function(s) { return { key: s.id, label: s.symbole + ' ' + s.nom }; });
 
 /* ---------- INIT ---------- */
 document.addEventListener('DOMContentLoaded', function() {
@@ -947,27 +945,69 @@ function updateTriggersPreview() {
     }
 }
 
+/* ---------- LISTES DES FENÊTRES : listes V2, accordées selon Mon profil (essais V2, 20/12) ---------- */
+// Mêmes éléments que les écrans Besoins, Je me sens et Capacités : réglages de la situation (visibles, ordre, ajoutés).
+function formesDe(nom) {
+    if (typeof nom === 'string') return [nom];
+    return ['feminin', 'masculin', 'neutre'].map(function(f) { return nom[f]; }).filter(function(t) { return typeof t === 'string'; });
+}
+function elementsV2(type, liste) {
+    var situation = NoraStore.get('profilActuel') || 'exterieur';
+    if (situation === 'commun') situation = 'exterieur';
+    var cfg = null;
+    try { cfg = NoraStore.get('contexte_' + situation, null); } catch (e) { cfg = null; }
+    if (!cfg || typeof cfg !== 'object') cfg = {};
+    var reglage = (cfg[type] && typeof cfg[type] === 'object') ? cfg[type] : {};
+    // Liste absente, ou vide et jamais réglée : tout est visible (comme les écrans V2).
+    var visibles = Array.isArray(reglage.visibles) ? reglage.visibles : null;
+    if (visibles && visibles.length === 0 && !cfg._userConfigured) visibles = null;
+    var ordre = Array.isArray(reglage.ordre) ? reglage.ordre : [];
+    function visible(id) { return !visibles || visibles.indexOf(id) !== -1; }
+    var items = liste.filter(function(x) { return visible(x.id); }).map(function(x) {
+        return { id: x.id, emoji: x.emoji || '', nom: accorder(x.nom), formes: formesDe(x.nom) };
+    });
+    (Array.isArray(reglage.personnalisees) ? reglage.personnalisees : []).forEach(function(p) {
+        if (!p || typeof p !== 'object' || typeof p.id !== 'string' || typeof p.nom !== 'string' || !visible(p.id)) return;
+        items.push({ id: p.id, emoji: typeof p.emoji === 'string' ? p.emoji : '', nom: p.nom, formes: [p.nom] });
+    });
+    return items.map(function(e, i) { var o = ordre.indexOf(e.id); return { e: e, k: o === -1 ? 1e9 : o, i: i }; })
+        .sort(function(a, b) { return a.k - b.k || a.i - b.i; })
+        .map(function(x) { return x.e; });
+}
+// Un choix enregistré correspond à un élément affiché : même identifiant, ou son texte sous n'importe quel accord.
+function correspond(liste, choix, item) {
+    var texte = typeof choix === 'string' ? choix : (choix && (choix.label || choix.nom)) || '';
+    var id = choix && typeof choix === 'object' ? (choix.id || choix.value) : null;
+    if (id && id === item.id) return true;
+    if (item.formes.indexOf(texte) !== -1) return true;
+    return !id && NoraStore.identifiant(liste, texte) === item.id;
+}
+
 /* ---------- GARDE-FOU (bascule V2) ---------- */
-// Un choix absent de la fenêtre (élément des listes V2, autre accord…) est gardé tel quel quand on valide.
+// Un choix absent de la fenêtre (élément masqué, ancien texte…) est gardé tel quel quand on valide.
 var besAffiches = [], etatsAffiches = [];
-function gardesNonAffiches(avant, affiches) {
+function gardesNonAffiches(liste, avant, affiches) {
     return (avant || []).filter(function(x) {
-        return !affiches.some(function(i) { return x && (x.label === i.nom || (x.id && x.id === i.id)); });
+        return !affiches.some(function(i) { return correspond(liste, x, i); });
+    });
+}
+function ligneChoix(liste, item, choisis) {
+    var active = (choisis || []).some(function(x) { return correspond(liste, x, item); });
+    return '<div class="sel-item' + (active ? ' active' : '') + '" data-id="' + escapeHtml(item.id) + '" data-nom="' + escapeHtml(item.nom) + '" data-emoji="' + escapeHtml(item.emoji) + '">' +
+           '<span class="sel-emoji">' + escapeHtml(item.emoji) + '</span>' +
+           '<span class="sel-text">' + escapeHtml(item.nom) + '</span></div>';
+}
+function choixCoches(conteneur) {
+    return Array.from(document.querySelectorAll('#' + conteneur + ' .sel-item.active')).map(function(el) {
+        return { id: el.dataset.id, label: el.dataset.nom, value: el.dataset.id, icon: el.dataset.emoji };
     });
 }
 
 /* ---------- BESOINS ---------- */
 function openBesModal() {
-    var config   = getProfileConfig(NoraStore.get('profilActuel') || 'maison');
-    var visibles = config.besoins.visibles || [];
-    var items    = BESOINS.concat(config.besoins.personnalisees || []).filter(function(i) { return visibles.includes(i.id); });
+    var items = elementsV2('besoins', NORA_V2.BESOINS);
     besAffiches = items;
-    document.getElementById('besContent').innerHTML = items.map(function(item) {
-        var active = formBes && formBes.some(function(b) { return b.label === item.nom || (b.id && b.id === item.id); });
-        return '<div class="sel-item' + (active ? ' active' : '') + '" data-id="' + escapeHtml(item.id) + '" data-nom="' + escapeHtml(item.nom) + '">' +
-               '<span class="sel-emoji">' + escapeHtml(item.emoji) + '</span>' +
-               '<span class="sel-text">' + escapeHtml(item.nom) + '</span></div>';
-    }).join('');
+    document.getElementById('besContent').innerHTML = items.map(function(item) { return ligneChoix('besoin', item, formBes); }).join('');
     document.getElementById('besContent').onclick = function(e) {
         var it = e.target.closest('.sel-item');
         if (it) it.classList.toggle('active');
@@ -979,25 +1019,16 @@ function openBesModal() {
 function closeBesModal() { NoraUI.closeModal('besModal'); }
 
 function validateBes() {
-    formBes = gardesNonAffiches(formBes, besAffiches).concat(Array.from(document.querySelectorAll('#besContent .sel-item.active')).map(function(el) {
-        return { label: el.dataset.nom, value: el.dataset.id };
-    }));
+    formBes = gardesNonAffiches('besoin', formBes, besAffiches).concat(choixCoches('besContent'));
     updateBesEtaCapsPreview();
     closeModalWithHistory('besModal', closeBesModal);
 }
 
 /* ---------- ÉTATS ---------- */
 function openEtatsModal() {
-    var config   = getProfileConfig(NoraStore.get('profilActuel') || 'maison');
-    var visibles = config.etats.visibles || [];
-    var items    = ETATS.concat(config.etats.personnalisees || []).filter(function(i) { return visibles.includes(i.id); });
+    var items = elementsV2('etats', NORA_V2.ETATS);
     etatsAffiches = items;
-    document.getElementById('etatsContent').innerHTML = items.map(function(item) {
-        var active = formEtats && formEtats.some(function(e) { return e.label === item.nom || (e.id && e.id === item.id); });
-        return '<div class="sel-item' + (active ? ' active' : '') + '" data-id="' + escapeHtml(item.id) + '" data-nom="' + escapeHtml(item.nom) + '">' +
-               '<span class="sel-emoji">' + escapeHtml(item.emoji) + '</span>' +
-               '<span class="sel-text">' + escapeHtml(item.nom) + '</span></div>';
-    }).join('');
+    document.getElementById('etatsContent').innerHTML = items.map(function(item) { return ligneChoix('etat', item, formEtats); }).join('');
     document.getElementById('etatsContent').onclick = function(e) {
         var it = e.target.closest('.sel-item');
         if (it) it.classList.toggle('active');
@@ -1009,43 +1040,44 @@ function openEtatsModal() {
 function closeEtatsModal() { NoraUI.closeModal('etatsModal'); }
 
 function validateEtats() {
-    formEtats = gardesNonAffiches(formEtats, etatsAffiches).concat(Array.from(document.querySelectorAll('#etatsContent .sel-item.active')).map(function(el) {
-        return { label: el.dataset.nom, value: el.dataset.id };
-    }));
+    formEtats = gardesNonAffiches('etat', formEtats, etatsAffiches).concat(choixCoches('etatsContent'));
     updateBesEtaCapsPreview();
     closeModalWithHistory('etatsModal', closeEtatsModal);
 }
 
 /* ---------- CAPACITÉS ---------- */
+var capsAffiches = [];
+function statutLabel(key) {
+    var s = CAP_STATUTS.filter(function(x) { return x.key === key; })[0];
+    return s ? s.label : '';
+}
 function openCapsModal() {
-    var config   = getProfileConfig(NoraStore.get('profilActuel') || 'maison');
-    var visibles = config.capacites.visibles || [];
-    var items    = CAPACITES.concat(config.capacites.personnalisees || []).filter(function(i) { return visibles.includes(i.id); });
+    var items = elementsV2('capacites', NORA_V2.CAPACITES);
+    capsAffiches = items;
     var currCaps = formCaps || {};
 
-    var html = '<p class="cap-hint">Appuie pour changer le statut : rien → impossible → difficile → possible → rien</p>';
-    items.forEach(function(item) {
+    var html = '<p class="cap-hint">Appuie pour changer le statut : rien → impossible → difficile → possible → peut-être → rien</p>';
+    items.forEach(function(item, i) {
         var status = null;
         CAP_STATUTS.forEach(function(s) {
-            if (currCaps[s.key] && currCaps[s.key].indexOf(item.nom) !== -1) status = s.key;
+            if (!status && Array.isArray(currCaps[s.key]) && currCaps[s.key].some(function(t) { return correspond('capacite', t, item); })) status = s.key;
         });
-        var statusLabel = status ? CAP_STATUTS.find(function(s) { return s.key === status; }).label : '';
-        html += '<div class="cap-item' + (status ? ' ' + status : '') + '" data-nom="' + escapeHtml(item.nom) + '" data-status="' + (status || '') + '">' +
+        html += '<div class="cap-item' + (status ? ' ' + status : '') + '" data-index="' + i + '" data-status="' + (status || '') + '">' +
                 '<span class="cap-emoji">' + escapeHtml(item.emoji) + '</span>' +
                 '<span class="cap-text">' + escapeHtml(item.nom) + '</span>' +
-                '<span class="cap-status">' + statusLabel + '</span></div>';
+                '<span class="cap-status">' + escapeHtml(statutLabel(status)) + '</span></div>';
     });
 
     document.getElementById('capsContent').innerHTML = html;
     document.getElementById('capsContent').onclick = function(e) {
         var it = e.target.closest('.cap-item');
         if (!it) return;
-        var order = ['', 'impossible', 'difficile', 'possible'];
+        var order = [''].concat(CAP_STATUTS.map(function(s) { return s.key; }));
         var cur   = it.dataset.status || '';
         var next  = order[(order.indexOf(cur) + 1) % order.length];
         it.dataset.status = next;
         it.className = 'cap-item' + (next ? ' ' + next : '');
-        it.querySelector('.cap-status').textContent = next ? CAP_STATUTS.find(function(s) { return s.key === next; }).label : '';
+        it.querySelector('.cap-status').textContent = statutLabel(next);
     };
 
     history.pushState({ noraModal: true }, '');
@@ -1056,13 +1088,14 @@ function closeCapsModal() { NoraUI.closeModal('capsModal'); }
 
 function validateCaps() {
     var result = { impossible: [], difficile: [], possible: [], incertain: [] };
-    var affiches = Array.from(document.querySelectorAll('#capsContent .cap-item')).map(function(it) { return it.dataset.nom; });
     Object.keys(result).forEach(function(col) {
-        ((formCaps && Array.isArray(formCaps[col])) ? formCaps[col] : []).forEach(function(t) { if (!affiches.includes(t)) result[col].push(t); });
+        ((formCaps && Array.isArray(formCaps[col])) ? formCaps[col] : []).forEach(function(t) {
+            if (!capsAffiches.some(function(item) { return correspond('capacite', t, item); })) result[col].push(t);
+        });
     });
     document.querySelectorAll('#capsContent .cap-item').forEach(function(it) {
-        var s = it.dataset.status;
-        if (s && result[s]) result[s].push(it.dataset.nom);
+        var s = it.dataset.status, item = capsAffiches[Number(it.dataset.index)];
+        if (s && result[s] && item) result[s].push(item.nom);
     });
     formCaps = result;
     updateBesEtaCapsPreview();
@@ -1082,6 +1115,7 @@ function updateBesEtaCapsPreview() {
             if (formCaps.impossible && formCaps.impossible.length) parts.push('Impossible\u00a0: ' + formCaps.impossible.join(', '));
             if (formCaps.difficile  && formCaps.difficile.length)  parts.push('Difficile\u00a0: '  + formCaps.difficile.join(', '));
             if (formCaps.possible   && formCaps.possible.length)   parts.push('Possible\u00a0: '   + formCaps.possible.join(', '));
+            if (formCaps.incertain  && formCaps.incertain.length)  parts.push('Peut-être\u00a0: '  + formCaps.incertain.join(', '));
         }
         cPrev.textContent = parts.length ? parts.join(' · ') : 'Non renseigné';
     }
