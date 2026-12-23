@@ -3,7 +3,8 @@
    À charger après nora-data.js (NORA_V2, accorder).
 
    Entrée de NoraCarte.composer(e) :
-   - e.situation : { id, modele, aPropos, contactsSelection } ; situationDe(id, contexte_<id>) le fabrique ;
+   - e.situation : { id, modele, aPropos, contactsSelection, listes } ; situationDe(id, contexte_<id>) le fabrique
+                   (listes : parties incluses et éléments masqués, retirés de la carte comme de l'écran de crise) ;
    - e.reglages  : les 8 réglages (NoraSituationsV2.reglages(id)) ; un champ absent ou invalide reprend
                    le réglage de départ ;
    - e.crise     : { besoins, etats, capacites, securite } (currentBesoins, currentEtats, currentCapacites,
@@ -43,8 +44,85 @@
             id: String(id),
             modele: typeof carte.modele === 'string' ? carte.modele : null,
             aPropos: liste(carte.aPropos).filter(function (t) { return typeof t === 'string'; }),
-            contactsSelection: liste(contacts.selection)
+            contactsSelection: liste(contacts.selection),
+            listes: listesDe(c)
         };
+    }
+
+    /* ---------- Éléments masqués et parties non incluses (réglages de la situation, clés de la V1) ---------- */
+    // contexte_<id>.<type> = { inclure, visibles, personnalisees }. « visibles » absente, ou vide sans
+    // _userConfigured : tout est affiché (même règle que les écrans de crise et la V1).
+    var TYPES_LISTES = ['besoins', 'etats', 'capacites'];
+    function listesDe(c) {
+        var r = {};
+        TYPES_LISTES.forEach(function (t) {
+            var s = estObjet(c[t]) ? c[t] : {};
+            var v = Array.isArray(s.visibles) ? s.visibles.filter(function (x) { return typeof x === 'string'; }) : null;
+            if (v && v.length === 0 && c._userConfigured !== true) v = null;
+            r[t] = {
+                inclure: c[t] !== false && s.inclure !== false,
+                visibles: v,
+                ajouts: liste(s.personnalisees).filter(function (p) {
+                    return estObjet(p) && typeof p.id === 'string' && typeof p.nom === 'string';
+                }).map(function (p) { return { id: p.id, nom: p.nom }; })
+            };
+        });
+        return r;
+    }
+    function listesSures(l) {
+        var r = {};
+        l = estObjet(l) ? l : {};
+        TYPES_LISTES.forEach(function (t) {
+            var s = estObjet(l[t]) ? l[t] : {};
+            r[t] = {
+                inclure: s.inclure !== false,
+                visibles: Array.isArray(s.visibles) ? s.visibles.filter(function (x) { return typeof x === 'string'; }) : null,
+                ajouts: liste(s.ajouts).filter(function (p) { return estObjet(p) && typeof p.id === 'string' && typeof p.nom === 'string'; })
+            };
+        });
+        return r;
+    }
+    function formes(n) {
+        if (typeof n === 'string') return [n];
+        return estObjet(n) ? [n.feminin, n.masculin, n.neutre].filter(function (x) { return typeof x === 'string'; }) : [];
+    }
+    var LISTE_V2 = { besoins: 'BESOINS', etats: 'ETATS', capacites: 'CAPACITES' };
+    // Identifiant d'un élément choisi (objet { id } ou ancien texte). Inconnu : null (il est gardé).
+    function idElement(type, el, l) {
+        var connus = V2()[LISTE_V2[type]];
+        var id = estObjet(el) && typeof el.id === 'string' ? el.id : null;
+        if (id !== null) {
+            var connu = connus.some(function (x) { return x.id === id; }) || l.ajouts.some(function (p) { return p.id === id; });
+            return connu ? id : null;
+        }
+        var t = typeof el === 'string' ? el.trim() : (estObjet(el) ? texte(el.label) || texte(el.nom) : '');
+        if (!t) return null;
+        var c = connus.filter(function (x) { return formes(x.nom).indexOf(t) !== -1; })[0];
+        if (c) return c.id;
+        var p = l.ajouts.filter(function (x) { return x.nom.trim() === t; })[0];
+        return p ? p.id : null;
+    }
+    function affiche(type, el, l) {
+        if (l.visibles === null) return true;
+        var id = idElement(type, el, l);
+        return id === null || l.visibles.indexOf(id) !== -1;
+    }
+    // Retire de la crise ce que la situation masque : partie non incluse, élément masqué.
+    // Le choix enregistré n'est pas touché (l'élément revient s'il est réaffiché).
+    function criseFiltree(crise, listes) {
+        var r = Object.assign({}, crise);
+        ['besoins', 'etats'].forEach(function (t) {
+            var l = listes[t];
+            r[t] = l.inclure ? liste(crise[t]).filter(function (el) { return affiche(t, el, l); }) : [];
+        });
+        var lc = listes.capacites, caps = estObjet(crise.capacites) ? crise.capacites : {}, fc = {};
+        if (lc.inclure) {
+            Object.keys(caps).forEach(function (k) {
+                fc[k] = liste(caps[k]).filter(function (t) { return affiche('capacites', t, lc); });
+            });
+        }
+        r.capacites = fc;
+        return r;
     }
     function reglagesSurs(situation, r) {
         var d = JSON.parse(JSON.stringify(V2().REGLAGES_DEPART[racine(situation)]));
@@ -88,10 +166,12 @@
     function composer(e) {
         e = estObjet(e) ? e : {};
         var situation = estObjet(e.situation) && typeof e.situation.id === 'string' ? e.situation : situationDe('exterieur', {});
+        var listes = listesSures(situation.listes);
         situation = situationDe(situation.id, { carte: { modele: situation.modele, aPropos: situation.aPropos },
                                                 contacts: { selection: situation.contactsSelection } });
+        situation.listes = listes;
         var r = reglagesSurs(situation, e.reglages);
-        var crise = estObjet(e.crise) ? e.crise : {};
+        var crise = criseFiltree(estObjet(e.crise) ? e.crise : {}, listes);
         var profil = estObjet(e.profil) ? e.profil : {};
         var accord = V2().ACCORDS.indexOf(profil.accord) !== -1 ? profil.accord : 'neutre';
         var adapt = estObjet(profil.adaptations) ? profil.adaptations : {};
@@ -230,5 +310,5 @@
         }).filter(function (b) { return b.lignes.length > 0 && (!b.titre || !MOT_AUTISTE.test(b.titre)); });
     }
 
-    global.NoraCarte = { composer: composer, situationDe: situationDe, reglages: reglagesSurs, racine: racine };
+    global.NoraCarte = { composer: composer, situationDe: situationDe, reglages: reglagesSurs, racine: racine, listes: listesDe };
 })(typeof window !== 'undefined' ? window : this);

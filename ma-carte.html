@@ -373,9 +373,26 @@ function noeudBloc(b) {
   }
 }
 var blocsMontres = [];
+// Partie non incluse dans les réglages de la situation (V1 : l'écran sautait) : son bouton est caché ;
+// les trois non incluses : « Ajouter à ma carte » disparaît.
+var PAGES_PARTIES = { besoins: 'besoins.html', capacites: 'capacites.html', etats: 'etats.html' };
+function partiesIncluses(listes) {
+  var aucune = true;
+  Object.keys(PAGES_PARTIES).forEach(function (t) {
+    var oui = !(listes && listes[t] && listes[t].inclure === false);
+    var b = document.querySelector('#trois [data-nora-go="' + PAGES_PARTIES[t] + '"]');
+    if (b) b.hidden = !oui;
+    if (oui) aucune = false;
+  });
+  var plier = document.getElementById('btn-plier');
+  plier.hidden = aucune;
+  if (aucune) { document.getElementById('trois').hidden = true; document.getElementById('trait').hidden = true; }
+  else if (plier.getAttribute('aria-expanded') === 'true') { document.getElementById('trois').hidden = false; document.getElementById('trait').hidden = false; }
+}
 function afficher() {
   var entree = entreeCarte();
   blocsMontres = NoraCarte.composer(entree);
+  partiesIncluses(entree.situation.listes);
   document.getElementById('btn-aider').hidden = !(entree.reglages && entree.reglages.connaissent === true);
   var zone = document.getElementById('carte');
   zone.textContent = '';

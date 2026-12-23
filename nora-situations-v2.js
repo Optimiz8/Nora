@@ -180,6 +180,108 @@
         return true;
     }
 
+    /* ---------- Masquer un besoin, un état, une capacité (clés de la V1, contexte-detail.html) ---------- */
+    // contexte_<id>.<type> = { inclure, visibles, personnalisees } ; type : besoins, etats, capacites.
+    // « visibles » absente, ou vide sans _userConfigured : tout est affiché (règle des écrans de crise).
+    var TYPES_LISTES = ['besoins', 'etats', 'capacites'];
+    var LISTE_V2 = { besoins: 'BESOINS', etats: 'ETATS', capacites: 'CAPACITES' };
+    var GROUPES_V2 = { besoins: 'GROUPES_BESOINS', etats: 'GROUPES_ETATS', capacites: 'GROUPES_CAPACITES' };
+    function ajoutsDe(cfg, type) {
+        var s = estObjet(cfg[type]) && Array.isArray(cfg[type].personnalisees) ? cfg[type].personnalisees : [];
+        return s.filter(function (p) { return estObjet(p) && typeof p.id === 'string' && typeof p.nom === 'string'; });
+    }
+    function tousIds(cfg, type) {
+        return V2()[LISTE_V2[type]].map(function (x) { return x.id; })
+            .concat(ajoutsDe(cfg, type).map(function (p) { return p.id; }));
+    }
+    function visiblesDe(cfg, type) {
+        var v = estObjet(cfg[type]) && Array.isArray(cfg[type].visibles) ? cfg[type].visibles : null;
+        if (v && v.length === 0 && cfg._userConfigured !== true) v = null;
+        return v;
+    }
+    function inclusDe(cfg, type) {
+        return cfg[type] !== false && !(estObjet(cfg[type]) && cfg[type].inclure === false);
+    }
+    // Ancien format (booléen) : repris comme « inclure », comme la V1.
+    function sectionDe(cfg, type) {
+        if (!estObjet(cfg[type])) cfg[type] = { inclure: cfg[type] !== false };
+        return cfg[type];
+    }
+    // _userConfigured est posé (comme l'« Enregistrer » de la V1) pour que « tout masquer » (liste vide)
+    // soit compris. Avant, une liste vide jamais réglée, qui voulait dire « tout affiché », devient la liste
+    // complète : même sens, et rien ne disparaît d'une autre partie.
+    function marquerReglee(cfg) {
+        if (cfg._userConfigured === true) return;
+        TYPES_LISTES.forEach(function (t) {
+            if (estObjet(cfg[t]) && Array.isArray(cfg[t].visibles) && cfg[t].visibles.length === 0) cfg[t].visibles = tousIds(cfg, t);
+        });
+        cfg._userConfigured = true;
+    }
+    function ecrireConfig(id, cfg) {
+        try { return NoraStore.set('contexte_' + id, cfg) !== false; } catch (e) { return false; }
+    }
+    // Pour la page des réglages : chaque élément, rangé par groupe comme dans l'écran de crise.
+    function listeElements(id, type) {
+        if (TYPES_LISTES.indexOf(type) === -1) return null;
+        var cfg = config(id), v = visiblesDe(cfg, type);
+        function vu(x) { return !v || v.indexOf(x) !== -1; }
+        var connus = V2()[LISTE_V2[type]];
+        var groupes = [];
+        var tete = connus.filter(function (x) { return !x.groupe; });
+        if (tete.length) groupes.push({ id: 'tete', nom: null, items: tete });
+        V2()[GROUPES_V2[type]].forEach(function (g) {
+            groupes.push({ id: g.id, nom: g.nom, items: connus.filter(function (x) { return x.groupe === g.id; }) });
+        });
+        groupes = groupes.map(function (g) {
+            return { id: g.id, nom: g.nom, items: g.items.map(function (x) {
+                return { id: x.id, emoji: x.emoji || '', nom: accorder(x.nom), perso: false, affiche: vu(x.id) };
+            }) };
+        });
+        var ajouts = ajoutsDe(cfg, type).map(function (p) {
+            return { id: p.id, emoji: typeof p.emoji === 'string' ? p.emoji : '', nom: p.nom, perso: true, affiche: vu(p.id) };
+        });
+        if (ajouts.length) groupes.push({ id: 'ajoutes', nom: 'Ajoutés par moi', items: ajouts });
+        groupes = groupes.filter(function (g) { return g.items.length; });
+        var total = 0, affiches = 0;
+        groupes.forEach(function (g) { g.items.forEach(function (x) { total++; if (x.affiche) affiches++; }); });
+        return { inclure: inclusDe(cfg, type), groupes: groupes, total: total, affiches: affiches };
+    }
+    function afficherElement(id, type, elId, oui) {
+        if (TYPES_LISTES.indexOf(type) === -1 || typeof elId !== 'string') return false;
+        var cfg = config(id), s = sectionDe(cfg, type);
+        var v = visiblesDe(cfg, type);
+        v = v === null ? tousIds(cfg, type) : v.slice();
+        if (oui && v.indexOf(elId) === -1) v.push(elId);
+        if (!oui) v = v.filter(function (x) { return x !== elId; });
+        marquerReglee(cfg);
+        s.visibles = v;
+        return ecrireConfig(id, cfg);
+    }
+    // « Tout afficher » : tous les éléments de Nora et les ajouts ; les anciens identifiants déjà là restent.
+    function toutAfficher(id, type) {
+        if (TYPES_LISTES.indexOf(type) === -1) return false;
+        var cfg = config(id), s = sectionDe(cfg, type);
+        var v = Array.isArray(s.visibles) ? s.visibles.filter(function (x) { return typeof x === 'string'; }) : [];
+        tousIds(cfg, type).forEach(function (x) { if (v.indexOf(x) === -1) v.push(x); });
+        marquerReglee(cfg);
+        s.visibles = v;
+        return ecrireConfig(id, cfg);
+    }
+    function toutMasquer(id, type) {
+        if (TYPES_LISTES.indexOf(type) === -1) return false;
+        var cfg = config(id), s = sectionDe(cfg, type);
+        marquerReglee(cfg);
+        s.visibles = [];
+        return ecrireConfig(id, cfg);
+    }
+    function inclure(id, type, oui) {
+        if (TYPES_LISTES.indexOf(type) === -1) return false;
+        var cfg = config(id);
+        sectionDe(cfg, type).inclure = !!oui;
+        return ecrireConfig(id, cfg);
+    }
+    function inclus(id, type) { return inclusDe(config(id), type); }
+
     /* ---------- Première question : « dire que je suis autiste » ---------- */
     function questionFaite() { return lit('carteQuestionAutisteFaite', false) === true; }
     // « Non, jamais » : toutes les situations passent à non, titres neutres compris (atelier 2a).
@@ -205,6 +307,8 @@
         reglages: reglages, depart: depart, ecrire: ecrire, aPropos: aPropos, ecrireAPropos: ecrireAPropos, remettreDepart: remettreDepart,
         lignes: lignes, consignesRemises: consignesRemises,
         creer: creer, dupliquer: dupliquer, renommer: renommer, deplacer: deplacer, supprimer: supprimer,
-        questionFaite: questionFaite, repondreAutiste: repondreAutiste, titreContientAutiste: titreContientAutiste
+        questionFaite: questionFaite, repondreAutiste: repondreAutiste, titreContientAutiste: titreContientAutiste,
+        listeElements: listeElements, afficherElement: afficherElement, toutAfficher: toutAfficher, toutMasquer: toutMasquer,
+        inclure: inclure, inclus: inclus
     };
 })(window);

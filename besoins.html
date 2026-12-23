@@ -224,6 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (r.action === 'ajoute') { choisis[r.id] = true; etaitChoisi = true; }
     memo = null;
     construire();
+    NoraAjouts.signalerVide(btnAjout, ids.length === 0);
     if (etaitChoisi) enregistrer(); else dessinerEtat();
     var cible = r.action === 'supprime' ? document.getElementById('btn-ajout')
       : ids.filter(function (it) { return it.id === r.id; }).map(function (it) { return it.bouton; })[0];
@@ -233,6 +234,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var btnAjout = NoraAjouts.boutonAjouter('besoins', apresChangement);
   btnAjout.id = 'btn-ajout';
   document.getElementById('liste').insertAdjacentElement('afterend', btnAjout);
+  NoraAjouts.signalerVide(btnAjout, ids.length === 0);
 
   var zone = document.getElementById('securite');
   var h2 = el('h2', 'nora-groupe-titre', SEC.titre); h2.id = 'secu-titre';

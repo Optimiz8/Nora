@@ -570,6 +570,22 @@ const NORA_V2 = {
         'ajouts.enregistrer': 'Enregistrer',
         'ajouts.echec': "Ça n'a pas marché. Rien n'a changé.",
 
+        // Masquer un besoin, un état, une capacité (réglages d'une situation). Textes de la V1 (contexte-detail.html),
+        // « ce contexte » devenu « cette situation », et textes des questions Q7 et Q9 : validés par Marine le 23/12.
+        'masquer.phrase-besoins': "Coche les besoins qui apparaîtront lors d'une crise dans cette situation. Tu pourras ensuite indiquer ce dont tu as réellement besoin.",
+        'masquer.phrase-capacites': "Coche les éléments qui apparaîtront lors d'une crise dans cette situation. Tu choisiras ensuite lesquels s'appliquent sur le moment.",
+        'masquer.phrase-etats': "Coche les états qui apparaîtront lors d'une crise dans cette situation. Tu pourras ensuite indiquer comment tu te sens vraiment.",
+        'masquer.inclure-besoins': 'Inclure les besoins',
+        'masquer.inclure-capacites': 'Inclure les capacités',
+        'masquer.inclure-etats': 'Inclure les états',
+        'masquer.gerer-besoins': 'Gérer les besoins',
+        'masquer.gerer-capacites': 'Gérer les capacités',
+        'masquer.gerer-etats': 'Gérer les états',
+        'masquer.tout-afficher': '✅ Tout afficher',
+        'masquer.tout-masquer': '⚪ Tout masquer',
+        'masquer.tout-masque': 'Tu as tout masqué dans les réglages de cette situation.',
+        'situations.remettre-question': 'Les réglages de cette situation reviendront comme au départ. Ce que tu as masqué ne change pas.',
+
         // Mon profil et première prise en main (retours des essais, groupe 5, textes validés par Marine le 20/12).
         'profil.identite': 'Mon identité',
         'profil.accord-titre': "Comment veux-tu que j'écrive les mots qui parlent de toi ?",

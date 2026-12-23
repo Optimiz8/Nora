@@ -220,6 +220,16 @@
         b.addEventListener('click', function () { ouvrir(type, null, fini); });
         return b;
     }
+    // Tout est masqué dans les réglages de la situation : une phrase le dit, juste au-dessus du bouton « Ajouter ».
+    function signalerVide(bouton, vide) {
+        var p = document.getElementById('tout-masque');
+        if (!p) {
+            p = el('p', 'ajout-vide', NORA_V2.TEXTES['masquer.tout-masque']);
+            p.id = 'tout-masque';
+            bouton.insertAdjacentElement('beforebegin', p);
+        }
+        p.hidden = !vide;
+    }
     function boutonModifier(type, item, fini) {
         var b = el('button', 'nora-btn ajout-crayon');
         b.type = 'button';
@@ -237,6 +247,7 @@
         ouvrir: ouvrir,
         boutonAjouter: boutonAjouter,
         boutonModifier: boutonModifier,
+        signalerVide: signalerVide,
         NOM_MAX: NOM_MAX
     };
 })(window);

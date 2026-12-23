@@ -287,6 +287,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (r.action === 'supprime') delete etat[r.id];
     memo = null;
     construire();
+    NoraAjouts.signalerVide(btnAjout, items.length === 0);
     if (etaitChoisi) enregistrer(); else dessinerEtat();
     var trouve = items.filter(function (it) { return it.id === r.id; })[0];
     var cible = r.action === 'supprime' || !trouve ? document.getElementById('btn-ajout') : trouve.radios[0];
@@ -296,6 +297,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var btnAjout = NoraAjouts.boutonAjouter('capacites', apresChangement);
   btnAjout.id = 'btn-ajout';
   zone.insertAdjacentElement('afterend', btnAjout);
+  NoraAjouts.signalerVide(btnAjout, items.length === 0);
 
   /* ---------- État : ce qui est déjà choisi ---------- */
   function lireChoix() {

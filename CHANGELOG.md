@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 23 décembre 2026 — couvre jusqu'à v2.24
+> Dernière mise à jour : 23 décembre 2026 — couvre jusqu'à v2.25
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,28 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.25] — 23 décembre 2026 — Masquer un besoin, un état ou une capacité, à nouveau
+
+Un manque de la bascule V2 (lot 16) : la V1 permettait de masquer des éléments dans les réglages d'une situation, la V2 ne le permettait plus (les anciens masquages étaient gardés, mais on ne pouvait plus rien réafficher). Décisions et textes validés par Marine le 23/12 (`audits/masquer-perso.md`).
+
+### Ajouté
+- **Réglages d'une situation** : trois parties « Besoins », « Capacités », « Je me sens », après « Éviter les urgences ». Dans chacune : la phrase de la V1 (« Coche les … qui apparaîtront lors d'une crise dans cette situation… »), « Inclure les … » en Oui / Non, « Gérer les … (affichés/total) » qui déplie la liste, « ✅ Tout afficher » et « ⚪ Tout masquer », puis chaque élément (case cochée = affiché), rangé par groupe, avec « Ajoutés par moi » en dernier. Enregistré à chaque toucher.
+- **Un élément masqué** n'apparaît plus dans l'écran de crise de cette situation, ni sur sa carte, ni dans le QR. Le choix en cours n'est pas effacé : réaffiché, l'élément revient. Les ajouts personnels se masquent comme les autres.
+- **Partie non incluse** : son bouton disparaît de Ma carte et la partie n'est plus sur la carte ni dans le QR ; les trois non incluses : « Ajouter à ma carte » disparaît.
+- **Tout masqué** dans une partie : l'écran de crise affiche « Tu as tout masqué dans les réglages de cette situation. », au-dessus du bouton « Ajouter ».
+- Les masquages et parties non incluses faits en V1 (y compris l'ancien format `besoins: false`) sont repris et réaffichables.
+
+### Changé
+- **« Remettre les réglages de départ »** : nouvelle confirmation, « Les réglages de cette situation reviendront comme au départ. Ce que tu as masqué ne change pas. » (les masquages ne bougent toujours pas).
+- **FAQ** « Puis-je personnaliser les listes ? » : explique comment masquer et réafficher.
+
+### Technique
+- Clés de la V1, aucune nouvelle clé : `contexte_<situation>.<type>.inclure`, `.visibles`, et `_userConfigured`. Avant de poser `_userConfigured`, une liste `visibles` vide jamais réglée (qui voulait dire « tout ») devient la liste complète, pour qu'aucune autre partie ne se vide. Les anciens identifiants V1 restent dans `visibles` ; rien n'est effacé ; le journal n'est jamais réécrit.
+- `nora-situations-v2.js` : `listeElements`, `afficherElement`, `toutAfficher`, `toutMasquer`, `inclure`, `inclus`. `nora-carte.js` : `situationDe` donne `listes` (parties incluses, éléments masqués) et `composer` filtre la crise avant de composer (même moteur pour Ma carte et le QR ; capacités reconnues par leur texte). `nora-ajouts.js` : `signalerVide`. Textes dans `NORA_V2.TEXTES` (`masquer.…`, `situations.remettre-question`).
+- Nouveau `tests/v2-masquer.spec.js` (15 tests) ; `v2-situations` adapté (nouvelle confirmation) ; 641 tests OK.
 
 ---
 

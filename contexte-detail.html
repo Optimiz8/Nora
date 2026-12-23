@@ -74,6 +74,22 @@
 .apercu ul { margin: 0; padding-left: 1.25rem; line-height: 1.4; }
 .question h2 { margin: 1rem 0 0.75rem; font-size: 1.25rem; line-height: 1.3; color: var(--light); }
 
+/* ---------- BESOINS, CAPACITÉS, JE ME SENS : AFFICHER OU MASQUER ---------- */
+.masquage-etiquette { margin: 0.75rem 0 0.5rem; font-weight: 600; }
+.nora-v2 .masquage-gerer {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  width: 100%; margin-top: 0.75rem; text-align: left;
+}
+.masquage-gerer[hidden], .masquage-liste[hidden] { display: none; }
+.nora-v2 .masquage .nora-btn, .nora-v2 .masquage .nora-radio, .nora-v2 .masquage .nora-choix-item { min-height: 48px; }
+.masquage-fleche { flex: 0 0 auto; }
+.masquage-liste { margin-top: 0.75rem; }
+.masquage-liste h3 { margin: 1rem 0 0.5rem; font-size: 1rem; line-height: 1.3; color: var(--light); }
+.masquage-liste .nora-choix { margin: 0; padding: 0; }
+.masquage-liste .rangee { margin: 0 0 0.25rem; }
+.masquage .nora-choix-item[aria-checked="true"] { background-color: var(--accent); border-color: var(--dark); box-shadow: var(--shadow-selected); }
+.masquage .nora-choix-item[aria-checked="true"] .nora-choix-coche { visibility: visible; }
+
 /* ---------- BAS ---------- */
 .bas { margin-top: 2rem; }
 .nora-v2 .bas .nora-btn { width: 100%; font-size: 1.0625rem; overflow-wrap: anywhere; }
@@ -180,6 +196,8 @@
       <div class="nora-radios" role="radiogroup" aria-labelledby="h-urgences" id="r-urgences"></div>
       <p class="phrase" id="p-urgences" aria-live="polite"></p>
     </section>
+
+    <div id="masquage"></div>
 
     <div class="bas">
       <button type="button" class="nora-btn nora-btn--danger" id="btn-depart">Remettre les réglages de départ</button>
@@ -417,9 +435,108 @@ document.addEventListener('DOMContentLoaded', function () {
     NoraUI.toast("C'est enregistré.", 1500);
   });
 
+  /* ---------- Besoins, capacités, je me sens : partie incluse ou non, éléments affichés ou masqués (V1) ---------- */
+  var TX = V2.TEXTES;
+  var PARTIES = [
+    { type: 'besoins', titre: 'Besoins' },
+    { type: 'capacites', titre: 'Capacités' },
+    { type: 'etats', titre: 'Je me sens' }
+  ];
+  var parties = {};
+  function enregistre(ok) { NoraUI.toast(ok ? "C'est enregistré." : TX['ajouts.echec'], 1500); }
+  function majPartie(p) {
+    var d = S.listeElements(id, p.type);
+    mettre(groupes['inclure-' + p.type], d.inclure ? 'oui' : 'non');
+    p.gerer.hidden = !d.inclure;
+    if (!d.inclure) ouvrirListe(p, false);
+    p.gerTexte.textContent = TX['masquer.gerer-' + p.type] + ' (' + d.affiches + '/' + d.total + ')';
+    var vus = {};
+    d.groupes.forEach(function (g) { g.items.forEach(function (x) { vus[x.id] = x.affiche; }); });
+    p.boutons.forEach(function (b) { b.setAttribute('aria-checked', String(vus[b.dataset.element] === true)); });
+  }
+  function ouvrirListe(p, ouvert) {
+    p.boite.hidden = !ouvert;
+    p.gerer.setAttribute('aria-expanded', String(ouvert));
+    p.fleche.textContent = ouvert ? '▲' : '▼';
+  }
+  function remplirListe(p) {
+    var d = S.listeElements(id, p.type);
+    p.boite.textContent = '';
+    p.boutons = [];
+    var rangee = el('div', 'rangee');
+    [['tout-afficher', S.toutAfficher], ['tout-masquer', S.toutMasquer]].forEach(function (a) {
+      var b = el('button', 'nora-btn btn-discret', TX['masquer.' + a[0]]);
+      b.type = 'button'; b.id = a[0] + '-' + p.type;
+      b.addEventListener('click', function () { var ok = a[1](id, p.type); majPartie(p); enregistre(ok); });
+      rangee.appendChild(b);
+    });
+    p.boite.appendChild(rangee);
+    d.groupes.forEach(function (g) {
+      var ul = el('ul', 'nora-choix');
+      if (g.nom) {
+        var h3 = el('h3', '', g.nom); h3.id = 'g-' + p.type + '-' + g.id;
+        p.boite.appendChild(h3);
+        ul.setAttribute('aria-labelledby', h3.id);
+      }
+      g.items.forEach(function (x) {
+        var b = el('button', 'nora-choix-item');
+        b.type = 'button';
+        b.setAttribute('role', 'checkbox');
+        b.setAttribute('aria-checked', String(x.affiche));
+        b.dataset.element = x.id;
+        if (x.emoji) { var em = el('span', 'nora-choix-emoji', x.emoji); em.setAttribute('aria-hidden', 'true'); b.appendChild(em); }
+        b.appendChild(el('span', 'nora-choix-nom', x.nom));
+        var co = el('span', 'nora-choix-coche'); co.setAttribute('aria-hidden', 'true'); b.appendChild(co);
+        b.addEventListener('click', function () {
+          var ok = S.afficherElement(id, p.type, x.id, b.getAttribute('aria-checked') !== 'true');
+          majPartie(p); enregistre(ok);
+        });
+        var li = el('li'); li.appendChild(b); ul.appendChild(li);
+        p.boutons.push(b);
+      });
+      p.boite.appendChild(ul);
+    });
+  }
+  function dessinerMasquage() {
+    var zone = $('masquage');
+    zone.textContent = '';
+    PARTIES.forEach(function (pt) {
+      var t = pt.type;
+      var sec = el('section', 'reglage masquage');
+      sec.setAttribute('aria-labelledby', 'h-' + t);
+      var h = el('h2', '', pt.titre); h.id = 'h-' + t;
+      var phr = el('p', 'phrase', TX['masquer.phrase-' + t]); phr.id = 'p-' + t;
+      var lbl = el('p', 'phrase masquage-etiquette', TX['masquer.inclure-' + t]); lbl.id = 'l-inclure-' + t;
+      var rad = el('div', 'nora-radios'); rad.id = 'r-inclure-' + t;
+      rad.setAttribute('role', 'radiogroup'); rad.setAttribute('aria-labelledby', lbl.id);
+      var gerer = el('button', 'nora-btn btn-discret masquage-gerer'); gerer.type = 'button'; gerer.id = 'gerer-' + t;
+      gerer.setAttribute('aria-controls', 'liste-' + t);
+      var gerTexte = el('span'), fleche = el('span', 'masquage-fleche');
+      fleche.setAttribute('aria-hidden', 'true');
+      gerer.appendChild(gerTexte); gerer.appendChild(fleche);
+      var boite = el('div', 'masquage-liste'); boite.id = 'liste-' + t;
+      boite.setAttribute('role', 'group'); boite.setAttribute('aria-labelledby', 'h-' + t); boite.setAttribute('aria-describedby', phr.id);
+      [h, phr, lbl, rad, gerer, boite].forEach(function (n) { sec.appendChild(n); });
+      zone.appendChild(sec);
+      var p = parties[t] = { type: t, gerer: gerer, gerTexte: gerTexte, fleche: fleche, boite: boite, boutons: [] };
+      ouvrirListe(p, false);
+      groupes['inclure-' + t] = radio(rad.id, OUI_NON, S.inclus(id, t) ? 'oui' : 'non', function (v) {
+        var ok = S.inclure(id, t, v === 'oui');
+        majPartie(p); enregistre(ok);
+      });
+      gerer.addEventListener('click', function () {
+        var ouvert = p.boite.hidden;
+        if (ouvert) remplirListe(p);
+        ouvrirListe(p, ouvert);
+        majPartie(p);
+      });
+      majPartie(p);
+    });
+  }
+
   /* ---------- Remettre les réglages de départ : cette situation seulement ---------- */
   $('btn-depart').addEventListener('click', function () {
-    NoraUI.confirm('Tu veux vraiment remettre les réglages de départ de ' + situation.nom + ' ? Tes consignes et tes choix pour cette situation seront remplacés.',
+    NoraUI.confirm(V2.TEXTES['situations.remettre-question'],
       { danger: true, okLabel: 'Remettre', cancelLabel: 'Annuler' }).then(function (ok) {
       if (!ok) return;
       S.remettreDepart(id);
@@ -441,6 +558,7 @@ document.addEventListener('DOMContentLoaded', function () {
     dessinerConsignes();
     textesAPropos = S.aPropos(id);
     dessinerAPropos(-2);
+    dessinerMasquage();
     $('titre').focus({ preventScroll: true });
   }
   if (S.questionFaite()) {
