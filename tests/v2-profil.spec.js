@@ -301,11 +301,12 @@ test('Mon profil : titres, sélecteur de l\'accord, plus de note « Je ne te le 
 test('points roses : accueil, Paramètres, Mon profil ; chacun part dès qu\'on touche un choix', async ({ page }) => {
   await preparer(page, { onboardingDone: 'true', profilAccordDemande: 'true' });
   await page.goto('/index.html');
-  const param = page.locator('.entete [data-nora-go="parametres.html"]');
+  // Depuis le groupe 6, Paramètres est dans le Menu : le point est sur « Menu » et sur Paramètres dans le Menu.
+  const param = page.locator('#btn-menu');
   await expect(param.locator('.nora-point-nouveau')).toBeVisible();
-  expect(await param.evaluate((b) => getComputedStyle(b).backgroundImage), 'icône de Paramètres gardée').not.toBe('none');
-  await expect(param).toHaveAttribute('aria-label', 'Paramètres');
+  await expect(param).toHaveAccessibleName(/^Menu/);
   await expect(param).toHaveAccessibleDescription('Nouveau : des questions à compléter dans Mon profil.');
+  await expect(page.locator('#menu-parametres .nora-point-nouveau')).toHaveCount(1);
   await page.goto('/parametres.html');
   await expect(page.locator('#label-mon-profil .nora-point-nouveau')).toBeVisible();
   await expect(page.locator('#label-mon-profil')).toContainText('(nouveau)');

@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 20 décembre 2026 — couvre jusqu'à v2.22.4
+> Dernière mise à jour : 23 décembre 2026 — couvre jusqu'à v2.23
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,25 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.23] — 23 décembre 2026 — Nouvel accueil et Répondre avec les Phrases prêtes (retours V2, groupe 6)
+
+### Changé
+- **Accueil (proposition J, décisions dans `audits/accueil-ux.md`)** : en haut, le logo Nora et un bouton « Menu » qui se déplie dessous (Journal, Statistiques, Mes situations, Paramètres, À propos ; se ferme en touchant à côté, par Échap et par le geste retour). Trois blocs de même forme : Ma carte (pêche), Communiquer, M'apaiser (en bas). Ma carte garde la même taille avec ou sans bandeau ; les 4 situations de départ ont une icône au trait, une situation créée garde son emoji. Communiquer : « Répondre » (oui, non, phrases prêtes) et « Écrire » (au clavier). Deux tailles de texte : 18 px pour les titres des blocs, 15 px pour le reste. Bandeau de crise inchangé, phrase centrée.
+- **Journal et Paramètres** passent de l'en-tête au Menu ; le point rose de nouveauté est sur « Menu » et sur Paramètres dans le Menu. **Statistiques** s'ouvre aussi depuis le Menu.
+- **Fenêtre M'apaiser** : une colonne, comme la V1, croix « Fermer » en haut ; la liste défile si le texte est agrandi, le titre et la croix restent visibles.
+- **Répondre** : en-tête des autres pages (titre et maison). Les Phrases prêtes sont sous les 7 réponses, sans bouton à toucher ; une phrase s'ouvre tout de suite en plein écran, avec « Fermer ». Un seul bouton de son (haut-parleur barré ou avec ondes), réglage gardé ; « Agrandir » montre le mot en plein écran. Réponses et phrases écrites un peu plus petit, consigne plus grosse.
+- **Répondre, « ‹ Ma carte »** : le bouton d'avant reste, seulement quand on arrive de Ma carte (sur iPhone, Nora installée sur l'écran d'accueil n'a généralement pas de geste retour). Il ramène à la carte ; la maison est toujours là.
+- **Répondre, répéter** : retoucher la même réponse la remet dans le cadre et la redit si le son est allumé (déjà le cas, maintenant vérifié par un test).
+
+### Retiré
+- Bouton « Phrases prêtes » de l'accueil (la page reste, ouverte par « Modifier mes phrases › » dans Répondre).
+- Dans Répondre : interrupteur « Affichage | Voix », « Autres phrases prêtes › », phrases qui se déplient, boutons « Lire à voix haute » et « Montrer en grand ». « ‹ Ma carte » n'apparaît plus quand on vient de l'accueil.
+
+### Tests
+- `tests/v2-accueil.spec.js` (56 tests : Menu, icônes, 2 tailles, fenêtre M'apaiser à 130 %) et `tests/v2-repondre.spec.js` (45 tests : bouton de son, plein écran, Agrandir, « ‹ Ma carte » de 100 à 130 %, réponse redite) réécrits ; `tests/v2-profil.spec.js` et `tests/v2-comment-aider.spec.js` adaptés. Série complète : 592 tests OK.
 
 ---
 

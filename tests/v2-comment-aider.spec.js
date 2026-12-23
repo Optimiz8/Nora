@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 
 // Lot 15 de la V2 : la page « Comment m'aider » (comment-m-aider.html), son lien depuis Ma carte et Mon profil,
-// et le bouton « Autres phrases prêtes › » de Répondre.
+// et les Phrases prêtes dans Répondre.
 // Lancement : npx playwright test tests/v2-comment-aider.spec.js
 // axe-core : outil de test seulement (décision du 12/12).
 
@@ -269,28 +269,26 @@ test('Ma carte → Comment m\'aider → retour à Ma carte ; depuis Mon profil �
   await expect(page).toHaveURL(/mon-profil/);
 });
 
-/* ---------- Répondre : « Autres phrases prêtes › » ---------- */
+/* ---------- Répondre : les Phrases prêtes sont dans la page (retours des essais, groupe 6) ---------- */
 
-test('Répondre : « Autres phrases prêtes › » est un bouton sous STOP qui ouvre les Phrases prêtes dans Répondre', async ({ page }) => {
+test('Répondre : les Phrases prêtes sont sous STOP, sans bouton à toucher ; « Modifier mes phrases › » ouvre leur page', async ({ page }) => {
   await preparer(page, {});
   await page.goto('/repondre.html');
-  const b = page.getByRole('button', { name: 'Autres phrases prêtes ›' });
-  await expect(b).toBeVisible();
-  const yStop = (await page.locator('[data-rep="STOP"]').boundingBox()).y;
-  expect((await b.boundingBox()).y).toBeGreaterThan(yStop);
+  await expect(page.getByRole('button', { name: 'Autres phrases prêtes ›' })).toHaveCount(0);
+  const titre = page.getByRole('heading', { name: 'Phrases prêtes' });
+  await expect(titre).toBeVisible();
+  expect((await titre.boundingBox()).y).toBeGreaterThan((await page.locator('[data-rep="STOP"]').boundingBox()).y);
   expect(await page.locator('[data-rep]').count()).toBe(7);
-  await b.click();
-  await expect(page).toHaveURL(/repondre/);
-  await expect(page.getByRole('heading', { name: 'Phrases prêtes' })).toBeVisible();
   await page.getByRole('button', { name: 'Modifier mes phrases ›' }).click();
   await expect(page).toHaveURL(/cartes-communication/);
 });
 
-test('Répondre : le bouton reste là quand une réponse est montrée (enchaîner sans revenir)', async ({ page }) => {
+test('Répondre : les Phrases prêtes restent là quand une réponse est montrée (enchaîner sans revenir)', async ({ page }) => {
   await preparer(page, {});
   await page.goto('/repondre.html');
   await page.locator('[data-rep="OUI"]').click();
-  await expect(page.getByRole('button', { name: 'Autres phrases prêtes ›' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Phrases prêtes' })).toBeVisible();
+  await expect(page.locator('#phrases-liste .ph').first()).toBeVisible();
 });
 
 /* ---------- Accessibilité, taille, défilement ---------- */

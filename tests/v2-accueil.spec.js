@@ -113,14 +113,14 @@ test('boutons et liens : au moins 48 px de haut et de large', async ({ page }) =
 
 const NOM_FOCUS = () => {
   const e = document.activeElement;
-  const nom = e.querySelector('.nom');
+  const nom = e.querySelector('.nom, b');
   return (e.getAttribute('aria-label') || (nom || e).textContent).trim().replace(/\s+/g, ' ');
 };
 
 test('ordre de Tab : « Aller à Urgence » d\'abord, visible, puis l\'ordre de l\'écran', async ({ page }) => {
   await ouvrir(page, CRISE);
   const vus = [];
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 13; i++) {
     await page.keyboard.press('Tab');
     vus.push(await page.evaluate(NOM_FOCUS));
     if (i === 0) {
@@ -129,11 +129,11 @@ test('ordre de Tab : « Aller à Urgence » d\'abord, visible, puis l\'ordre de 
       expect(r.h).toBeGreaterThanOrEqual(44);
     }
   }
-  expect(vus).toEqual(['Aller à Urgence', 'Journal', 'Paramètres', 'Reprendre', 'C\'est passé',
-    'Extérieur', 'Travail', 'Secours', 'Maison', 'Répondre', 'Écrire', 'Phrases prêtes', 'M\'apaiser', 'Minuteur', 'Urgence']);
+  expect(vus).toEqual(['Aller à Urgence', 'Menu', 'Reprendre', 'C\'est passé',
+    'Extérieur', 'Travail', 'Secours', 'Maison', 'Répondre', 'Écrire', 'M\'apaiser', 'Minuteur', 'Urgence']);
 });
 
-test('l\'ordre de l\'écran de haut en bas : bandeau, Ma carte, se faire comprendre, M\'apaiser, pied de page', async ({ page }) => {
+test('l\'ordre de l\'écran de haut en bas : bandeau, Ma carte, Communiquer, M\'apaiser, pied de page', async ({ page }) => {
   await ouvrir(page, CRISE);
   const haut = (sel) => page.locator(sel).evaluate((e) => e.getBoundingClientRect().top);
   const [bandeau, carte, com, apaiser, pied] = [await haut('#bandeau'), await haut('#cadre-carte'), await haut('.com'), await haut('#btn-apaiser'), await haut('.pied')];
@@ -141,18 +141,23 @@ test('l\'ordre de l\'écran de haut en bas : bandeau, Ma carte, se faire compren
   expect(carte).toBeLessThan(com);
   expect(com).toBeLessThan(apaiser);
   expect(apaiser).toBeLessThan(pied);
-  // Les 4 situations dans l'ordre décidé ; le cadre est pêche, les boutons sont crème.
-  expect(await page.locator('#situations button').allTextContents()).toEqual(['🌍Extérieur', '💼Travail', '🚑Secours', '🏠Maison']);
+  // Les 4 situations dans l'ordre décidé, chacune avec son icône au trait (plus d'emoji).
+  expect(await page.locator('#situations button').allTextContents()).toEqual(['Extérieur', 'Travail', 'Secours', 'Maison']);
+  expect(await page.locator('#situations button svg.dessin[aria-hidden="true"]').count()).toBe(4);
+  // M'apaiser est posé en bas, juste au-dessus du pied de page.
+  expect(pied - (await page.locator('#btn-apaiser').evaluate((e) => e.getBoundingClientRect().bottom))).toBeLessThanOrEqual(24);
 });
 
-test('aucun titre « De quoi as-tu besoin ? » affiché, ni « Communiquer », ni les anciennes fenêtres', async ({ page }) => {
+test('aucun titre « De quoi as-tu besoin ? » affiché, ni les anciennes fenêtres ; les titres des blocs Ma carte et Communiquer', async ({ page }) => {
   await ouvrir(page);
   const h1 = page.locator('h1');
   await expect(h1).toHaveText('De quoi as-tu besoin ?');
   const b = await h1.boundingBox();
   expect(b.width).toBeLessThanOrEqual(1);
   const texte = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => !e.closest('.nora-sr-only, script, style') && e.children.length === 0).map((e) => e.textContent).join('\n'));
-  expect(texte).not.toMatch(/Communiquer|Comment veux-tu communiquer|Où es-tu|De quoi as-tu besoin/);
+  expect(texte).not.toMatch(/Comment veux-tu communiquer|Où es-tu|De quoi as-tu besoin|Phrases prêtes$/m);
+  await expect(page.getByRole('heading', { name: 'Ma carte' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Communiquer' })).toBeVisible();
   expect(await page.locator('#helpModal, #contextModal').count()).toBe(0);
 });
 
@@ -168,14 +173,14 @@ test('seuls les boutons réagissent : toucher le cadre en dehors d\'un bouton ne
 test('les liens : pages V2 quand elles existent, pages actuelles sinon', async ({ page }) => {
   await ouvrir(page);
   const lien = (nom) => page.getByRole('link', { name: nom, exact: true }).first().getAttribute('href');
-  expect(await lien('Répondre')).toBe('repondre.html?de=accueil');
-  expect(await lien('Écrire')).toBe('ecrire.html');
-  expect(await lien('Phrases prêtes')).toBe('cartes-communication.html');
+  const com = page.locator('.com a');
+  expect(await com.evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual(['repondre.html?de=accueil', 'ecrire.html']);
+  expect(await page.locator('a[href="cartes-communication.html"]').count(), 'Phrases prêtes passe dans Répondre').toBe(0);
   expect(await lien('Minuteur')).toBe('timer.html');
   expect(await page.locator('#lien-pied-urgence').getAttribute('href')).toBe('urgence.html');
   expect(await lien('Aller à Urgence')).toBe('urgence.html');
-  expect(await page.getByRole('button', { name: 'Journal' }).getAttribute('data-nora-go')).toBe('journal.html');
-  expect(await page.getByRole('button', { name: 'Paramètres' }).getAttribute('data-nora-go')).toBe('parametres.html');
+  expect(await page.locator('#menu a').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual(
+    ['journal.html', 'stats.html', 'contextes-liste.html', 'parametres.html', 'a-propos.html']);
 });
 
 /* ---------- Ouvrir une situation ---------- */
@@ -202,14 +207,19 @@ test('une situation créée s\'ouvre aussi, après les 4 de départ', async ({ p
   ];
   await ouvrir(page, { contextes });
   expect(await page.locator('#situations button .nom').allTextContents()).toEqual(['Extérieur', 'Travail', 'Secours', 'Maison', 'Chez Lou']);
+  // Les 4 de départ ont leur icône au trait ; la situation créée garde son emoji.
+  await expect(page.locator('[data-situation="custom_5"] .picto')).toHaveText('🎯');
+  expect(await page.locator('[data-situation="custom_5"] svg').count()).toBe(0);
+  expect(await page.locator('[data-situation="maison"] svg.dessin').count()).toBe(1);
   await page.locator('[data-situation="custom_5"]').click();
   await expect(page).toHaveURL(/ma-carte/);
   expect(await lire(page, 'profilActuel')).toBe('custom_5');
 });
 
-test('« Sans image » : le mot seul, sans emoji', async ({ page }) => {
+test('« Sans image » : le mot seul, sans icône ni emoji', async ({ page }) => {
   await ouvrir(page, { profilPictos: 'sans' });
   expect(await page.locator('#situations button').allTextContents()).toEqual(['Extérieur', 'Travail', 'Secours', 'Maison']);
+  expect(await page.locator('#situations svg, #situations .picto').count()).toBe(0);
 });
 
 test('un nom de situation <img onerror> s\'affiche comme du texte', async ({ page }) => {
@@ -263,11 +273,11 @@ test('onboardingSkipped suffit : l\'accueil s\'ouvre', async ({ page }) => {
 
 /* ---------- Bandeau de crise ---------- */
 
-test('le bandeau n\'apparaît qu\'après l\'ouverture de Ma carte, pas après Répondre, Écrire ou Phrases prêtes', async ({ page }) => {
+test('le bandeau n\'apparaît qu\'après l\'ouverture de Ma carte, pas après Répondre ou Écrire', async ({ page }) => {
   await ouvrir(page);
   await expect(page.locator('#bandeau')).toBeHidden();
-  for (const nom of ['Répondre', 'Écrire', 'Phrases prêtes']) {
-    await page.getByRole('link', { name: nom, exact: true }).click();
+  for (const href of ['repondre.html?de=accueil', 'ecrire.html']) {
+    await page.locator(`.com a[href="${href}"]`).click();
     await page.waitForLoadState('domcontentloaded');
     await page.goto(URL);
     await expect(page.locator('#bandeau')).toBeHidden();
@@ -393,3 +403,135 @@ test('axe-core : aucune violation, avec et sans bandeau, fenêtre M\'apaiser ouv
 
 /* ---------- index.html n'est pas touché ---------- */
 
+
+/* ---------- Retours des essais V2, groupe 6 (proposition J, 23/12) ---------- */
+
+const menu = (page) => page.locator('#menu');
+const btnMenu = (page) => page.getByRole('button', { name: 'Menu' });
+
+test('en-tête : le logo (image « Nora », pas un bouton) à gauche, « Menu » à droite', async ({ page }) => {
+  await ouvrir(page);
+  const logo = page.getByRole('img', { name: 'Nora' });
+  await expect(logo).toHaveAttribute('src', 'assets/images/logo.png');
+  const zone = await page.locator('.logo').boundingBox();
+  expect(Math.round(zone.height)).toBe(22);
+  expect((await btnMenu(page).boundingBox()).x).toBeGreaterThan(zone.x + zone.width);
+  await expect(btnMenu(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu(page)).toBeHidden();
+});
+
+test('Menu : Journal, Statistiques, un trait, Mes situations, Paramètres, À propos ; se déplie sous le bouton', async ({ page }) => {
+  await ouvrir(page);
+  await btnMenu(page).click();
+  await expect(btnMenu(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu(page)).toBeVisible();
+  expect((await menu(page).getByRole('link').allInnerTexts()).map((t) => t.trim())).toEqual(['Journal', 'Statistiques', 'Mes situations', 'Paramètres', 'À propos']);
+  await expect(page.locator('#menu li.apres-trait')).toHaveText('Mes situations');
+  const b = await btnMenu(page).boundingBox();
+  const m = await menu(page).boundingBox();
+  expect(m.y).toBeGreaterThanOrEqual(b.y + b.height - 6);
+  expect(m.x + m.width).toBeLessThanOrEqual(375);
+});
+
+test('Menu : se ferme par le bouton, en touchant à côté, par Échap et par le geste retour, sans quitter l\'accueil', async ({ page }) => {
+  await ouvrir(page);
+  await btnMenu(page).click();
+  await btnMenu(page).click();
+  await expect(menu(page)).toBeHidden();
+  await btnMenu(page).click();
+  await page.mouse.click(40, 500);
+  await expect(menu(page)).toBeHidden();
+  expect(await lire(page, 'criseEnCours')).toBeNull();
+  await btnMenu(page).click();
+  await page.keyboard.press('Escape');
+  await expect(menu(page)).toBeHidden();
+  await expect(btnMenu(page)).toBeFocused();
+  await btnMenu(page).click();
+  await page.goBack();
+  await expect(menu(page)).toBeHidden();
+  await expect(page).toHaveURL(/\/(index(\.html)?)?$/);
+  await expect(btnMenu(page)).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('Menu : un lien ouvre sa page, et le retour revient à l\'accueil Menu fermé', async ({ page }) => {
+  await ouvrir(page);
+  await btnMenu(page).click();
+  await menu(page).getByRole('link', { name: 'À propos' }).click();
+  await expect(page).toHaveURL(/a-propos/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/(index(\.html)?)?$/);
+  await expect(page.locator('#cadre-carte')).toBeVisible();
+  await expect(menu(page)).toBeHidden();
+});
+
+for (const [w, h] of [[375, 667], [360, 640]]) {
+  test(`Menu à ${w}×${h}, texte 130 % : tout se voit, rien ne déborde, chaque ligne fait 48 px`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await ouvrir(page, CRISE);
+    await taille(page, 130);
+    await btnMenu(page).click();
+    const r = await page.evaluate(() => {
+      const m = document.getElementById('menu');
+      const liens = [...m.querySelectorAll('a')];
+      return {
+        dedans: m.getBoundingClientRect().bottom <= innerHeight && m.getBoundingClientRect().right <= innerWidth,
+        defile: m.scrollHeight - m.clientHeight,
+        fuites: liens.filter((a) => a.scrollWidth > a.clientWidth + 1).map((a) => a.textContent),
+        petits: liens.filter((a) => a.getBoundingClientRect().height < 47.5).map((a) => a.textContent),
+      };
+    });
+    expect(r).toEqual({ dedans: true, defile: 0, fuites: [], petits: [] });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('Communiquer : Répondre « oui, non, phrases prêtes » et Écrire « au clavier », textes de NORA_V2.TEXTES', async ({ page }) => {
+  await ouvrir(page);
+  const lignes = await page.locator('.com a').evaluateAll((l) => l.map((a) => [a.querySelector('b').textContent, a.querySelector('small').textContent]));
+  expect(lignes).toEqual([['Répondre', 'oui, non, phrases prêtes'], ['Écrire', 'au clavier']]);
+  expect(await page.evaluate(() => [NORA_V2.TEXTES['accueil.repondre-ligne'], NORA_V2.TEXTES['accueil.ecrire-ligne']])).toEqual(['oui, non, phrases prêtes', 'au clavier']);
+  await expect(page.locator('.com a').first()).toHaveAccessibleDescription('oui, non, phrases prêtes');
+});
+
+test('2 tailles de texte : titres des blocs 18 px gras 800, le reste 15 px, petites lignes plus petites', async ({ page }) => {
+  await ouvrir(page, CRISE);
+  const px = (sel) => page.locator(sel).first().evaluate((e) => [parseFloat(getComputedStyle(e).fontSize), getComputedStyle(e).fontWeight]);
+  for (const sel of ['#titre-carte', '#titre-com', '#btn-apaiser']) expect(await px(sel)).toEqual([18, '800']);
+  for (const sel of ['#situations button', '.com b', '#bandeau-texte', '#btn-reprendre', '.btn-menu-cadre', '.pied a']) expect((await px(sel))[0]).toBe(15);
+  expect((await px('.com small'))[0]).toBeLessThan(15);
+});
+
+test('Ma carte garde la même taille avec ou sans bandeau (situations de 60 px)', async ({ page }) => {
+  await ouvrir(page);
+  const sans = await page.locator('#cadre-carte').evaluate((e) => e.getBoundingClientRect().height);
+  expect(Math.round(await page.locator('#situations button').first().evaluate((e) => e.getBoundingClientRect().height))).toBe(60);
+  await ouvrir(page, CRISE);
+  expect(await page.locator('#cadre-carte').evaluate((e) => e.getBoundingClientRect().height)).toBe(sans);
+});
+
+for (const [w, h] of [[375, 667], [360, 640]]) {
+  test(`fenêtre M'apaiser à ${w}×${h}, texte 130 % : une colonne, la liste défile, le titre et la croix restent visibles`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await ouvrir(page);
+    await taille(page, 130);
+    await page.getByRole('button', { name: 'M\'apaiser' }).click();
+    const fenetre = page.getByRole('dialog', { name: 'Comment veux-tu t\'apaiser ?' });
+    await expect(fenetre).toBeVisible();
+    const x = await page.locator('#outils-apaiser a').evaluateAll((l) => l.map((a) => Math.round(a.getBoundingClientRect().left)));
+    expect(new Set(x).size).toBe(1);
+    await page.locator('#outils-apaiser').evaluate((l) => { l.scrollTop = l.scrollHeight; });
+    const vus = await page.evaluate(() => ['titre-apaiser', 'apaiser-fermer'].map((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+    expect(vus).toEqual([true, true]);
+    const dernier = await page.locator('#outils-apaiser a').last().boundingBox();
+    expect(dernier.y + dernier.height).toBeLessThanOrEqual(h);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('point rose de nouveauté : sur Menu (lu en description) et sur Paramètres dans le Menu', async ({ page }) => {
+  await ouvrir(page, { profilAccordDemande: 'true' });
+  await expect(btnMenu(page).locator('.nora-point-nouveau')).toBeVisible();
+  await expect(btnMenu(page)).toHaveAccessibleDescription('Nouveau : des questions à compléter dans Mon profil.');
+  await btnMenu(page).click();
+  await expect(page.locator('#menu-parametres .nora-point-nouveau')).toBeVisible();
+});

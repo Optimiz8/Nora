@@ -544,6 +544,10 @@ const NORA_V2 = {
         // Phrase de la carte, en haut de chaque situation (texte validé par Marine le 20/12).
         'situations.phrase-carte': "Cette carte, c'est ce que tu montres quand tu ne peux plus parler, quand tu as besoin d'aide, quand tu es en surcharge. Elle dit à la personne ce dont tu as besoin.",
 
+        // Accueil, bloc Communiquer : petite ligne sous chaque bouton (retours des essais, groupe 6, validée par Marine le 23/12).
+        'accueil.repondre-ligne': 'oui, non, phrases prêtes',
+        'accueil.ecrire-ligne': 'au clavier',
+
         // Mon profil et première prise en main (retours des essais, groupe 5, textes validés par Marine le 20/12).
         'profil.identite': 'Mon identité',
         'profil.accord-titre': "Comment veux-tu que j'écrive les mots qui parlent de toi ?",
