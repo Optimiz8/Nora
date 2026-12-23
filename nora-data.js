@@ -548,6 +548,28 @@ const NORA_V2 = {
         'accueil.repondre-ligne': 'oui, non, phrases prêtes',
         'accueil.ecrire-ligne': 'au clavier',
 
+        // Ajouter ses propres besoins, états, capacités (nora-ajouts.js). Textes de la V1 (contexte-detail.html),
+        // mis au tutoiement, et textes de la modification : validés par Marine le 23/12.
+        'ajouts.bouton-besoins': '➕ Ajouter un besoin personnalisé',
+        'ajouts.bouton-etats': '➕ Ajouter un état personnalisé',
+        'ajouts.bouton-capacites': '➕ Ajouter une capacité personnalisée',
+        'ajouts.titre-besoins': 'Ajouter un besoin',
+        'ajouts.titre-etats': 'Ajouter un état',
+        'ajouts.titre-capacites': 'Ajouter une capacité',
+        'ajouts.emoji': 'Emoji',
+        'ajouts.emoji-libre': 'Ou tape directement :',
+        'ajouts.nom': 'Nom',
+        'ajouts.annuler': 'Annuler',
+        'ajouts.ajouter': 'Ajouter',
+        'ajouts.ajoute': '✅ Ajouté',
+        'ajouts.nom-vide': '⚠️ Entre un nom',
+        'ajouts.supprimer': 'Supprimer',
+        'ajouts.supprimer-question': 'Supprimer cet ajout ?',
+        'ajouts.modifier-bouton': 'Modifier {nom}',
+        'ajouts.modifier-titre': 'Modifier « {nom} »',
+        'ajouts.enregistrer': 'Enregistrer',
+        'ajouts.echec': "Ça n'a pas marché. Rien n'a changé.",
+
         // Mon profil et première prise en main (retours des essais, groupe 5, textes validés par Marine le 20/12).
         'profil.identite': 'Mon identité',
         'profil.accord-titre': "Comment veux-tu que j'écrive les mots qui parlent de toi ?",

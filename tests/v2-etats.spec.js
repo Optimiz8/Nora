@@ -299,7 +299,7 @@ test('toutes les tailles en rem : à texte 150 %, les textes grandissent ; aucun
 test('au clavier : Tab dans l\'ordre, Espace et Entrée choisissent, focus visible de 3 px', async ({ page }) => {
   await ouvrir(page);
   const attendus = await page.evaluate(() => Array.from(document.querySelectorAll('button, a[href]')).filter((e) => e.tabIndex >= 0 && e.offsetParent !== null).length);
-  expect(attendus).toBe(1 + 35 + 1); // Accueil, 35 états, Enregistrer (le lien Urgence est caché)
+  expect(attendus).toBe(1 + 35 + 1 + 1); // Accueil, 35 états, Ajouter un état, Enregistrer (le lien Urgence est caché)
   await page.keyboard.press('Tab');
   expect(await page.evaluate(() => document.activeElement.getAttribute('aria-label'))).toBe('Accueil');
   await page.keyboard.press('Tab');

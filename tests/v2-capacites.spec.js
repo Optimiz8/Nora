@@ -160,10 +160,10 @@ test('flèches ← → : le choix passe au rond voisin, en boucle ; un seul arr�
   expect(await stocke(page, 'currentCapacites')).toEqual(VIDE);
 });
 
-test('au clavier : Tab = Accueil, 19 capacités (un arrêt chacune), Enregistrer', async ({ page }) => {
+test('au clavier : Tab = Accueil, 19 capacités (un arrêt chacune), Ajouter une capacité, Enregistrer', async ({ page }) => {
   await ouvrir(page);
   const attendus = await page.evaluate(() => Array.from(document.querySelectorAll('button')).filter((e) => e.tabIndex >= 0 && e.offsetParent !== null).length);
-  expect(attendus).toBe(1 + 19 + 1);
+  expect(attendus).toBe(1 + 19 + 1 + 1); // Accueil, 19 capacités, Ajouter une capacité, Enregistrer
   await page.keyboard.press('Tab');
   expect(await page.evaluate(() => document.activeElement.getAttribute('aria-label'))).toBe('Accueil');
   await page.keyboard.press('Tab');

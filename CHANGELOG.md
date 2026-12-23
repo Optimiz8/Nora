@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 23 décembre 2026 — couvre jusqu'à v2.23
+> Dernière mise à jour : 23 décembre 2026 — couvre jusqu'à v2.24
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -10,6 +10,27 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - PATCH = correction de bug ou ajustement
 
 ---
+
+## [2.24] — 23 décembre 2026 — Ajouter ses propres besoins, états et capacités, à nouveau
+
+Un manque de la bascule V2 (lot 16) : la V1 permettait d'ajouter ses propres éléments dans les réglages des situations, la V2 ne le permettait plus. Décisions et textes validés par Marine le 23/12 (`audits/ajouts-perso.md`).
+
+### Ajouté
+- **Bouton « ➕ Ajouter un besoin / un état / une capacité personnalisé(e) »** sous les listes des écrans Besoins, Comment je me sens et Capacités (dans Besoins, avant « Pour ma sécurité »). Fenêtre reprise de la V1 : 6 emojis proposés ou un emoji tapé, « Nom » (50 caractères), « Annuler » / « Ajouter », message « ✅ Ajouté ». L'ajout va dans « Ajoutés par moi », pour la situation en cours (Extérieur avec « Une seule carte »).
+- **Choisi d'office** : un besoin ou un état ajouté est coché tout de suite. Une capacité ajoutée n'a pas de statut d'office (rien n'est écrit sur la carte à la place de la personne) ; le focus va sur sa ligne.
+- **Modifier, supprimer** : un crayon de 48 px à côté de chaque ajout ouvre la même fenêtre (« Modifier « … » », « Enregistrer », bouton « Supprimer » puis « Supprimer cet ajout ? »). Un choix en cours suit le nouveau nom ou disparaît avec l'ajout supprimé ; les crises déjà au journal ne changent pas.
+- Avec le réglage « Sans image », le choix de l'emoji est caché.
+
+### Changé
+- **FAQ** « Puis-je personnaliser les listes ? » : on peut ajouter ses propres éléments pendant une crise ; masquer un élément de Nora n'est pas encore possible (tâche Notion à part).
+- **CLAUDE.md** : nouvelle règle absolue, « Rien de ce qui marchait dans la V1 ne disparaît sans décision écrite de Marine ».
+
+### Technique
+- Nouveau `nora-ajouts.js` (mis en cache par `sw.js`) : rangement dans les clés de la V1, `contexte_<situation>.<type>.personnalisees` (`{ id: 'custom_<nombre>', emoji, nom, custom: true }`), aucune nouvelle clé. La liste `visibles` n'est complétée que si elle filtre vraiment (absente, ou vide et jamais réglée, elle veut dire « tout visible »). Textes dans `NORA_V2.TEXTES` (`ajouts.…`), style dans `nora-common.css`. Les trois écrans redessinent leur liste après chaque changement.
+- Ma carte, QR, journal, « Modifier une crise », statistiques, sauvegarde et import : inchangés, ils lisaient déjà les ajouts. Un ajout est écrit tel qu'il a été tapé, jamais accordé.
+
+### Tests
+- Nouveau `tests/v2-ajouts.spec.js` (26 tests : ajouter, coché d'office, Ma carte et QR, journal, statistiques, modifier, supprimer, anciens ajouts de la V1 gardés, texte piégé affiché en texte, sauvegarde puis import, 375×667 et 360×640 de 100 à 130 %, aucun mot de bouton coupé). `tests/v2-choix.spec.js`, `v2-etats.spec.js`, `v2-capacites.spec.js` : un arrêt de Tab de plus. Série complète : 626 tests OK.
 
 ## [2.23] — 23 décembre 2026 — Nouvel accueil et Répondre avec les Phrases prêtes (retours V2, groupe 6)
 

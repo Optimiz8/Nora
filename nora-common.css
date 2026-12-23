@@ -586,3 +586,69 @@ html, body, .header-icon, .back-button {
   font-size: 1.25rem;
   font-weight: 800;
 }
+
+/* ---------- V2 : AJOUTER SES PROPRES BESOINS, ÉTATS, CAPACITÉS (nora-ajouts.js) ---------- */
+.nora-v2 .ajout-bouton {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 var(--space-5);
+  background-color: transparent;
+  border: 2px solid var(--bord-vide);
+  color: var(--light);
+  font-size: 1rem;
+  overflow-wrap: break-word;
+}
+.nora-v2 .ajout-crayon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  background-color: transparent;
+  border: 2px solid var(--bord-vide);
+  color: var(--light);
+}
+.ajout-crayon svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ajout-ligne { display: flex; align-items: stretch; gap: var(--space-2); }
+.ajout-ligne > .nora-choix-item { flex: 1 1 auto; width: auto; min-width: 0; }
+.nora-modal-box.ajout-boite { max-width: 22rem; }
+.ajout-titre { margin: 0 0 var(--space-4); font-size: 1.25rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; color: var(--light); }
+.ajout-champ { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: var(--space-4); }
+.ajout-champ[hidden] { display: none; }
+.ajout-etiquette { font-size: 0.9375rem; color: var(--light); }
+.ajout-champ input {
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--light);
+  border-radius: var(--radius-md);
+  background-color: var(--light);
+  color: var(--dark);
+  font-family: inherit;
+  font-size: 1rem;
+}
+.ajout-emojis { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.nora-v2 .ajout-emoji {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: var(--light);
+  color: var(--dark);
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.nora-v2 .ajout-emoji[aria-checked="true"] { background-color: var(--accent); border-color: var(--dark); box-shadow: var(--shadow-selected); }
+.ajout-avert { min-height: 1.4em; margin: 0 0 var(--space-3); font-size: 0.9375rem; line-height: 1.35; color: var(--light); }
+.ajout-boite .nora-modal-actions { flex-wrap: wrap; }
+.ajout-boite .nora-modal-actions .nora-btn { flex: 1 1 auto; }
+.ajout-boite .nora-btn { min-height: 48px; font-size: 1rem; overflow-wrap: normal; hyphens: none; }
+.nora-v2 .ajout-boite :focus-visible { outline-color: var(--light); }
+.nora-v2 .ajout-supprimer { display: block; width: 100%; margin-top: var(--space-4); }
+.nora-v2 .ajout-supprimer[hidden] { display: none; }

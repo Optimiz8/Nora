@@ -144,6 +144,7 @@ Marine travaille directement sur `main` (seule développeuse, déploiement GitHu
 - Pas de commits automatiques
 - Pas de README ou documentation sauf si demandé explicitement
 - Pas d'arrondi ou de simplification silencieuse des comportements existants
+- **Règle absolue — Rien de ce qui marchait dans la V1 ne disparaît sans décision écrite de Marine.** Avant de coder ou de valider un lot, comparer avec la V1 archivée (`MARINE/informatique/Archives/Nora-V1-v2.21.20-2026-12-20/code-en-ligne/`) : toute fonction de la V1 absente ou réduite (ajouter, masquer, modifier, supprimer, un retour, un réglage…) est signalée à Marine comme un **manque**, jamais comme un détail « à valider ». Une décision de retrait doit nommer la fonction retirée ; « OK pour la bascule » ne suffit pas. Ne jamais affirmer ce que faisait la V1 sans l'avoir vérifié dans l'archive.
 - Être malhonnête, mentir ou inventer une information quand on ne sait pas — dire "je ne sais pas" est toujours préférable
 
 ## Workflow

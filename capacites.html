@@ -13,6 +13,7 @@
 <script src="nora-store.js"></script>
 <script src="nora-ui.js"></script>
 <script src="nora-data.js" defer></script>
+<script src="nora-ajouts.js" defer></script>
 <title>Nora – Ce que je peux faire maintenant</title>
 
 <style>
@@ -68,6 +69,9 @@ body.nora-v2 { display: flex; flex-direction: column; }
 .cap-li { padding: 0.25rem 0.1875rem 0.25rem 0; border-bottom: 1px solid rgba(245, 228, 204, 0.12); }
 .cap-nom-zone { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .cap-nom-zone .nora-choix-emoji { color: var(--light); }
+.cap-nom-zone--perso { flex-wrap: wrap; }
+.cap-nom-zone--perso .cap-nom { flex: 1 1 4rem; }
+.cap-zone + .ajout-bouton { margin-top: var(--space-4); }
 .cap-nom { min-width: 0; overflow-wrap: anywhere; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; color: var(--light); }
 .rond {
   display: flex;
@@ -182,21 +186,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var situation = NoraStore.get('profilActuel') || 'exterieur';
   if (situation === 'commun') situation = 'exterieur';
-  var cfg = null;
-  try { cfg = NoraStore.get('contexte_' + situation, null); } catch (e) { cfg = null; }
-  if (!cfg || typeof cfg !== 'object') cfg = {};
-  var reglage = (cfg.capacites && typeof cfg.capacites === 'object') ? cfg.capacites : {};
-  // Liste absente, ou vide et jamais réglée : tout est visible (comme la V1 et la migration 3).
-  var visibles = Array.isArray(reglage.visibles) ? reglage.visibles : null;
-  if (visibles && visibles.length === 0 && !cfg._userConfigured) visibles = null;
-  var ordre = Array.isArray(reglage.ordre) ? reglage.ordre : [];
-  var perso = (Array.isArray(reglage.personnalisees) ? reglage.personnalisees : []).filter(function (p) {
-    return p && typeof p === 'object' && typeof p.id === 'string' && typeof p.nom === 'string';
-  });
-  function visible(id) { return !visibles || visibles.indexOf(id) !== -1; }
 
-  /* ---------- Éléments à afficher, groupe par groupe ---------- */
-  function trier(elements) {
+  function trier(elements, ordre) {
     return elements.map(function (e, i) { var o = ordre.indexOf(e.id); return { e: e, k: o === -1 ? 1e9 : o, i: i }; })
       .sort(function (a, b) { return a.k - b.k || a.i - b.i; })
       .map(function (x) { return x.e; });
@@ -205,15 +196,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (typeof nom === 'string') return [nom];
     return ['feminin', 'masculin', 'neutre'].map(function (f) { return nom[f]; }).filter(function (t) { return typeof t === 'string'; });
   }
-  var groupes = V2.GROUPES_CAPACITES.map(function (g) {
-    return { id: g.id, nom: g.nom, items: trier(V2.CAPACITES.filter(function (c) { return c.groupe === g.id && visible(c.id); }).map(function (c) {
-      return { id: c.id, emoji: c.emoji, label: accorder(c.nom), formes: formesDe(c.nom) };
-    })) };
-  });
-  var ajoutes = perso.filter(function (p) { return visible(p.id); }).map(function (p) {
-    return { id: p.id, emoji: typeof p.emoji === 'string' ? p.emoji : '', label: p.nom, formes: [p.nom] };
-  });
-  if (ajoutes.length) groupes.push({ id: 'ajoutes', nom: 'Ajoutés par moi', items: trier(ajoutes) });
 
   /* ---------- Dessin ---------- */
   var zone = document.getElementById('zone');
@@ -227,42 +209,93 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   tete.appendChild(colonnes);
   zone.appendChild(tete);
+  var sections = el('div', 'cap-sections');
+  zone.appendChild(sections);
 
-  groupes.forEach(function (g, gi) {
-    if (!g.items.length) return;
-    var section = el('section', 'nora-groupe');
-    var titre = el('h2', 'nora-groupe-titre', g.nom); titre.id = 'groupe-' + g.id;
-    section.setAttribute('aria-labelledby', titre.id);
-    var ul = el('ul', 'cap-liste');
-    g.items.forEach(function (item, ii) {
-      var li = el('li', 'cap-li');
-      var nomZone = el('div', 'cap-nom-zone');
-      if (item.emoji) {
-        var em = el('span', 'nora-choix-emoji', item.emoji); em.setAttribute('aria-hidden', 'true');
-        nomZone.appendChild(em);
-      }
-      var nom = el('span', 'cap-nom', item.label); nom.id = 'cap-' + gi + '-' + ii;
-      nomZone.appendChild(nom);
-      var groupe = el('div', 'cap-ronds'); groupe.setAttribute('role', 'radiogroup'); groupe.setAttribute('aria-labelledby', nom.id);
-      item.radios = STATUTS.map(function (s) {
-        var r = el('button', 'rond rond--' + s.id);
-        r.type = 'button';
-        r.setAttribute('role', 'radio');
-        r.setAttribute('aria-checked', 'false');
-        r.setAttribute('aria-label', item.label + ' : ' + s.nom.toLowerCase());
-        var sym = el('span', 'sym', s.symbole); sym.setAttribute('aria-hidden', 'true');
-        var mot = el('span', 'mot', s.nom); mot.setAttribute('aria-hidden', 'true');
-        r.appendChild(sym); r.appendChild(mot);
-        r.addEventListener('click', function () { choisir(item, s.id); });
-        r.addEventListener('keydown', function (ev) { fleche(ev, item, s.id); });
-        groupe.appendChild(r);
-        return r;
-      });
-      li.appendChild(nomZone); li.appendChild(groupe); ul.appendChild(li);
-      items.push(item);
+  /* ---------- Éléments à afficher, groupe par groupe (redessinés après un ajout, une modification, une suppression) ---------- */
+  function construire() {
+    var cfg = null;
+    try { cfg = NoraStore.get('contexte_' + situation, null); } catch (e) { cfg = null; }
+    if (!cfg || typeof cfg !== 'object') cfg = {};
+    var reglage = (cfg.capacites && typeof cfg.capacites === 'object') ? cfg.capacites : {};
+    // Liste absente, ou vide et jamais réglée : tout est visible (comme la V1 et la migration 3).
+    var visibles = Array.isArray(reglage.visibles) ? reglage.visibles : null;
+    if (visibles && visibles.length === 0 && !cfg._userConfigured) visibles = null;
+    var ordre = Array.isArray(reglage.ordre) ? reglage.ordre : [];
+    var perso = (Array.isArray(reglage.personnalisees) ? reglage.personnalisees : []).filter(function (p) {
+      return p && typeof p === 'object' && typeof p.id === 'string' && typeof p.nom === 'string';
     });
-    section.appendChild(titre); section.appendChild(ul); zone.appendChild(section);
-  });
+    function visible(id) { return !visibles || visibles.indexOf(id) !== -1; }
+
+    var groupes = V2.GROUPES_CAPACITES.map(function (g) {
+      return { id: g.id, nom: g.nom, items: trier(V2.CAPACITES.filter(function (c) { return c.groupe === g.id && visible(c.id); }).map(function (c) {
+        return { id: c.id, emoji: c.emoji, label: accorder(c.nom), formes: formesDe(c.nom) };
+      }), ordre) };
+    });
+    var ajoutes = perso.filter(function (p) { return visible(p.id); }).map(function (p) {
+      return { id: p.id, emoji: typeof p.emoji === 'string' ? p.emoji : '', label: p.nom, formes: [p.nom], perso: true };
+    });
+    if (ajoutes.length) groupes.push({ id: 'ajoutes', nom: 'Ajoutés par moi', items: trier(ajoutes, ordre) });
+
+    items = [];
+    sections.textContent = '';
+    groupes.forEach(function (g, gi) {
+      if (!g.items.length) return;
+      var section = el('section', 'nora-groupe');
+      var titre = el('h2', 'nora-groupe-titre', g.nom); titre.id = 'groupe-' + g.id;
+      section.setAttribute('aria-labelledby', titre.id);
+      var ul = el('ul', 'cap-liste');
+      g.items.forEach(function (item, ii) {
+        var li = el('li', 'cap-li');
+        var nomZone = el('div', 'cap-nom-zone' + (item.perso ? ' cap-nom-zone--perso' : ''));
+        if (item.emoji) {
+          var em = el('span', 'nora-choix-emoji', item.emoji); em.setAttribute('aria-hidden', 'true');
+          nomZone.appendChild(em);
+        }
+        var nom = el('span', 'cap-nom', item.label); nom.id = 'cap-' + gi + '-' + ii;
+        nomZone.appendChild(nom);
+        if (item.perso) nomZone.appendChild(NoraAjouts.boutonModifier('capacites', item, apresChangement));
+        var groupe = el('div', 'cap-ronds'); groupe.setAttribute('role', 'radiogroup'); groupe.setAttribute('aria-labelledby', nom.id);
+        item.radios = STATUTS.map(function (s) {
+          var r = el('button', 'rond rond--' + s.id);
+          r.type = 'button';
+          r.setAttribute('role', 'radio');
+          r.setAttribute('aria-checked', 'false');
+          r.setAttribute('aria-label', item.label + ' : ' + s.nom.toLowerCase());
+          var sym = el('span', 'sym', s.symbole); sym.setAttribute('aria-hidden', 'true');
+          var mot = el('span', 'mot', s.nom); mot.setAttribute('aria-hidden', 'true');
+          r.appendChild(sym); r.appendChild(mot);
+          r.addEventListener('click', function () { choisir(item, s.id); });
+          r.addEventListener('keydown', function (ev) { fleche(ev, item, s.id); });
+          groupe.appendChild(r);
+          return r;
+        });
+        li.appendChild(nomZone); li.appendChild(groupe); ul.appendChild(li);
+        items.push(item);
+      });
+      section.appendChild(titre); section.appendChild(ul); sections.appendChild(section);
+    });
+  }
+
+  // Après un ajout, une modification ou une suppression : la liste est redessinée ; un choix en cours
+  // sur la capacité touchée est réécrit (nouveau nom) ou retiré (capacité supprimée). Le choix est
+  // gardé par identifiant (etat), il n'est donc pas relu depuis le texte enregistré. Une nouvelle capacité
+  // n'a pas de statut d'office (le choisir à la place de la personne écrirait sur la carte ce qu'elle n'a pas dit) :
+  // le focus va sur son premier rond.
+  function apresChangement(r) {
+    var etaitChoisi = !!etat[r.id];
+    if (r.action === 'supprime') delete etat[r.id];
+    memo = null;
+    construire();
+    if (etaitChoisi) enregistrer(); else dessinerEtat();
+    var trouve = items.filter(function (it) { return it.id === r.id; })[0];
+    var cible = r.action === 'supprime' || !trouve ? document.getElementById('btn-ajout') : trouve.radios[0];
+    if (cible) cible.focus();
+  }
+  construire();
+  var btnAjout = NoraAjouts.boutonAjouter('capacites', apresChangement);
+  btnAjout.id = 'btn-ajout';
+  zone.insertAdjacentElement('afterend', btnAjout);
 
   /* ---------- État : ce qui est déjà choisi ---------- */
   function lireChoix() {
