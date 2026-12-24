@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="nora-common.css">
 <script src="nora-store.js"></script>
 <script src="nora-ui.js"></script>
+<script src="nora-voix.js"></script>
 <title>Nora – Écrire</title>
 
 <style>
@@ -57,7 +58,8 @@ body.nora-v2 { display: flex; flex-direction: column; }
   font-size: 0.9375rem;
 }
 .bouton-lire { background-color: transparent; border: 2px solid var(--light); color: var(--light); }
-.bouton-lire[aria-disabled="true"] { border-style: dashed; }
+.sans-voix { color: var(--light); font-size: 1rem; line-height: 1.45; }
+.sans-voix:empty { display: none; }
 .actions { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem; }
 .actions .nora-btn { width: 100%; }
 .actions .primaire { font-size: 1.25rem; font-weight: 700; }
@@ -115,6 +117,7 @@ body.nora-v2 { display: flex; flex-direction: column; }
       <button type="button" class="nora-btn bouton-lire" id="btn-lire">Lire à voix haute</button>
       <button type="button" class="nora-btn bouton-lire bouton-pause" id="btn-pause" hidden>Pause</button>
     </div>
+    <p class="sans-voix" id="sans-voix"></p>
   </div>
 </main>
 
@@ -127,6 +130,7 @@ body.nora-v2 { display: flex; flex-direction: column; }
       <button type="button" class="nora-btn bouton-lire" id="btn-lire-grand">Lire à voix haute</button>
       <button type="button" class="nora-btn bouton-lire bouton-pause" id="btn-pause-grand" hidden>Pause</button>
     </div>
+    <p class="sans-voix" id="sans-voix-grand"></p>
     <button type="button" class="nora-btn nora-btn--primary" id="btn-retour-texte">Retour au texte</button>
   </div>
 </main>
@@ -174,30 +178,26 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ---------- Voix : seulement une voix du téléphone (localService), en français ---------- */
-  var synth = ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) ? window.speechSynthesis : null;
+  var synth = NoraVoix.synthese();
   var voix = null;
 
-  function chercherVoix() {
-    voix = null;
-    if (!synth) return;
-    var liste = [];
-    try { liste = synth.getVoices() || []; } catch (e) { liste = []; }
-    var locales = liste.filter(function (v) { return v.localService === true && String(v.lang).toLowerCase().indexOf('fr') === 0; });
-    voix = locales.filter(function (v) { return String(v.lang).replace('_', '-').toLowerCase() === 'fr-fr'; })[0] || locales[0] || null;
-  }
+  function chercherVoix() { voix = NoraVoix.voix(); }
   function explication() {
-    if (!synth) return 'Ce téléphone ne peut pas lire à voix haute.';
-    return 'Ce téléphone n\'a pas de voix française. Rien n\'est lu.';
+    return (synth ? 'Ici, Nora ne peut pas lire à voix haute : aucune voix française n\'est installée.'
+      : 'Ici, Nora ne peut pas lire à voix haute.');
   }
   var boutonsLire = [document.getElementById('btn-lire'), document.getElementById('btn-lire-grand')];
   var boutonsPause = [document.getElementById('btn-pause'), document.getElementById('btn-pause-grand')];
 
+  var sansVoix = document.getElementById('sans-voix');
+  var sansVoixGrand = document.getElementById('sans-voix-grand');
+  var cherche = false;
+
   function majBoutons() {
-    var dispo = !!voix;
-    boutonsLire.forEach(function (b) {
-      b.setAttribute('aria-disabled', dispo ? 'false' : 'true');
-      b.textContent = dispo ? 'Lire à voix haute' : (synth ? 'Pas de voix française sur ce téléphone' : 'Lecture impossible sur ce téléphone');
-    });
+    // Sans voix : une phrase à la place du bouton, une fois la liste des voix arrivée.
+    boutonsLire.forEach(function (b) { b.hidden = !voix && cherche; });
+    sansVoix.textContent = voix || !cherche ? '' : explication() + ' Tu peux montrer ton texte en grand.';
+    sansVoixGrand.textContent = voix || !cherche ? '' : explication();
     boutonsPause.forEach(function (b) {
       b.hidden = lecture === null;
       b.textContent = lecture === 'pause' ? 'Reprendre' : 'Pause';
@@ -210,13 +210,12 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function lire(ou) {
     chercherVoix();
-    if (!voix) { majBoutons(); dire(explication(), ou); return; }
+    if (!voix && !cherche) { NoraVoix.pretes(function () { lire(ou); }); return; }
+    if (!voix) { majBoutons(); return; }
     if (!texte()) { dire('Écris d\'abord quelque chose.', ou); return; }
-    var u = new SpeechSynthesisUtterance(texte());
-    u.lang = 'fr-FR';
-    u.voice = voix;
+    var u = NoraVoix.regler(new SpeechSynthesisUtterance(texte()), voix);
     u.onend = u.onerror = function () { lecture = null; majBoutons(); dire('', message); dire('', messageGrand); };
-    try { synth.cancel(); synth.speak(u); } catch (e) { dire(explication(), ou); return; }
+    try { synth.cancel(); synth.speak(u); } catch (e) { dire('Ce téléphone n\'a pas pu lire à voix haute.', ou); return; }
     lecture = 'lit';
     majBoutons();
     dire('Lecture en cours.', ou);
@@ -237,6 +236,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', function () { chercherVoix(); majBoutons(); });
   }
   majBoutons();
+  NoraVoix.pretes(function () { cherche = true; chercherVoix(); majBoutons(); });
   window.addEventListener('pagehide', function () { if (synth) { try { synth.cancel(); } catch (e) { /* rien à faire */ } } });
 
   /* ---------- En-tête : il défile avec la page s'il prend plus d'un quart de l'écran (R9) ---------- */

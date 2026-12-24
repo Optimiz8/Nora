@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nora-v2.29.1';
+const CACHE_VERSION = 'nora-v2.30';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const AUDIO_CACHE  = 'nora-audio-stable'; // Indépendant de la version — survit aux mises à jour
 
@@ -57,6 +57,7 @@ const STATIC_ASSETS = [
   './nora-qr.js',
   './nora-ajouts.js',
   './nora-carte.js',
+  './nora-voix.js',
   './nora-data.js',
   './nora-exemple.js',
   './nora-profil-v2.js',

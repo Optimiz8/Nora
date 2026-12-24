@@ -2670,7 +2670,10 @@
             el.classList.toggle('selected');
         }
 
+        var finRetourFiltres = null;   // geste retour du téléphone : ferme les filtres
+
         function toggleFilterPanel() {
+            if (!finRetourFiltres) finRetourFiltres = NoraUI.garderRetour(closeFilterPanel);
             var overlay = document.getElementById('filterOverlay');
             var panel = document.getElementById('filterPanel');
             overlay.classList.add('visible');
@@ -2678,6 +2681,7 @@
         }
 
         function closeFilterPanel() {
+            if (finRetourFiltres) { finRetourFiltres(); finRetourFiltres = null; }
             var overlay = document.getElementById('filterOverlay');
             var panel = document.getElementById('filterPanel');
             panel.classList.remove('visible');

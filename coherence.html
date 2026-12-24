@@ -1453,7 +1453,7 @@ function showEndModal() {
   document.getElementById('endStats').innerHTML = endStatsHtml;
 
   document.getElementById('progress').style.width = '100%';
-  NoraUI.openModal('endModal', { escape: false });
+  NoraUI.openModal('endModal', { escape: false, retour: false });
   wakeLockReleaseTimer = setTimeout(() => releaseWakeLock(), 35000);
 }
 
@@ -1584,7 +1584,9 @@ document.getElementById('breathing').addEventListener('click', (e) => {
 
 window.addEventListener('popstate', function(e) {
   if (document.getElementById('breathing').style.display === 'flex') {
+    NoraUI.closeModal('endModal');
     back();
+    renderSetupStats();
   }
 });
 

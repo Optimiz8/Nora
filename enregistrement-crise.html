@@ -676,10 +676,13 @@ function etatFormulaire() {
         triggerIntensities, customTriggerText, formBes, formEtats, formCaps]);
 }
 function annuler() {
-    if (etatInitial === null || etatFormulaire() === etatInitial) { history.back(); return; }
-    document.getElementById('quitModal').classList.add('visible');
-    document.getElementById('btnQuitContinue').focus();
+    if (!formulaireModifie()) { retour.quitter(); return; }
+    demanderQuitter();
 }
+function formulaireModifie() { return etatInitial !== null && etatFormulaire() !== etatInitial; }
+function demanderQuitter() { NoraUI.openModal('quitModal', { initialFocus: document.getElementById('btnQuitContinue') }); }
+// Le geste retour du téléphone pose la même question que « Retour » et « Annuler ».
+var retour = NoraUI.protegerSaisie(formulaireModifie, { demander: demanderQuitter });
 
 /* ---------- PRÉFILL MODE NOUVEAU ---------- */
 function prefillFromCrisis() {
@@ -1230,8 +1233,8 @@ function closeModalWithHistory(id, closeFn) {
 function setupListeners() {
     document.getElementById('btnBack').onclick   = annuler;
     document.getElementById('btnCancel').onclick = annuler;
-    document.getElementById('btnQuitContinue').onclick = function() { document.getElementById('quitModal').classList.remove('visible'); };
-    document.getElementById('btnQuitConfirm').onclick = function() { history.back(); };
+    document.getElementById('btnQuitContinue').onclick = function() { NoraUI.closeModal('quitModal'); };
+    document.getElementById('btnQuitConfirm').onclick = function() { NoraUI.closeModal('quitModal'); retour.quitter(); };
     document.getElementById('btnSave').onclick   = saveEntry;
 
     document.getElementById('btnOpenTriggers').onclick   = openTriggersModal;

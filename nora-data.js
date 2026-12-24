@@ -692,6 +692,25 @@ const NORA_V2 = {
         'partage.active': 'Ta position sera ajoutée au message',
         'partage.coupe': 'Ta position ne sera plus ajoutée au message',
 
+        // Paramètres, Voix (textes validés par Marine le 24/12).
+        'voix.description': 'Pour Ma carte, Écrire et Répondre',
+        'voix.titre': 'Choisir la voix',
+        'voix.auto': 'Automatique',
+        'voix.auto-aide': 'Nora choisit une voix du téléphone',
+        'voix.aide': 'Touche une voix pour la choisir.',
+        'voix.aide-une': "Ce téléphone a une seule voix française. C'est elle que Nora utilise.",
+        'voix.aide-aucune': "Ce téléphone n'a pas de voix française. Nora ne peut pas lire à voix haute, mais tout le reste marche.",
+        'voix.aide-perdue': "La voix que tu avais choisie n'est plus sur ce téléphone. Nora utilise la voix automatique.",
+        'voix.note': 'Le téléphone ne dit pas à Nora si une voix est féminine ou masculine. Écoute-les pour choisir.',
+        'voix.note-une': "D'autres voix peuvent parfois s'ajouter dans les réglages du téléphone.",
+        'voix.note-aucune': "Une voix peut parfois s'ajouter dans les réglages du téléphone.",
+        'voix.resume-une': 'Une seule voix sur ce téléphone',
+        'voix.resume-aucune': 'Aucune voix française sur ce téléphone',
+        'voix.ecouter': 'Écouter',
+        'voix.arreter': 'Arrêter',
+        'voix.essai': "Bonjour. J'ai besoin d'un peu de calme.",
+        'voix.echec': "Cette voix n'a pas pu être lue.",
+
         // Mon profil et première prise en main (retours des essais, groupe 5, textes validés par Marine le 20/12).
         'profil.identite': 'Mon identité',
         'profil.accord-titre': "Comment veux-tu que j'écrive les mots qui parlent de toi ?",

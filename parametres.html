@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="nora-common.css">
     <script src="nora-store.js"></script>
     <script src="nora-ui.js"></script>
+    <script src="nora-voix.js"></script>
     <script src="nora-data.js" defer></script>
     <script src="nora-profil-v2.js"></script>
     <title>Nora – Paramètres</title>
@@ -234,6 +235,19 @@
             color: var(--dark);
         }
 
+        /* ---------- CHOISIR LA VOIX ---------- */
+        .voix-boite { background-color: var(--bg); color: var(--light); border: 1px solid rgba(245, 228, 204, 0.12); padding: 24px 16px 16px; }
+        .voix-titre { font-size: 1.25rem; margin-bottom: 6px; outline: none; }
+        .voix-aide { font-size: 0.9375rem; line-height: 1.45; color: var(--light-soft); margin-bottom: 14px; }
+        .voix-aide:empty { display: none; }
+        .voix-ligne { display: flex; gap: 8px; margin-bottom: 8px; }
+        .voix-ligne .nora-radio { flex: 1 1 auto; width: auto; min-width: 0; min-height: 52px; }
+        .voix-ligne small { display: block; font-size: 0.875rem; }
+        .voix-ecouter { flex: 0 0 auto; min-width: 5.75rem; padding: 0 0.5rem; border: 2px solid var(--bord-vide); border-radius: 12px; background: none; color: var(--light); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+        #voixListe + .voix-aide { margin-top: 14px; }
+        .voix-fermer { width: 100%; background-color: rgba(245, 228, 204, 0.15); color: var(--light); }
+        .voix-boite .nora-btn:focus-visible, .voix-ecouter:focus-visible, .voix-boite .nora-radio:focus-visible { outline: 3px solid var(--light); outline-offset: 2px; }
+
         /* Toggle switch */
         .toggle-switch {
             width: 48px;
@@ -357,6 +371,23 @@
                     </div>
                 </div>
                 <div class="settings-arrow">›</div>
+            </div>
+        </section>
+
+        <!-- VOIX -->
+        <section class="section">
+            <h2 class="section-title">🔊 Voix</h2>
+            <p class="section-description" data-texte="voix.description"></p>
+
+            <div class="settings-card" id="cardVoix" role="button" tabindex="0" aria-haspopup="dialog">
+                <div class="settings-card-content">
+                    <div class="settings-icon" aria-hidden="true">🔊</div>
+                    <div class="settings-text">
+                        <div class="settings-label" data-texte="voix.titre"></div>
+                        <div class="settings-sublabel" id="voixResume"></div>
+                    </div>
+                </div>
+                <div class="settings-arrow" aria-hidden="true">›</div>
             </div>
         </section>
 
@@ -535,6 +566,18 @@
                 <button class="modal-button secondary" id="btnCloseExportModal">Annuler</button>
                 <button class="modal-button principal" id="btnDoExport">📥 Télécharger</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Choisir la voix -->
+    <div class="nora-modal" id="voixModal" role="dialog" aria-modal="true" aria-labelledby="voixTitre">
+        <div class="nora-modal-box voix-boite">
+            <h2 class="voix-titre" id="voixTitre" tabindex="-1" data-texte="voix.titre"></h2>
+            <p class="voix-aide" id="voixAide"></p>
+            <div id="voixListe" role="radiogroup" aria-labelledby="voixTitre"></div>
+            <p class="voix-aide" id="voixMessage" role="status" aria-live="polite"></p>
+            <p class="voix-aide" id="voixNote"></p>
+            <button type="button" class="nora-btn voix-fermer" id="btnFermerVoix">Fermer</button>
         </div>
     </div>
 
@@ -864,6 +907,106 @@
                 confirmExport();
             }
         });
+    </script>
+    <script>
+    /* ---------- Choisir la voix (nora-voix.js) : enregistré dès qu'une voix est touchée ---------- */
+    document.addEventListener('DOMContentLoaded', function () {   // nora-data.js est chargé en « defer »
+        var T = NORA_V2.TEXTES;
+        var carte = document.getElementById('cardVoix'), zone = document.getElementById('voixListe');
+        var message = document.getElementById('voixMessage');
+        var enCours = null;   // bouton « Écouter » qui parle
+
+        function resume() {
+            var l = NoraVoix.presentees(), c = NoraVoix.choisie();
+            var x = c && l.filter(function (p) { return NoraVoix.id(p.voix) === NoraVoix.id(c); })[0];
+            document.getElementById('voixResume').textContent = !l.length ? T['voix.resume-aucune'] : l.length === 1 ? T['voix.resume-une']
+                : x ? x.nom + (x.detail ? ' (' + x.detail + ')' : '') : T['voix.auto'];
+        }
+        function taire() {
+            var s = NoraVoix.synthese();
+            if (enCours) enCours.textContent = T['voix.ecouter'];
+            enCours = null;
+            if (s) { try { s.cancel(); } catch (e) { /* rien à faire */ } }
+        }
+        function ecouter(bouton, voix) {
+            var arret = enCours === bouton;
+            taire();
+            message.textContent = '';
+            if (arret || !voix) return;
+            var u = NoraVoix.regler(new SpeechSynthesisUtterance(T['voix.essai']), voix);
+            function fin() { if (enCours === bouton) { enCours = null; bouton.textContent = T['voix.ecouter']; } }
+            u.onend = fin;
+            u.onerror = function () { if (enCours === bouton) { fin(); message.textContent = T['voix.echec']; } };
+            enCours = bouton;
+            bouton.textContent = T['voix.arreter'];
+            try { NoraVoix.synthese().speak(u); } catch (e) { u.onerror(); }
+        }
+        function radios() { return Array.prototype.slice.call(zone.querySelectorAll('[role="radio"]')); }
+        function cocher(bouton) {
+            radios().forEach(function (b) {
+                b.setAttribute('aria-checked', String(b === bouton));
+                b.tabIndex = b === bouton ? 0 : -1;
+            });
+        }
+        // voix null = automatique
+        function ligne(nom, detail, voix, coche) {
+            var l = document.createElement('div'); l.className = 'voix-ligne';
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'nora-radio';
+            b.setAttribute('role', 'radio');
+            var n = document.createElement('span'); n.className = 'nora-choix-nom'; n.textContent = nom;
+            if (detail) { var d = document.createElement('small'); d.textContent = detail; n.appendChild(d); }
+            var c = document.createElement('span'); c.className = 'nora-choix-coche'; c.setAttribute('aria-hidden', 'true');
+            b.appendChild(n); b.appendChild(c);
+            b.addEventListener('click', function () {
+                if (NoraVoix.liste().length < 2) return;   // une seule voix : rien à choisir
+                if (!NoraVoix.choisir(voix)) return;
+                cocher(b); resume();
+                NoraUI.toast("C'est enregistré.", 1500);
+            });
+            var e = document.createElement('button'); e.type = 'button'; e.className = 'voix-ecouter';
+            e.textContent = T['voix.ecouter'];
+            e.setAttribute('aria-describedby', 'voix-nom-' + zone.children.length);
+            n.id = 'voix-nom-' + zone.children.length;
+            e.addEventListener('click', function () { ecouter(e, voix || NoraVoix.automatique()); });
+            l.appendChild(b); l.appendChild(e);
+            zone.appendChild(l);
+            if (coche) cocher(b);
+        }
+        function dessiner() {
+            var l = NoraVoix.presentees(), c = NoraVoix.choisie(), n = l.length;
+            taire();
+            message.textContent = '';
+            zone.textContent = '';
+            document.getElementById('voixAide').textContent = !n ? T['voix.aide-aucune'] : n === 1 ? T['voix.aide-une']
+                : NoraStore.get('voixLecture') && !c ? T['voix.aide-perdue'] : T['voix.aide'];
+            if (n > 1) ligne(T['voix.auto'], T['voix.auto-aide'], null, !c);
+            l.forEach(function (x) { ligne(x.nom, x.detail, x.voix, n === 1 || (!!c && NoraVoix.id(c) === NoraVoix.id(x.voix))); });
+            document.getElementById('voixNote').textContent = !n ? T['voix.note-aucune'] : n === 1 ? T['voix.note-une']
+                : l.some(function (x) { return NoraVoix.genre(x.voix); }) ? '' : T['voix.note'];
+        }
+        function ouvrir() {
+            NoraVoix.pretes(function () {
+                dessiner(); resume();
+                NoraUI.openModal('voixModal', { initialFocus: document.getElementById('voixTitre'), onClose: function () { taire(); resume(); } });
+            });
+        }
+        zone.addEventListener('keydown', function (e) {
+            var pas = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+            var l = radios(), i = l.indexOf(e.target);
+            if (!pas || i === -1) return;
+            e.preventDefault();
+            var b = l[(i + pas + l.length) % l.length];
+            b.focus(); b.click();
+        });
+        carte.addEventListener('click', ouvrir);
+        carte.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(); }
+        });
+        document.getElementById('btnFermerVoix').addEventListener('click', function () { NoraUI.closeModal('voixModal'); });
+        window.addEventListener('pagehide', taire);
+        NoraVoix.pretes(resume);
+        window.addEventListener('pageshow', function (e) { if (e.persisted) resume(); });
+    });
     </script>
     <script>
     /* ---------- Installer Nora : visible seulement si le navigateur le propose (V1, tutoriel) ---------- */

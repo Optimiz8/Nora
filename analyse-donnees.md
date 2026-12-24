@@ -1,6 +1,6 @@
 # Analyse des données — Nora
 
-> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.29.1 : aucune règle ajoutée ou retirée depuis la v2.21 (comptage par identifiant)
+> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.30 : aucune règle ajoutée ou retirée depuis la v2.21 (comptage par identifiant)
 
 ---
 

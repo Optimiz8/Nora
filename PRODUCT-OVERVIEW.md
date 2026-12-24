@@ -1,7 +1,7 @@
 # Nora — Vision & Stratégie Produit
 
 > **Document vivant.** À mettre à jour à chaque évolution significative : nouvelle fonctionnalité aboutie, décision de déploiement, changement de cap. Demander à Claude Code de le mettre à jour en fin de session si nécessaire.
-> Dernière mise à jour : 24 décembre 2026 — **document remis d'accord avec la V2 en ligne** : écrans, accueil, état du projet, déploiement (v2.29.1) ; **accueil plus aéré**, M'apaiser toujours visible, champ d'Écrire qui n'éblouit plus, lien des contacts dans Urgence (v2.29) ; **voir un exemple de sa carte** avant d'en avoir besoin, cacher ses consignes ou un seul texte, phrase au-dessus des contacts, emoji libre, bouton d'installation (v2.28) ; **agir depuis Ma carte** : l'envoyer (position annoncée), appeler ou écrire à un contact, s'apaiser puis revenir, terminer et enregistrer la crise (v2.27) ; **cacher une situation de l'accueil, choisir les contacts de sa carte, cacher « À propos de moi »** à nouveau (v2.26) ; **masquer un besoin, un état ou une capacité** à nouveau, dans les réglages de chaque situation, avec « Tout afficher / Tout masquer » et « Inclure les … » (v2.25) ; **ajouter ses propres besoins, états et capacités** à nouveau, dans les écrans de crise, avec modifier et supprimer (v2.24) ; **nouvel accueil** (v2.23) : logo et Menu, trois blocs Ma carte, Communiquer (Répondre, Écrire) et M'apaiser ; les Phrases prêtes sont dans l'écran Répondre ; 20 décembre 2026 — **bascule vers la V2** (v2.22) : accueil avec Ma carte par situation, Répondre, Écrire, Phrases prêtes, M'apaiser, Urgence ; première prise en main (prénom, accord, adaptations) ; Comment m'aider ; Mon profil ; « Une seule carte » ; les sections 4 et 6 décrivent encore la V1 et seront revues au lot 17 ; 13 décembre 2026 — logo sans l'étoile de Gemini, icône maskable = « n » seul (v2.21.2) ; restauration dès le premier écran du tutoriel et donnée abîmée mise de côté à la restauration (v2.20) ; sauvegarde envoyée hors du téléphone et rappel doux de sauvegarde (v2.19) ; brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
+> Dernière mise à jour : 24 décembre 2026 — **choisir la voix** de lecture, geste retour qui ferme les fenêtres (v2.30) ; **document remis d'accord avec la V2 en ligne** : écrans, accueil, état du projet, déploiement (v2.29.1) ; **accueil plus aéré**, M'apaiser toujours visible, champ d'Écrire qui n'éblouit plus, lien des contacts dans Urgence (v2.29) ; **voir un exemple de sa carte** avant d'en avoir besoin, cacher ses consignes ou un seul texte, phrase au-dessus des contacts, emoji libre, bouton d'installation (v2.28) ; **agir depuis Ma carte** : l'envoyer (position annoncée), appeler ou écrire à un contact, s'apaiser puis revenir, terminer et enregistrer la crise (v2.27) ; **cacher une situation de l'accueil, choisir les contacts de sa carte, cacher « À propos de moi »** à nouveau (v2.26) ; **masquer un besoin, un état ou une capacité** à nouveau, dans les réglages de chaque situation, avec « Tout afficher / Tout masquer » et « Inclure les … » (v2.25) ; **ajouter ses propres besoins, états et capacités** à nouveau, dans les écrans de crise, avec modifier et supprimer (v2.24) ; **nouvel accueil** (v2.23) : logo et Menu, trois blocs Ma carte, Communiquer (Répondre, Écrire) et M'apaiser ; les Phrases prêtes sont dans l'écran Répondre ; 20 décembre 2026 — **bascule vers la V2** (v2.22) : accueil avec Ma carte par situation, Répondre, Écrire, Phrases prêtes, M'apaiser, Urgence ; première prise en main (prénom, accord, adaptations) ; Comment m'aider ; Mon profil ; « Une seule carte » ; les sections 4 et 6 décrivent encore la V1 et seront revues au lot 17 ; 13 décembre 2026 — logo sans l'étoile de Gemini, icône maskable = « n » seul (v2.21.2) ; restauration dès le premier écran du tutoriel et donnée abîmée mise de côté à la restauration (v2.20) ; sauvegarde envoyée hors du téléphone et rappel doux de sauvegarde (v2.19) ; brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
 
 ---
 
@@ -113,7 +113,7 @@ L'accueil mène à cinq endroits : **Ma carte** (par situation), **Communiquer**
 
 - **Première prise en main** (`tutoriel.html`) : 3 écrans (prénom, accord, illustrations et adaptations), « Passer » à tout moment. À revoir, voir section 6.
 - **Mon profil** (`mon-profil.html`), **Informations médicales** (`infos-medicales.html`), **Contacts d'urgence** (`contacts-urgence.html`).
-- **Paramètres** (`parametres.html`) : partage, sauvegarde et restauration, réinitialisation.
+- **Paramètres** (`parametres.html`) : voix de lecture, partage, sauvegarde et restauration, réinitialisation.
 - **À propos** (`a-propos.html`), **FAQ** (`faq.html`), **Confidentialité** (`confidentialite.html`).
 
 ---
@@ -146,11 +146,11 @@ Depuis la v2.21.2, l'icône `maskable` du manifest (adaptative aux formes d'icô
 |---|---|---|
 | `--bg` | `#384657` | Fond principal de toutes les pages |
 | `--dark` | `#2E3A59` | Bleu marine — texte foncé, éléments sombres, headers |
-| `--light` | `#F5E4CC` | Crème — texte clair, cartes, **états actifs/sélectionnés** |
-| `--accent` | `#F7B89C` | Pêche/saumon — **boutons d'action primaire uniquement** |
+| `--light` | `#F5E4CC` | Crème — texte clair, cartes, **fond des choix non cochés** |
+| `--accent` | `#F7B89C` | Pêche/saumon — **choix cochés et boutons d'action primaire** |
 | `--danger` | `rgba(255, 70, 70, 0.8)` | Rouge — **boutons destructeurs uniquement** (suppression) |
 
-**Règle fondamentale :** `--light` pour les sélections/actifs. `--accent` uniquement pour les appels à l'action ("Commencer", "Valider"). `--danger` uniquement pour les actions destructrices irréversibles. Ne jamais inverser.
+**Règle fondamentale :** `--accent` pour les choix cochés et les boutons d'action primaire (« Commencer », « Valider »). `--light` pour le fond des choix non cochés et le texte clair. `--danger` uniquement pour les actions destructrices irréversibles. Ne jamais inverser.
 
 ### Thème système
 
@@ -215,7 +215,7 @@ La V2 reprend les fonctions de la V1. Toute fonction absente ou réduite est un 
 
 La **V2 est en ligne** depuis le 20 décembre 2026 (bascule en v2.22) ; dernière version : v2.29.1. Les retours des premiers essais et les fonctions de la V1 qui manquaient ont été repris de la v2.22.1 à la v2.29.
 
-**Étape en cours :** essais sur téléphone, et trois petits lots de code (gestes et voix ; journal et statistiques ; nettoyage). Détail dans [ROADMAP.md](ROADMAP.md), « Où on en est ».
+**Étape en cours :** essais sur téléphone, et deux petits lots de code (journal et statistiques ; nettoyage), après celui des gestes et de la voix (v2.30). Détail dans [ROADMAP.md](ROADMAP.md), « Où on en est ».
 
 **Ensuite :** la **phase alpha**, pas encore lancée : tests en conditions réelles par un petit groupe de personnes autistes adultes. Le protocole ([TESTS-ALPHA.md](TESTS-ALPHA.md)) date de mars 2026 et décrit encore les écrans de la V1 : à revoir avant de recruter.
 
@@ -227,7 +227,7 @@ Les idées V3 (post-crise guidé, axe psychoéducatif, nouvelles règles de stat
 
 **Fonctionnel**
 - [x] Toutes les pages de l'app (voir section 4)
-- [x] **Refonte V2** — accueil, Ma carte par situation, Répondre, Écrire, Urgence, Comment m'aider, accords (féminin, masculin, neutre), QR code lisible sans Nora (v2.18 à v2.29)
+- [x] **Refonte V2** — accueil, Ma carte par situation, Répondre, Écrire, Urgence, Comment m'aider, accords (féminin, masculin, neutre), QR code lisible sans Nora (v2.18 à v2.30)
 - [x] Questionnaire de crise V2 (déclencheurs catégorisés + intensité, 6 catégories)
 - [x] Statistiques synthétiques + analyse approfondie avec insights automatiques (règles A–Q)
 - [x] Profil de crise (`profil-crise.html`) — synthèse en phrases, patterns, partage
@@ -329,7 +329,7 @@ Les idées V3 (post-crise guidé, axe psychoéducatif, nouvelles règles de stat
 ## 9. To-do — par ordre de priorité
 
 > Cette section couvre les décisions **produit & stratégie** (tests utilisateurs, communication, déploiement).
-> Pour les tâches **fonctionnelles et techniques** (relectures, bugs, features), voir [ROADMAP.md](ROADMAP.md) — section "To-do list".
+> Pour les tâches **fonctionnelles et techniques** (relectures, bugs, features), voir la base Tâches de Notion, et [ROADMAP.md](ROADMAP.md) (« Où on en est ») pour le détail technique.
 > Pour le protocole de tests alpha complet (questionnaire, consentement, recrutement, calendrier), voir [TESTS-ALPHA.md](TESTS-ALPHA.md).
 
 ### 🔴 Priorité 1 — Avant de faire tester à quiconque

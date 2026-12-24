@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.29.1
+> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.30
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,31 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.30] — 24 décembre 2026 — Le geste retour ferme les fenêtres, et on choisit sa voix
+
+Maquette et textes validés par Marine le 24/12 (`audits/voix-retour-maquette.html`).
+
+### Ajouté
+- **Choisir la voix** (Paramètres → 🔊 Voix) : « Automatique » ou une voix française du téléphone, avec un bouton « Écouter » pour chacune. Le même choix sert dans Ma carte, Écrire et Répondre. Il est enregistré dès qu'on touche une voix, et il est dans la sauvegarde. Si la voix choisie n'est plus sur le téléphone, Nora reprend la voix automatique et le dit dans Paramètres. « Féminine » ou « masculine » n'est écrit que si le nom de la voix le dit.
+- **Une question avant de perdre ce qu'on écrit** : « Fermer sans enregistrer ? Ce que tu viens d'écrire sera perdu. », avec « Continuer à écrire » ou « Fermer sans enregistrer ». Elle vient au geste retour, si un texte a changé.
+
+### Corrigé
+- **Geste retour du téléphone** : il ferme la fenêtre ouverte au lieu de quitter la page, partout (phrases prêtes, contacts, situations, sons, statistiques, minuteur, respiration, ajouts personnels, Paramètres, confirmations). Minuteur : il ferme le volet ouvert ou arrête l'alarme. Playlist et Comment m'aider : il ferme la modification en cours.
+- **Pages à remplir** : Informations médicales et l'enregistrement d'une crise demandent aussi avant de perdre une saisie au geste retour. Dans Informations médicales et Playlist, le bouton Retour demande aussi.
+- **Écrire** : « Pas de voix française sur ce téléphone » ressemblait à une erreur dans un faux bouton. C'est maintenant une phrase simple, qui propose de montrer le texte en grand.
+- **Capacités** : « Comprendre » n'est plus coupé au milieu du mot à 360 px, ni à 411 px avec le texte agrandi.
+
+### Documents
+- Règle de couleur unique dans `CLAUDE.md` et `PRODUCT-OVERVIEW.md` : pêche pour les choix cochés et les boutons principaux, crème pour les choix non cochés et le texte clair.
+- `ROADMAP.md` : la to-do de mars 2026, triée avec Marine, est retirée (elle reste dans Git).
+
+### Technique
+- `nora-ui.js` : `garderRetour` et `protegerSaisie` ; toute fenêtre ouverte par `openModal` est prise en charge. Journal non modifié.
+- Nouveau `nora-voix.js`, nouvelle clé `voixLecture` (réglage).
+- Nouveaux `tests/v2-geste-retour.spec.js` et `tests/v2-voix.spec.js` ; 787 tests OK.
 
 ---
 

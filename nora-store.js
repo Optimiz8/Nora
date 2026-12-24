@@ -45,6 +45,7 @@
         profilPictos:             { type: S, cat: 'reglage', valide: pictosValide },       // couleur | sans
         carteQuestionAutisteFaite: { type: B, cat: 'etat' },                               // « dire que je suis autiste » déjà posée
         repondreVoix:             { type: B, cat: 'reglage' },                             // interrupteur « Voix » de l'écran Répondre (absent = éteint)
+        voixLecture:              { type: S, cat: 'reglage', valide: voixValide },         // voix choisie dans Paramètres, « nom|langue » (absent = automatique)
         commentAider:             { type: J, forme: 'objet', cat: 'donnee', valide: commentAiderValide }, // phrases de « Comment m'aider » changées par la personne : { 'comment-aider.xxx': texte } ; absent = le modèle
 
         // Contacts et informations médicales
@@ -183,6 +184,10 @@
         return typeof raw === 'string' && raw.length <= 5000;
     }
 
+    // « nom|langue » d'une voix française, telle que le téléphone la nomme.
+    function voixValide(raw) {
+        return typeof raw === 'string' && raw.length <= 200 && /^[^|<>]+\|fr(-[A-Za-z0-9-]+)?$/i.test(raw);
+    }
     function pictosValide(raw) {
         return raw === 'couleur' || raw === 'sans';
     }
@@ -1115,6 +1120,7 @@
         profilPictos: "Ton choix d'images dans les listes n'a pas pu être repris.",
         carteQuestionAutisteFaite: "Ta réponse sur le mot « autiste » n'a pas pu être reprise.",
         repondreVoix: "Ton choix de voix pour l'écran Répondre n'a pas pu être repris.",
+        voixLecture: "Ton choix de voix pour la lecture n'a pas pu être repris.",
         commentAider: "Tes phrases de « Comment m'aider » n'ont pas pu être reprises.",
         contactsUrgence: "Tes contacts d'urgence n'ont pas pu être repris.",
         infosMedicales: "Tes informations médicales n'ont pas pu être reprises.",

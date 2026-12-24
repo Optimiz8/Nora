@@ -1,16 +1,16 @@
 # Nora — Roadmap
 
-> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.29.1 (v2.29.1 : icônes Accueil et Paramètres redessinées au trait ; v2.29 : retours des essais de la v2.28, accueil, point rose, Écrire, Répondre, contacts dans Urgence ; v2.28 : derniers petits manques V1 dans les réglages d'une situation, exemple de la carte, phrase des contacts, bouton d'installation ; v2.27 : actions de Ma carte, partager, appeler, s'apaiser, terminer la crise ; v2.26 : manques V1 restants, cacher une situation de l'accueil, choisir les contacts d'une situation, cacher « À propos de moi » sans l'effacer ; v2.25 : masquer un besoin, un état ou une capacité dans les réglages d'une situation, à nouveau, avec « Inclure les … » et « Tout afficher / Tout masquer » ; v2.24 : ajouter ses propres besoins, états et capacités, à nouveau, avec modifier et supprimer ; v2.23 : retours des essais V2, groupe 6, accueil selon la proposition J et Répondre fusionné avec les Phrases prêtes ; v2.22.4 : retours des essais V2, groupe 5, Mon profil et tutoriel ; v2.22.3 : retours des essais V2, groupe 4, Capacités, Ma carte et Modifier une crise ; v2.22.2 : retours des essais V2, groupes 2 et 3, bandeaux, retours, Mes situations ; v2.22.1 : retours des essais V2, groupe 1, écran Répondre ; v2.22 : chantier 7, lot 16, bascule : la V2 remplace la V1, format de données 3 ; v2.21.20 : petit lot de préparation à la bascule, textes « à relire » validés et test de blocage, axe de `#noraDialog` et bouton rouge ; v2.21.19 : chantier 7, lot 15 de la V2, `comment-m-aider.html` construite à côté ; v2.21.18 : chantier 7, lot 14 de la V2, `index-v2.html` construite à côté ; v2.21.17 : chantier 7, lot 13 de la V2, `repondre.html` construite à côté ; v2.21.16 : chantier 7, lot 12 de la V2, `ma-carte.html` construite à côté ; v2.21.15 : petit lot de corrections communes aux pages V2 avant le lot 12 : flèche ▼ sans toucher, contour du bouton Accueil, accord de « obligé(e) », « À propos de moi » modifiable ; v2.21.14 : chantier 7, lot 11 de la V2, écran Urgence urgence.html, construit à côté ; v2.21.13 : chantier 7, lot 10 de la V2, moteur de Ma carte nora-carte.js, pas encore utilisé ; v2.21.12 : phrase « tu choisis quand » du lot 8 ; v2.21.11 : chantier 7, lot 8 de la V2, contextes-liste-v2.html et contexte-detail-v2.html construites à côté, pas encore utilisées ; v2.21.10 : chantier 7, lot 9 de la V2, ecrire.html construite à côté, pas encore utilisée ; v2.21.9 : chantier 7, lot 7 de la V2, prise-en-main-v2.html et mon-profil-v2.html construites à côté, pas encore utilisées ; v2.21.8 : chantier 7, lot 6 de la V2, capacites-v2.html construite à côté, pas encore utilisée ; v2.21.7 : chantier 7, lot 5 de la V2, etats-v2.html construite à côté, pas encore utilisée ; v2.21.6 : chantier 7, lot 4 de la V2, besoins-v2.html construite à côté, pas encore utilisée ; v2.21.5 : chantier 7, lot 3 de la V2, styles communs dans nora-common.css et test d'accessibilité commun, pas encore utilisés ; v2.21.4 : chantier 7, lot 2 de la V2, clés du profil déclarées dans le registre, pas encore utilisées ; v2.21.3 : chantier 7, lot 1 de la V2, listes et accords dans nora-data.js, pas encore utilisés ; v2.21.2 : étoile de Gemini retirée du logo et des icônes, logo.svg vectorisé sans police, icône maskable = « n » seul ; v2.21.1 : conversion des situations pour la V2, migration 3, écrite et testée, pas activée ; v2.21 : chantier fiabilité, partie 2 (1f), identifiants dans le journal, statistiques par identifiant, format de données 2 ; v2.20.3 : rapport d'audit de mars 2026 retiré de la publication ; v2.20.2 : fin du chantier socle, lot 16, une crise n'est plus perdue si le stockage est plein ; v2.20.1 : chantier socle, groupe D, lots 12 à 15, minuteur, journal et statistiques, plus aucun accès direct au stockage dans les pages ; v2.20 : chantier socle, groupe C, lots 8 à 11, bouton « Restaurer une sauvegarde » dans le tutoriel, restauration qui met de côté une donnée abîmée ; v2.19 : chantier socle, lot 7, et chantier 1, sauvegarde au nouveau format, envoi hors du téléphone, rappel doux ; v2.18.10 : chantier socle, groupe A, lots 4 à 6, carte, contextes, respiration et sons, règle des noms du mixeur corrigée ; v2.18.9 : chantier socle, lot 3, contacts et cartes de communication, fenêtre de confirmation partagée ; v2.18.8 : chantier socle, lot 2, parcours de crise ; v2.18.7 : chantier socle, lot 1, scripts partagés et petites pages, liste de la confidentialité corrigée ; v2.18.6 : chantier socle, lot 0, socle chargé dans les pages sans rien changer ; v2.18.5 : mode sombre, textes peu lisibles corrigés sur toutes les pages ; v2.18.4 : cartes de communication sans défilement dans le vide ; v2.18.3 : chantier 3, défilement fantôme ; v2.18.2 : QR lisible en mode sombre, infos médicales repliées sur la page de lecture ; v2.18.1 : QR affiché tout de suite, contenu = exactement la page ; v2.18 : QR code fabriqué dans Nora et page de lecture ; v2.17 : chantier fiabilité partie 1, tâches dans Notion, plus de cases à cocher ; v2.16.3 : chantier sécurité et corrections de la revue ; v2.16.4 : tests d'import mis à jour) ; le reste du document date de novembre 2026. Le suivi des tâches se fait désormais dans Notion (base Tâches).
+> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.30 (v2.30 : geste retour qui ferme les fenêtres, choix de la voix ; v2.29.1 : icônes Accueil et Paramètres redessinées au trait ; v2.29 : retours des essais de la v2.28, accueil, point rose, Écrire, Répondre, contacts dans Urgence ; v2.28 : derniers petits manques V1 dans les réglages d'une situation, exemple de la carte, phrase des contacts, bouton d'installation ; v2.27 : actions de Ma carte, partager, appeler, s'apaiser, terminer la crise ; v2.26 : manques V1 restants, cacher une situation de l'accueil, choisir les contacts d'une situation, cacher « À propos de moi » sans l'effacer ; v2.25 : masquer un besoin, un état ou une capacité dans les réglages d'une situation, à nouveau, avec « Inclure les … » et « Tout afficher / Tout masquer » ; v2.24 : ajouter ses propres besoins, états et capacités, à nouveau, avec modifier et supprimer ; v2.23 : retours des essais V2, groupe 6, accueil selon la proposition J et Répondre fusionné avec les Phrases prêtes ; v2.22.4 : retours des essais V2, groupe 5, Mon profil et tutoriel ; v2.22.3 : retours des essais V2, groupe 4, Capacités, Ma carte et Modifier une crise ; v2.22.2 : retours des essais V2, groupes 2 et 3, bandeaux, retours, Mes situations ; v2.22.1 : retours des essais V2, groupe 1, écran Répondre ; v2.22 : chantier 7, lot 16, bascule : la V2 remplace la V1, format de données 3 ; v2.21.20 : petit lot de préparation à la bascule, textes « à relire » validés et test de blocage, axe de `#noraDialog` et bouton rouge ; v2.21.19 : chantier 7, lot 15 de la V2, `comment-m-aider.html` construite à côté ; v2.21.18 : chantier 7, lot 14 de la V2, `index-v2.html` construite à côté ; v2.21.17 : chantier 7, lot 13 de la V2, `repondre.html` construite à côté ; v2.21.16 : chantier 7, lot 12 de la V2, `ma-carte.html` construite à côté ; v2.21.15 : petit lot de corrections communes aux pages V2 avant le lot 12 : flèche ▼ sans toucher, contour du bouton Accueil, accord de « obligé(e) », « À propos de moi » modifiable ; v2.21.14 : chantier 7, lot 11 de la V2, écran Urgence urgence.html, construit à côté ; v2.21.13 : chantier 7, lot 10 de la V2, moteur de Ma carte nora-carte.js, pas encore utilisé ; v2.21.12 : phrase « tu choisis quand » du lot 8 ; v2.21.11 : chantier 7, lot 8 de la V2, contextes-liste-v2.html et contexte-detail-v2.html construites à côté, pas encore utilisées ; v2.21.10 : chantier 7, lot 9 de la V2, ecrire.html construite à côté, pas encore utilisée ; v2.21.9 : chantier 7, lot 7 de la V2, prise-en-main-v2.html et mon-profil-v2.html construites à côté, pas encore utilisées ; v2.21.8 : chantier 7, lot 6 de la V2, capacites-v2.html construite à côté, pas encore utilisée ; v2.21.7 : chantier 7, lot 5 de la V2, etats-v2.html construite à côté, pas encore utilisée ; v2.21.6 : chantier 7, lot 4 de la V2, besoins-v2.html construite à côté, pas encore utilisée ; v2.21.5 : chantier 7, lot 3 de la V2, styles communs dans nora-common.css et test d'accessibilité commun, pas encore utilisés ; v2.21.4 : chantier 7, lot 2 de la V2, clés du profil déclarées dans le registre, pas encore utilisées ; v2.21.3 : chantier 7, lot 1 de la V2, listes et accords dans nora-data.js, pas encore utilisés ; v2.21.2 : étoile de Gemini retirée du logo et des icônes, logo.svg vectorisé sans police, icône maskable = « n » seul ; v2.21.1 : conversion des situations pour la V2, migration 3, écrite et testée, pas activée ; v2.21 : chantier fiabilité, partie 2 (1f), identifiants dans le journal, statistiques par identifiant, format de données 2 ; v2.20.3 : rapport d'audit de mars 2026 retiré de la publication ; v2.20.2 : fin du chantier socle, lot 16, une crise n'est plus perdue si le stockage est plein ; v2.20.1 : chantier socle, groupe D, lots 12 à 15, minuteur, journal et statistiques, plus aucun accès direct au stockage dans les pages ; v2.20 : chantier socle, groupe C, lots 8 à 11, bouton « Restaurer une sauvegarde » dans le tutoriel, restauration qui met de côté une donnée abîmée ; v2.19 : chantier socle, lot 7, et chantier 1, sauvegarde au nouveau format, envoi hors du téléphone, rappel doux ; v2.18.10 : chantier socle, groupe A, lots 4 à 6, carte, contextes, respiration et sons, règle des noms du mixeur corrigée ; v2.18.9 : chantier socle, lot 3, contacts et cartes de communication, fenêtre de confirmation partagée ; v2.18.8 : chantier socle, lot 2, parcours de crise ; v2.18.7 : chantier socle, lot 1, scripts partagés et petites pages, liste de la confidentialité corrigée ; v2.18.6 : chantier socle, lot 0, socle chargé dans les pages sans rien changer ; v2.18.5 : mode sombre, textes peu lisibles corrigés sur toutes les pages ; v2.18.4 : cartes de communication sans défilement dans le vide ; v2.18.3 : chantier 3, défilement fantôme ; v2.18.2 : QR lisible en mode sombre, infos médicales repliées sur la page de lecture ; v2.18.1 : QR affiché tout de suite, contenu = exactement la page ; v2.18 : QR code fabriqué dans Nora et page de lecture ; v2.17 : chantier fiabilité partie 1, tâches dans Notion, plus de cases à cocher ; v2.16.3 : chantier sécurité et corrections de la revue ; v2.16.4 : tests d'import mis à jour) ; le reste du document date de novembre 2026. Le suivi des tâches se fait désormais dans Notion (base Tâches).
 > Stack : HTML / CSS / JavaScript vanilla · PWA · GitHub Pages
 
 ---
 
-## Où on en est — 24 décembre 2026 (v2.29.1)
+## Où on en est — 24 décembre 2026 (v2.30)
 
 - **V2 en ligne** depuis le 20 décembre 2026 (bascule, v2.22). Retours d'essais et fonctions de la V1 repris de la v2.22.1 à la v2.29.
 - **Étape en cours** : essais sur téléphone, et petits lots de code, l'un après l'autre :
-  - **Lot A, gestes et voix** (en cours) : le geste retour ferme les fenêtres ouvertes ; texte plus clair quand aucune voix française n'est disponible dans Écrire ; choix de la voix ; « Comprendre » coupé à 360 px dans Capacités.
-  - **Lot B, journal et statistiques** (après A) : listes V2 dans le formulaire du journal ; « Risque de me faire mal » inscrit au journal ; capacités cochées par identifiant ; ligne à part « Je ne sais pas ce que je ressens » dans les statistiques.
+  - **Lot A, gestes et voix** (fait en v2.30, à essayer sur téléphone) : le geste retour ferme les fenêtres ouvertes ; texte plus clair quand aucune voix française n'est disponible dans Écrire ; choix de la voix ; « Comprendre » coupé à 360 px dans Capacités. Reste à voir : la voix du Minuteur ne suit pas encore ce choix.
+  - **Lot B, journal et statistiques** (à faire) : listes V2 dans le formulaire du journal ; « Risque de me faire mal » inscrit au journal ; capacités cochées par identifiant ; ligne à part « Je ne sais pas ce que je ressens » dans les statistiques.
   - **Lot C, nettoyage** (après les essais ; lot 17 du chantier 7) : pages de renvoi, `preview-logo.html`, code V1 plus utilisé.
 - **À part** : bug connu du bouton « Envoyer (Drive, mail…) » de la sauvegarde, à examiner avec le téléphone de Marine ; tutoriel et première prise en main (chantier 16), après les essais et une fois les écrans figés.
 - **Avant les tests alpha** : essai du QR code sur iPhone, relecture par un·e professionnel·le de santé, conformité légale, `TESTS-ALPHA.md` à remettre d'accord avec la V2.
@@ -106,7 +106,6 @@ Livré : 4 raccourcis — Carte d'urgence · Communication · Exercices de respi
 ## Chantiers issus de l'audit de novembre 2026
 
 > Source : `audits/audit-2026-11-fable.md` (non publié) — partie 10 pour le détail de chaque chantier (objectif, fichiers, critère de « terminé », risques), partie 12 pour les précisions de conception.
-> Ces chantiers passent **avant** la to-do « Avant présentation » ci-dessous.
 
 ### Règles pour l'agent qui prend un chantier
 
@@ -178,7 +177,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Taille : moyen
 - Modèle : Sonnet
 - Dépend de : chantier 1 (qui remet les tests existants en marche)
-- Suivi : jamais mené comme chantier à part, mais chaque lot a ajouté ses tests : 738 tests dans 28 fichiers au 24 décembre 2026 (v2.29.1), en plus des vérifications de `tests/socle/`. À comparer avec le critère « terminé » de l'audit avant de le fermer.
+- Suivi : jamais mené comme chantier à part, mais chaque lot a ajouté ses tests : 787 tests dans 30 fichiers au 24 décembre 2026 (v2.30), en plus des vérifications de `tests/socle/`. À comparer avec le critère « terminé » de l'audit avant de le fermer.
 
 **Chantier 5a — Socle partagé : conception** (`nora-store.js`, `nora-ui.js`, compléments de `nora-common.css`, plan de migration page par page)
 - Taille : moyen
@@ -241,7 +240,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Taille : gros
 - Modèle : Opus pour la conception, Sonnet pour l'intégration
 - Dépend de : conception (étape 3), chantier 5
-- Suivi : en grande partie fait avec la V2 : Répondre (oui / non, phrases prêtes), Écrire (montrer, faire lire), nouvelles listes de besoins, ressenti, capacités à 4 états, accords. Reste : choix de la voix (lot A), listes V2 dans le journal (lot B). À comparer ensuite avec la version 2 de la conception.
+- Suivi : en grande partie fait avec la V2 : Répondre (oui / non, phrases prêtes), Écrire (montrer, faire lire), nouvelles listes de besoins, ressenti, capacités à 4 états, accords, choix de la voix (v2.30). Reste : listes V2 dans le journal (lot B). À comparer ensuite avec la version 2 de la conception.
 
 **Chantier 9 — Pour les aidants** (proches et inconnus, traités séparément ; carte en image et imprimable)
 - Taille : moyen
@@ -292,83 +291,9 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Taille : petit
 - Modèle : Sonnet
 - Dépend de : rien
-- Suivi : README, PRODUCT-OVERVIEW, ROADMAP, ARCHITECTURE et analyse-donnees remis d'accord avec la V2 le 24 décembre 2026. Reste : `TESTS-ALPHA.md`, et le tri de la to-do de mars plus bas (avec Marine).
+- Suivi : README, PRODUCT-OVERVIEW, ROADMAP, ARCHITECTURE et analyse-donnees remis d'accord avec la V2 le 24 décembre 2026. To-do de mars 2026 triée avec Marine et retirée (v2.30). `TESTS-ALPHA.md` : suivi dans la tâche Notion des tests alpha.
 
 **Ensuite seulement** : tests alpha ([TESTS-ALPHA.md](TESTS-ALPHA.md)), puis version Play Store.
-
----
-
-## To-do list — Avant présentation (mars 2026)
-
-> **À trier** (tâche Notion « Trier les to-do de mars 2026 ») : pour chaque ligne, garder (→ tâche Notion), remplacer par la V2 ou abandonner. Les lignes marquées « (fait) » étaient cochées.
-
-> Cette section couvre les tâches **fonctionnelles et techniques** (tests, relectures, features).
-> Pour les décisions **produit & stratégie** (tests utilisateurs, déploiement, communication), voir [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) — section 9.
-> Pour le protocole de tests alpha complet, voir [TESTS-ALPHA.md](TESTS-ALPHA.md).
-
-### Restructuration accueil — communication
-
-- **Bug** : icônes de navigation (footer/header) qui ne s'affichent plus depuis le dernier commit — à investiguer
-- **Carte d'urgence** : sortir du flux "communiquer" → bouton flottant fixe en bas à droite (miroir symétrique du timer en bas à gauche), accès direct sans modale
-- **Bouton principal** : renommer → **"Communiquer"** avec sous-titre "quand parler devient difficile" (remplace "J'ai besoin d'aide et de communiquer")
-- **Modale derrière** : passer à 2 options seulement — cartes de communication + communiquer selon le contexte (libellés et éventuelles évolutions à affiner)
-
-### Tests à valider
-
-#### Vérifications visuelles
-- (fait) `faq.html` — Q11 et Q12 s'ouvrent/ferment correctement au tap ✅
-- `stats.html` — Texte chapeau "Ces observations…" s'affiche sous "À retenir" sans casser la mise en page (nécessite des données)
-- (fait) `recap.html` — Modale "Qu'est-ce qu'une crise autistique ?" : définition lisible, meltdown/shutdown en gras ✅
-- (fait) `enregistrement-crise.html` + `recap.html` — Type de crise : libellé "Meltdown (réaction extériorisée, involontaire)" ✅
-- (fait) `coherence.html` — Modale ℹ️ : texte reformulé lisible et cohérent ✅
-
-#### Tests fonctionnels
-- `tutoriel.html` (V2.16) — parcours complet (tester en navigation privée)
-  - Step 1 (Bienvenue) : logo, 4 bullets, bouton "Commencer" → step 2
-  - Step 2 (Prénom) : saisir prénom → vérifie qu'il apparaît en step 3 ("Bonjour [prénom] !")
-  - Step 3 : 4 cartes animées en cascade, indicateur "1/4" affiché
-  - Steps 4–6 : navigation, indicateur 1/4…4/4 s'incrémente correctement, bouton "Passer ›" visible
-  - Step 7 (hub) : les 3 items apparaissent sans coche au premier lancement
-  - Bouton hub sans rien configuré : libellé "Commencer ›" → va en step 8
-  - Bouton hub partiellement configuré : libellé "Continuer ›" → va au premier non-complété
-  - Bouton hub tout configuré : libellé "Voir le résumé ›" → va en step 11
-  - Step 8 → "Configurer ma carte" → carte-config.html → sauvegarder → retour automatique sur le hub (step 7), coche carte apparaît
-  - Step 8 → "Passer pour l'instant" → va en step 9
-  - Step 9 : basculer simplifié ↔ personnalisé, vérifier `contexte_messageUnique` en localStorage, bouton Continuer → retour hub
-  - Step 10 → "Voir mes cartes" → cartes-communication.html → retour → step 10 (pas hub), coche cartes com
-  - Step 11 : titre "Tout est en place, [prénom] !" si tout configuré, "C'est un bon début, [prénom] !" si partiel
-  - Bannière index.html : visible si rien configuré, disparaît après config carte
-- (fait) Import ✅ testé V2.13.3 — données restaurées correctement, toast de confirmation OK (les entrées créées après l'export ne sont pas réimportées — comportement attendu)
-- (fait) `enregistrement-crise.html` — parcours complet : nouveau + édition ✅
-- (fait) `recap.html` — accordéon déclencheurs : ouverture/fermeture des catégories ✅
-- (fait) `recap.html` — "Fin de crise ?" sur index après retour accueil : modale n'apparaît plus ✅
-- (fait) `enregistrement-crise.html` (V2.13.1) — modale déclencheurs : accordéon, couleur, police, preview, bouton Annuler, sélection + slider intensité + sauvegarde ✅
-- (fait) Export sélectif des crises (`journal.html`) ✅
-- (fait) App Shortcuts Android — icônes SVG validées ✅
-- (fait) Service Worker hors-ligne — testé en mode avion (Samsung S25) : navigation entre pages OK, création de crise OK ✅
-- ~~Sons sur Safari iOS < 17~~ — différé à la phase alpha/bêta (pas de matériel dispo)
-
-### Relecture des textes (generés par IA, pas encore relus par Marine)
-
-#### 🔴 Relecture de fond à faire
-- Relecture détaillée des catégories de déclencheurs et des déclencheurs eux-mêmes : pertinence des libellés, descriptions, cohérence des catégories, doublons sémantiques — dans `nora-data.js`, affiché dans `enregistrement-crise.html` et `journal.html`
-
-#### 🟠 Priorité moyenne
-- `a-propos.html` — Relecture complète des textes
-- `recap.html` — Texte partageable passants : envisager d'ajouter une section "Ce que tu peux faire" (3 actions concrètes)
-- (fait) `enregistrement-crise.html` — Vérifier manuellement la liste complète des déclencheurs (6 catégories, tous les libellés, doublons éventuels) ✅ audit complet + corrections V2.11.1
-
-#### ✅ Déjà relu / validé
-- `recap.html` — Modale "Qu'est-ce qu'une crise autistique ?" ✅ (définition réécrite : meltdown + shutdown distincts)
-- `enregistrement-crise.html` — Descriptions Meltdown / Shutdown / Mixte ✅ ("perte de contrôle" → "réaction involontaire")
-- `coherence.html` — Modales ℹ️ des programmes ✅ (durée reformulée, distinction effet immédiat / pratique régulière)
-- `stats.html` — Insights A–Q ✅ (nuance K "Bonne nouvelle" supprimée, chapeau "tendances pas diagnostics" ajouté)
-- `profil-crise.html` — Phrases d'insights dynamiques ✅ (formulations neutres, rien à corriger)
-- `faq.html` — 17 réponses ✅ (Q11 stats ≠ diagnostic + Q12 multi-appareils + réorganisation 4 sections + Q16 enrichie mention professionnels)
-- `confidentialite.html` — Les accordéons ✅ (QR code reformulé)
-- `coherence.html` — Messages de fin d'exercice ("Bien joué !" + messages par programme) ✅
-- `conseils.html` — Liste par défaut ✅ (faute "Prenez" corrigée, liens fidgets + harmonie visuelle ajoutés)
-- `faq.html` — Q8 "Comment identifier le début et la fin d'une crise ?" ✅
 
 ---
 

@@ -340,8 +340,10 @@
 <script>
 document.getElementById('btnRetour').addEventListener('click', function() {
   var deLaCarte = NoraStore.get('calmSource') === 'carte';   // ouvert depuis Ma carte
-  NoraStore.remove('calmSource');
-  NoraUI.goBack(deLaCarte ? 'ma-carte.html' : 'index.html#calm');
+  NoraUI.goBack(deLaCarte ? 'ma-carte.html' : 'index.html#calm', {
+    confirmIf: () => !!finRetour && formulaireModifie(),
+    before: () => NoraStore.remove('calmSource')
+  });
 });
 document.getElementById('btnOpen').addEventListener('click', openPlaylist);
 document.getElementById('btnEdit').addEventListener('click', editPlaylist);
@@ -357,7 +359,16 @@ function isHttpsUrl(url) {
   return typeof url === 'string' && /^https:\/\/[^\s]+$/i.test(url.trim());
 }
 
+// Formulaire ouvert : le geste retour du téléphone le ferme, et demande d'abord si quelque chose est écrit.
+let finRetour = null;
+let saisieDepart = '';
+function saisie() {
+  return JSON.stringify([document.getElementById('playlistName').value, document.getElementById('playlistUrl').value]);
+}
+function formulaireModifie() { return saisie() !== saisieDepart; }
+
 function updateDisplay() {
+  if (finRetour) { finRetour(); finRetour = null; }
   const name = NoraStore.get('playlistName');
   const url = NoraStore.get('lienPlaylist');
 
@@ -390,6 +401,7 @@ function editPlaylist() {
   const url = NoraStore.get('lienPlaylist');
   if (name) document.getElementById('playlistName').value = name;
   if (url) document.getElementById('playlistUrl').value = url;
+  saisieDepart = saisie();
 }
 
 function showForm() {
@@ -397,6 +409,8 @@ function showForm() {
   document.getElementById('noPlaylist').style.display = 'none';
   document.getElementById('formSection').style.display = 'block';
   document.getElementById('successMessage').classList.remove('visible');
+  saisieDepart = saisie();
+  if (!finRetour) finRetour = NoraUI.garderRetour(cancelForm, { modifie: formulaireModifie, page: true });
 }
 
 function cancelForm() {
@@ -421,6 +435,7 @@ function savePlaylist(event) {
   if (name && url) {
     NoraStore.set('playlistName', name);
     NoraStore.set('lienPlaylist', url);
+    saisieDepart = saisie();
 
     // Afficher le message de confirmation
     document.getElementById('successMessage').classList.add('visible');

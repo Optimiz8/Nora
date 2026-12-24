@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="nora-common.css">
 <script src="nora-store.js"></script>
 <script src="nora-ui.js"></script>
+<script src="nora-voix.js"></script>
 <title>Nora – Répondre</title>
 
 <style>
@@ -199,32 +200,13 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ---------- Voix : voix du téléphone seulement, jamais rien de lu sans appui sur une réponse ou une phrase (R11) ---------- */
-  var synth = ('speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') ? window.speechSynthesis : null;
-  function voixFrancaise() {
-    if (!synth) return null;
-    var v = [];
-    try { v = synth.getVoices() || []; } catch (e) { v = []; }
-    var locales = v.filter(function (x) { return x.localService === true && /^fr/i.test(x.lang); });
-    return locales.filter(function (x) { return String(x.lang).replace('_', '-').toLowerCase() === 'fr-fr'; })[0] || locales[0] || null;
-  }
-  function quandVoixPretes(suite) {
-    if (!synth) { suite(); return; }
-    var fait = false;
-    function fin() { if (fait) return; fait = true; suite(); }
-    var deja = [];
-    try { deja = synth.getVoices() || []; } catch (e) { deja = []; }
-    if (deja.length) { fin(); return; }
-    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', fin);
-    setTimeout(fin, 800);
-  }
+  var synth = NoraVoix.synthese();
   function dire(texte, sortie, suite) {
     if (!synth) { sortie.textContent = 'Ce téléphone ne sait pas lire à voix haute.'; if (suite) suite(); return; }
-    quandVoixPretes(function () {
-      var v = voixFrancaise();
+    NoraVoix.pretes(function () {
+      var v = NoraVoix.voix();
       if (!v) { sortie.textContent = "Ce téléphone n'a pas de voix française : rien n'est lu."; if (suite) suite(); return; }
-      var u = new SpeechSynthesisUtterance(texte);
-      u.lang = 'fr-FR';
-      u.voice = v;
+      var u = NoraVoix.regler(new SpeechSynthesisUtterance(texte), v);
       try { synth.cancel(); synth.speak(u); } catch (e) { sortie.textContent = "Ce téléphone n'a pas pu lire à voix haute."; return; }
       sortie.textContent = suite ? '' : 'Dit à voix haute.';   // consigne : pas de message, le cadre garde sa taille
       if (suite) suite();

@@ -299,6 +299,9 @@ html, body, .header-icon, .back-button {
   gap: var(--space-3);
 }
 
+.nora-modal-actions--pile { flex-direction: column; }
+.nora-modal-actions--pile .nora-btn { flex: none; width: 100%; }
+
 /* ---------- BOUTONS ---------- */
 .nora-btn {
   flex: 1;

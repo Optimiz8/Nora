@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="nora-common.css">
 <script src="nora-store.js"></script>
 <script src="nora-ui.js"></script>
+<script src="nora-voix.js"></script>
 <script src="nora-data.js" defer></script>
 <title>Nora – Ma carte</title>
 
@@ -671,6 +672,7 @@ function ouvrirFenetre(id, focus) {
   fenetre = id;
   NoraUI.openModal(id, {
     initialFocus: document.getElementById(focus),
+    retour: false,
     onClose: function (raison) {
       if (raison === 'suite' || raison === 'popstate') return;
       fenetre = null;
@@ -876,21 +878,6 @@ function finDeLecture() {
   document.getElementById('btn-pause').hidden = true;
   document.getElementById('btn-pause').textContent = 'Pause';
 }
-function voixFrancaise() {
-  return window.speechSynthesis.getVoices().filter(function (v) { return /^fr/i.test(v.lang) && v.localService === true; })[0] || null;
-}
-function quandVoixPretes(suite) {
-  var synth = window.speechSynthesis, fait = false;
-  function fin() {
-    if (fait) return;
-    fait = true;
-    synth.removeEventListener('voiceschanged', fin);
-    suite();
-  }
-  if (synth.getVoices().length) return fin();
-  synth.addEventListener('voiceschanged', fin);
-  setTimeout(fin, 1000);
-}
 function lireAVoixHaute(phrases, bouton) {
   if (boutonActif === bouton) { arreterLecture(); return; }
   arreterLecture();
@@ -899,17 +886,15 @@ function lireAVoixHaute(phrases, bouton) {
     messageVoix("Ce téléphone ne sait pas lire à voix haute.");
     return;
   }
-  quandVoixPretes(function () {
+  NoraVoix.pretes(function () {
     if (demande !== lecture) return;   // autre bouton touché entre-temps
-    var voix = voixFrancaise();
+    var voix = NoraVoix.voix();
     if (!voix) { messageVoix("Ce téléphone n'a pas de voix française : la lecture à voix haute n'est pas possible."); return; }
     var synth = window.speechSynthesis, moi = ++lecture, p = phrases;
     messageVoix('');
     if (p.length) marquerLecture(bouton);
     p.forEach(function (texte, i) {
-      var u = new SpeechSynthesisUtterance(texte);
-      u.lang = 'fr-FR';
-      u.voice = voix;
+      var u = NoraVoix.regler(new SpeechSynthesisUtterance(texte), voix);
       var fin = function () { if (moi === lecture && i === p.length - 1) finDeLecture(); };
       u.onend = fin;
       u.onerror = function () { if (moi === lecture) finDeLecture(); };

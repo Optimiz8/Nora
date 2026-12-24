@@ -1468,6 +1468,7 @@
       updateUI();
       const overlay = document.getElementById('alarmOverlay');
       overlay.classList.add('visible');
+      garderRetour('alarme', stopAlarm);
       if (timerStyle === 'kawaii') {
         stopBgRain();
         stopKawaiiAnim();
@@ -1511,6 +1512,7 @@
     }
 
     function stopAlarmEffects() {
+      finRetour('alarme');
       clearInterval(alarmInterval);
       alarmInterval = null;
       speechSynthesis.cancel();
@@ -1738,13 +1740,20 @@
       NoraUI.toast(FIN_TOASTS[finMode], 3200);
     }
 
+    /* ---------- GESTE RETOUR DU TÉLÉPHONE : ferme le volet ouvert ou arrête l'alarme ---------- */
+    const finsRetour = {};
+    function garderRetour(id, fermer) { if (!finsRetour[id]) finsRetour[id] = NoraUI.garderRetour(fermer); }
+    function finRetour(id) { if (finsRetour[id]) { finsRetour[id](); delete finsRetour[id]; } }
+
     /* ---------- DURATION SHEET ---------- */
     function openDurationSheet() {
       syncCarouselToTime(timeRemaining, 'trackH', 'trackM', 'trackS');
       document.getElementById('durationSheet').classList.add('visible');
+      garderRetour('durationSheet', closeDurationSheet);
     }
 
     function closeDurationSheet() {
+      finRetour('durationSheet');
       document.getElementById('durationSheet').classList.remove('visible');
     }
 
@@ -1760,15 +1769,18 @@
     function openSnoozeSheet() {
       syncCarouselToTime(300, 'snoozeTrackH', 'snoozeTrackM', 'snoozeTrackS');
       document.getElementById('snoozeSheet').classList.add('visible');
+      garderRetour('snoozeSheet', closeSnoozeSheet);
     }
 
     function closeSnoozeSheet() {
+      finRetour('snoozeSheet');
       document.getElementById('snoozeSheet').classList.remove('visible');
     }
 
     function onBackdropClick(e, sheetId) {
-      if (e.target === document.getElementById(sheetId))
-        document.getElementById(sheetId).classList.remove('visible');
+      if (e.target !== document.getElementById(sheetId)) return;
+      finRetour(sheetId);
+      document.getElementById(sheetId).classList.remove('visible');
     }
 
     /* ---------- STYLE SHEET ---------- */
@@ -1777,9 +1789,11 @@
       const active = document.getElementById('styleBtn-' + timerStyle);
       if (active) active.classList.add('active');
       document.getElementById('styleSheet').classList.add('visible');
+      garderRetour('styleSheet', closeStyleSheet);
     }
 
     function closeStyleSheet() {
+      finRetour('styleSheet');
       document.getElementById('styleSheet').classList.remove('visible');
     }
 

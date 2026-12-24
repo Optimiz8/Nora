@@ -43,13 +43,15 @@ Rien de ce que l'utilisatrice écrit (noms, textes, fichier importé, liens) ne 
 ```
 --bg:     #384657  (fond principal)
 --dark:   #2E3A59  (bleu marine — texte foncé, éléments sombres)
---light:  #F5E4CC  (crème — texte clair, état actif/sélectionné)
---accent: #F7B89C  (pêche/saumon — boutons d'action primaire uniquement)
+--light:  #F5E4CC  (crème — texte clair, fond des choix non cochés)
+--accent: #F7B89C  (pêche/saumon — choix cochés et boutons d'action primaire)
 --danger: rgba(255, 70, 70, 0.8)  (rouge — boutons destructeurs uniquement, ex. suppression)
 ```
 Exception documentée : les 4 couleurs sémantiques d'état des capacités sont hors-charte mais conservées pour leur utilité fonctionnelle :
 - dans `journal.html` (vert/orange/rouge/gris en dégradé très transparent) ;
 - dans **Ma carte** et l'écran **Capacités** de la V2 (atelier 4b, 13/12/2026) : Impossible `#f5a09a`, Difficile `#f2b566`, Possible `#9fd3a0`, Peut-être `#b9c0cc`. Toujours avec la forme et le mot (« ✕ Impossible : parler »), jamais sur fond crème (`--light`), seulement sur `--bg` ou `--dark`.
+
+Autre exception (décision de Marine, 24/12/2026) : le rond blanc des interrupteurs (`.toggle-knob`, Paramètres et Phrases prêtes) est gardé tel quel. Ne pas le changer.
 
 ## Règle fondamentale UI
 > **`--accent` (rose/pêche) pour les items sélectionnés dans les listes (besoins, états) — avec `box-shadow:0 4px 8px rgba(0,0,0,0.2)`.**

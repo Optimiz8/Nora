@@ -119,6 +119,96 @@
         if (previous && typeof previous.focus === 'function' && doc.contains(previous)) previous.focus();
     }
 
+    /* ---------- GESTE RETOUR DU TÉLÉPHONE ---------- */
+    // Chaque fenêtre ouverte a son repère dans l'historique : le geste retour l'enlève et ferme la fenêtre.
+    // Fermée autrement, son repère reste (un history.back() ici annulerait un départ vers une autre page) :
+    // il est repris par la fenêtre suivante, ou sauté au prochain geste retour.
+    var gardes = [];
+    var dernierRepere = Date.now();
+    var etatConnu = global.history.state;
+    var repere = lireRepere();
+    var adresse = global.location.href;
+
+    function lireRepere() {
+        var s = global.history.state;
+        return s && typeof s === 'object' && s.noraRetour ? s.noraRetour : null;
+    }
+    function gardeDe(id) {
+        for (var i = 0; i < gardes.length; i++) if (gardes[i].repere === id) return gardes[i];
+        return null;
+    }
+    function liberer(garde) {
+        var i = gardes.indexOf(garde);
+        if (i !== -1) gardes.splice(i, 1);
+    }
+    function poser(garde) {
+        var actuel = lireRepere();
+        if (!actuel || gardeDe(actuel)) {
+            actuel = ++dernierRepere;
+            global.history.pushState({ noraRetour: actuel }, '');
+        }
+        garde.repere = repere = actuel;
+        etatConnu = global.history.state;
+        adresse = global.location.href;
+    }
+
+    // garderRetour(fermer, { modifie, demander }) : le geste retour appelle fermer() au lieu de quitter la page.
+    //   modifie    fonction → vrai s'il y a une saisie à ne pas perdre : une question est posée avant fermer()
+    //   demander   fonction(fermer) → pose la question à la place de celle de Nora
+    // Renvoie la fonction à appeler quand le panneau se ferme autrement.
+    function garderRetour(fermer, options) {
+        var o = options || {};
+        var garde = { fermer: fermer, modifie: o.modifie, demander: o.demander || demanderSaisie, page: o.page === true };
+        poser(garde);
+        gardes.push(garde);
+        return function () { liberer(garde); };
+    }
+
+    // protegerSaisie(modifie, { demander }) : pour une page à remplir. Posé au premier appui ou à la première lettre.
+    function protegerSaisie(modifie, options) {
+        var o = options || {}, fin = null;
+        function quitter() { if (fin) fin(); global.history.back(); }
+        function installer() {
+            doc.removeEventListener('click', installer, true);
+            doc.removeEventListener('input', installer, true);
+            fin = garderRetour(quitter, { modifie: modifie, demander: o.demander, page: true });
+        }
+        doc.addEventListener('click', installer, true);
+        doc.addEventListener('input', installer, true);
+        return { quitter: quitter };
+    }
+
+    function demanderSaisie(fermer) {
+        confirm('Fermer sans enregistrer ? Ce que tu viens d\'écrire sera perdu.', {
+            onOk: fermer, okLabel: 'Fermer sans enregistrer', cancelLabel: 'Continuer à écrire', garder: true
+        });
+    }
+
+    global.addEventListener('popstate', function (e) {
+        var avant = repere, memeAdresse = adresse === global.location.href;
+        repere = lireRepere();
+        etatConnu = global.history.state;
+        adresse = global.location.href;
+        if (!avant || avant === repere || !memeAdresse) return;   // étape posée par la page : elle s'en occupe
+        e.stopImmediatePropagation();
+        var garde = gardeDe(avant);
+        if (!garde) { global.history.back(); return; }            // repère d'une fenêtre déjà fermée
+        if (typeof garde.modifie === 'function' && garde.modifie()) {
+            poser(garde);
+            garde.demander(garde.fermer);
+            return;
+        }
+        liberer(garde);
+        garde.fermer();
+    });
+
+    // Textes tapés dans la fenêtre : comparés à ceux de l'ouverture.
+    function saisieDe(el) {
+        return Array.prototype.map.call(el.querySelectorAll('textarea, input'), function (c) {
+            return /^(checkbox|radio|range|file|button|submit)$/.test(c.type) ? '' : c.value;
+        }).join('\u0000');
+    }
+
     /* ---------- MODALE ---------- */
     var stack = [];
 
@@ -128,24 +218,30 @@
     }
 
     // options :
-    //   onClose(raison)   appelé à chaque fermeture — raison : 'fermeture' | 'echap' | 'fond' | valeur passée à closeModal
+    //   onClose(raison)   appelé à chaque fermeture — raison : 'fermeture' | 'echap' | 'fond' | 'retour-telephone' | valeur passée à closeModal
     //   escape            false pour que la touche Échap ne ferme pas (défaut : ferme)
     //   closeOnBackdrop   true pour fermer en touchant le fond (défaut : non)
     //   initialFocus      élément à viser en premier
     //   visibleClass      classe d'affichage (défaut : 'visible')
+    //   retour            false si la page gère elle-même le geste retour (inutile si elle appelle
+    //                     history.pushState juste avant openModal : c'est reconnu)
     function openModal(target, options) {
         var el = resolve(target);
         if (!el) return null;
         var o = options || {};
         var existing = findOpen(el);
         if (existing !== -1) closeEntry(existing, 'reouverture', true);
+        var etat = global.history.state;
+        var parLaPage = o.retour === false || (!!etat && etat !== etatConnu && !lireRepere());
+        etatConnu = etat;
 
         var entry = {
             el: el,
             onClose: typeof o.onClose === 'function' ? o.onClose : null,
             escape: o.escape !== false,
             visibleClass: o.visibleClass || 'visible',
-            backdropHandler: null
+            backdropHandler: null,
+            finRetour: null
         };
         if (o.closeOnBackdrop === true) {
             entry.backdropHandler = function (e) {
@@ -159,11 +255,18 @@
         el.classList.add(entry.visibleClass);
         stack.push(entry);
         trapFocus(el, { initialFocus: o.initialFocus });
+        if (!parLaPage) {
+            var depart = saisieDe(el);
+            entry.finRetour = garderRetour(function () { closeModal(el, 'retour-telephone'); }, {
+                modifie: function () { return saisieDe(el) !== depart; }
+            });
+        }
         return el;
     }
 
     function closeEntry(index, reason, silent) {
         var entry = stack.splice(index, 1)[0];
+        if (entry.finRetour) entry.finRetour();
         if (entry.backdropHandler) entry.el.removeEventListener('click', entry.backdropHandler);
         releaseFocus(entry.el);
         entry.el.classList.remove(entry.visibleClass);
@@ -243,7 +346,11 @@
         d.cancel.hidden = !withCancel;
         d.ok.textContent = o.okLabel || (withCancel ? 'Confirmer' : 'OK');
         d.ok.classList.toggle('nora-btn--danger', o.danger === true);
-        d.ok.classList.toggle('nora-btn--primary', o.danger !== true);
+        d.ok.classList.toggle('nora-btn--primary', o.danger !== true && o.garder !== true);
+        d.ok.classList.toggle('nora-btn--secondary', o.garder === true);
+        d.cancel.classList.toggle('nora-btn--primary', o.garder === true);
+        d.cancel.classList.toggle('nora-btn--secondary', o.garder !== true);
+        d.cancel.parentNode.classList.toggle('nora-modal-actions--pile', o.garder === true);
 
         var settle = null;
         var promise = typeof Promise === 'function'
@@ -262,7 +369,8 @@
         return promise;
     }
 
-    // confirm(message, onOk)  ou  confirm(message, { onOk, onCancel, okLabel, cancelLabel, danger })
+    // confirm(message, onOk)  ou  confirm(message, { onOk, onCancel, okLabel, cancelLabel, danger, garder })
+    // garder : true met en avant le bouton qui ne perd rien, au-dessus de l'autre.
     // Renvoie aussi une promesse : true si confirmé, false sinon.
     function confirm(message, options) {
         var o = typeof options === 'function' ? { onOk: options } : (options || {});
@@ -298,6 +406,7 @@
         var o = options || {};
         function go() {
             if (typeof o.before === 'function') o.before();
+            gardes = gardes.filter(function (g) { return !g.page; });   // départ voulu : la saisie de la page n'est plus gardée
             if (url && venuDe(url)) global.history.back();
             else if (url) goTo(url);
             else if (global.history.length > 1) global.history.back();
@@ -350,6 +459,8 @@
         openModal: openModal,
         closeModal: closeModal,
         isOpen: isOpen,
+        garderRetour: garderRetour,
+        protegerSaisie: protegerSaisie,
         confirm: confirm,
         alert: alert,
         goBack: goBack,

@@ -1539,12 +1539,16 @@
 
         function toggleFilterChip(el) { el.classList.toggle('selected'); }
 
+        var finRetourFiltres = null;   // geste retour du téléphone : ferme les filtres
+
         function toggleFilterPanel() {
+            if (!finRetourFiltres) finRetourFiltres = NoraUI.garderRetour(closeFilterPanel);
             document.getElementById('filterOverlay').classList.add('visible');
             setTimeout(function() { document.getElementById('filterPanel').classList.add('visible'); }, 10);
         }
 
         function closeFilterPanel() {
+            if (finRetourFiltres) { finRetourFiltres(); finRetourFiltres = null; }
             document.getElementById('filterPanel').classList.remove('visible');
             document.getElementById('filterOverlay').classList.remove('visible');
         }

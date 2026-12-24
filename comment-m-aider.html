@@ -172,7 +172,14 @@ document.addEventListener('DOMContentLoaded', function () {
   function champs() { return Array.prototype.slice.call(document.querySelectorAll('#champs textarea')); }
   function modifie() { return champs().some(function (t) { return t.value !== phrase(t.getAttribute('data-cle')); }); }
 
+  // Pendant la modification, le geste retour du téléphone revient à la lecture (et demande si quelque chose a changé).
+  var finRetour = null;
+  function demanderQuitter(quitter) {
+    NoraUI.confirm('Quitter sans enregistrer ? Tes changements seront perdus.', { onOk: quitter, okLabel: 'Quitter', cancelLabel: 'Rester' });
+  }
   function montrer(edit) {
+    if (finRetour) { finRetour(); finRetour = null; }
+    if (edit) finRetour = NoraUI.garderRetour(fermerEdition, { modifie: modifie, demander: demanderQuitter });
     lecture.hidden = edit;
     edition.hidden = !edit;
     btnModifier.hidden = edit;
@@ -205,7 +212,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   document.getElementById('btn-annuler').addEventListener('click', function () {
     if (!modifie()) { fermerEdition(); return; }
-    NoraUI.confirm('Quitter sans enregistrer ? Tes changements seront perdus.', { onOk: fermerEdition, okLabel: 'Quitter', cancelLabel: 'Rester' });
+    demanderQuitter(fermerEdition);
   });
   document.getElementById('btn-modele').addEventListener('click', function () {
     NoraUI.confirm('Remettre toutes les phrases du modèle ? Les phrases que tu as changées seront effacées.', {

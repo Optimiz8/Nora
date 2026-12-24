@@ -128,30 +128,29 @@ test('lire à voix haute : fr-FR, voix du téléphone choisie même si une voix 
   expect((await page.evaluate(() => window.__actions)).filter((a) => a !== 'cancel')).toEqual(['pause', 'resume']);
 });
 
-test('voix en ligne seulement : le bouton le dit et rien n\'est lu', async ({ page }) => {
-  await ouvrir(page, [VOIX_SERVEUR, VOIX_ANGLAISE]);
-  await page.locator('#champ').fill('Texte privé');
-  const bouton = page.locator('#btn-lire');
-  await expect(bouton).toHaveText('Pas de voix française sur ce téléphone');
-  await expect(bouton).toHaveAttribute('aria-disabled', 'true');
-  await bouton.click({ force: true });
-  await expect(page.locator('#message')).toContainText('pas de voix française');
-  expect(await lus(page)).toEqual([]);
+const SANS_VOIX = "Ici, Nora ne peut pas lire à voix haute : aucune voix française n'est installée.";
+
+test('voix en ligne seulement ou aucune voix : une phrase douce à la place du bouton, rien n\'est lu, « Montrer en grand » marche', async ({ page }) => {
+  for (const voix of [[VOIX_SERVEUR, VOIX_ANGLAISE], []]) {
+    const p = await page.context().newPage();
+    await ouvrir(p, voix);
+    await p.locator('#champ').fill('Texte privé');
+    await expect(p.locator('#sans-voix')).toHaveText(SANS_VOIX + ' Tu peux montrer ton texte en grand.');
+    await expect(p.locator('#btn-lire')).toBeHidden();
+    await expect(p.getByText('Pas de voix française')).toHaveCount(0);
+    await p.getByRole('button', { name: 'Montrer en grand' }).click();
+    await expect(p.locator('#sans-voix-grand')).toHaveText(SANS_VOIX);
+    await expect(p.locator('#btn-lire-grand')).toBeHidden();
+    expect(await lus(p)).toEqual([]);
+    await p.close();
+  }
 });
 
-test('aucune voix du tout, ou pas de synthèse vocale : le bouton le dit et rien n\'est lu', async ({ page }) => {
-  await ouvrir(page, []);
-  await page.locator('#champ').fill('Texte privé');
-  await page.locator('#btn-lire').click({ force: true });
-  await expect(page.locator('#message')).toContainText('pas de voix française');
-  expect(await lus(page)).toEqual([]);
-
-  const page2 = await page.context().newPage();
-  await page2.addInitScript(() => { delete window.speechSynthesis; delete window.SpeechSynthesisUtterance; });
-  await page2.goto(URL);
-  await expect(page2.locator('#btn-lire')).toHaveText('Lecture impossible sur ce téléphone');
-  await page2.locator('#btn-lire').click({ force: true });
-  await expect(page2.locator('#message')).toContainText('ne peut pas lire');
+test('pas de synthèse vocale du tout : la phrase le dit, sans bouton', async ({ page }) => {
+  await page.addInitScript(() => { delete window.speechSynthesis; delete window.SpeechSynthesisUtterance; });
+  await page.goto(URL);
+  await expect(page.locator('#sans-voix')).toHaveText('Ici, Nora ne peut pas lire à voix haute. Tu peux montrer ton texte en grand.');
+  await expect(page.locator('#btn-lire')).toBeHidden();
 });
 
 test('champ vide : « Montrer en grand » et « Lire » le disent, sans rien faire', async ({ page }) => {
@@ -281,7 +280,7 @@ for (const t of [{ nom: '375×667', width: 375, height: 667 }, { nom: '188×333 
       await page.setViewportSize({ width: t.width, height: t.height });
       await ouvrir(page, [VOIX_SERVEUR]);
       await page.locator('#champ').fill('Un texte assez long pour passer à la ligne plusieurs fois dans le champ');
-      await page.locator('#btn-lire').click({ force: true });
+      await expect(page.locator('#sans-voix')).not.toBeEmpty();
       await page.getByRole('button', { name: 'Tout effacer' }).click();
       if (texte150) { await page.addStyleTag({ content: 'html { font-size: 150% !important; }' }); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); }
       const m = await page.evaluate(() => ({

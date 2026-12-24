@@ -1068,7 +1068,7 @@ function openPlayer(fileName, displayName) {
   audio.play().catch(() => { clearLoading(); playPauseBtn.innerHTML = SVG_PLAY; });
 
   playPauseBtn.innerHTML = SVG_PAUSE;
-  NoraUI.openModal(playerModal, { visibleClass: 'active', onClose: function (raison) { if (raison === 'echap') closePlayer(); } });
+  NoraUI.openModal(playerModal, { visibleClass: 'active', onClose: function (raison) { if (raison === 'echap' || raison === 'retour-telephone') closePlayer(); } });
 
   startTimer('simple');
 }
@@ -1246,7 +1246,7 @@ function openMixer() {
     NoraUI.closeModal(playerModal);
   }
 
-  NoraUI.openModal(mixerModal, { visibleClass: 'active', onClose: function (raison) { if (raison === 'echap') closeMixer(); } });
+  NoraUI.openModal(mixerModal, { visibleClass: 'active', onClose: function (raison) { if (raison === 'echap' || raison === 'retour-telephone') closeMixer(); } });
   currentMode = 'mixer';
   renderPresets();
 
