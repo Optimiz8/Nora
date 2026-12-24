@@ -155,12 +155,12 @@ test('« Risque de me faire mal » est effacé quand la crise est enregistrée d
 
 /* ---------- Paramètres ---------- */
 
-test('Paramètres : Mon profil, Mes situations, « Une seule carte », Phrases prêtes, Tutoriel ; plus de carte d\'urgence ni de partage', async ({ page }) => {
+test('Paramètres : Mon profil, Mes situations, « Une seule carte », Phrases prêtes, Partage, Tutoriel ; plus de carte d\'urgence', async ({ page }) => {
   await preparer(page, { noraFormatVersion: '3', onboardingDone: 'true' });
   await page.goto('/parametres.html');
   const texte = await page.locator('main').innerText();
-  for (const t of ['Mon profil', 'Mes situations', 'Une seule carte pour toutes les situations', 'Phrases prêtes', 'Tutoriel']) expect(texte).toContain(t);
-  for (const t of ['carte d\'urgence numérique', 'Cartes de communication', 'Ajouter ma position', 'Paramètres des contextes']) expect(texte).not.toContain(t);
+  for (const t of ['Mon profil', 'Mes situations', 'Une seule carte pour toutes les situations', 'Phrases prêtes', 'Ajouter ma position', 'Tutoriel']) expect(texte).toContain(t);
+  for (const t of ['carte d\'urgence numérique', 'Cartes de communication', 'Paramètres des contextes']) expect(texte).not.toContain(t);
   expect(await page.locator('[data-page="carte-config.html"]').count()).toBe(0);
   const carte = page.locator('#cardUneSeule');
   await expect(carte).toHaveAttribute('aria-checked', 'false');

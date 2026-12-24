@@ -31,11 +31,30 @@ body.nora-v2 { display: flex; flex-direction: column; }
 }
 .nora-v2 [hidden] { display: none !important; }
 
-/* ---------- LIGNE DU HAUT : FERMER ET QR CODE (défile avec la carte) ---------- */
-.haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0 0.25rem; }
+/* ---------- HAUT FIXE : FERMER ET PARTAGER (Marine, 24/12) ---------- */
+html { scroll-padding: var(--haut-hauteur, 0px) 0 var(--bas-hauteur, 0px); }
+.nora-v2 main { padding-top: var(--haut-hauteur, 0px); }
+.haut {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem 0.5rem;
+  padding: 0.375rem 1rem;
+  background-color: var(--bg);
+  border-bottom: 1px solid rgba(245, 228, 204, 0.25);
+}
+.haut.libre { position: static; }
+.haut svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bouton-haut {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
   min-height: var(--touch-min);
   padding: 0 0.75rem;
   border: 2px solid var(--bord-vide);
@@ -50,8 +69,8 @@ body.nora-v2 { display: flex; flex-direction: column; }
 
 /* ---------- LA CARTE ---------- */
 .carte h1 {
-  margin: 0.25rem 0 0.5rem;
-  padding: 0.625rem 0.75rem;
+  margin: 0.75rem 0 0.5rem;
+  padding: 0.625rem 2.75rem;
   border: 3px solid var(--accent);
   border-radius: var(--radius-lg);
   background-color: rgba(247, 184, 156, 0.08);
@@ -91,15 +110,36 @@ body.nora-v2 { display: flex; flex-direction: column; }
 .carte details > div { padding-bottom: 0.5rem; }
 .carte details p + p { margin-top: 0.5rem; }
 
-/* ---------- LIRE À VOIX HAUTE : UN HAUT-PARLEUR PAR PARTIE, ET « TOUT LIRE » ---------- */
-.section { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; column-gap: 0.25rem; align-items: start; }
-.lire-partie {
+/* ---------- CONTACTS : APPELER, MESSAGE ---------- */
+.contact { margin: 0.25rem 0 0.875rem; }
+.contact-boutons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); gap: 0.5rem; margin-top: 0.375rem; }
+.contact-boutons a {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  margin-top: 0.375rem;
+  min-height: 48px;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--bord-vide);
+  border-radius: var(--radius-md);
+  color: var(--light);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- LIRE À VOIX HAUTE : UN PETIT HAUT-PARLEUR PAR GROUPE, À CÔTÉ DU TITRE ; UN CARRÉ PENDANT LA LECTURE ---------- */
+.tete { position: relative; }
+.tete .lire-partie { position: absolute; top: 0; right: 0; }
+.partie-titre { display: flex; align-items: center; margin-top: 0.5rem; }
+.carte .partie-titre h2 { margin: 0; }
+.carte details .lire-partie { margin-left: -13px; }
+.lire-partie {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
   padding: 0;
   border: none;
   border-radius: var(--radius-md);
@@ -107,12 +147,16 @@ body.nora-v2 { display: flex; flex-direction: column; }
   color: var(--light-soft);
   cursor: pointer;
 }
-.lire-partie svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lire-partie svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lire-partie .carre { display: none; fill: currentColor; }
+.lire-partie.lit { color: var(--accent); }
+.lire-partie.lit .son { display: none; }
+.lire-partie.lit .carre { display: block; }
 .voix { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 .voix .bouton-haut { flex: 1 1 8rem; justify-content: center; }
 .voix-message { margin: 0.5rem 0 0; color: var(--light-soft); font-size: 0.9375rem; }
 
-/* ---------- BAS FIXE : AJOUTER À MA CARTE, RÉPONDRE ---------- */
+/* ---------- BAS FIXE : AJOUTER À MA CARTE, RÉPONDRE, M'APAISER ---------- */
 .bas {
   position: fixed;
   left: 0;
@@ -169,7 +213,12 @@ body.nora-v2 { display: flex; flex-direction: column; }
   cursor: pointer;
 }
 .trait { height: 1px; margin: 0 1.5rem; background-color: rgba(245, 228, 204, 0.3); }
+.duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: 0.5rem; }
 .repondre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   width: 100%;
   min-height: var(--touch-min);
   padding: 0.25rem 0.5rem;
@@ -182,8 +231,40 @@ body.nora-v2 { display: flex; flex-direction: column; }
   font-weight: 800;
   cursor: pointer;
 }
+.fl-a { fill: var(--accent); stroke: var(--dark); stroke-width: 1.5; }
+.fl-l { fill: var(--light); }
+.fl-b { fill: var(--bg); }
+.nora-sans-image .fleur, .nora-sans-image .picto { display: none; }
 .nora-v2 .repondre:focus-visible { outline-color: var(--light); }
 .nora-v2 .scroll-indicator { bottom: calc(var(--bas-hauteur, 0px) + 0.75rem); }
+
+/* ---------- FENÊTRES : PARTAGER, FERMER, ENREGISTRER, M'APAISER ---------- */
+.fenetre { padding: 12px; }
+.fenetre .nora-modal-box--compact { max-width: 22rem; max-height: calc(100dvh - 24px); padding: 1.125rem; }
+.fenetre .nora-modal-title { margin-bottom: 0.625rem; font-size: 1.25rem; line-height: 1.25; }
+.fenetre .nora-modal-text { margin-bottom: 0.875rem; font-size: 1rem; }
+.pile { display: flex; flex-direction: column; gap: 0.625rem; }
+.pile .nora-btn { flex: none; width: 100%; min-height: 3.5rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.25; }
+.pile .nora-btn small { display: block; margin-top: 2px; font-size: 0.9375rem; font-weight: 400; }
+.nora-v2 .btn-retour-carte { width: 100%; min-height: 48px; margin-top: 0.875rem; border: 2px solid var(--bord-vide); background: none; color: var(--light); font-size: 1rem; }
+.outils { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.outils a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.375rem;
+  border: 2px solid rgba(247, 184, 156, 0.5);
+  border-radius: 22px;
+  background-color: rgba(245, 228, 204, 0.12);
+  color: var(--light);
+  font-size: 1rem;
+  text-align: center;
+  text-decoration: none;
+}
+.outils .picto { font-size: 1.25em; line-height: 1; color: var(--accent); }
+.outils .picto img { width: 1.25em; height: 1.25em; border-radius: 5px; vertical-align: middle; }
 
 /* ---------- FENÊTRE DU QR CODE ---------- */
 .qr-boite { text-align: center; }
@@ -194,20 +275,20 @@ body.nora-v2 { display: flex; flex-direction: column; }
 /* ---------- ÉCRAN ÉTROIT (zoom 200 %) ---------- */
 @media (max-width: 20rem) {
   .nora-v2 main { padding-left: 0.5rem; padding-right: 0.5rem; }
-  .bas { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .bas, .haut { padding-left: 0.5rem; padding-right: 0.5rem; }
   .trois button { flex-basis: 100%; }
 }
 </style>
 </head>
 <body class="nora-v2">
+<header class="haut" id="haut">
+  <button type="button" class="bouton-haut" id="btn-fermer">✕ Fermer</button>
+  <button type="button" class="bouton-haut" id="btn-partager" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span data-texte="macarte.partager"></span></button>
+</header>
 <main id="contenu">
-  <div class="haut">
-    <button type="button" class="bouton-haut" id="btn-fermer">✕ Fermer</button>
-    <button type="button" class="bouton-haut" id="btn-qr">QR code</button>
-  </div>
   <div class="carte" id="carte"></div>
   <div class="voix">
-    <button type="button" class="bouton-haut" id="btn-lire">Tout lire</button>
+    <button type="button" class="bouton-haut" id="btn-lire" data-texte="macarte.tout-lire"></button>
     <button type="button" class="bouton-haut" id="btn-pause" hidden>Pause</button>
     <button type="button" class="bouton-haut" id="btn-aider" data-nora-go="comment-m-aider.html" hidden>Comment m'aider</button>
   </div>
@@ -222,8 +303,61 @@ body.nora-v2 { display: flex; flex-direction: column; }
     <button type="button" data-nora-go="etats.html">Je me sens</button>
   </div>
   <div class="trait" id="trait"></div>
-  <button type="button" class="repondre" data-nora-go="repondre.html">Répondre par oui ou par non</button>
+  <div class="duo">
+    <button type="button" class="repondre" data-nora-go="repondre.html" data-texte="macarte.repondre"></button>
+    <button type="button" class="repondre" id="btn-apaiser" aria-haspopup="dialog"><svg class="fleur" width="24" height="24" viewBox="0 0 38 38" aria-hidden="true" focusable="false"><circle class="fl-a" cx="19" cy="9" r="7"/><circle class="fl-a" cx="28.5" cy="15.9" r="7"/><circle class="fl-a" cx="24.9" cy="27.1" r="7"/><circle class="fl-a" cx="13.1" cy="27.1" r="7"/><circle class="fl-a" cx="9.5" cy="15.9" r="7"/><circle class="fl-l" cx="19" cy="19" r="5.5"/><circle class="fl-b" cx="19" cy="19" r="3.5"/></svg><span data-texte="macarte.apaiser"></span></button>
+  </div>
 </nav>
+
+<div class="nora-modal fenetre" id="modale-partager" role="dialog" aria-modal="true" aria-labelledby="titre-partager">
+  <div class="nora-modal-box nora-modal-box--compact">
+    <h2 class="nora-modal-title" id="titre-partager" data-texte="macarte.partager-titre"></h2>
+    <div class="pile">
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-qr"><span data-texte="macarte.qr"></span><small data-texte="macarte.qr-aide"></small></button>
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-envoyer"><span data-texte="macarte.envoyer"></span><small id="envoyer-etat" role="status"></small></button>
+    </div>
+    <button type="button" class="nora-btn btn-retour-carte" data-fermer data-texte="macarte.annuler"></button>
+  </div>
+</div>
+
+<div class="nora-modal fenetre" id="modale-fermer" role="dialog" aria-modal="true" aria-labelledby="titre-fermer">
+  <div class="nora-modal-box nora-modal-box--compact">
+    <h2 class="nora-modal-title" id="titre-fermer" data-texte="macarte.fermer-titre"></h2>
+    <div class="pile">
+      <button type="button" class="nora-btn nora-btn--primary" id="btn-garder" data-fermer data-texte="macarte.garder"></button>
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-pause-carte"><span id="pause-nom"></span><small id="pause-aide"></small></button>
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-passe"><span data-texte="macarte.passe"></span><small data-texte="macarte.passe-aide"></small></button>
+    </div>
+  </div>
+</div>
+
+<div class="nora-modal fenetre" id="modale-enregistrer" role="dialog" aria-modal="true" aria-labelledby="titre-enregistrer">
+  <div class="nora-modal-box nora-modal-box--compact">
+    <h2 class="nora-modal-title" id="titre-enregistrer">Enregistrer la crise</h2>
+    <p class="nora-modal-text">Souhaites-tu enregistrer cette crise dans ton journal ?</p>
+    <div class="pile">
+      <button type="button" class="nora-btn nora-btn--primary" id="btn-enregistrer-maintenant">Enregistrer maintenant<small>Ajouter au journal avec les données de la crise</small></button>
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-enregistrer-plus-tard">Plus tard<small>On te redemandera demain</small></button>
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-enregistrer-non">Non, je ne souhaite pas</button>
+    </div>
+    <button type="button" class="nora-btn btn-retour-carte" data-fermer data-texte="macarte.retour"></button>
+  </div>
+</div>
+
+<div class="nora-modal fenetre" id="modale-apaiser" role="dialog" aria-modal="true" aria-labelledby="titre-apaiser">
+  <div class="nora-modal-box nora-modal-box--compact">
+    <h2 class="nora-modal-title" id="titre-apaiser">Comment veux-tu t'apaiser ?</h2>
+    <ul class="outils" id="outils-apaiser">
+      <li><a href="conseils.html"><span class="picto" aria-hidden="true">✓</span>Conseils</a></li>
+      <li><a href="coherence.html"><span class="picto" aria-hidden="true"><img src="assets/images/shortcut-coherence.svg" alt=""></span>Respiration apaisante</a></li>
+      <li><a href="sons.html"><span class="picto" aria-hidden="true">🎧</span>Sons relaxants</a></li>
+      <li><a href="playlist.html"><span class="picto" aria-hidden="true">🎵</span>Playlist</a></li>
+      <li><a href="fidgets.html"><span class="picto" aria-hidden="true">🧩</span>Fidget</a></li>
+      <li><a href="harmonie-visuelle.html"><span class="picto" aria-hidden="true">☁️</span>Harmonie visuelle</a></li>
+    </ul>
+    <button type="button" class="nora-btn btn-retour-carte" data-fermer data-texte="macarte.retour"></button>
+  </div>
+</div>
 
 <div class="nora-modal" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-titre">
   <div class="nora-modal-box qr-boite">
@@ -309,6 +443,23 @@ function repliable(b, contenu) {
   d.appendChild(dedans);
   return d;
 }
+function noeudContact(c) {
+  var T = NORA_V2.TEXTES, d = el('div', 'contact');
+  d.appendChild(el('p', 'fort', c.nom + (c.lien ? ' (' + c.lien + ')' : '')));
+  if (c.remarque) d.appendChild(el('p', '', c.remarque));
+  if (c.telephone) d.appendChild(el('p', '', c.telephone));
+  var n = NoraCarte.numeroSur(c.telephone);
+  if (!n) return d;   // numéro non reconnu : écrit, sans bouton
+  var boutons = el('div', 'contact-boutons');
+  [['tel', T['macarte.appeler'], ' '], ['sms', T['macarte.message'], ' à ']].forEach(function (x) {
+    var a = el('a', '', x[1]);
+    a.setAttribute('href', x[0] + ':' + n);
+    a.setAttribute('aria-label', x[1] + x[2] + c.nom);
+    boutons.appendChild(a);
+  });
+  d.appendChild(boutons);
+  return d;
+}
 function noeudBloc(b) {
   var n;
   switch (b.id) {
@@ -352,6 +503,11 @@ function noeudBloc(b) {
       });
       n.appendChild(ul);
       return n;
+    case 'contacts':
+      n = el('div');
+      n.appendChild(el('h2', '', b.titre));
+      b.contacts.forEach(function (c) { n.appendChild(noeudContact(c)); });
+      return n;
     case 'medical':
       return repliable(b, function (dedans) {
         (b.champs || []).forEach(function (c) {
@@ -373,6 +529,7 @@ function noeudBloc(b) {
   }
 }
 var blocsMontres = [];
+var DEBUT = ['titre', 'respiration', 'identite', 'adaptations', 'securite'];
 // Partie non incluse dans les réglages de la situation (V1 : l'écran sautait) : son bouton est caché ;
 // les trois non incluses : « Ajouter à ma carte » disparaît.
 var PAGES_PARTIES = { besoins: 'besoins.html', capacites: 'capacites.html', etats: 'etats.html' };
@@ -399,18 +556,35 @@ function afficher() {
   blocsMontres.forEach(function (b) {
     var n = noeudBloc(b);
     n.setAttribute('data-bloc', b.id);
-    if (b.id === 'merci') { zone.appendChild(n); return; }
-    // Chaque partie a son haut-parleur, à droite : il lit seulement cette partie.
-    var section = el('div', 'section');
-    section.appendChild(n);
-    section.appendChild(boutonLire(b));
-    zone.appendChild(section);
+    // Un haut-parleur par groupe : le début, « À savoir » avec les consignes, puis chaque partie.
+    if (b.id === 'titre') {
+      var tete = el('div', 'tete');
+      tete.appendChild(n);
+      tete.appendChild(boutonLire(b, DEBUT));
+      zone.appendChild(tete);
+      return;
+    }
+    zone.appendChild(n);
+    if (b.id === 'merci' || DEBUT.indexOf(b.id) !== -1) return;
+    var h2 = n.querySelector('h2');
+    if (h2) {
+      var ligne = el('div', 'partie-titre');
+      n.replaceChild(ligne, h2);
+      ligne.appendChild(h2);
+      ligne.appendChild(boutonLire(b, b.id === 'a-savoir' ? ['a-savoir', 'consignes'] : [b.id]));
+    } else if (n.tagName === 'DETAILS') {
+      n.lastChild.insertBefore(boutonLire(b, [b.id]), n.lastChild.firstChild);   // visible une fois la partie ouverte
+    }
   });
   ajusterBas();
 }
 
-/* ---------- Le bas fixe : il défile avec la page s'il prend plus d'un quart de l'écran (R9) ---------- */
+/* ---------- Le haut et le bas fixes : chacun défile avec la page s'il prend plus d'un quart de l'écran (R9) ---------- */
 function ajusterBas() {
+  var haut = document.getElementById('haut');
+  haut.classList.remove('libre');
+  if (haut.offsetHeight > window.innerHeight / 4) haut.classList.add('libre');
+  document.documentElement.style.setProperty('--haut-hauteur', haut.classList.contains('libre') ? '0px' : haut.offsetHeight + 'px');
   var bas = document.getElementById('bas');
   bas.classList.remove('libre');
   if (bas.getBoundingClientRect().height > window.innerHeight / 4) bas.classList.add('libre');
@@ -449,36 +623,145 @@ function ouvrirQR() {
   var e = entreeCarte();
   document.getElementById('qr-note').textContent = NoraCarte.racine(e.situation) === 'secours' ? '' : 'Les infos médicales ne sont pas dans ce code.';
   NoraQR.ouvrir(document.getElementById('qr-zone'), donneesQR());
-  NoraUI.openModal('qr-modal', { initialFocus: document.getElementById('qr-fermer') });
+  ouvrirFenetre('qr-modal', 'qr-fermer');
 }
 
-/* ---------- Fermer : confirmation, rien n'est effacé ---------- */
-function confirmerFermeture() {
-  var racine = document.getElementById('noraDialog');
-  function echanger(versGarder) {
-    if (!racine) return;
-    var non = racine.querySelector('.nora-modal-actions .nora-btn:first-child');
-    var oui = racine.querySelector('.nora-modal-actions .nora-btn:last-child');
-    non.classList.toggle('nora-btn--primary', versGarder);
-    non.classList.toggle('nora-btn--secondary', !versGarder);
-    oui.classList.toggle('nora-btn--primary', !versGarder);
-    oui.classList.toggle('nora-btn--secondary', versGarder);
-  }
-  NoraUI.confirm('Fermer la carte ?\nCe qui est coché reste enregistré.', {
-    okLabel: 'Oui, fermer',
-    cancelLabel: 'Non, garder la carte',
-    onOk: function () { echanger(false); NoraUI.goTo('index.html'); },
-    onCancel: function () { echanger(false); }
+/* ---------- Fenêtres : fermées par leurs boutons, Échap ou le geste retour, on revient toujours à la carte ---------- */
+var fenetre = null;   // fenêtre ouverte
+var allerA = null;    // page choisie dans une fenêtre : on y va une fois la fenêtre sortie de l'historique
+function ouvrirFenetre(id, focus) {
+  arreterLecture();
+  annulerEnvoi();
+  if (fenetre) { var avant = fenetre; fenetre = null; NoraUI.closeModal(avant, 'suite'); }
+  else history.pushState({ modal: 'ma-carte' }, '');
+  fenetre = id;
+  NoraUI.openModal(id, {
+    initialFocus: document.getElementById(focus),
+    onClose: function (raison) {
+      if (raison === 'suite' || raison === 'popstate') return;
+      fenetre = null;
+      annulerEnvoi();
+      if (history.state && history.state.modal === 'ma-carte') history.back();
+    }
   });
-  racine = document.getElementById('noraDialog');
-  echanger(true);
+}
+function partir(url) {
+  if (fenetre && history.state && history.state.modal === 'ma-carte') { allerA = url; NoraUI.closeModal(fenetre); }
+  else NoraUI.goTo(url);
+}
+
+/* ---------- Envoyer ma carte : comme la V1. Rien ne part sans un appui ; la position est annoncée sur le bouton ---------- */
+var envoi = 0;        // numéro de l'envoi en cours : une fenêtre fermée l'annule
+var pret = null;      // message prêt (position trouvée), si le téléphone demande un nouvel appui
+var enRecherche = false;
+function avecPosition() { return lireStockage('partageAvecPosition', true) !== false && 'geolocation' in navigator; }
+function etatEnvoi(t) { document.getElementById('envoyer-etat').textContent = t; }
+function annulerEnvoi() { envoi++; pret = null; enRecherche = false; }
+function ouvrirPartager() {
+  etatEnvoi(NORA_V2.TEXTES[avecPosition() ? 'macarte.envoyer-avec' : 'macarte.envoyer-sans']);
+  ouvrirFenetre('modale-partager', 'btn-qr');
+}
+function copier(texte) {
+  function dire(ok) { NoraUI.toast(NORA_V2.TEXTES[ok ? 'macarte.copie' : 'macarte.copie-impossible'], 4500); }
+  function ancienne() {
+    var z = el('textarea'), ok = false;
+    z.value = texte;
+    z.style.position = 'fixed';
+    z.style.opacity = '0';
+    document.getElementById('modale-partager').appendChild(z);
+    z.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    z.remove();
+    dire(ok);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dire(true); }, ancienne);
+  else ancienne();
+}
+function partager(m, moi) {
+  if (typeof navigator.share !== 'function') { copier(m.texte); return; }
+  var p;
+  try { p = navigator.share({ title: m.titre, text: m.texte }); } catch (e) { p = Promise.reject(e); }
+  Promise.resolve(p).then(function () {
+    if (moi === envoi) NoraUI.closeModal('modale-partager');
+  }, function (e) {
+    if (moi !== envoi || (e && e.name === 'AbortError')) return;
+    // La recherche de la position a duré : le téléphone veut un nouvel appui pour ouvrir son menu de partage.
+    if (e && e.name === 'NotAllowedError' && !pret) { pret = m; etatEnvoi(NORA_V2.TEXTES['macarte.retoucher']); return; }
+    copier(m.texte);
+  });
+}
+function envoyer() {
+  if (enRecherche) return;
+  if (pret) { partager(pret, envoi); return; }
+  var m = NoraCarte.message(entreeCarte()), moi = ++envoi;
+  if (!avecPosition()) { partager(m, moi); return; }
+  enRecherche = true;
+  etatEnvoi(NORA_V2.TEXTES['macarte.cherche']);
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    if (moi !== envoi) return;   // fenêtre fermée entre-temps : rien ne part
+    enRecherche = false;
+    m.texte += '\n\n' + NORA_V2.TEXTES['message.position'] + '\nhttps://www.google.com/maps?q=' + pos.coords.latitude + ',' + pos.coords.longitude;
+    etatEnvoi(NORA_V2.TEXTES['macarte.envoyer-avec']);
+    partager(m, moi);
+  }, function () {
+    if (moi !== envoi) return;
+    enRecherche = false;
+    etatEnvoi(NORA_V2.TEXTES['macarte.sans-position']);
+    partager(m, moi);
+  }, { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 });
+}
+
+/* ---------- Fermer : garder, mettre en pause (rien n'est effacé), ou « C'est passé » ---------- */
+function ouvrirFermer() {
+  // Sans crise en cours (carte ouverte depuis Urgence), l'accueil n'a pas de bandeau : simple fermeture.
+  var crise = lireStockage('criseEnCours', false) === true;
+  document.getElementById('pause-nom').textContent = NORA_V2.TEXTES[crise ? 'macarte.pause' : 'macarte.fermer'];
+  document.getElementById('pause-aide').textContent = NORA_V2.TEXTES[crise ? 'macarte.pause-aide' : 'macarte.fermer-aide'];
+  document.getElementById('btn-passe').hidden = !crise;
+  ouvrirFenetre('modale-fermer', 'btn-garder');
+}
+// Mêmes effets que « C'est passé » sur l'accueil.
+function noterAujourdhui() { NoraStore.set('lastCrisisCheck', new Date().toISOString().split('T')[0]); }
+function brancherFenetres() {
+  function clic(id, faire) { document.getElementById(id).addEventListener('click', faire); }
+  clic('btn-fermer', ouvrirFermer);
+  clic('btn-partager', ouvrirPartager);
+  clic('btn-apaiser', function () { ouvrirFenetre('modale-apaiser'); });
+  clic('btn-qr', ouvrirQR);
+  clic('btn-envoyer', envoyer);
+  clic('qr-fermer', function () { NoraUI.closeModal('qr-modal'); });
+  document.querySelectorAll('[data-fermer]').forEach(function (b) {
+    b.addEventListener('click', function () { NoraUI.closeModal(b.closest('.nora-modal')); });
+  });
+  clic('btn-pause-carte', function () { partir('index.html'); });
+  clic('btn-passe', function () { ouvrirFenetre('modale-enregistrer', 'btn-enregistrer-maintenant'); });
+  // retour=index : le formulaire reprend les besoins, capacités et états de la crise.
+  clic('btn-enregistrer-maintenant', function () { partir('enregistrement-crise.html?mode=nouveau&retour=index'); });
+  clic('btn-enregistrer-plus-tard', function () {
+    noterAujourdhui();
+    NoraStore.set('criseATraiter', true);
+    partir('index.html');
+  });
+  clic('btn-enregistrer-non', function () {
+    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'currentSecurite', 'lastCrisisCheck', 'criseATraiter']);
+    partir('index.html');
+  });
+  clic('outils-apaiser', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    e.preventDefault();
+    NoraStore.set('calmSource', 'carte');   // le bouton Retour de l'outil ramène à Ma carte
+    partir(a.getAttribute('href'));
+  });
+  window.addEventListener('popstate', function () {
+    if (fenetre) { var f = fenetre; fenetre = null; annulerEnvoi(); NoraUI.closeModal(f, 'popstate'); }
+    if (allerA) { var url = allerA; allerA = null; NoraUI.goTo(url); }
+  });
 }
 
 /* ---------- Lire à voix haute : voix du téléphone seulement, rien n'est lu tout seul (R11) ---------- */
-var lecture = 0;   // numéro de la lecture en cours, pour ignorer les fins d'une lecture remplacée
-// Nom donné aux lecteurs d'écran pour les parties sans titre.
-var NOMS_PARTIES = { titre: 'le titre', respiration: 'la respiration', identite: 'mon nom',
-                     adaptations: 'ma façon de communiquer', securite: 'le risque', consignes: 'les consignes' };
+var lecture = 0;       // numéro de la lecture en cours, pour ignorer les fins d'une lecture remplacée
+var boutonActif = null; // bouton qui lit : le retoucher arrête la lecture
 function phrasesDe(b) {
   var p = [];
   if (b.titre) p.push(b.titre);
@@ -498,30 +781,58 @@ function phrasesLues() {
   });
   return p;
 }
+// Phrases des blocs montrés dont l'identifiant est dans la liste, dans l'ordre de la carte.
+function phrasesGroupe(ids) {
+  var p = [];
+  blocsMontres.forEach(function (b) { if (ids.indexOf(b.id) !== -1) p = p.concat(phrasesDe(b)); });
+  return p;
+}
 var SVG_NS = 'http://www.w3.org/2000/svg';
-function iconeHautParleur() {
+function icone(classe, formes) {
   var svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', classe);
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
-  [['path', 'M4 9h4l5-4v14l-5-4H4z'], ['path', 'M16 9a4 4 0 0 1 0 6'], ['path', 'M18.5 6.5a7.5 7.5 0 0 1 0 11']].forEach(function (d) {
-    var t = document.createElementNS(SVG_NS, d[0]);
-    t.setAttribute('d', d[1]);
+  formes.forEach(function (d) {
+    var t = document.createElementNS(SVG_NS, 'path');
+    t.setAttribute('d', d);
     svg.appendChild(t);
   });
   return svg;
 }
-function boutonLire(b) {
+function boutonLire(b, ids) {
   var bt = el('button', 'lire-partie');
   bt.type = 'button';
-  bt.setAttribute('aria-label', 'Lire à voix haute : ' + (b.titre || NOMS_PARTIES[b.id] || 'cette partie'));
-  bt.setAttribute('data-lire', b.id);
-  bt.appendChild(iconeHautParleur());
-  bt.addEventListener('click', function () { lireAVoixHaute(phrasesDe(b)); });
+  bt.setAttribute('data-nom', 'Lire à voix haute : ' + (b.id === 'titre' ? 'le début de la carte' : b.titre));
+  bt.setAttribute('aria-label', bt.getAttribute('data-nom'));
+  bt.setAttribute('data-lire', ids.join(' '));
+  bt.appendChild(icone('son', ['M4 9h4l5-4v14l-5-4H4z', 'M16 9a4 4 0 0 1 0 6', 'M18.5 6.5a7.5 7.5 0 0 1 0 11']));
+  bt.appendChild(icone('carre', ['M6 6h12v12H6z']));
+  bt.addEventListener('click', function () { lireAVoixHaute(phrasesGroupe(ids), bt); });
   return bt;
 }
 function messageVoix(t) { document.getElementById('voix-message').textContent = t; }
+function marquerLecture(bouton) {
+  if (boutonActif) {
+    if (boutonActif.id === 'btn-lire') boutonActif.textContent = NORA_V2.TEXTES['macarte.tout-lire'];
+    else { boutonActif.classList.remove('lit'); boutonActif.setAttribute('aria-label', boutonActif.getAttribute('data-nom')); }
+  }
+  boutonActif = bouton;
+  if (!bouton) return;
+  if (bouton.id === 'btn-lire') bouton.textContent = NORA_V2.TEXTES['macarte.arreter'];
+  else { bouton.classList.add('lit'); bouton.setAttribute('aria-label', NORA_V2.TEXTES['macarte.arreter']); }
+}
+function arreterLecture() {
+  lecture++;
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();   // sinon la lecture suivante resterait en pause
+  }
+  finDeLecture();
+}
 function finDeLecture() {
+  marquerLecture(null);
   document.getElementById('btn-pause').hidden = true;
   document.getElementById('btn-pause').textContent = 'Pause';
 }
@@ -540,17 +851,21 @@ function quandVoixPretes(suite) {
   synth.addEventListener('voiceschanged', fin);
   setTimeout(fin, 1000);
 }
-function lireAVoixHaute(phrases) {
+function lireAVoixHaute(phrases, bouton) {
+  if (boutonActif === bouton) { arreterLecture(); return; }
+  arreterLecture();
+  var demande = lecture;
   if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
     messageVoix("Ce téléphone ne sait pas lire à voix haute.");
     return;
   }
   quandVoixPretes(function () {
+    if (demande !== lecture) return;   // autre bouton touché entre-temps
     var voix = voixFrancaise();
     if (!voix) { messageVoix("Ce téléphone n'a pas de voix française : la lecture à voix haute n'est pas possible."); return; }
     var synth = window.speechSynthesis, moi = ++lecture, p = phrases;
-    synth.cancel();
     messageVoix('');
+    if (p.length) marquerLecture(bouton);
     p.forEach(function (texte, i) {
       var u = new SpeechSynthesisUtterance(texte);
       u.lang = 'fr-FR';
@@ -586,12 +901,12 @@ function relacherVerrou() {
 
 /* ---------- Branchements ---------- */
 document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('[data-texte]').forEach(function (e) { e.textContent = NORA_V2.TEXTES[e.getAttribute('data-texte')]; });
+  if (lireStockage('profilPictos', 'couleur') === 'sans') document.body.classList.add('nora-sans-image');
   afficher();
 
-  document.getElementById('btn-fermer').addEventListener('click', confirmerFermeture);
-  document.getElementById('btn-qr').addEventListener('click', ouvrirQR);
-  document.getElementById('qr-fermer').addEventListener('click', function () { NoraUI.closeModal('qr-modal'); });
-  document.getElementById('btn-lire').addEventListener('click', function () { lireAVoixHaute(phrasesLues()); });
+  brancherFenetres();
+  document.getElementById('btn-lire').addEventListener('click', function () { lireAVoixHaute(phrasesLues(), this); });
   document.getElementById('btn-pause').addEventListener('click', pauseVoix);
   document.getElementById('btn-plier').addEventListener('click', function () {
     var plie = this.getAttribute('aria-expanded') === 'true';   // dépliée à chaque ouverture, jamais mémorisée
@@ -620,7 +935,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   window.addEventListener('pagehide', function () {
     relacherVerrou();
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    arreterLecture();
   });
 });
 </script>

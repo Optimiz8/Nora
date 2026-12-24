@@ -358,6 +358,23 @@
             </div>
         </section>
 
+        <!-- PARTAGE -->
+        <section class="section">
+            <h2 class="section-title">📍 Partage</h2>
+            <p class="section-description" data-texte="partage.description"></p>
+
+            <div class="settings-card" id="cardPosition" role="switch" aria-checked="true" tabindex="0">
+                <div class="settings-card-content">
+                    <div class="settings-icon">📍</div>
+                    <div class="settings-text">
+                        <div class="settings-label" data-texte="partage.position"></div>
+                        <div class="settings-sublabel" data-texte="partage.position-aide"></div>
+                    </div>
+                </div>
+                <div class="toggle-switch" id="positionToggle"><div class="toggle-knob"></div></div>
+            </div>
+        </section>
+
         <!-- 3) DONNÉES -->
         <section class="section">
             <h2 class="section-title">📁 Données</h2>
@@ -779,11 +796,30 @@
             afficherUneSeule();
             // Retour à Paramètres par l'historique : la page peut revenir du cache, on remet les interrupteurs à jour.
             window.addEventListener('pageshow', function (e) {
-                if (e.persisted) { afficherUneSeule(); afficherRappel(); updateExportSublabel(); }
+                if (e.persisted) { afficherUneSeule(); afficherPosition(); afficherRappel(); updateExportSublabel(); }
             });
             cardUneSeule.addEventListener('click', basculerUneSeule);
             cardUneSeule.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerUneSeule(); }
+            });
+
+            document.querySelectorAll('[data-texte]').forEach(function (e) { e.textContent = NORA_V2.TEXTES[e.getAttribute('data-texte')]; });
+            const cardPosition = document.getElementById('cardPosition');
+            function afficherPosition() {
+                const actif = NoraStore.get('partageAvecPosition', true) !== false;
+                document.getElementById('positionToggle').classList.toggle('active', actif);
+                cardPosition.setAttribute('aria-checked', actif ? 'true' : 'false');
+            }
+            function basculerPosition() {
+                const actif = NoraStore.get('partageAvecPosition', true) === false;
+                NoraStore.set('partageAvecPosition', actif);
+                afficherPosition();
+                NoraUI.toast(NORA_V2.TEXTES[actif ? 'partage.active' : 'partage.coupe'], 2800);
+            }
+            afficherPosition();
+            cardPosition.addEventListener('click', basculerPosition);
+            cardPosition.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerPosition(); }
             });
 
             const cardRappel = document.getElementById('cardRappel');

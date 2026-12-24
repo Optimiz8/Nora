@@ -312,5 +312,40 @@
         }).filter(function (b) { return b.lignes.length > 0 && (!b.titre || !MOT_AUTISTE.test(b.titre)); });
     }
 
-    global.NoraCarte = { composer: composer, situationDe: situationDe, reglages: reglagesSurs, racine: racine, listes: listesDe };
+    /* ---------- Message « Envoyer ma carte » (contenu de la V1, recap.html) ---------- */
+    // Fait à partir de la carte : éléments masqués, accord et réglage « autiste » déjà appliqués.
+    // Ni contacts ni infos médicales. La position est ajoutée par la page, jamais ici. Sortie : { titre, texte }.
+    function message(e) {
+        e = estObjet(e) ? e : {};
+        var profil = estObjet(e.profil) ? e.profil : {};
+        var situation = estObjet(e.situation) && typeof e.situation.id === 'string' ? e.situation : { id: 'exterieur' };
+        var r = reglagesSurs(situation, e.reglages);
+        // « Ils me connaissent » (Maison) : phrase de la V1 (Marine, 24/12). Sinon, seulement avec son accord.
+        var dire = r.connaissent === true || (r.direAutiste === true && profil.questionAutisteFaite === true);
+        var T = V2().TEXTES, forme = dire ? 'autiste' : 'neutre', prenom = texte(profil.prenom);
+        var b = {};
+        composer(e).forEach(function (x) { b[x.id] = x; });
+        var parties = [prenom ? T['message.debut-' + forme].split('{prenom}').join(prenom) : T['message.sans-prenom-' + forme]];
+        if (b.capacites) {
+            var caps = b.capacites.groupes.filter(function (g) { return T['message.capacites-' + g.statut]; })
+                .map(function (g) { return T['message.capacites-' + g.statut] + g.elements.join(', '); });
+            if (caps.length) parties.push(T['message.capacites'] + '\n' + caps.join('\n'));
+        }
+        if (b.besoins) parties.push(T['message.besoins'] + '\n' + b.besoins.lignes.join(', '));
+        // La carte sort la respiration des états : elle y revient ici, comme dans la V1.
+        var etats = (b.respiration ? [V2().RESPIRATION.lignes[0].replace(/\.$/, '')] : []).concat(b.etats ? b.etats.lignes : []);
+        if (etats.length) parties.push(T['message.etats'] + '\n' + etats.join(', '));
+        return { titre: T['message.titre-' + forme], texte: parties.join('\n\n') };
+    }
+
+    /* ---------- Numéro d'un contact : même règle que urgence.html ---------- */
+    // Un lien seulement s'il ne contient que des chiffres, des espaces (ou points, tirets) et un + au début. Sinon : ''.
+    function numeroSur(tel) {
+        if (typeof tel !== 'string' || !/^\+?[0-9][0-9 .\-]*$/.test(tel)) return '';
+        var chiffres = tel.replace(/\D/g, '');
+        if (chiffres.length < 3 || chiffres.length > 20) return '';
+        return (tel.charAt(0) === '+' ? '+' : '') + chiffres;
+    }
+
+    global.NoraCarte = { message: message, numeroSur: numeroSur, composer: composer, situationDe: situationDe, reglages: reglagesSurs, racine: racine, listes: listesDe };
 })(typeof window !== 'undefined' ? window : this);

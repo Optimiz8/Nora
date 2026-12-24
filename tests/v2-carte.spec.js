@@ -37,6 +37,13 @@ async function carteAttendueEtVue(page) {
   return page.evaluate(() => {
     const attendu = NoraCarte.composer(entreeCarte()).map((b) => ({ id: b.id, titre: b.titre || null, lignes: b.lignes }));
     const vu = Array.from(document.querySelectorAll('#carte [data-bloc]')).map((n) => {
+      // Contacts : une fiche par personne (nom, remarque, numéro), remise ici sur la ligne du moteur.
+      if (n.getAttribute('data-bloc') === 'contacts') {
+        const c = attendu.find((b) => b.id === 'contacts');
+        const fiches = Array.from(n.querySelectorAll('.contact')).map((f) => Array.from(f.querySelectorAll('p')).map((p) => p.textContent));
+        const ok = fiches.length === c.lignes.length && fiches.every((f, i) => f.length > 0 && f.every((t) => c.lignes[i].includes(t)));
+        return { id: 'contacts', titre: n.querySelector('h2').textContent, lignes: ok ? c.lignes : fiches };
+      }
       const cibles = n.matches('p') ? [n] : Array.from(n.querySelectorAll('p, li, h1 span'));
       const t = n.querySelector('h2, summary');
       return { id: n.getAttribute('data-bloc'), titre: t ? t.textContent : null, lignes: cibles.map((c) => c.textContent) };
@@ -148,10 +155,11 @@ test('depuis Urgence : « Ma carte pour les secours » vise la carte Secours', a
 test('bas : « Ajouter à ma carte : », Besoins / Capacités / Je me sens, puis Répondre tout en bas ; boutons de 44 px', async ({ page }) => {
   await ouvrir(page);
   const noms = await page.locator('#bas button').evaluateAll((l) => l.map((b) => ({ n: b.textContent.trim(), y: b.getBoundingClientRect().top, h: b.getBoundingClientRect().height })));
-  expect(noms.map((b) => b.n)).toEqual(['Ajouter à ma carte :', 'Besoins', 'Capacités', 'Je me sens', 'Répondre par oui ou par non']);
+  expect(noms.map((b) => b.n)).toEqual(['Ajouter à ma carte :', 'Besoins', 'Capacités', 'Je me sens', 'Répondre', "M'apaiser"]);
   expect(noms[4].y).toBeGreaterThan(noms[3].y);
   for (const b of noms.slice(1)) expect(b.h).toBeGreaterThanOrEqual(44);
-  await expect(page.getByRole('button', { name: 'Répondre par oui ou par non' })).toHaveAttribute('data-nora-go', 'repondre.html');
+  expect(noms[5].y).toBe(noms[4].y);
+  await expect(page.getByRole('button', { name: 'Répondre', exact: true })).toHaveAttribute('data-nora-go', 'repondre.html');
   await expect(page.locator('#trois')).toHaveAttribute('role', 'group');
   // Pas de pictogramme dans le bas, ni d'accès à Urgence depuis la carte
   expect(await page.locator('#bas').innerText()).not.toMatch(EMOJI);
@@ -167,14 +175,14 @@ test('bas : plié et déplié ; toujours déplié à l\'ouverture, jamais mémor
   await plier.click();
   await expect(plier).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#trois')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Répondre par oui ou par non' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Répondre', exact: true })).toBeVisible();
   expect(await page.locator('#bas').evaluate((e) => e.getBoundingClientRect().height)).toBeLessThan(haut);
   await page.reload();
   await expect(plier).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#trois')).toBeVisible();
 });
 
-test('le haut défile avec la carte ; le titre n\'est pas un bouton ; pas d\'image ; un seul h1', async ({ page }) => {
+test('le haut reste fixe (Marine, 24/12) ; le titre n\'est pas un bouton ; pas d\'image ; un seul h1', async ({ page }) => {
   await ouvrir(page, { ...BASE, currentBesoins: Array.from({ length: 30 }, (_, i) => ({ label: 'Besoin ' + i })) });
   expect(await page.locator('h1').count()).toBe(1);
   expect(await page.locator('h1 button, h1 a, button h1, a h1').count()).toBe(0);
@@ -183,7 +191,7 @@ test('le haut défile avec la carte ; le titre n\'est pas un bouton ; pas d\'ima
   const avant = await page.getByRole('button', { name: '✕ Fermer' }).evaluate((e) => e.getBoundingClientRect().top);
   await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
-  expect(await page.getByRole('button', { name: '✕ Fermer' }).evaluate((e) => e.getBoundingClientRect().top)).toBeLessThan(avant);
+  expect(await page.getByRole('button', { name: '✕ Fermer' }).evaluate((e) => e.getBoundingClientRect().top)).toBe(avant);
   await page.getByRole('heading', { level: 1 }).click({ trial: true }).catch(() => {});
 });
 
@@ -191,9 +199,8 @@ test('fermer : confirmation, « Non, garder la carte » par défaut, Échap gard
   const donnees = { ...BASE, onboardingDone: 'true', currentBesoins: [{ id: 'dormir', label: 'Dormir' }], currentEtats: [{ label: 'Triste' }] };
   await ouvrir(page, donnees);
   await page.getByRole('button', { name: '✕ Fermer' }).click();
-  const fenetre = page.getByRole('alertdialog');
-  await expect(fenetre).toContainText('Fermer la carte ?');
-  await expect(fenetre).toContainText('Ce qui est coché reste enregistré.');
+  const fenetre = page.getByRole('dialog', { name: 'Fermer la carte ?' });
+  await expect(fenetre).toContainText('Tout reste enregistré');
   await expect(page.getByRole('button', { name: 'Non, garder la carte' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(fenetre).toBeHidden();
@@ -202,7 +209,7 @@ test('fermer : confirmation, « Non, garder la carte » par défaut, Échap gard
   await page.getByRole('button', { name: 'Non, garder la carte' }).click();
   await expect(page).toHaveURL(/ma-carte/);
   await page.getByRole('button', { name: '✕ Fermer' }).click();
-  await page.getByRole('button', { name: 'Oui, fermer' }).click();
+  await page.getByRole('button', { name: /Mettre en pause/ }).click();
   await expect(page).toHaveURL(/(index(\.html)?|\/)$/);
   expect(await stocke(page, 'currentBesoins')).toEqual(donnees.currentBesoins);
   expect(await stocke(page, 'currentEtats')).toEqual(donnees.currentEtats);
@@ -214,7 +221,8 @@ test('la page n\'écrit rien dans les données (hors la situation montrée)', as
   const avant = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
   await page.reload();
   await page.getByRole('button', { name: 'Ajouter à ma carte :' }).click();
-  await page.getByRole('button', { name: 'QR code' }).click();
+  await page.getByRole('button', { name: 'Partager' }).click();
+  await page.getByRole('button', { name: /Montrer un QR code/ }).click();
   await page.keyboard.press('Escape');
   expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))).toBe(avant);
 });
@@ -332,18 +340,18 @@ const RICHE = {
 async function verifierLisible(page) {
   const mesure = await page.evaluate(() => {
     const large = document.documentElement.clientWidth;
-    const debordent = Array.from(document.querySelectorAll('main *, #bas *')).filter((e) => {
+    const debordent = Array.from(document.querySelectorAll('#haut *, main *, #bas *')).filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width > 0 && (r.right > large + 1 || r.left < -1);
     }).map((e) => e.tagName + ':' + (e.textContent || '').slice(0, 30));
-    const coupes = Array.from(document.querySelectorAll('main *, #bas *')).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible')
+    const coupes = Array.from(document.querySelectorAll('#haut *, main *, #bas *')).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible')
       .map((e) => e.tagName + ':' + (e.textContent || '').slice(0, 30));
     return { debord: document.documentElement.scrollWidth - large, debordent, coupes };
   });
   expect(mesure.debord).toBeLessThanOrEqual(0);
   expect(mesure.debordent).toEqual([]);
   expect(mesure.coupes).toEqual([]);
-  for (const nom of ['✕ Fermer', 'QR code', 'Besoins', 'Capacités', 'Je me sens', 'Répondre par oui ou par non', 'Tout lire']) {
+  for (const nom of ['✕ Fermer', 'Partager', 'Besoins', 'Capacités', 'Je me sens', 'Répondre', "M'apaiser", 'Tout lire']) {
     const b = page.getByRole('button', { name: nom, exact: true });
     await b.evaluate((e) => e.scrollIntoView({ block: 'center' }));   // au milieu : jamais sous le bas fixe
     await expect(b).toBeVisible();
@@ -388,14 +396,16 @@ test('à 130 %, le bas fixe ne prend pas plus d\'un quart de l\'écran ; sinon i
 
 test('le QR : fenêtre avec le dessin, phrase sur les infos médicales (sauf Secours)', async ({ page }) => {
   await ouvrir(page, RICHE);
-  await page.getByRole('button', { name: 'QR code' }).click();
+  await page.getByRole('button', { name: 'Partager' }).click();
+  await page.getByRole('button', { name: /Montrer un QR code/ }).click();
   await expect(page.locator('#qr-zone canvas')).toBeVisible();
   await expect(page.locator('#qr-zone')).toContainText('touchez le lien');
   await expect(page.locator('#qr-note')).toHaveText('Les infos médicales ne sont pas dans ce code.');
   await page.keyboard.press('Escape');
   await expect(page.locator('#qr-modal')).toBeHidden();
   await ouvrir(page, { ...RICHE, profilActuel: 'secours', contexte_secours: { contacts: { inclure: true, selection: [] } } });
-  await page.getByRole('button', { name: 'QR code' }).click();
+  await page.getByRole('button', { name: 'Partager' }).click();
+  await page.getByRole('button', { name: /Montrer un QR code/ }).click();
   await expect(page.locator('#qr-note')).toBeEmpty();
 });
 
@@ -527,22 +537,22 @@ test('voix : sans voix du téléphone en français, on le dit par un texte, jama
   expect(await page.evaluate(() => window.__voix.dites.length)).toBe(0);
 });
 
-test('voix : un haut-parleur par partie, de 48 px, avec un nom ; il ne lit que sa partie', async ({ page }) => {
+test('voix : un haut-parleur par groupe (début, À savoir et consignes, puis chaque partie), de 44 px, avec un nom ; il ne lit que son groupe', async ({ page }) => {
   await page.addInitScript(fauxSynth([{ lang: 'fr-FR', localService: true, name: 'locale' }]));
   await ouvrir(page, { ...RICHE, currentCapacites: { impossible: ['Parler', 'Lire'] } });
-  const parties = await page.locator('#carte [data-bloc]').evaluateAll((l) => l.map((n) => n.getAttribute('data-bloc')));
   const boutons = page.locator('.lire-partie');
-  // Toutes les parties sauf « merci » ont leur haut-parleur.
-  expect(await boutons.evaluateAll((l) => l.map((b) => b.getAttribute('data-lire')))).toEqual(parties.filter((p) => p !== 'merci'));
-  const tailles = await boutons.evaluateAll((l) => l.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }));
-  expect(tailles.every(([w, h]) => w >= 48 && h >= 48)).toBe(true);
+  expect(await boutons.evaluateAll((l) => l.map((b) => b.getAttribute('data-lire')))).toEqual(
+    ['titre respiration identite adaptations securite', 'a-savoir consignes', 'besoins', 'capacites', 'etats', 'contacts', 'medical', 'crise-autistique']);
+  const tailles = await boutons.evaluateAll((l) => l.map((b) => { const d = b.closest('details'); if (d) d.open = true; const r = b.getBoundingClientRect(); return [r.width, r.height]; }));
+  expect(tailles.every(([w, h]) => w >= 44 && h >= 44)).toBe(true);
   expect(await boutons.evaluateAll((l) => l.every((b) => b.querySelector('svg') && !/\p{Extended_Pictographic}/u.test(b.textContent)))).toBe(true);
   await page.getByRole('button', { name: 'Lire à voix haute : Ce que je peux faire maintenant' }).click();
   await expect.poll(() => page.evaluate(() => window.__voix.dites)).toEqual(['Ce que je peux faire maintenant', 'Impossible : Parler, Lire']);
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
-  await page.getByRole('button', { name: 'Lire à voix haute : les consignes' }).click();
+  await page.getByRole('button', { name: 'Lire à voix haute : À savoir' }).click();
   const dites = await page.evaluate(() => window.__voix.dites.slice(2));
-  expect(dites).toEqual(['Ne me touchez pas.', 'Parlez doucement.']);
+  expect(dites[0]).toBe('À savoir');
+  expect(dites.slice(-2)).toEqual(['Ne me touchez pas.', 'Parlez doucement.']);
 });
 
 test('voix : les infos médicales ne sont jamais lues avec « Tout lire », même dépliées ; leur haut-parleur les lit', async ({ page }) => {
@@ -555,7 +565,7 @@ test('voix : les infos médicales ne sont jamais lues avec « Tout lire », mêm
   expect(tout).not.toContain('Pénicilline');
   expect(tout).not.toContain('Informations médicales');
   const avant = await page.evaluate(() => window.__voix.dites.length);
-  await page.getByRole('button', { name: 'Lire à voix haute : Informations médicales' }).click();
+  await page.locator('[data-lire="medical"]').click();
   await expect.poll(() => page.evaluate((n) => window.__voix.dites.slice(n).join(' '), avant)).toContain('Allergies : Pénicilline');
 });
 

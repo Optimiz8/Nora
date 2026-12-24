@@ -393,6 +393,7 @@ function el(tag, classe, texte) {
 function aujourdhui() { return new Date().toISOString().split('T')[0]; }
 
 document.addEventListener('DOMContentLoaded', function () {
+  NoraStore.remove('calmSource');   // de retour à l'accueil : un outil ouvert d'ici y revient, plus à Ma carte
   var JOUR = 86400000;
   var enAttente = null;   // situation demandée pendant qu'une crise est déjà en cours
   var sansImage = lire('profilPictos', 'couleur') === 'sans';

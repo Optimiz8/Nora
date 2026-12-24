@@ -208,7 +208,7 @@ test('« Inclure les besoins » sur non : bouton caché sur Ma carte, partie abs
   await page.goto('/ma-carte.html');
   await expect(page.locator('#btn-plier')).toBeHidden();
   await expect(page.locator('#trois')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Répondre par oui ou par non' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Répondre', exact: true })).toBeVisible();
   // Remis sur oui : tout revient.
   await page.goto(DETAIL);
   await page.getByRole('radiogroup', { name: 'Inclure les besoins' }).getByRole('radio', { name: 'Oui' }).click();

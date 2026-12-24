@@ -1244,8 +1244,9 @@ function handleHeaderBack() {
     history.back();
     return;
   }
-  NoraStore.remove('calmSource');   // posé seulement par l'ancien récapitulatif (V1)
-  NoraUI.goBack('index.html#calm');
+  var deLaCarte = NoraStore.get('calmSource') === 'carte';   // ouvert depuis Ma carte
+  NoraStore.remove('calmSource');
+  NoraUI.goBack(deLaCarte ? 'ma-carte.html' : 'index.html#calm');
 }
 
 /* ---------- INFO MODAL ---------- */

@@ -100,8 +100,9 @@
         const count = 18;
 
         document.getElementById('btnRetour').addEventListener('click', function() {
-            NoraStore.remove('calmSource');   // posé seulement par l'ancien récapitulatif (V1)
-            NoraUI.goBack('index.html#calm');
+            var deLaCarte = NoraStore.get('calmSource') === 'carte';   // ouvert depuis Ma carte
+            NoraStore.remove('calmSource');
+            NoraUI.goBack(deLaCarte ? 'ma-carte.html' : 'index.html#calm');
         });
         document.getElementById('modeBtn').addEventListener('click', nextMode);
         document.getElementById('btnSpeed').addEventListener('click', changeSpeed);
