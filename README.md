@@ -10,12 +10,12 @@ Créée par Marine, personne autiste SDI — pour les moments où les mots ne vi
 
 Quand on est en pleine surcharge sensorielle ou en crise autistique, parler devient difficile ou impossible. Nora permet de :
 
-- **Montrer son téléphone** plutôt que de parler — le récapitulatif de crise dit tout à ta place
-- **Indiquer ses capacités actuelles** (parler, bouger, lire…) et ses besoins immédiats
-- **Communiquer avec des cartes personnalisées** (pictogrammes, texte, plein écran)
-- **Accéder rapidement à des outils de régulation** : sons, respiration, fidgets, harmonie visuelle, timer visuel
-- **Enregistrer et suivre ses crises** dans un journal personnel avec statistiques et profil de crise
-- **Configurer des profils par contexte** (maison, extérieur, travail, secours)
+- **Montrer Ma carte** plutôt que de parler : besoins, ressenti, capacités du moment, consignes et contacts, à montrer, à partager en QR code ou à envoyer par message
+- **Choisir une situation** (Extérieur, Travail, Secours, Maison, ou les siennes), chacune avec sa propre carte
+- **Communiquer** : répondre oui ou non, montrer une phrase prête, écrire un texte pour le montrer en grand ou le faire lire à voix haute
+- **Trouver de l'aide vite** : la page Urgence réunit les numéros, le SMS au 114 et ses contacts
+- **S'apaiser** : sons, respiration, fidgets, harmonie visuelle, conseils, minuteur visuel
+- **Enregistrer et comprendre ses crises** dans un journal personnel, avec des statistiques et un profil de crise
 
 ---
 
@@ -29,14 +29,13 @@ L'app est installable sur Android et iOS via le navigateur (option "Ajouter à l
 
 ## Stack technique
 
-| | |
-|---|---|
-| Langages | HTML5, CSS3, JavaScript vanilla |
-| Architecture | 37 pages HTML autonomes, aucun framework |
-| Données | localStorage (100% local, aucun serveur) |
-| PWA | manifest.webmanifest, Service Worker, installable |
-| Hébergement | GitHub Pages (statique, gratuit) |
-| Dépendances | Aucune bibliothèque externe chargée depuis Internet. Une seule brique open source copiée dans le projet : « QR Code generator library » de Project Nayuki (v1.8.0, licence MIT), dans `assets/js/qrcodegen.js` |
+- **Langages** : HTML5, CSS3, JavaScript vanilla
+- **Architecture** : une page = un fichier HTML autonome, aucun framework, aucun outil de construction
+- **Données** : localStorage, 100 % sur l'appareil, aucun serveur
+- **PWA** : manifest.webmanifest, Service Worker, installable
+- **Tests** : Playwright (dossier `tests/`)
+- **Hébergement** : GitHub Pages (statique, gratuit)
+- **Dépendances** : aucune bibliothèque externe chargée depuis Internet. Une seule brique open source copiée dans le projet : « QR Code generator library » de Project Nayuki (v1.8.0, licence MIT), dans `assets/js/qrcodegen.js`
 
 ---
 
@@ -49,7 +48,7 @@ Dès la première ouverture, un **Service Worker** met en cache toutes les pages
 ## Confidentialité
 
 Toutes les données sont stockées **localement sur ton appareil**.
-Rien n'est envoyé vers un serveur. Aucun compte, aucune inscription.
+Rien n'est envoyé vers un serveur. Aucun compte, aucune inscription. Une carte ou une sauvegarde ne sort du téléphone que si la personne choisit elle-même de l'envoyer.
 
 ---
 
@@ -65,9 +64,7 @@ Voir [CHANGELOG.md](CHANGELOG.md).
 
 ## Statut du projet
 
-| Version | Statut |
-|---|---|
-| V1 | ✅ Publiée |
-| V1.1 | ✅ Corrections post-lancement |
-| V2 | ✅ Publiée — dernière version : 2.10 (mars 2026) |
-| V3 | 📋 Planifiée |
+- **V1** (mars 2026) : publiée, remplacée le 20 décembre 2026
+- **V2** : en ligne depuis le 20 décembre 2026 (v2.22), dernière version dans [CHANGELOG.md](CHANGELOG.md)
+- **En cours** : essais par sa créatrice sur téléphone, puis tests alpha avec un petit groupe
+- **V3** : idées notées, rien d'engagé

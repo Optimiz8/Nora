@@ -1,7 +1,7 @@
 # Nora — Vision & Stratégie Produit
 
 > **Document vivant.** À mettre à jour à chaque évolution significative : nouvelle fonctionnalité aboutie, décision de déploiement, changement de cap. Demander à Claude Code de le mettre à jour en fin de session si nécessaire.
-> Dernière mise à jour : 24 décembre 2026 — **accueil plus aéré**, M'apaiser toujours visible, champ d'Écrire qui n'éblouit plus, lien des contacts dans Urgence (v2.29) ; **voir un exemple de sa carte** avant d'en avoir besoin, cacher ses consignes ou un seul texte, phrase au-dessus des contacts, emoji libre, bouton d'installation (v2.28) ; **agir depuis Ma carte** : l'envoyer (position annoncée), appeler ou écrire à un contact, s'apaiser puis revenir, terminer et enregistrer la crise (v2.27) ; **cacher une situation de l'accueil, choisir les contacts de sa carte, cacher « À propos de moi »** à nouveau (v2.26) ; **masquer un besoin, un état ou une capacité** à nouveau, dans les réglages de chaque situation, avec « Tout afficher / Tout masquer » et « Inclure les … » (v2.25) ; **ajouter ses propres besoins, états et capacités** à nouveau, dans les écrans de crise, avec modifier et supprimer (v2.24) ; **nouvel accueil** (v2.23) : logo et Menu, trois blocs Ma carte, Communiquer (Répondre, Écrire) et M'apaiser ; les Phrases prêtes sont dans l'écran Répondre ; 20 décembre 2026 — **bascule vers la V2** (v2.22) : accueil avec Ma carte par situation, Répondre, Écrire, Phrases prêtes, M'apaiser, Urgence ; première prise en main (prénom, accord, adaptations) ; Comment m'aider ; Mon profil ; « Une seule carte » ; les sections 4 et 6 décrivent encore la V1 et seront revues au lot 17 ; 13 décembre 2026 — logo sans l'étoile de Gemini, icône maskable = « n » seul (v2.21.2) ; restauration dès le premier écran du tutoriel et donnée abîmée mise de côté à la restauration (v2.20) ; sauvegarde envoyée hors du téléphone et rappel doux de sauvegarde (v2.19) ; brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
+> Dernière mise à jour : 24 décembre 2026 — **document remis d'accord avec la V2 en ligne** : écrans, accueil, état du projet, déploiement (v2.29.1) ; **accueil plus aéré**, M'apaiser toujours visible, champ d'Écrire qui n'éblouit plus, lien des contacts dans Urgence (v2.29) ; **voir un exemple de sa carte** avant d'en avoir besoin, cacher ses consignes ou un seul texte, phrase au-dessus des contacts, emoji libre, bouton d'installation (v2.28) ; **agir depuis Ma carte** : l'envoyer (position annoncée), appeler ou écrire à un contact, s'apaiser puis revenir, terminer et enregistrer la crise (v2.27) ; **cacher une situation de l'accueil, choisir les contacts de sa carte, cacher « À propos de moi »** à nouveau (v2.26) ; **masquer un besoin, un état ou une capacité** à nouveau, dans les réglages de chaque situation, avec « Tout afficher / Tout masquer » et « Inclure les … » (v2.25) ; **ajouter ses propres besoins, états et capacités** à nouveau, dans les écrans de crise, avec modifier et supprimer (v2.24) ; **nouvel accueil** (v2.23) : logo et Menu, trois blocs Ma carte, Communiquer (Répondre, Écrire) et M'apaiser ; les Phrases prêtes sont dans l'écran Répondre ; 20 décembre 2026 — **bascule vers la V2** (v2.22) : accueil avec Ma carte par situation, Répondre, Écrire, Phrases prêtes, M'apaiser, Urgence ; première prise en main (prénom, accord, adaptations) ; Comment m'aider ; Mon profil ; « Une seule carte » ; les sections 4 et 6 décrivent encore la V1 et seront revues au lot 17 ; 13 décembre 2026 — logo sans l'étoile de Gemini, icône maskable = « n » seul (v2.21.2) ; restauration dès le premier écran du tutoriel et donnée abîmée mise de côté à la restauration (v2.20) ; sauvegarde envoyée hors du téléphone et rappel doux de sauvegarde (v2.19) ; brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
 
 ---
 
@@ -67,98 +67,61 @@ Nora ne diagnostique pas, ne prescrit pas, ne remplace pas un suivi. C'est un ou
 
 ## 4. Architecture actuelle — vue fonctionnelle
 
-L'app est organisée autour de **trois piliers** accessibles depuis l'accueil, plus un système de profil/configuration transversal.
+> Décrit la V2, en ligne depuis le 20 décembre 2026 (v2.22). Le détail technique de chaque page est dans [ARCHITECTURE.md](ARCHITECTURE.md).
 
----
+L'accueil mène à cinq endroits : **Ma carte** (par situation), **Communiquer**, **M'apaiser**, **Urgence** et le **Menu** (Journal, Statistiques, Mes situations, Paramètres, À propos).
 
-### Pilier 0 — Profil & configuration (hors crise)
-Tout ce qui se configure calmement, avant, pour que ça soit prêt en crise.
+### Ma carte et les situations (pendant la crise)
 
-| Fonctionnalité | Fichier | État |
-|---|---|---|
-| Tutoriel guidé (7 étapes) | `tutoriel.html` | ✅ Fait |
-| Mon profil (prénom, photo) | `mon-profil.html` | ✅ Fait |
-| Informations médicales | `infos-medicales.html` | ✅ Fait |
-| Capacités personnelles | `capacites.html` | ✅ Fait |
-| Besoins | `besoins.html` | ✅ Fait |
-| États | `etats.html` | ✅ Fait |
-| Contextes de vie (liste) | `contextes-liste.html` | ✅ Fait |
-| Contexte — détail complet | `contexte-detail.html` | ✅ Fait |
-| Contexte — infos communes | `contexte-commun.html` | ✅ Fait |
-| Paramètres généraux | `parametres.html` | ✅ Fait |
-| À propos | `a-propos.html` | ✅ Fait |
-| FAQ | `faq.html` | ✅ Fait |
-| Politique de confidentialité | `confidentialite.html` | ✅ Fait |
-
----
-
-### Pilier 1 — Communication & urgence (accès rapide en crise)
-Ce qu'on montre ou utilise quand les mots ne viennent plus.
-
-| Fonctionnalité | Fichier | État |
-|---|---|---|
-| Carte d'urgence (affichage) | `carte.html` | ✅ Fait |
-| Carte d'urgence (configuration) | `carte-config.html` | ✅ Fait |
-| Cartes de communication (grille) | `cartes-communication.html` | ✅ Fait |
-| Cartes de communication (config) | `cartes-com-config.html` | ✅ Fait |
-| Contacts d'urgence | `contacts-urgence.html` | ✅ Fait |
-| Timer | `timer.html` | ✅ Fait |
+- **Ma carte** (`ma-carte.html`) : la carte à montrer, composée pour la situation choisie. Elle réunit besoins, ressenti, capacités, consignes et contacts.
+- **Agir depuis la carte** : QR code, envoi par message, appeler ou écrire à un contact, s'apaiser puis revenir, terminer et enregistrer la crise.
+- **Compléter la carte** : J'ai besoin de (`besoins.html`), Comment je me sens (`etats.html`), Ce que je peux faire maintenant (`capacites.html`).
+- **Mes situations** (`contextes-liste.html`, `contexte-detail.html`) : Extérieur, Travail, Secours, Maison et celles qu'on ajoute, chacune avec ses réglages (éléments visibles, contacts, consignes).
+- **Comment m'aider** (`comment-m-aider.html`) : explications pour les proches.
+- **Lecture du QR code** (`lire.html`) : page qui s'ouvre chez la personne qui scanne, même sans Nora.
 
 **Détails notables :**
-- La carte d'urgence affiche uniquement le prénom + les consignes + les contacts. Elle peut être montrée à une tierce personne sans explication.
-- Les cartes de communication s'ouvrent en plein écran au tap pour faciliter la communication non-verbale.
-- Le timer est accessible en raccourci PWA.
-
----
-
-### Pilier 2 — Régulation & apaisement (pendant ou après la crise)
-Des outils sensoriels pour redescendre.
-
-| Fonctionnalité | Fichier | État |
-|---|---|---|
-| Exercices de respiration | `coherence.html` | ✅ Fait |
-| Sons & ambiances sonores | `sons.html` + `playlist.html` | ✅ Fait |
-| Fidget numérique — Pop-it | `Pop-it.html` | ✅ Fait |
-| Fidget numérique — Slider | `Slider.html` | ✅ Fait |
-| Fidget numérique — Cliqueur | `cliqueur.html` | ✅ Fait |
-| Harmonie visuelle | `harmonie-visuelle.html` | ✅ Fait |
-| Conseils personnalisés | `conseils.html` | ✅ Fait |
-| Hub fidgets | `fidgets.html` | ✅ Fait |
-
-**Détails notables :**
-- Les exercices de respiration proposent plusieurs programmes (fréquences et durées, dont la cohérence cardiaque 5s/5s) avec animation visuelle + son optionnel. Un bouton ⓘ ouvre une modale de description scientifique de chaque programme. Une modale "Bien joué !" s'affiche à la fin avec la durée réalisée.
-- La bibliothèque de sons contient 28 ambiances (nature, eau, feu, etc.) avec images évocatrices.
-- Les fidgets numériques reproduisent la stimulation sensorielle sans objet physique.
-
----
-
-### Pilier 3 — Journal & analyse (entre les crises)
-Comprendre les patterns pour mieux les anticiper.
-
-| Fonctionnalité | Fichier | État |
-|---|---|---|
-| Enregistrement de crise (formulaire unifié) | `enregistrement-crise.html` | ✅ Fait — V2.10 |
-| Journal — liste des entrées | `journal.html` | ✅ Fait |
-| Récapitulatif de crise | `recap.html` | ✅ Fait |
-| Récapitulatif — exemple | `recap-exemple.html` | ✅ Fait |
-| Statistiques synthétiques | `stats.html` | ✅ Fait |
-| Analyse approfondie (≥5 crises) | `stats-approfondie.html` | ✅ Fait |
-| Profil de crise (synthèse + insights) | `profil-crise.html` | ✅ Fait |
-
-**Détails notables :**
-- Le questionnaire est en deux temps : ce qui précédait (énergie, charges, déclencheurs) et la crise elle-même (date, origine, type, intensité, durée).
-- Les déclencheurs sont catégorisés (Sensoriel, Social, Changement, Cadre, Cognitif, Divers) avec un niveau d'intensité par déclencheur.
-- Le récapitulatif est exportable / partageable avec les personnes de confiance ou un·e thérapeute.
-- Au partage, Nora ajoute la position (lien Google Maps) pour rassurer la personne et son proche ; réglage « Ajouter ma position » dans Paramètres, activé par défaut (v2.16.3 ; sur Ma carte depuis la v2.27). Le bouton annonce toujours ce qui part : la position, et « Risque de me faire mal » s'il est coché.
+- Le bouton d'envoi annonce toujours ce qui part : la position (réglage « Ajouter ma position », activé par défaut) et « Risque de me faire mal » s'il est coché.
 - Ma carte n'affiche pas la durée de la crise : un compteur qui avance risque de stresser (avis de postures simulées, à vérifier avec des testeurs).
-- L'analyse approfondie génère des insights automatiques (clusters, seuils critiques, capacités systématiquement impossibles…).
+
+### Communiquer et Urgence
+
+- **Répondre** (`repondre.html`) : oui, non et phrases prêtes, avec lecture à voix haute.
+- **Phrases prêtes** (`cartes-communication.html`, réglages dans `cartes-com-config.html`) : phrases affichées en plein écran.
+- **Écrire** (`ecrire.html`) : écrire un texte, le montrer en grand ou le faire lire à voix haute.
+- **Urgence** (`urgence.html`) : numéros d'urgence, SMS au 114, carte pour les secours, contacts avec leur lien.
+
+### M'apaiser (pendant ou après la crise)
+
+- **Respiration** (`coherence.html`) : plusieurs programmes, dont la cohérence cardiaque 5 s / 5 s, avec animation et son optionnel.
+- **Sons** (`sons.html`, `playlist.html`) : ambiances (nature, eau, feu…), mixeur et playlist.
+- **Fidgets** (`fidgets.html`) : Pop-it, Slider, cliqueur.
+- **Harmonie visuelle** (`harmonie-visuelle.html`), **Conseils** (`conseils.html`), **Minuteur visuel** (`timer.html`).
+
+### Journal et analyse (entre les crises)
+
+- **Enregistrer une crise** (`enregistrement-crise.html`) : ce qui précédait (énergie, charges, déclencheurs) et la crise (date, origine, type, intensité, durée).
+- **Journal** (`journal.html`) : liste des crises, modification, export filtré.
+- **Statistiques** (`stats.html`), **Analyse approfondie** (`stats-approfondie.html`, à partir de 5 crises), **Profil de crise** (`profil-crise.html`).
+
+**Détails notables :**
+- Les déclencheurs sont rangés par catégorie (Sensoriel, Social, Changement, Cadre, Cognitif, Divers), avec une intensité pour chacun.
+- L'analyse génère des constats automatiques : tendances, jamais un diagnostic (règles dans [analyse-donnees.md](analyse-donnees.md)).
+- **Pas encore fait :** le formulaire du journal propose encore les anciennes listes de besoins, d'états et de capacités ; « Risque de me faire mal » n'y est pas inscrit.
+
+### Profil et réglages (au calme)
+
+- **Première prise en main** (`tutoriel.html`) : 3 écrans (prénom, accord, illustrations et adaptations), « Passer » à tout moment. À revoir, voir section 6.
+- **Mon profil** (`mon-profil.html`), **Informations médicales** (`infos-medicales.html`), **Contacts d'urgence** (`contacts-urgence.html`).
+- **Paramètres** (`parametres.html`) : partage, sauvegarde et restauration, réinitialisation.
+- **À propos** (`a-propos.html`), **FAQ** (`faq.html`), **Confidentialité** (`confidentialite.html`).
 
 ---
 
 ### Raccourcis PWA (accès ultra-rapide)
 Depuis l'écran d'accueil du téléphone (appui long sur l'icône) :
-- Carte d'urgence
-- Communication
+- Urgence
+- Phrases prêtes
 - Exercices de respiration
 - Timer
 
@@ -202,7 +165,7 @@ Police système (pas de font externe chargée — cohérent avec l'approche offl
 
 - Coins arrondis généreux (cartes : 12–32px)
 - Ombres légères ou absentes — pas de complexité visuelle inutile
-- Icônes emoji uniquement — pas de bibliothèque d'icônes externe
+- Icônes de navigation et de situations dessinées au trait (SVG), emojis pour les besoins, états et capacités — pas de bibliothèque d'icônes externe
 - Espacement généreux entre les éléments (fatigue cognitive réduite)
 - Header et footer fixes, contenu scrollable — repères stables en crise
 
@@ -230,8 +193,11 @@ Public francophone, relation directe avec l'utilisatrice. Le tutoiement crée un
 **Pas de mode sombre**
 La palette choisie (fond bleu-gris foncé, texte crème) constitue déjà une interface "dark" douce et confortable. Forcer le mode sombre du système créerait des incohérences avec les couleurs choisies.
 
-**Onboarding obligatoire au premier lancement**
-Le tutoriel en 7 étapes est non-contournable (ou presque) : il guide la configuration des éléments essentiels (carte d'urgence, cartes de communication) avant que la crise arrive.
+**Première prise en main courte, que l'on peut passer**
+Depuis la V2 : 3 écrans, avec « Passer » à tout moment. Le reste se règle plus tard, au calme. Décision du 24 décembre 2026 : le tutoriel et la première prise en main seront revus tous les deux, après les essais et une fois les écrans figés (la V1 présentait aussi les fonctions et guidait les réglages).
+
+**Rien de la V1 ne disparaît sans décision écrite**
+La V2 reprend les fonctions de la V1. Toute fonction absente ou réduite est un manque à signaler, sauf décision qui la nomme.
 
 ### Ce qu'on a délibérément écarté
 
@@ -245,18 +211,23 @@ Le tutoriel en 7 étapes est non-contournable (ou presque) : il guide la configu
 
 ## 7. Roadmap globale
 
-### État courant — mars 2026
+### État courant — 24 décembre 2026
 
-L'application est **feature-complete pour la V2**. Toutes les fonctionnalités prévues ont été livrées (V1 → V2.10). Le projet entre en **phase alpha** : tests en conditions réelles par un groupe restreint de personnes autistes adultes, avant toute diffusion plus large. Le protocole de tests est défini dans [TESTS-ALPHA.md](TESTS-ALPHA.md).
+La **V2 est en ligne** depuis le 20 décembre 2026 (bascule en v2.22) ; dernière version : v2.29.1. Les retours des premiers essais et les fonctions de la V1 qui manquaient ont été repris de la v2.22.1 à la v2.29.
 
-Les développements V3 (post-crise guidé, axe psychoéducatif, nouveaux insights stats) sont identifiés mais non engagés — ils seront priorisés après synthèse des retours alpha.
+**Étape en cours :** essais sur téléphone, et trois petits lots de code (gestes et voix ; journal et statistiques ; nettoyage). Détail dans [ROADMAP.md](ROADMAP.md), « Où on en est ».
+
+**Ensuite :** la **phase alpha**, pas encore lancée : tests en conditions réelles par un petit groupe de personnes autistes adultes. Le protocole ([TESTS-ALPHA.md](TESTS-ALPHA.md)) date de mars 2026 et décrit encore les écrans de la V1 : à revoir avant de recruter.
+
+Les idées V3 (post-crise guidé, axe psychoéducatif, nouvelles règles de statistiques) sont notées mais pas engagées.
 
 ---
 
-### ✅ Fait (V1 → V2.9)
+### ✅ Fait
 
 **Fonctionnel**
 - [x] Toutes les pages de l'app (voir section 4)
+- [x] **Refonte V2** — accueil, Ma carte par situation, Répondre, Écrire, Urgence, Comment m'aider, accords (féminin, masculin, neutre), QR code lisible sans Nora (v2.18 à v2.29)
 - [x] Questionnaire de crise V2 (déclencheurs catégorisés + intensité, 6 catégories)
 - [x] Statistiques synthétiques + analyse approfondie avec insights automatiques (règles A–Q)
 - [x] Profil de crise (`profil-crise.html`) — synthèse en phrases, patterns, partage
@@ -266,7 +237,7 @@ Les développements V3 (post-crise guidé, axe psychoéducatif, nouveaux insight
 - [x] **Export journal filtré** — filtre période + contexte, compteur live, formats PDF / partage / JSON / CSV (V2.9)
 - [x] **Mini stats respiration** — suivi sessions + temps, badges/paliers, modale de fin enrichie (V2.9)
 - [x] **Page d'enregistrement unifiée** — `enregistrement-crise.html` remplace 3 modales distinctes ; formulaire identique depuis index.html, recap.html et journal.html (V2.10)
-- [x] Tutoriel guidé en 7 étapes
+- [x] Première prise en main en 3 écrans (à revoir plus tard)
 - [x] FAQ + Politique de confidentialité
 - [x] Installation PWA (manifest, raccourcis app shortcuts avec icônes SVG)
 - [x] **Service Worker offline** — app disponible sans réseau depuis V2.8
@@ -324,12 +295,12 @@ Les développements V3 (post-crise guidé, axe psychoéducatif, nouveaux insight
 
 ## 8. Déploiement & distribution
 
-### Situation actuelle (mars 2026 — phase alpha)
+### Situation actuelle (décembre 2026 — avant la phase alpha)
 
 - **Hébergement :** GitHub Pages — déploiement automatique à chaque push sur `main`
 - **URL :** https://optimiz8.github.io/Nora-2/
 - **Format :** PWA installable depuis le navigateur mobile (Chrome/Safari)
-- **Accès :** restreint pendant l'alpha — `robots.txt` actif (non indexé), mot de passe JS à implémenter
+- **Accès :** adresse publique, non indexée (`robots.txt` actif) ; mot de passe prévu pour l'alpha, pas encore fait
 - **Coût d'infrastructure :** 0€
 
 ### Ce qui fonctionne bien
@@ -372,7 +343,8 @@ Les développements V3 (post-crise guidé, axe psychoéducatif, nouveaux insight
 > Protocole complet dans [TESTS-ALPHA.md](TESTS-ALPHA.md).
 
 - [ ] Implémenter le mot de passe JS d'accès (avec mémorisation `localStorage`) — contrôle d'accès pendant l'alpha
-- [ ] Créer le fichier `robots.txt` à la racine — empêche Google d'indexer l'URL pendant l'alpha
+- [x] Créer le fichier `robots.txt` à la racine — empêche Google d'indexer l'URL pendant l'alpha
+- [ ] Mettre [TESTS-ALPHA.md](TESTS-ALPHA.md) d'accord avec la V2 (il décrit les écrans de la V1)
 - [ ] Ajouter la mention "Version alpha — ne pas rediffuser" sur la page d'accueil
 - [ ] Créer l'écran de consentement au premier lancement (version alpha, pas d'outil clinique, données locales, engagement à remplir le questionnaire)
 - [ ] Créer le Google Forms (questionnaire de retour — cf. TESTS-ALPHA.md §6)

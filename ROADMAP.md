@@ -5,6 +5,20 @@
 
 ---
 
+## Où on en est — 24 décembre 2026 (v2.29.1)
+
+- **V2 en ligne** depuis le 20 décembre 2026 (bascule, v2.22). Retours d'essais et fonctions de la V1 repris de la v2.22.1 à la v2.29.
+- **Étape en cours** : essais sur téléphone, et petits lots de code, l'un après l'autre :
+  - **Lot A, gestes et voix** (en cours) : le geste retour ferme les fenêtres ouvertes ; texte plus clair quand aucune voix française n'est disponible dans Écrire ; choix de la voix ; « Comprendre » coupé à 360 px dans Capacités.
+  - **Lot B, journal et statistiques** (après A) : listes V2 dans le formulaire du journal ; « Risque de me faire mal » inscrit au journal ; capacités cochées par identifiant ; ligne à part « Je ne sais pas ce que je ressens » dans les statistiques.
+  - **Lot C, nettoyage** (après les essais ; lot 17 du chantier 7) : pages de renvoi, `preview-logo.html`, code V1 plus utilisé.
+- **À part** : bug connu du bouton « Envoyer (Drive, mail…) » de la sauvegarde, à examiner avec le téléphone de Marine ; tutoriel et première prise en main (chantier 16), après les essais et une fois les écrans figés.
+- **Avant les tests alpha** : essai du QR code sur iPhone, relecture par un·e professionnel·le de santé, conformité légale, `TESTS-ALPHA.md` à remettre d'accord avec la V2.
+
+Les tâches et leur état sont dans Notion ; ici, seulement le détail technique.
+
+---
+
 ## V1 — Aide de crise ✅ *publiée*
 
 Application web d'aide en situation de crise autistique.
@@ -164,7 +178,7 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Taille : moyen
 - Modèle : Sonnet
 - Dépend de : chantier 1 (qui remet les tests existants en marche)
-- Suivi : pas commencé
+- Suivi : jamais mené comme chantier à part, mais chaque lot a ajouté ses tests : 738 tests dans 28 fichiers au 24 décembre 2026 (v2.29.1), en plus des vérifications de `tests/socle/`. À comparer avec le critère « terminé » de l'audit avant de le fermer.
 
 **Chantier 5a — Socle partagé : conception** (`nora-store.js`, `nora-ui.js`, compléments de `nora-common.css`, plan de migration page par page)
 - Taille : moyen
@@ -221,18 +235,19 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Modèle : Opus
 - Dépend de : conception (étape 3), chantier 5
 - Suivi : tâche Notion « Nora · Chantier 7 ». Plan en 17 lots : `audits/plan-technique-v2.md`. Lot 1 (listes et accords, `NORA_V2` et `accorder()` dans `nora-data.js`) fait en v2.21.3 ; lot 2 fait (conversion des situations en v2.21.1, clés du profil déclarées en v2.21.4 ; `userNaissance` déclarée au lot 7). Lot 3 fait en v2.21.5 (styles communs, `tests/v2-accessibilite.spec.js`). Lot 4 fait en v2.21.6 (`besoins-v2.html`, « Pour ma sécurité » en place, `tests/v2-choix.spec.js`). Lot 5 fait en v2.21.7 (`etats-v2.html`, `tests/v2-etats.spec.js` ; son lien Urgence attend `urgence.html`, lot 11). Lot 6 fait en v2.21.8 (`capacites-v2.html`, `tests/v2-capacites.spec.js`, emojis 🔊 et 💡). Lot 7 fait en v2.21.9 (`prise-en-main-v2.html`, `mon-profil-v2.html`, `nora-profil-v2.js`, `tests/v2-profil.spec.js`, clé `userNaissance` ; accord redemandé une fois à la première ouverture de Mon profil ; pas de bouton « Restaurer » dans la prise en main, choix de Marine). Lot 9 fait en v2.21.10 (`ecrire.html`, `tests/v2-ecrire.spec.js`, clé de session `ecrireTexte` ; « Tout effacer » puis « Le remettre » sans confirmation, choix de Marine ; voix du téléphone seulement). Lot 8 fait en v2.21.11 (`contextes-liste-v2.html`, `contexte-detail-v2.html`, `nora-situations-v2.js`, `tests/v2-situations.spec.js` ; une première partie est partie avec la 2.21.10 ; phrases « oui / non » dans decisions-2026-12-11.md, section « Lot 8 (18/12) »). Lot 12 fait en v2.21.16 (`ma-carte.html`, `tests/v2-carte.spec.js` ; `lire.js` inchangé ; à relire : phrases vue et audition, « crise autistique » ; reste : lien depuis l'accueil et `repondre.html` au lot 13). Lot 10 fait en v2.21.13 (`nora-carte.js`, fonction pure `NoraCarte.composer`, `tests/v2-carte.js` ; migration 3 : anciens textes dans `carte.aPropos` ; réponses de Marine dans decisions-2026-12-11.md, section « Lot 10 (19/12) » ; à relire : « Qu'est-ce qu'une crise autistique ? », phrases vue et audition ; à faire : case pour modifier « À propos de moi »). Lot 11 fait en v2.21.14 (`urgence.html`, `tests/v2-urgence.spec.js` ; « Ma carte pour les secours » vise `carte.html` en attendant Ma carte ; à valider : points et tirets acceptés dans les numéros, lien d'accès rapide « Aller aux numéros d'appel » sur la page, « Aller à Urgence » reste à faire à l'accueil). Lot 13 fait en v2.21.17 (`repondre.html`, `tests/v2-repondre.spec.js`, clé `repondreVoix` mémorisée ; « Autres phrases prêtes › reste à faire avec le lot 15 ; réponses de Marine dans decisions-2026-12-11.md, section « Lot 13 (19/12) »). Prochain : lot 14 (accueil). À reprendre au lot 8 : la flèche ▼ recouvre des boutons des deux pages ; phrase « tu choisis quand tu en parles » faite ; reste le lien vers un article Noratypique (à écrire, CSP à ouvrir après accord de Marine). À reprendre : la flèche ▼ de `nora-scroll.js` peut recouvrir le bord droit de `besoins-v2.html`, `etats-v2.html` et de l'écran 3 de `prise-en-main-v2.html`. À la bascule : le retour d'« Enregistrer » (repli `carte.html`) doit viser Ma carte ; « Risque de me faire mal » à inscrire au journal (décision 10). La V2 est construite à côté, sans lien depuis l'accueil, puis basculée en un seul lot. Lot 15 fait en v2.21.19 (`comment-m-aider.html`, clé `commentAider`, « Autres phrases prêtes › » dans Répondre, `tests/v2-comment-aider.spec.js` ; reste : relecture des rubriques « se fait du mal » et « veux partir » ; renommage « Phrases prêtes » des pages actuelles et retour de `cartes-communication.html` vers Répondre au lot 16). Lot 14 fait en v2.21.18 (`index-v2.html`, accueil construit à côté, `tests/v2-accueil.spec.js` ; « Autre… » au-delà de 4 situations reste à dessiner). **Lot 16 (bascule) fait en v2.22** (20/12/2026) : pages V2 renommées à la place des V1 (`prise-en-main-v2.html` → `tutoriel.html`), `FORMAT_VERSION` 3 (migration 3 activée), anciennes pages sans remplaçante devenues des pages de renvoi, Paramètres (Mes situations, « Une seule carte », Phrases prêtes), « Phrases prêtes » partout, message de passage une fois, `currentSecurite` effacé en fin de crise, garde-fou du journal, `tests/bascule.spec.js` ; inventaire `audits/bascule-lot-16.md`, décisions dans decisions-2026-12-11.md, section « Lot 16 ». Retour de `cartes-communication.html` : page précédente, donc Répondre quand on en vient (rien à changer). Reste après la bascule : essais sur le téléphone de Marine, retours rangés en groupes (tâches Notion « Retours essais V2 ») : groupe 1, écran Répondre, fait en v2.22.1 (un seul écran, interrupteur Affichage | Voix, phrases prêtes dans Répondre ; propositions dans `audits/repondre-ux-retours.md`) ; groupes 2 et 3 (bandeaux, titres, retours, Mes situations) faits en v2.22.2 ; groupe 4 (colonnes de Capacités, une ligne par catégorie, consignes après « À savoir », un haut-parleur par partie, listes V2 accordées dans Modifier une crise) fait en v2.22.3 ; groupe 5 (Mon profil et tutoriel : sélecteur d'accord, illustrations expliquées, Retour et pied fixe, accord obligatoire, points roses de nouveauté) fait en v2.22.4 ; groupe 6 (accueil selon la proposition J : logo et Menu qui se déplie, icônes au trait, Communiquer à 2 boutons, 2 tailles de texte, fenêtre M'apaiser en une colonne ; Répondre fusionné avec les Phrases prêtes, bouton de son unique, Agrandir, phrase en plein écran) fait en v2.23 (décisions dans `audits/accueil-ux.md` ; à faire ailleurs : icône maison `audits/icone-maison-proposee.svg` pour le bouton Accueil des pages, tailles de texte des autres pages à harmoniser page par page, « Pas de voix française » dans Écrire ; à tester avec de vraies personnes : retrouve-t-on ses phrases prêtes en passant par « Répondre » ? ; `cartes-communication.html` n'est plus atteinte depuis l'accueil, seulement par « Modifier mes phrases › » : à revoir au lot 17) (inventaire `audits/retours-groupe-5.md` ; reste : renommer le lien « Images dans les listes » de Mes situations, phrase en double à l'écran 3 ; animation de bienvenue gardée pour plus tard) (inventaire `audits/retours-groupe-4.md` ; vu, pas corrigé : « Comprendre » coupé au milieu du mot à 360 px dans Capacités) (inventaire `audits/retours-groupes-2-3.md` ; reste : la touche retour du téléphone ne ferme encore que la fenêtre de sauvegarde de Paramètres, les autres fenêtres de Nora sont à faire dans un petit lot à part) ; lot à part pour les listes V2 dans les fenêtres du journal et de la saisie, et « Risque de me faire mal » inscrit au journal (décision 10) ; bouton « Ajouter » des listes : un manque de la bascule, remis en v2.24 (`nora-ajouts.js`, `tests/v2-ajouts.spec.js`, décisions dans `audits/ajouts-perso.md`) ; masquer un élément de Nora dans une situation : autre manque, remis en v2.25 (réglages de la situation, `tests/v2-masquer.spec.js`, décisions dans `audits/masquer-perso.md`) ; autres manques découverts à ce lot (cacher une situation de l'accueil, choisir les contacts d'une situation, cacher la présentation sans l'effacer) : remis en v2.26 (`tests/v2-manques-v1.spec.js`, décisions dans `audits/manques-v1.md`) ; actions du récapitulatif de la V1 (envoyer la carte avec la position, Appeler et Message, M'apaiser, « C'est passé »), absentes de Ma carte : remises en v2.27 (`tests/v2-actions-carte.spec.js`, décisions dans `audits/actions-carte.md` ; reste à essayer sur de vrais téléphones) ; comparaison complète V1 / V2 et derniers petits manques : remis en v2.28 (`tests/v2-petits-manques.spec.js`, liste et décisions dans `audits/comparaison-v1-v2.md` ; bouton d'installation à essayer sur Android ; tutoriel : voir chantier 16) ; retours des essais de la v2.28 (M'apaiser caché, accueil plus aéré, Écrire, Répondre, lien des contacts dans Urgence) : faits en v2.29 (décisions dans `audits/retours-essais-v2.28.md` ; à vérifier sur le téléphone de Marine) ; à part : icône maison et choix de la voix ; bug connu de « Envoyer (Drive, mail…) » dans Paramètres ; lot 17 (retrait des pages de renvoi et de `preview-logo.html`, parcours page par page de `nora-data.js`, renommer `nora-profil-v2.js` et `nora-situations-v2.js`, rouges des anciennes pages, ARCHITECTURE modèle V2, CLAUDE.md).
+  - 24 décembre 2026 : lots 1 à 16 faits, V2 en ligne depuis la v2.22. Reste le lot 17 (nettoyage), après les essais.
 
 **Chantier 8 — Contenu : s'exprimer** (répondre oui / non, écrire pour montrer ou faire lire à voix haute, nouveaux besoins sans familles, capacités à 4 états visibles, ressenti, accords — voir la version 2 de la conception ; les favoris et le niveau « où j'en suis » sont abandonnés)
 - Taille : gros
 - Modèle : Opus pour la conception, Sonnet pour l'intégration
 - Dépend de : conception (étape 3), chantier 5
-- Suivi : pas commencé
+- Suivi : en grande partie fait avec la V2 : Répondre (oui / non, phrases prêtes), Écrire (montrer, faire lire), nouvelles listes de besoins, ressenti, capacités à 4 états, accords. Reste : choix de la voix (lot A), listes V2 dans le journal (lot B). À comparer ensuite avec la version 2 de la conception.
 
 **Chantier 9 — Pour les aidants** (proches et inconnus, traités séparément ; carte en image et imprimable)
 - Taille : moyen
 - Modèle : Opus, puis Sonnet
 - Dépend de : conception (étape 3)
-- Suivi : pas commencé
+- Suivi : commencé avec la V2 : page `comment-m-aider.html` (proches qui connaissent la personne), textes d'explication sur Ma carte. Reste : carte en image et imprimable.
 
 **Chantier 16 — Première prise en main** (ajouté le 16 novembre 2026, à la demande de Marine)
 - Objectif : à la première ouverture, aider à prendre ses marques et poser seulement les questions dont l'app a besoin pour fonctionner — à minima le prénom et les accords (féminin, masculin, non genré), puis une relecture des consignes de la carte. Tout le reste est du réglage pour affiner, proposé plus tard. L'app doit fonctionner sans ces réglages fins.
@@ -247,19 +262,19 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Taille : moyen
 - Modèle : Sonnet ; textes à valider par Marine
 - Dépend de : rien
-- Suivi : QR codes faits en v2.18 (brique de Nayuki, page `lire.html`, paragraphe QR de la confidentialité) ; test sur vrais téléphones à faire ; le reste pas commencé
+- Suivi : QR codes faits en v2.18 (brique de Nayuki, page `lire.html`) ; page Urgence (v2.22) ; envoi de la carte avec position annoncée et page de confidentialité à jour (v2.27) ; courtes mentions légales dans À propos. QR et envoi vérifiés sur le téléphone de Marine le 24 décembre 2026. Reste : QR sur iPhone, mentions légales à relire, licence du projet (aucun fichier de licence).
 
 **Chantier 11 — Accessibilité**
 - Taille : gros
 - Modèle : Sonnet
 - Dépend de : chantier 5
-- Suivi : pas commencé
+- Suivi : en cours : règles posées avant le code V2, appliquées aux pages V2 et vérifiées par `tests/v2-accessibilite.spec.js` ; brouillon de déclaration écrit, pas publié. Reste : pages gardées de la V1, essai avec un lecteur d'écran, déclaration.
 
 **Chantier 12 — Design mis au carré** (échelles, icônes, état sélectionné, couleurs hors charte)
 - Taille : gros
 - Modèle : Opus pour définir le système, Sonnet pour l'appliquer
 - Dépend de : chantier 5
-- Suivi : pas commencé
+- Suivi : pas commencé comme chantier. Fait à part : icônes Accueil et Paramètres au trait, même bouton Accueil sur 26 pages (v2.29.1). Reste, entre autres : l'inventaire des 45 icônes.
 
 **Chantier 13 — Sons** (origine et licence, vignettes légères, décision sur les MP3 ; depuis le 10 décembre 2026 : les 69 Mo téléchargés sans prévenir à l'ouverture de `sons.html`, et le format mis en cache `.mp3` qui n'est pas celui joué sur Android `.opus`)
 - Taille : moyen
@@ -271,13 +286,13 @@ Taille : **petit** = une séance · **moyen** = deux à trois séances · **gros
 - Taille : moyen
 - Modèle : Opus
 - Dépend de : chantiers 1 et 5
-- Suivi : pas commencé
+- Suivi : pas commencé, sauf la demande de stockage persistant (`navigator.storage.persist()`), faite au chantier 2 (v2.17).
 
 **Chantier 15 — Docs à jour**
 - Taille : petit
 - Modèle : Sonnet
 - Dépend de : rien
-- Suivi : pas commencé
+- Suivi : README, PRODUCT-OVERVIEW, ROADMAP, ARCHITECTURE et analyse-donnees remis d'accord avec la V2 le 24 décembre 2026. Reste : `TESTS-ALPHA.md`, et le tri de la to-do de mars plus bas (avec Marine).
 
 **Ensuite seulement** : tests alpha ([TESTS-ALPHA.md](TESTS-ALPHA.md)), puis version Play Store.
 

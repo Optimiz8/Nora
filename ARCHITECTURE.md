@@ -2,7 +2,7 @@
 
 > Document de référence pour comprendre les choix d'implémentation qui ne se lisent pas directement dans le code.
 > À mettre à jour à chaque décision technique significative.
-> Dernière mise à jour : 24 décembre 2026 — icônes Accueil et Paramètres au trait, 24 px (v2.29.1, section « Icônes de navigation ») ; accueil : M'apaiser collé au vrai bas, espaces et coins, hauteur annoncée trop grande ; Écrire, Répondre et Urgence (v2.29) ; nouvelle section « Derniers petits manques V1 » (v2.28) ; actions de Ma carte : envoi, contacts, M'apaiser, fin de crise, `crisisEndTime` (v2.27) ; nouvelle section « Accueil, contacts et « À propos de moi » d'une situation » (v2.26) ; nouvelle section « Masquer des éléments — réglages d'une situation » (v2.25) ; nouvelle section « Ajouts personnels — `nora-ajouts.js` » (v2.24) ; accueil selon la proposition J (logo, Menu qui se déplie, icônes au trait, Communiquer à 2 boutons, 2 tailles de texte, fenêtre M'apaiser en une colonne) et Répondre fusionné avec les Phrases prêtes (bouton de son unique, Agrandir, plein écran) : sections « Page V2 : Accueil » et « Page V2 : Répondre » (v2.23) ; 20 décembre 2026 — Mon profil et tutoriel : sélecteur d'accord, exemple des illustrations, points roses de nouveauté, pied fixe et glissement du tutoriel (section « Pages V2 : première prise en main et Mon profil », v2.22.4) ; Ma carte : consignes après « À savoir », une ligne par statut de capacité, un haut-parleur par partie ; Modifier une crise sur les listes V2 accordées (v2.22.3) ; retours nommés qui reviennent dans l'historique (section « Socle partagé »), Mes situations en icônes et interrupteur, phrase de la carte (section « Pages V2 : situations ») (v2.22.2) ; section « Page V2 : Répondre » : un seul écran, interrupteur Affichage | Voix, phrases prêtes dans la page (v2.22.1) ; bascule V2 : nouvelle section « Bascule V2 — format 3 et pages renommées », migration 3 activée (v2.22) ; 19 décembre 2026 — textes « à relire » vidés, fenêtre `#noraDialog` nommée, bouton rouge plus foncé (v2.21.20) ; nouvelle section « Page V2 : Comment m'aider » et clé `commentAider` (v2.21.19) ; nouvelle section « Page V2 : Accueil » (v2.21.18) ; nouvelle section « Page V2 : Répondre » et clé `repondreVoix` (v2.21.17) ; nouvelle section « Page V2 : Ma carte » (v2.21.16) ; flèche ▼ des pages V2 sans toucher, « À propos de moi » modifiable (v2.21.15) ; nouvelle section « Page V2 : Urgence » (v2.21.14) ; nouvelle section « Moteur de Ma carte » et anciens textes dans la migration 3 (v2.21.13) ; nouvelle section « Pages V2 : situations » (v2.21.11) ; nouvelle section « Page V2 : Écrire » (v2.21.10) ; nouvelle section « Pages V2 : première prise en main et Mon profil » (v2.21.9) ; nouvelle section « Page V2 : Ce que je peux faire maintenant » (v2.21.8) ; nouvelle section « Page V2 : Comment je me sens » (v2.21.7) ; nouvelle section « Page V2 : J'ai besoin de » (v2.21.6) ; nouvelle section « Styles communs V2 » (v2.21.5) ; clés du profil V2 dans le registre, `valide` sur les objets JSON (v2.21.4, section « Listes V2 et accords ») ; nouvelle section « Listes V2 et accords » (v2.21.3) ; `logo.svg` sans police et icône maskable (v2.21.2, section « GitHub Pages ») ; nouvelle section « Situations V2 — migration 3, pas encore activée » (v2.21.1) ; nouvelle section « Identifiants dans le journal — format 2 » (v2.21) ; section « Socle partagé » (v2.18.6, chantier socle lot 0 ; lot 1 en v2.18.7, lot 2 en v2.18.8, lot 3 en v2.18.9, lots 4 à 6 en v2.18.10, lot 7 en v2.19, lots 8 à 11 en v2.20, lots 12 à 15 en v2.20.1, lot 16 et fin du chantier en v2.20.2) ; restauration qui met de côté une donnée abîmée, restauration depuis le tutoriel, textes gardés tels quels au nouveau format (v2.20, section « Sécurité », « Import de sauvegarde ») ; règle des noms `mixer_` (v2.18.10) ; sauvegarde au nouveau format, envoi hors du téléphone et rappel de sauvegarde (v2.19, section « Données ») ; règles de lisibilité des textes (v2.18.5) ; nouvelle section « Défilement » (v2.18.3) ; section « QR code » (v2.18, contenu revu en v2.18.1, mode sombre et repli médical en v2.18.2) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
+> Dernière mise à jour : 24 décembre 2026 — arborescence et titres des sections V2 remis d'accord avec les pages en ligne ; icônes Accueil et Paramètres au trait, 24 px (v2.29.1, section « Icônes de navigation ») ; accueil : M'apaiser collé au vrai bas, espaces et coins, hauteur annoncée trop grande ; Écrire, Répondre et Urgence (v2.29) ; nouvelle section « Derniers petits manques V1 » (v2.28) ; actions de Ma carte : envoi, contacts, M'apaiser, fin de crise, `crisisEndTime` (v2.27) ; nouvelle section « Accueil, contacts et « À propos de moi » d'une situation » (v2.26) ; nouvelle section « Masquer des éléments — réglages d'une situation » (v2.25) ; nouvelle section « Ajouts personnels — `nora-ajouts.js` » (v2.24) ; accueil selon la proposition J (logo, Menu qui se déplie, icônes au trait, Communiquer à 2 boutons, 2 tailles de texte, fenêtre M'apaiser en une colonne) et Répondre fusionné avec les Phrases prêtes (bouton de son unique, Agrandir, plein écran) : sections « Page V2 : Accueil » et « Page V2 : Répondre » (v2.23) ; 20 décembre 2026 — Mon profil et tutoriel : sélecteur d'accord, exemple des illustrations, points roses de nouveauté, pied fixe et glissement du tutoriel (section « Pages V2 : première prise en main et Mon profil », v2.22.4) ; Ma carte : consignes après « À savoir », une ligne par statut de capacité, un haut-parleur par partie ; Modifier une crise sur les listes V2 accordées (v2.22.3) ; retours nommés qui reviennent dans l'historique (section « Socle partagé »), Mes situations en icônes et interrupteur, phrase de la carte (section « Pages V2 : situations ») (v2.22.2) ; section « Page V2 : Répondre » : un seul écran, interrupteur Affichage | Voix, phrases prêtes dans la page (v2.22.1) ; bascule V2 : nouvelle section « Bascule V2 — format 3 et pages renommées », migration 3 activée (v2.22) ; 19 décembre 2026 — textes « à relire » vidés, fenêtre `#noraDialog` nommée, bouton rouge plus foncé (v2.21.20) ; nouvelle section « Page V2 : Comment m'aider » et clé `commentAider` (v2.21.19) ; nouvelle section « Page V2 : Accueil » (v2.21.18) ; nouvelle section « Page V2 : Répondre » et clé `repondreVoix` (v2.21.17) ; nouvelle section « Page V2 : Ma carte » (v2.21.16) ; flèche ▼ des pages V2 sans toucher, « À propos de moi » modifiable (v2.21.15) ; nouvelle section « Page V2 : Urgence » (v2.21.14) ; nouvelle section « Moteur de Ma carte » et anciens textes dans la migration 3 (v2.21.13) ; nouvelle section « Pages V2 : situations » (v2.21.11) ; nouvelle section « Page V2 : Écrire » (v2.21.10) ; nouvelle section « Pages V2 : première prise en main et Mon profil » (v2.21.9) ; nouvelle section « Page V2 : Ce que je peux faire maintenant » (v2.21.8) ; nouvelle section « Page V2 : Comment je me sens » (v2.21.7) ; nouvelle section « Page V2 : J'ai besoin de » (v2.21.6) ; nouvelle section « Styles communs V2 » (v2.21.5) ; clés du profil V2 dans le registre, `valide` sur les objets JSON (v2.21.4, section « Listes V2 et accords ») ; nouvelle section « Listes V2 et accords » (v2.21.3) ; `logo.svg` sans police et icône maskable (v2.21.2, section « GitHub Pages ») ; nouvelle section « Situations V2 — migration 3, pas encore activée » (v2.21.1) ; nouvelle section « Identifiants dans le journal — format 2 » (v2.21) ; section « Socle partagé » (v2.18.6, chantier socle lot 0 ; lot 1 en v2.18.7, lot 2 en v2.18.8, lot 3 en v2.18.9, lots 4 à 6 en v2.18.10, lot 7 en v2.19, lots 8 à 11 en v2.20, lots 12 à 15 en v2.20.1, lot 16 et fin du chantier en v2.20.2) ; restauration qui met de côté une donnée abîmée, restauration depuis le tutoriel, textes gardés tels quels au nouveau format (v2.20, section « Sécurité », « Import de sauvegarde ») ; règle des noms `mixer_` (v2.18.10) ; sauvegarde au nouveau format, envoi hors du téléphone et rappel de sauvegarde (v2.19, section « Données ») ; règles de lisibilité des textes (v2.18.5) ; nouvelle section « Défilement » (v2.18.3) ; section « QR code » (v2.18, contenu revu en v2.18.1, mode sombre et repli médical en v2.18.2) ; section « Service Worker » refondue au chantier fiabilité, partie 1 (v2.17) ; couvre jusqu'à v2.16.4 pour la section « Sécurité », l'import, le réglage de position, l'appui long et les confirmations d'effacement (v2.16.3), et la confirmation de la flèche retour du formulaire de crise (v2.16.4) ; le reste du document couvre jusqu'à v2.16
 
 ---
 
@@ -24,50 +24,42 @@ Nora est une **PWA (Progressive Web App)** en HTML/CSS/JS vanilla, sans framewor
 ```
 index.html (Accueil)
 │
-├── 🆘 Aide & communication
-│   ├── carte.html                    Carte d'urgence (affichage)
-│   ├── cartes-communication.html     Grille de cartes
-│   ├── contacts-urgence.html         Liste des contacts
-│   └── timer.html                    Timer visuel
+├── Ma carte (une par situation)
+│   └── ma-carte.html
+│       ├── besoins.html · etats.html · capacites.html
+│       ├── repondre.html
+│       ├── comment-m-aider.html
+│       ├── outils de M'apaiser, puis retour à la carte
+│       └── enregistrement-crise.html     (« C'est passé »)
 │
-├── 😮 S'apaiser
-│   ├── coherence.html                Exercices de respiration
-│   ├── sons.html ──► playlist.html   Sons & ambiances + playlist
-│   ├── fidgets.html
-│   │   ├── Pop-it.html
-│   │   ├── Slider.html
-│   │   └── cliqueur.html
-│   ├── harmonie-visuelle.html
-│   └── conseils.html
+├── Communiquer
+│   ├── repondre.html ──► cartes-communication.html
+│   ├── ecrire.html
+│   └── timer.html
 │
-├── 🔴 Flux de crise (bouton "Je suis en crise")
-│   ├── capacites.html
-│   ├── besoins.html
-│   ├── etats.html
-│   └── recap.html ──► enregistrement-crise.html
+├── M'apaiser (fenêtre)
+│   ├── coherence.html · harmonie-visuelle.html · conseils.html
+│   ├── sons.html · playlist.html
+│   └── fidgets.html ──► Pop-it.html · Slider.html · cliqueur.html
 │
-├── 📓 Journal & analyse
-│   ├── journal.html ◄──► enregistrement-crise.html
-│   ├── stats.html ◄──► stats-approfondie.html
-│   └── profil-crise.html
+├── Urgence
+│   └── urgence.html
 │
-└── ⚙️ Paramètres
+└── Menu
+    ├── journal.html ◄──► enregistrement-crise.html
+    ├── stats.html ◄──► stats-approfondie.html, profil-crise.html
+    ├── contextes-liste.html ──► contexte-detail.html
     ├── parametres.html
-    │   ├── contextes-liste.html
-    │   │   ├── contexte-detail.html
-    │   │   └── contexte-commun.html
-    │   ├── carte-config.html
-    │   ├── cartes-com-config.html
-    │   ├── mon-profil.html
-    │   ├── infos-medicales.html
-    │   └── tutoriel.html
-    └── a-propos.html
-        ├── faq.html
-        └── confidentialite.html
+    │   ├── mon-profil.html · infos-medicales.html · contacts-urgence.html
+    │   └── cartes-com-config.html
+    └── a-propos.html · faq.html · confidentialite.html
 
-Pages autonomes (pas dans la navigation principale)
-    ├── recap-exemple.html            Démonstration du récapitulatif
-    └── 404.html                      Page d'erreur
+Hors navigation
+    ├── tutoriel.html          Première prise en main (premier lancement)
+    ├── lire.html              Lecture du QR code, chez la personne qui scanne
+    ├── 404.html               Page d'erreur
+    ├── preview-logo.html      Page de travail, à retirer au lot 17
+    └── Renvois jusqu'au lot 17 : carte, recap, carte-config, contexte-commun, recap-exemple
 ```
 
 ---
@@ -319,6 +311,8 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 
 ## Partage du récapitulatif et position (v2.16.3)
 
+> Historique : `recap.html` renvoie vers `ma-carte.html` depuis la v2.22. L'envoi et la position se font sur Ma carte depuis la v2.27, avec la même clé `partageAvecPosition`.
+
 `recap.html` → « Partager » : si `partageAvecPosition` ne vaut pas `'false'`, la page demande la position (`navigator.geolocation`, 5 s maximum) et ajoute un lien Google Maps au texte ; en cas de refus ou d'échec, le message part sans. Si le réglage est coupé, la position n'est pas demandée du tout. La clé est déclarée dans le registre de `nora-store.js` et incluse dans l'export de `parametres.html`. Depuis la v2.27, c'est Ma carte qui envoie (section « Page V2 : Ma carte »).
 
 ---
@@ -398,12 +392,12 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 ## Bascule V2 — format 3 et pages renommées (v2.22, chantier 7, lot 16)
 
 - **Format 3 actif** : `FORMAT_VERSION = 3` dans `nora-store.js`. La migration 3 (section suivante) tourne au premier démarrage et à l'import d'une sauvegarde de format 0, 1 ou 2. Une ancienne page servie par un ancien service worker (ancien `nora-store.js`, format 2) trouve des données au format 3 et passe en lecture seule (testé dans `verifier-store.js`, section 12). La copie `situationsAvantMigration3` reste sur le téléphone : une restauration n'écrit que des clés de sauvegarde, elle ne l'écrase jamais.
-- **Pages renommées** : les pages V2 portent maintenant les noms des pages V1 (`index`, `besoins`, `etats`, `capacites`, `mon-profil`, `contextes-liste`, `contexte-detail`) ; la première prise en main V2 est `tutoriel.html`. Les scripts `nora-profil-v2.js` et `nora-situations-v2.js` gardent leur nom jusqu'au lot 17. Les sections « Page V2 » plus bas gardent les anciens noms en `-v2` pour l'historique.
+- **Pages renommées** : les pages V2 portent maintenant les noms des pages V1 (`index`, `besoins`, `etats`, `capacites`, `mon-profil`, `contextes-liste`, `contexte-detail`) ; la première prise en main V2 est `tutoriel.html`. Les scripts `nora-profil-v2.js` et `nora-situations-v2.js` gardent leur nom jusqu'au lot 17. Les titres des sections « Page V2 » plus bas portent les noms actuels ; leur texte garde les anciens noms en `-v2` et des phrases comme « construite à côté » ou « aucune page n'y pointe », vraies seulement avant la bascule.
 - **Pages de renvoi** (jusqu'au lot 17) : `carte.html` → `urgence.html`, `recap.html` → `ma-carte.html`, `carte-config.html`, `contexte-commun.html`, `recap-exemple.html` → `contextes-liste.html`. Petite page (CSP, socle, `location.replace`, lien de secours, deux scripts de fin) ; gardée dans `sw.js` pour qu'un vieux raccourci marche hors ligne. Leur contenu V1 est dans Git (étiquette locale `v1-avant-bascule`).
 - **Message de passage** : l'accueil lit `signalementBasculeV2` hors crise, montre `NoraUI.alert` avec les seules phrases utiles, et efface la clé à la fermeture.
 - **Fin de crise** : `currentSecurite` est effacé avec les autres choix de la crise (accueil et `enregistrement-crise.html`).
-- **Journal et saisie** : les fenêtres besoins / états / capacités proposent encore les listes V1 ; à la validation, un choix absent de la fenêtre (élément V2, autre accord) est gardé (`gardesNonAffiches`).
-- **Paramètres** : interrupteur `uneSeuleCarte` ; le réglage `partageAvecPosition` n'est plus affiché (donnée gardée, plus lue par aucune page V2 : le partage du récapitulatif n'est pas repris).
+- **Journal et saisie** : les fenêtres besoins / états / capacités du journal proposent encore les listes V1 (celles d'`enregistrement-crise.html` sont passées aux listes V2 en v2.22.3) ; à la validation, un choix absent de la fenêtre (élément V2, autre accord) est gardé (`gardesNonAffiches`).
+- **Paramètres** : interrupteur `uneSeuleCarte` ; le réglage `partageAvecPosition`, retiré à la bascule, est de nouveau affiché et lu par Ma carte depuis la v2.27.
 - Tests : `tests/bascule.spec.js` (aucun lien vers une page remplacée ni vers un nom en `-v2`, hors commentaires ; le parcours page par page de `nora-data.js`, plus appelé, est toléré jusqu'au lot 17).
 
 ## Situations V2 — migration 3 (v2.21.1, activée en v2.22)
@@ -416,7 +410,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 
 ---
 
-## Listes V2 et accords — `nora-data.js` (v2.21.3, pas encore utilisés)
+## Listes V2 et accords — `nora-data.js` (v2.21.3, en ligne depuis la v2.22)
 
 - **À côté des listes actuelles** : `NORA_DATA.BESOINS`, `ETATS`, `CAPACITES` restent celles de Nora en ligne et ne changent pas avant la bascule. Les listes V2 sont dans un seul objet, `NORA_V2`, pour ne gêner aucune variable des 18 pages qui chargent `nora-data.js`.
 - **Contenu** : `GROUPES_BESOINS` / `BESOINS` (34), `GROUPES_ETATS` / `ETATS` (35, « Je ne sais pas ce que je ressens » avec `groupe: null`), `GROUPES_CAPACITES` / `CAPACITES` (19), `STATUTS_CAPACITE` (identifiants inchangés, « Peut-être » affiché pour `incertain`), `TEXTES` et `TEXTES_A_RELIRE`, `TITRES_CARTE`, `REGLAGES_DEPART` (par situation, dans l'ordre de l'accueil V2). Élément : `{ id, groupe, emoji, nom }` ; groupes sans image.
@@ -427,7 +421,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 
 ---
 
-## Styles communs V2 — `nora-common.css` (v2.21.5, pas encore utilisés)
+## Styles communs V2 — `nora-common.css` (v2.21.5, en ligne depuis la v2.22)
 
 - **Isolés des pages actuelles** : classes nouvelles seulement. Le focus visible et le mouvement réduit ne s'appliquent que sous `body.nora-v2` (à lever à la bascule). Vérifié : `index`, `besoins`, `parametres` identiques au pixel près avant et après.
 - **Composants** : `.nora-choix` / `.nora-choix-item` (bouton `aria-pressed`, structure `.nora-choix-emoji` + `.nora-choix-nom` + `.nora-choix-coche`), `.nora-radios` / `.nora-radio` (`role="radiogroup"` / `role="radio"`, `aria-checked`), `.nora-groupe` / `.nora-groupe-titre` (aucune image), `.nora-choix-compteur`. Les flèches ← → du groupe radio sont du JavaScript, pas encore écrit.
@@ -436,7 +430,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - **Tailles en `rem`** (la zone de l'emoji aussi) : sinon le texte à 150 % déborde.
 - **Test commun** : `tests/v2-accessibilite.spec.js` sur `tests/socle/page-test-v2.html`. axe-core est une dépendance de développement (`node_modules`, jamais publiée ni chargée par l'appli).
 
-## Page V2 : J'ai besoin de — `besoins-v2.html` (v2.21.6, pas encore liée)
+## Page V2 : J'ai besoin de — `besoins.html` (v2.21.6, en ligne depuis la v2.22)
 
 - **Construite à côté** : aucune page actuelle n'y pointe (un test le vérifie). Remplacera `besoins.html` à la bascule.
 - **Lit** : `profilActuel` (défaut Extérieur), `contexte_<id>.besoins` (`visibles`, `ordre`, `personnalisees`), `currentBesoins`, `currentSecurite`, `profilAccord`, `profilPictos`. **Écrit** : `currentBesoins` (`{ id, label, icon }`, seulement les besoins affichés) et `currentSecurite` (`{ id, label }`), à chaque appui.
@@ -445,7 +439,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - **En-tête et bas** : `position: sticky`, remis dans le flux (classe `libre`) s'ils dépassent un quart de l'écran. `tests/defilement.spec.js` traite une barre sticky comme une barre fixe.
 - **Test** : `tests/v2-choix.spec.js`.
 
-## Page V2 : Comment je me sens — `etats-v2.html` (v2.21.7, pas encore liée)
+## Page V2 : Comment je me sens — `etats.html` (v2.21.7, en ligne depuis la v2.22)
 
 - **Construite à côté**, copie du composant de `besoins-v2.html` ; remplacera `etats.html` à la bascule. Aucune page actuelle n'y pointe (test).
 - **Lit** : `profilActuel`, `contexte_<id>.etats` (`visibles`, `ordre`, `personnalisees`), `currentEtats`, `profilAccord`, `profilPictos`. **Écrit** : `currentEtats` (`{ id, label, icon }`, seulement les états affichés), à chaque appui.
@@ -453,7 +447,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - **Lien Urgence** : `<a>` dessiné comme un bouton, sous « J'ai du mal à respirer » (`difficulte-respirer`), caché tant que l'état n'est pas choisi ; cible `urgence.html` (lot 11, absente pour l'instant).
 - **Test** : `tests/v2-etats.spec.js`.
 
-## Page V2 : Ce que je peux faire maintenant — `capacites-v2.html` (v2.21.8, pas encore liée)
+## Page V2 : Ce que je peux faire maintenant — `capacites.html` (v2.21.8, en ligne depuis la v2.22)
 
 - **Construite à côté**, même structure que `besoins-v2.html` ; remplacera `capacites.html` à la bascule. Aucune page actuelle n'y pointe (test).
 - **Lit** : `profilActuel`, `contexte_<id>.capacites` (`visibles`, `ordre`, `personnalisees`), `currentCapacites`, `profilAccord`, `profilPictos`. **Écrit** : `currentCapacites` au format de la V1 (`{ impossible, difficile, possible, incertain }`, des listes de textes, seulement les capacités affichées), à chaque appui. Un texte enregistré est retrouvé par toutes ses formes d'accord, ou par son identifiant (`NoraStore.identifiant`).
@@ -505,7 +499,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - **Réglages de départ** : `remettreDepart` appelle aussi `renommer` avec `identiteDepart(id)` (situations fournies seulement).
 - **Test** : `tests/v2-petits-manques.spec.js`.
 
-## Pages V2 : situations — `contextes-liste-v2.html`, `contexte-detail-v2.html` (v2.21.11, pas encore liées)
+## Pages V2 : situations — `contextes-liste.html`, `contexte-detail.html` (v2.21.11, en ligne depuis la v2.22)
 
 - Construites à côté, sans lien depuis les pages actuelles (`contextes-liste.html`, `contexte-detail.html` ne bougent pas). `contexte-detail-v2.html` s'ouvre avec `?id=<identifiant>` ; un identifiant inconnu donne un message et un lien vers la liste.
 - `nora-situations-v2.js` (`NoraSituationsV2`) porte toute la logique : liste (`contextes`), réglages (`contexte_<id>.carte`), actions (créer, dupliquer, renommer, déplacer, supprimer), remise à zéro, première question. Les pages ne touchent jamais le stockage ailleurs que par `NoraStore`.
@@ -520,7 +514,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - Après les essais (v2.22.2) : boutons d'action en icônes SVG construites par `createElementNS` (`currentColor`, `aria-hidden`, nom sur le bouton : « Renommer Travail »), 48 px ; interrupteur « Une seule carte » (`role="switch"`, clé `uneSeuleCarte`) en bas de la liste ; la liste suit `profilPictos` (`nora-sans-image`). Phrase de la carte `TEXTES['situations.phrase-carte']` (`.phrase-carte`, aux deux écrans de `contexte-detail`). Titre du bandeau : `.nora-v2 .entete h1:focus { outline: none }`, plus forte que le contour commun. Pages V2 à bandeau : la phrase d'explication est dans `main` (`.consigne`), jamais dans `#entete`. Tests : `tests/v2-retours-essais.spec.js`.
 - Tests : `tests/v2-situations.spec.js` (28 tests) ; l'adresse des réglages s'écrit sans « .html » dans les tests (le serveur de test perdrait le `?id=`).
 
-## Moteur de Ma carte — `nora-carte.js` (v2.21.13, pas encore utilisé)
+## Moteur de Ma carte — `nora-carte.js` (v2.21.13, en ligne depuis la v2.22)
 
 - **Fonction pure** `NoraCarte.composer(entree)` : ne lit pas le stockage, ne touche pas à la page. Ma carte (lot 12), le QR et les tests calculent ainsi exactement la même carte. À charger après `nora-data.js`.
 - **Entrée** : `situation` (`NoraCarte.situationDe(id, contexte_<id>)` : `id`, `modele`, `aPropos`, `contactsSelection`), `reglages` (`NoraSituationsV2.reglages(id)` ; un champ absent ou invalide reprend `REGLAGES_DEPART` de la situation, ou de son `modele`), `crise` (`currentBesoins`, `currentEtats`, `currentCapacites`, `currentSecurite`), `profil` (`userPrenom`, `userNom`, `profilAccord`, `profilAdaptations`, `carteQuestionAutisteFaite`), `medical` (`infosMedicales`), `contacts` (`contactsUrgence`), `contactsNote` (`carteContactsNote`, v2.28).
@@ -550,7 +544,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - **Mise en page** : hauteurs de boutons en px (≥ 48), textes en rem ; pied de page `position: sticky`. Sous 20 rem : en-tête non collant, une colonne, mots longs coupés.
 - **Test** : `tests/v2-accueil.spec.js`.
 
-## Page V2 : Comment m'aider — `comment-m-aider.html` (v2.21.19, pas encore mise en ligne)
+## Page V2 : Comment m'aider — `comment-m-aider.html` (v2.21.19, en ligne depuis la v2.22)
 
 - **Construite à côté.** Liens : bouton « Comment m'aider » de `ma-carte.html` (visible si `reglages.connaissent === true`), lien de `mon-profil-v2.html` (`?de=profil`, retour « ‹ Mon profil »). Charge `nora-data.js` (`defer`).
 - **Textes** : `NORA_V2.COMMENT_AIDER` (rubriques, groupes, noms stables) et `NORA_V2.TEXTES['comment-aider.*']`, lus par `accorder()`. Tout est écrit avec `textContent`.
@@ -570,7 +564,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - **Aucune autre écriture que `repondreVoix`.** **Wake Lock** comme Ma carte.
 - **Test** : `tests/v2-repondre.spec.js`.
 
-## Page V2 : Ma carte — `ma-carte.html` (v2.21.16, pas encore liée depuis l'accueil)
+## Page V2 : Ma carte — `ma-carte.html` (v2.21.16, en ligne depuis la v2.22)
 
 - **Construite à côté.** Appelle `NoraCarte.composer(entreeCarte())` ; `entreeCarte()` rassemble situation (`NoraCarte.situationDe`), réglages (`NoraSituationsV2.reglages`), crise, profil, médical, contacts. La page ne décide rien de ce qui apparaît.
 - **Situation** : `?s=<id>` si elle existe (puis écrite dans `profilActuel` pour que les écrans de choix la suivent), sinon `profilActuel`, sinon Extérieur. Seule écriture de la page. Le serveur de test perd `?s=` sur une adresse en `.html` : les tests écrivent `/ma-carte?s=secours`.
@@ -587,7 +581,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - **Durée** : jamais affichée sur la carte (décision de Marine, 24/12).
 - **Test** : `tests/v2-carte.spec.js`. Les tests « construite à côté » des écrans de choix autorisent `ma-carte.html`.
 
-## Page V2 : Urgence — `urgence.html` (v2.21.14, pas encore liée)
+## Page V2 : Urgence — `urgence.html` (v2.21.14, en ligne depuis la v2.22)
 
 - **Construite à côté** ; seule `etats-v2.html` y pointe (bouton « Si ça ne passe pas : Urgence »). Ma carte l'ouvre en sens inverse (lien « Ma carte pour les secours ») ; l'accueil la liera à la bascule (test : aucune page actuelle n'y pointe).
 - **Lit, n'écrit rien** : `userPrenom`, `userNom`, `userNaissance`, `infosMedicales`, `contactsUrgence`, `profilAdaptations`, `profilPictos`. Le contact choisi parmi plusieurs ne vit que dans la page.
@@ -598,7 +592,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - **Lien d'accès rapide** « Aller aux numéros d'appel » : premier arrêt au clavier, hors écran jusqu'au focus.
 - **Test** : `tests/v2-urgence.spec.js` (ordre selon les adaptations, liens, « Non renseigné », contact choisi, clavier, 375×667, zoom 200 %, axe-core, données piégées).
 
-## Page V2 : Écrire — `ecrire.html` (v2.21.10, pas encore liée)
+## Page V2 : Écrire — `ecrire.html` (v2.21.10, en ligne depuis la v2.22)
 
 - **Construite à côté** ; elle sera liée depuis Ma carte et l'accueil au lot 12 / à la bascule. Aucune page actuelle n'y pointe (test).
 - **Lit et écrit** : `ecrireTexte` (texte de crise, **stockage de session** par `NoraStore`, `valide` : texte de 5000 signes au plus). Il reste tant que l'appli est ouverte, y compris après un aller-retour vers une autre page, et disparaît à la fermeture. Il n'est pas dans la sauvegarde et un fichier importé ne peut pas le remplir (test dans `verifier-store.js`). Champ vide : la clé est retirée.
@@ -609,7 +603,7 @@ Toujours en `--danger`, avec un libellé qui dit ce qu'il fait (« Effacer », �
 - **En-tête** : il défile avec la page s'il dépasse un quart de l'écran (R9).
 - **Test** : `tests/v2-ecrire.spec.js` (fausse synthèse vocale injectée).
 
-## Pages V2 : première prise en main et Mon profil — `prise-en-main-v2.html`, `mon-profil-v2.html` (v2.21.9, pas encore liées)
+## Pages V2 : première prise en main et Mon profil — `tutoriel.html`, `mon-profil.html` (v2.21.9, en ligne depuis la v2.22)
 
 - **Construites à côté** ; elles remplaceront `tutoriel.html` et `mon-profil.html` à la bascule (lot 16), avec la redirection d'`index.html`. Aucune page actuelle n'y pointe (test).
 - **Code commun** : `nora-profil-v2.js` (`window.NoraProfilV2`) : textes des choix (accord, images, parole), groupes de boutons radio (`role="radio"`, `tabindex` mobile, flèches en boucle), liste d'adaptations (Vue, Parole, Audition, Urgence ; « Urgence : le SMS en premier » cochée d'office avec « Je ne parle pas » ou l'audition, annoncée), contrôle de la date. Tout est posé avec `textContent`.

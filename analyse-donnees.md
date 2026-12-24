@@ -1,6 +1,6 @@
 # Analyse des données — Nora
 
-> Dernière mise à jour : 12 décembre 2026 — comptage par identifiant (v2.21) ; le reste du document couvre jusqu'à v2.10
+> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.29.1 : aucune règle ajoutée ou retirée depuis la v2.21 (comptage par identifiant)
 
 ---
 
@@ -37,7 +37,7 @@
 - Depuis la v2.21, besoins, états, capacités et déclencheurs sont comptés **par identifiant**, et non plus par texte : deux textes d'un même élément (ancien texte, future forme accordée) sont comptés ensemble, sous le nom actuel de l'élément.
 - Regroupements visibles : « Comprendre ce qui se passe » et « Qu'on m'explique calmement » sous « M'expliquer ce qui se passe et ce qui va se passer » ; anciens « Être seule » / « Être accompagnée » avec « Être seul(e) » / « Être accompagné(e) » ; déclencheurs renommés ou déplacés en mars 2026 avec leur équivalent actuel.
 - Un texte sans identifiant (tout premiers déclencheurs, éléments personnalisés) est compté par son texte, comme avant. Le déclencheur libre (« Divers — … ») reste compté par le texte tapé.
-- « Je ne sais pas ce que je ressens » (état prévu pour la V2) n'entre jamais dans les classements d'états ni dans les insights sur les états. Une ligne à part (« dans X crises sur Y, tu n'as pas su dire ce que tu ressentais ») est une idée à planifier.
+- « Je ne sais pas ce que je ressens » (état de la V2) n'entre jamais dans les classements d'états ni dans les insights sur les états. Une ligne à part (« dans X crises sur Y, tu n'as pas su dire ce que tu ressentais ») est prévue au lot B (voir ROADMAP.md, « Où on en est »).
 - Détail technique : `ARCHITECTURE.md`, section « Identifiants dans le journal — format 2 ».
 
 ---
