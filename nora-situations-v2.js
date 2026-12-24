@@ -31,7 +31,9 @@
         var l = Array.isArray(brut) ? brut.filter(function (c) {
             return estObjet(c) && typeof c.id === 'string' && ID_VALIDE.test(c.id) && typeof c.nom === 'string';
         }).map(function (c) {
-            return { id: c.id, emoji: typeof c.emoji === 'string' && c.emoji ? c.emoji : '📍', nom: c.nom, default: c.default === true };
+            var s = { id: c.id, emoji: typeof c.emoji === 'string' && c.emoji ? c.emoji : '📍', nom: c.nom, default: c.default === true };
+            if (c.visible === false) s.visible = false;   // cachée de l'accueil (champ de la V1)
+            return s;
         }) : DEPART.map(copie);
         if (!l.some(function (c) { return c.id === 'exterieur'; })) l.unshift(copie(DEPART[0]));
         return l;
@@ -40,6 +42,19 @@
     function trouver(id) {
         var r = liste().filter(function (c) { return c.id === id; });
         return r.length ? r[0] : null;
+    }
+
+    // Accueil : une situation cachée reste dans Mes situations, et sa carte s'ouvre toujours.
+    function surAccueil() { return liste().filter(function (c) { return c.visible !== false; }); }
+    function montrerAccueil(id, oui) {
+        var l = liste(), ok = false;
+        l.forEach(function (c) {
+            if (c.id !== id) return;
+            if (oui) delete c.visible; else c.visible = false;
+            ok = true;
+        });
+        if (!ok) return false;
+        try { return NoraStore.set('contextes', l) !== false; } catch (e) { return false; }
     }
 
     function nomValide(nom) {
@@ -73,6 +88,7 @@
         if (typeof c.contacts === 'boolean') r.contacts = c.contacts;
         else if (estObjet(cfg.contacts) && typeof cfg.contacts.inclure === 'boolean') r.contacts = cfg.contacts.inclure;
         if (typeof c.consignes === 'string') r.consignes = c.consignes;
+        r.aProposAffiche = aProposAffiche(id, cfg);
         if (id === 'exterieur') r.connaissent = false;
         if (r.connaissent) r.direAutiste = null;
         else if (r.direAutiste === null) r.direAutiste = false;   // rien n'est révélé sans accord
@@ -92,7 +108,86 @@
         var c = config(id).carte;
         return estObjet(c) && Array.isArray(c.aPropos) ? c.aPropos.filter(function (t) { return typeof t === 'string'; }) : [];
     }
-    function ecrireAPropos(id, textes) { ecrire(id, { aPropos: textes }); }
+    // Des textes cachés le restent quand on en modifie un.
+    function ecrireAPropos(id, textes) {
+        ecrire(id, aProposAffiche(id) ? { aPropos: textes } : { aPropos: textes, aProposAffiche: false });
+    }
+
+    /* ---------- « À propos de moi » : afficher ou cacher, sans effacer (V1 : « Afficher la présentation ») ---------- */
+    function propre(t) { return typeof t === 'string' ? t.replace(/\r\n?/g, '\n').trim() : ''; }
+    // Textes que la personne avait cachés en V1 : présentation de la situation et, pour Extérieur, textes de
+    // l'ancienne carte d'urgence. La migration 3 les a copiés dans carte.aPropos sans changer ces champs.
+    function masquesEnV1(id, cfg) {
+        var p = cfg.presentation, l = [];
+        if (estObjet(p)) { if (p.inclure === false) l.push(propre(p.texte)); }
+        else if (p === false || cfg.afficherPresentation === false) l.push(propre(cfg.textePresentation));
+        if (id === 'exterieur') {
+            [['cartePresentation', 'carteShowPresentation'], ['carteInformations', 'carteShowInformations'],
+                ['carteRemarques', 'carteShowRemarques']].forEach(function (k) {
+                if (lit(k[1], true) === false) l.push(propre(lit(k[0], '')));
+            });
+        }
+        return l.filter(Boolean);
+    }
+    // Choix fait en V2 (carte.aProposAffiche), sinon choix de la V1 : caché seulement si tous les textes
+    // de la carte étaient cachés et n'ont pas été modifiés depuis.
+    function aProposAffiche(id, config_) {
+        var cfg = config_ || config(id);
+        var c = estObjet(cfg.carte) ? cfg.carte : {};
+        if (typeof c.aProposAffiche === 'boolean') return c.aProposAffiche;
+        var textes = aPropos(id), masques = masquesEnV1(id, cfg);
+        return !(textes.length && textes.every(function (t) { return masques.indexOf(propre(t)) !== -1; }));
+    }
+    function afficherAPropos(id, oui) {
+        var cfg = config(id);
+        cfg.carte = Object.assign({}, estObjet(cfg.carte) ? cfg.carte : {}, { aProposAffiche: !!oui });
+        cfg.presentation = estObjet(cfg.presentation) ? cfg.presentation : { texte: typeof cfg.textePresentation === 'string' ? cfg.textePresentation : '' };
+        cfg.presentation.inclure = !!oui;
+        return ecrireConfig(id, cfg);
+    }
+    // Message de passage à la V2 : vrai seulement si un texte caché en V1 est écrit sur la carte Extérieur.
+    function textesMasquesMontres() {
+        var masques = masquesEnV1('exterieur', config('exterieur'));
+        return aProposAffiche('exterieur') && aPropos('exterieur').some(function (t) { return masques.indexOf(propre(t)) !== -1; });
+    }
+
+    /* ---------- Contacts de la carte : 3 au plus par situation (contacts.selection, clé de la V1) ---------- */
+    var MAX_CONTACTS = 3;
+    function selectionDe(cfg) {
+        if (estObjet(cfg.contacts) && Array.isArray(cfg.contacts.selection)) return cfg.contacts.selection;
+        return Array.isArray(cfg.contactsVisibles) ? cfg.contactsVisibles : [];
+    }
+    function contactsBruts() {
+        var l = lit('contactsUrgence', []);
+        return Array.isArray(l) ? l : [];
+    }
+    function estChoisi(c, sel) { return sel.indexOf(c.id || c.nom) !== -1 || sel.indexOf(c.nom) !== -1; }
+    // disparus : tous les contacts choisis ont été supprimés (la carte n'en montre alors aucun).
+    function contactsDe(id) {
+        var sel = selectionDe(config(id)), r = [];
+        contactsBruts().forEach(function (c, i) {
+            if (!estObjet(c)) return;
+            r.push({ index: i, nom: propre(c.nom) || 'Contact', lien: propre(c.lien) || propre(c.relation), remarque: propre(c.remarque), choisi: estChoisi(c, sel) });
+        });
+        var n = r.filter(function (c) { return c.choisi; }).length;
+        return { contacts: r, choisis: n, disparus: sel.length > 0 && n === 0 };
+    }
+    // Rend 'ok', 'max' (déjà 3 contacts) ou 'echec'. Un contact supprimé ne compte plus et sort de la sélection.
+    function choisirContact(id, index, oui) {
+        var bruts = contactsBruts(), cible = bruts[index];
+        if (!estObjet(cible)) return 'echec';
+        var cfg = config(id), sel = selectionDe(cfg);
+        var choisis = bruts.filter(function (c) { return estObjet(c) && c !== cible && estChoisi(c, sel); });
+        if (oui && choisis.length >= MAX_CONTACTS) return 'max';
+        if (oui) choisis.push(cible);
+        var sansId = false;
+        bruts.forEach(function (c) {   // contact très ancien : identifiant posé comme sur la page des contacts
+            if (estObjet(c) && !c.id) { c.id = 'contact_' + Date.now() + '_' + Math.random().toString(36).slice(2, 11); sansId = true; }
+        });
+        try { if (sansId && NoraStore.set('contactsUrgence', bruts) === false) return 'echec'; } catch (e) { return 'echec'; }
+        cfg.contacts = Object.assign({}, estObjet(cfg.contacts) ? cfg.contacts : {}, { selection: choisis.map(function (c) { return c.id; }) });
+        return ecrireConfig(id, cfg) ? 'ok' : 'echec';
+    }
     // « Remettre les réglages de départ » : les 8 réglages et les consignes de cette situation seulement.
     // Les besoins, états, capacités et contacts choisis ne bougent pas.
     function remettreDepart(id) {
@@ -141,6 +236,7 @@
         var cfg = copie(config(id));
         if (!estObjet(cfg.carte)) cfg.carte = {};
         cfg.carte.modele = racine(id, config(id));
+        if (!aProposAffiche(id)) cfg.carte.aProposAffiche = false;
         if (typeof cfg.nom === 'string') cfg.nom = n;
         var nouveau = idNeuf();
         if (typeof cfg.id === 'string') cfg.id = nouveau;
@@ -309,6 +405,8 @@
         creer: creer, dupliquer: dupliquer, renommer: renommer, deplacer: deplacer, supprimer: supprimer,
         questionFaite: questionFaite, repondreAutiste: repondreAutiste, titreContientAutiste: titreContientAutiste,
         listeElements: listeElements, afficherElement: afficherElement, toutAfficher: toutAfficher, toutMasquer: toutMasquer,
-        inclure: inclure, inclus: inclus
+        inclure: inclure, inclus: inclus,
+        surAccueil: surAccueil, montrerAccueil: montrerAccueil, contactsDe: contactsDe, choisirContact: choisirContact,
+        aProposAffiche: aProposAffiche, afficherAPropos: afficherAPropos, textesMasquesMontres: textesMasquesMontres
     };
 })(window);

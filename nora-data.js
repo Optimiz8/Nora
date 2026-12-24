@@ -584,7 +584,25 @@ const NORA_V2 = {
         'masquer.tout-afficher': '✅ Tout afficher',
         'masquer.tout-masquer': '⚪ Tout masquer',
         'masquer.tout-masque': 'Tu as tout masqué dans les réglages de cette situation.',
-        'situations.remettre-question': 'Les réglages de cette situation reviendront comme au départ. Ce que tu as masqué ne change pas.',
+        'situations.remettre-question': 'Les réglages de cette situation reviendront comme au départ. Ce que tu as masqué et les contacts que tu as choisis ne changent pas.',
+
+        // Manques V1 : cacher une situation de l'accueil, choisir les contacts, cacher « À propos de moi »
+        // (réglages d'une situation). Textes validés par Marine le 24/12.
+        'situation.accueil-titre': "Afficher cette situation à l'accueil",
+        'situation.accueil-oui': "Son bouton est sur l'accueil.",
+        'situation.accueil-non': "Son bouton n'est plus sur l'accueil. Tu la retrouves toujours dans Mes situations.",
+        'situation.accueil-toutes': "Toutes tes situations sont cachées : l'accueil montre un seul bouton, Ma carte. Il ouvre Extérieur.",
+        'situation.accueil-une-seule': "« Une seule carte » est activée : l'accueil montre seulement Ma carte. Ton choix servira si tu la désactives.",
+        'situation.cachee': "Cachée de l'accueil",
+        'situation.retour-accueil': "Tes situations sont de retour sur l'accueil, sauf celles que tu as cachées",
+        'situation.contacts-phrase': "Sélectionne jusqu'à 3 contacts à afficher dans cette situation.",
+        'situation.contacts-aucun-choix': "Aucun contact n'est coché : ils sont tous sur la carte.",
+        'situation.contacts-disparus': "Les contacts que tu avais choisis ont été supprimés : aucun contact n'est sur la carte. Choisis-en un autre.",
+        'situation.contacts-vide': "Tu n'as pas encore de contact. Ajoute-en dans Paramètres → Contacts d'urgence.",
+        'situation.contacts-max': '⚠️ Tu ne peux sélectionner que 3 contacts maximum',
+        'situation.apropos-titre': 'Afficher ces textes sur la carte',
+        'situation.apropos-oui': 'Ces textes sont écrits sur la carte de cette situation, juste après les consignes.',
+        'situation.apropos-non': 'Ces textes sont gardés ici, mais ils ne sont pas écrits sur la carte.',
 
         // Mon profil et première prise en main (retours des essais, groupe 5, textes validés par Marine le 20/12).
         'profil.identite': 'Mon identité',

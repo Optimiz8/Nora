@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 23 décembre 2026 — couvre jusqu'à v2.25
+> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.26
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,32 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.26] — 24 décembre 2026 — Cacher une situation, choisir ses contacts, cacher « À propos de moi », à nouveau
+
+Trois manques de la bascule V2 (lot 16), remis dans les réglages d'une situation. Décisions et textes validés par Marine le 24/12 (`audits/manques-v1.md`).
+
+### Ajouté
+- **« Afficher cette situation à l'accueil »** (Oui / Non). Cachée, une situation reste dans Mes situations, avec la mention « Cachée de l'accueil », et sa carte s'ouvre toujours (crise en cours, Urgence). Toutes cachées : l'accueil garde un seul bouton Ma carte, qui ouvre Extérieur.
+- **Choix des contacts de la carte**, 3 au plus, sous « Montrer mes contacts d'urgence ». Aucun coché : ils sont tous sur la carte (comme la V1). Tous les contacts choisis supprimés : aucun contact sur la carte, et le réglage le dit.
+- **« Afficher ces textes sur la carte »** (Oui / Non) dans « À propos de moi » : cacher sans effacer, sur Ma carte et dans le QR.
+
+### Changé
+- **Textes de présentation cachés en V1** : la bascule les avait remis sur la carte ; ils sont de nouveau cachés, sauf s'ils ont été modifiés depuis ou s'ils sont mélangés à des textes qui étaient affichés. Le message de passage à la V2 n'en parle plus que si un tel texte est vraiment sur la carte Extérieur.
+- **« Remettre les réglages de départ »** : la confirmation dit aussi que les contacts choisis ne changent pas.
+- Message de « Une seule carte » désactivée : « …, sauf celles que tu as cachées » quand il y en a.
+- **FAQ** : « Comment modifier mes contacts d'urgence ? » et « Puis-je personnaliser les listes ? ».
+
+### Corrigé
+- Renommer, déplacer, dupliquer, ajouter ou supprimer une situation effaçait le choix « cachée de l'accueil » fait en V1. Un choix déjà effacé est à refaire.
+- Un contact supprimé ne compte plus dans la limite de 3 ; l'ancien format `contactsVisibles` est de nouveau lu.
+
+### Technique
+- Clés de la V1 : `contextes[].visible`, `contexte_<situation>.contacts.selection`, `.presentation.inclure`. Un champ ajouté dans une clé existante : `carte.aProposAffiche`. Rien n'est effacé, le journal n'est jamais réécrit.
+- `nora-situations-v2.js` : `surAccueil`, `montrerAccueil`, `contactsDe`, `choisirContact`, `aProposAffiche`, `afficherAPropos`, `textesMasquesMontres`. `nora-carte.js` retire le bloc si `reglages.aProposAffiche` vaut `false`.
+- Nouveau `tests/v2-manques-v1.spec.js` (13 tests) ; `v2-situations` et `v2-masquer` adaptés (confirmation) ; 654 tests OK.
 
 ---
 

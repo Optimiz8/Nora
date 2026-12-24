@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var actif = NoraStore.get('uneSeuleCarte', false) !== true;
     NoraStore.set('uneSeuleCarte', actif);
     afficherUneSeule();
-    NoraUI.toast(actif ? 'Une seule carte : Extérieur' : 'Toutes tes situations sont de retour sur l\'accueil', 2800);
+    NoraUI.toast(actif ? 'Une seule carte : Extérieur' : S.surAccueil().length < S.liste().length ? NORA_V2.TEXTES['situation.retour-accueil'] : 'Toutes tes situations sont de retour sur l\'accueil', 2800);
   });
   afficherUneSeule();
   if (NoraStore.get('profilPictos') === 'sans') document.body.classList.add('nora-sans-image');
@@ -223,6 +223,12 @@ document.addEventListener('DOMContentLoaded', function () {
       var fl = el('span', 'sit-fleche', '›'); fl.setAttribute('aria-hidden', 'true');
       a.appendChild(em); a.appendChild(el('span', 'sit-nom', c.nom)); a.appendChild(fl);
       li.appendChild(a);
+      if (c.visible === false) {
+        var cachee = el('p', 'sit-note', NORA_V2.TEXTES['situation.cachee']);
+        cachee.id = 'cachee-' + c.id;
+        a.setAttribute('aria-describedby', cachee.id);
+        li.appendChild(cachee);
+      }
       var g = el('div', 'sit-actions');
       g.setAttribute('role', 'group');
       g.setAttribute('aria-label', 'Actions pour ' + c.nom);

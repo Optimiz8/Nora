@@ -772,8 +772,9 @@
             function basculerUneSeule() {
                 const actif = NoraStore.get('uneSeuleCarte', false) !== true;
                 NoraStore.set('uneSeuleCarte', actif);
+                const cachees = NoraStore.get('contextes', []).some(function (c) { return c && c.visible === false; });
                 afficherUneSeule();
-                NoraUI.toast(actif ? 'Une seule carte : Extérieur' : 'Toutes tes situations sont de retour sur l\'accueil', 2800);
+                NoraUI.toast(actif ? 'Une seule carte : Extérieur' : cachees ? NORA_V2.TEXTES['situation.retour-accueil'] : 'Toutes tes situations sont de retour sur l\'accueil', 2800);
             }
             afficherUneSeule();
             // Retour à Paramètres par l'historique : la page peut revenir du cache, on remet les interrupteurs à jour.

@@ -142,7 +142,7 @@ test('« Remettre les réglages de départ » : nouvelle confirmation validée (
   await page.getByRole('radiogroup', { name: 'Inclure les états' }).getByRole('radio', { name: 'Non' }).click();
   const avant = await stocke(page, 'contexte_maison');
   await page.locator('#btn-depart').click();
-  await expect(page.locator('#noraDialog')).toContainText('Les réglages de cette situation reviendront comme au départ. Ce que tu as masqué ne change pas.');
+  await expect(page.locator('#noraDialog')).toContainText('Les réglages de cette situation reviendront comme au départ. Ce que tu as masqué et les contacts que tu as choisis ne changent pas.');
   await page.locator('#noraDialog').getByRole('button', { name: 'Remettre' }).click();
   await expect(page.locator('#noraDialog')).toBeHidden();
   const apres = await stocke(page, 'contexte_maison');

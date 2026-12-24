@@ -5,7 +5,8 @@
    Entrée de NoraCarte.composer(e) :
    - e.situation : { id, modele, aPropos, contactsSelection, listes } ; situationDe(id, contexte_<id>) le fabrique
                    (listes : parties incluses et éléments masqués, retirés de la carte comme de l'écran de crise) ;
-   - e.reglages  : les 8 réglages (NoraSituationsV2.reglages(id)) ; un champ absent ou invalide reprend
+   - e.reglages  : les 8 réglages et aProposAffiche (false : « À propos de moi » caché, textes gardés),
+                   donnés par NoraSituationsV2.reglages(id) ; un champ absent ou invalide reprend
                    le réglage de départ ;
    - e.crise     : { besoins, etats, capacites, securite } (currentBesoins, currentEtats, currentCapacites,
                    currentSecurite) ;
@@ -44,7 +45,7 @@
             id: String(id),
             modele: typeof carte.modele === 'string' ? carte.modele : null,
             aPropos: liste(carte.aPropos).filter(function (t) { return typeof t === 'string'; }),
-            contactsSelection: liste(contacts.selection),
+            contactsSelection: Array.isArray(contacts.selection) ? contacts.selection : liste(c.contactsVisibles),   // contactsVisibles : V1 très ancienne
             listes: listesDe(c)
         };
     }
@@ -235,6 +236,7 @@
         // 7. Anciens textes libres (question 6), juste après les consignes
         var aPropos = [];
         situation.aPropos.forEach(function (x) { aPropos = aPropos.concat(lignesDe(x)); });
+        if (estObjet(e.reglages) && e.reglages.aProposAffiche === false) aPropos = [];   // caché, pas effacé
         if (aPropos.length) bloc('a-propos', B.aPropos, aPropos);
 
         // 8 à 10. Besoins, capacités, je me sens : seulement s'ils contiennent quelque chose
@@ -257,7 +259,7 @@
         if (r.contacts) {
             var sel = situation.contactsSelection;
             var tous = liste(e.contacts).filter(estObjet);
-            var choisis = sel.length ? tous.filter(function (c) { return sel.indexOf(c.id || c.nom) !== -1; }) : tous;
+            var choisis = sel.length ? tous.filter(function (c) { return sel.indexOf(c.id || c.nom) !== -1 || sel.indexOf(c.nom) !== -1; }) : tous;
             var cts = choisis.map(function (c) {
                 return { nom: texte(c.nom) || 'Contact', lien: texte(c.lien) || texte(c.relation),
                          telephone: texte(c.telephone) || texte(c.tel), remarque: texte(c.remarque) };

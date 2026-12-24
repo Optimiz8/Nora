@@ -249,7 +249,7 @@ test('la remise à zéro ne touche qu\'une situation et demande une vraie confir
   const bouton = page.getByRole('button', { name: 'Remettre les réglages de départ' });
   expect(await bouton.evaluate((b) => b.classList.contains('nora-btn--danger'))).toBe(true);
   await bouton.click();
-  await expect(page.locator('#noraDialog')).toContainText('Les réglages de cette situation reviendront comme au départ. Ce que tu as masqué ne change pas.'); // texte validé par Marine le 23/12 (Q9)
+  await expect(page.locator('#noraDialog')).toContainText('Les réglages de cette situation reviendront comme au départ. Ce que tu as masqué et les contacts que tu as choisis ne changent pas.'); // texte validé par Marine le 23/12 (Q9)
   await page.locator('#noraDialog').getByRole('button', { name: 'Annuler' }).click();
   expect((await objet(page, 'contexte_travail')).carte.nomFamille).toBe(true);
   await bouton.click();

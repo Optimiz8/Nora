@@ -498,7 +498,9 @@ document.addEventListener('DOMContentLoaded', function () {
     return svg;
   }
   var liste = document.getElementById('situations');
-  if (lire('uneSeuleCarte', false) === true) {
+  var montrees = NoraSituationsV2.surAccueil();
+  // Toutes cachées : un seul bouton Ma carte (Extérieur), jamais un accueil sans carte.
+  if (lire('uneSeuleCarte', false) === true || montrees.length === 0) {
     liste.hidden = true;
     var seule = document.getElementById('btn-seule');
     seule.hidden = false;
@@ -506,7 +508,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('cadre-carte').classList.add('une-seule');
     seule.addEventListener('click', function () { ouvrir('exterieur'); });
   } else {
-    NoraSituationsV2.liste().forEach(function (c) {
+    montrees.forEach(function (c) {
       var li = el('li');
       var b = el('button');
       b.type = 'button';
@@ -676,7 +678,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }).filter(Boolean);
     if (noms.length) lignes.push('Tes infos médicales étaient cachées dans : ' + noms.join(', ') + '. Elles sont maintenant sur ta carte, repliées : il faut toucher pour les lire.');
     if (s.consignesMasquees) lignes.push('Tes consignes étaient masquées : elles sont maintenant sur la carte de chaque situation.');
-    if (s.textesMasques) lignes.push('Des textes que tu avais masqués sur ta carte d\'urgence sont maintenant sur ta carte Extérieur, sous « À propos de moi ».');
+    if (s.textesMasques && NoraSituationsV2.textesMasquesMontres()) lignes.push('Des textes que tu avais masqués sur ta carte d\'urgence sont maintenant sur ta carte Extérieur, sous « À propos de moi ».');
     if (lignes.length === 1) { NoraStore.remove('signalementBasculeV2'); return; }
     lignes.push('Tu peux tout changer dans Paramètres → Mes situations.');
     NoraUI.alert(lignes.join('\n\n'), function () { NoraStore.remove('signalementBasculeV2'); });

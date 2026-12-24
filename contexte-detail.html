@@ -53,6 +53,7 @@
   border: 2px solid var(--bord-vide); color: var(--light); font-size: 0.9375rem; overflow-wrap: anywhere;
 }
 /* ---------- À PROPOS DE MOI ---------- */
+#p-apropos { margin-bottom: 0.75rem; }
 .apropos { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; }
 .apropos li { display: flex; flex-direction: column; gap: 0.5rem; }
 .apropos-texte { margin: 0; padding: 0.5rem 0.75rem; border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-size: 1rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
@@ -89,6 +90,14 @@
 .masquage-liste .rangee { margin: 0 0 0.25rem; }
 .masquage .nora-choix-item[aria-checked="true"] { background-color: var(--accent); border-color: var(--dark); box-shadow: var(--shadow-selected); }
 .masquage .nora-choix-item[aria-checked="true"] .nora-choix-coche { visibility: visible; }
+
+/* ---------- CONTACTS DE LA CARTE ---------- */
+#liste-contacts { margin: 0; padding: 0; }
+.nora-v2 #liste-contacts .nora-choix-item { min-height: 48px; }
+#liste-contacts .nora-choix-item[aria-checked="true"] { background-color: var(--accent); border-color: var(--dark); box-shadow: var(--shadow-selected); }
+#liste-contacts .nora-choix-item[aria-checked="true"] .nora-choix-coche { visibility: visible; }
+#liste-contacts .nora-choix-nom { overflow-wrap: anywhere; }
+.contact-remarque { display: block; font-size: 0.875rem; }
 
 /* ---------- BAS ---------- */
 .bas { margin-top: 2rem; }
@@ -132,6 +141,12 @@
     <p class="intro phrase-carte"></p>
     <p class="intro">Chaque situation est déjà réglée. Tu peux changer ce que tu veux ici.</p>
 
+    <section class="reglage" aria-labelledby="h-accueil">
+      <h2 id="h-accueil" data-texte="situation.accueil-titre"></h2>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="h-accueil" id="r-accueil"></div>
+      <p class="phrase" id="p-accueil" aria-live="polite"></p>
+    </section>
+
     <section class="reglage" aria-labelledby="h-titre">
       <h2 id="h-titre">Titre de la carte</h2>
       <div class="nora-radios" role="radiogroup" aria-labelledby="h-titre" id="r-titre"></div>
@@ -171,6 +186,11 @@
       <h2 id="h-contacts">Montrer mes contacts d'urgence</h2>
       <div class="nora-radios" role="radiogroup" aria-labelledby="h-contacts" id="r-contacts"></div>
       <p class="phrase" id="p-contacts" aria-live="polite"></p>
+      <div id="choix-contacts" hidden>
+        <p class="phrase masquage-etiquette" id="l-contacts"></p>
+        <ul class="nora-choix" id="liste-contacts" aria-labelledby="l-contacts"></ul>
+        <p class="phrase" id="p-contacts-etat" aria-live="polite"></p>
+      </div>
     </section>
 
     <section class="reglage" aria-labelledby="h-consignes">
@@ -187,7 +207,9 @@
 
     <section class="reglage" id="s-apropos" aria-labelledby="h-apropos" hidden>
       <h2 id="h-apropos">À propos de moi</h2>
-      <p class="phrase">Ces textes sont écrits sur la carte de cette situation, juste après les consignes.</p>
+      <p class="phrase masquage-etiquette" id="l-apropos" data-texte="situation.apropos-titre"></p>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="l-apropos" id="r-apropos"></div>
+      <p class="phrase" id="p-apropos" aria-live="polite"></p>
       <ul class="apropos" id="apropos"></ul>
     </section>
 
@@ -238,6 +260,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (adapt && adapt.vue === true) document.body.classList.add('nora-vue');
 
   document.querySelectorAll('.phrase-carte').forEach(function (p) { p.textContent = V2.TEXTES['situations.phrase-carte']; });
+
+  document.querySelectorAll('[data-texte]').forEach(function (e) { e.textContent = V2.TEXTES[e.getAttribute('data-texte')]; });
 
   /* ---------- Quelle situation ? ---------- */
   var id = new URLSearchParams(location.search).get('id');
@@ -327,7 +351,7 @@ document.addEventListener('DOMContentLoaded', function () {
     mettre(groupes.medical, r.medical);
     phrase('p-medical', T.medical[r.medical]);
     mettre(groupes.contacts, ouiNon(r.contacts));
-    phrase('p-contacts', r.contacts ? T.contacts.oui : T.contacts.non);
+    majContacts();
     var secours = situation.id === 'secours';
     mettre(groupes.urgences, ouiNon(r.eviterUrgences));
     desactiver(groupes.urgences, secours);
@@ -339,6 +363,49 @@ document.addEventListener('DOMContentLoaded', function () {
     var b = $('r-titre').querySelector('[aria-checked="true"]') || $('r-titre').querySelector('button');
     if (b) b.focus();
   });
+
+  /* ---------- Accueil : montrer ou cacher la situation (V1) ---------- */
+  function majAccueil() {
+    var montree = S.trouver(id).visible !== false;
+    mettre(groupes.accueil, ouiNon(montree));
+    var cle = NoraStore.get('uneSeuleCarte', false) === true ? 'une-seule'
+      : S.surAccueil().length === 0 ? 'toutes' : (montree ? 'oui' : 'non');
+    phrase('p-accueil', V2.TEXTES['situation.accueil-' + cle]);
+  }
+  groupes.accueil = radio('r-accueil', OUI_NON, ouiNon(situation.visible !== false), function (v) {
+    var ok = S.montrerAccueil(id, v === 'oui');
+    majAccueil(); enregistre(ok);
+  });
+
+  /* ---------- Contacts de la carte : 3 au plus (V1) ---------- */
+  function majContacts() {
+    var d = S.contactsDe(id), TC = V2.TEXTES;
+    phrase('p-contacts', !r.contacts ? T.contacts.non : !d.contacts.length ? TC['situation.contacts-vide']
+      : d.disparus ? TC['situation.contacts-disparus'] : T.contacts.oui);
+    $('choix-contacts').hidden = !r.contacts || !d.contacts.length;
+    $('l-contacts').textContent = TC['situation.contacts-phrase'];
+    phrase('p-contacts-etat', d.choisis || d.disparus ? '' : TC['situation.contacts-aucun-choix']);
+    var ul = $('liste-contacts');
+    if (ul.children.length !== d.contacts.length) {
+      ul.textContent = '';
+      d.contacts.forEach(function (c) {
+        var b = el('button', 'nora-choix-item');
+        b.type = 'button';
+        b.setAttribute('role', 'checkbox');
+        var nom = el('span', 'nora-choix-nom', c.nom + (c.lien ? ' (' + c.lien + ')' : ''));
+        if (c.remarque) nom.appendChild(el('span', 'contact-remarque', c.remarque));
+        b.appendChild(nom);
+        var co = el('span', 'nora-choix-coche'); co.setAttribute('aria-hidden', 'true'); b.appendChild(co);
+        b.addEventListener('click', function () {
+          var res = S.choisirContact(id, c.index, b.getAttribute('aria-checked') !== 'true');
+          majContacts();
+          if (res === 'max') NoraUI.toast(TC['situation.contacts-max']); else enregistre(res === 'ok');
+        });
+        var li = el('li'); li.appendChild(b); ul.appendChild(li);
+      });
+    }
+    d.contacts.forEach(function (c, i) { ul.children[i].firstChild.setAttribute('aria-checked', String(c.choisi)); });
+  }
 
   /* ---------- Consignes : une par ligne, chacune se change ou s'enlève seule ---------- */
   var lignesConsignes = [];
@@ -423,6 +490,15 @@ document.addEventListener('DOMContentLoaded', function () {
     if (focusIndex >= 0) ul.children[focusIndex].querySelector('button').focus();
     else if (focusIndex === -1 && textesAPropos.length === 0) $('titre').focus({ preventScroll: true });
   }
+  function majAProposAffiche() {
+    var oui = S.aProposAffiche(id);
+    mettre(groupes.apropos, ouiNon(oui));
+    phrase('p-apropos', V2.TEXTES['situation.apropos-' + (oui ? 'oui' : 'non')]);
+  }
+  groupes.apropos = radio('r-apropos', OUI_NON, ouiNon(S.aProposAffiche(id)), function (v) {
+    var ok = S.afficherAPropos(id, v === 'oui');
+    majAProposAffiche(); enregistre(ok);
+  });
   $('ap-fen-annuler').addEventListener('click', function () { NoraUI.closeModal(modale); });
   $('form-apropos').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -558,6 +634,8 @@ document.addEventListener('DOMContentLoaded', function () {
     dessinerConsignes();
     textesAPropos = S.aPropos(id);
     dessinerAPropos(-2);
+    majAProposAffiche();
+    majAccueil();
     dessinerMasquage();
     $('titre').focus({ preventScroll: true });
   }
