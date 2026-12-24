@@ -1,6 +1,6 @@
 /**
  * NORA-VOIX.JS
- * La voix qui lit à voix haute : même choix pour Ma carte, Écrire et Répondre (réglage dans Paramètres).
+ * La voix qui lit à voix haute : même choix pour Ma carte, Écrire, Répondre et le Minuteur (réglage dans Paramètres).
  * À charger dans le <head>, après nora-store.js. N'écrit que la clé voixLecture.
  *
  * Seulement des voix françaises qui marchent sans internet (localService).

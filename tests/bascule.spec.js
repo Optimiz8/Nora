@@ -179,25 +179,7 @@ test('Paramètres : Mon profil, Mes situations, « Une seule carte », Phrases p
 
 /* ---------- Journal : garde-fou ---------- */
 
-test('journal : valider la fenêtre des besoins, des états ou des capacités garde les choix absents des anciennes listes', async ({ page }) => {
-  await preparer(page, { noraFormatVersion: '3', onboardingDone: 'true' });
-  await page.goto('/journal.html');
-  const r = await page.evaluate(() => {
-    jFormBes = [{ id: 'serrer-fort', label: 'Qu\'on me serre fort' }, { label: 'Boire', icon: '💧', id: 'boire' }];
-    openJBesModal(); validerJBes();
-    jFormEtats = [{ id: 'ressenti-inconnu', label: 'Je ne sais pas ce que je ressens' }];
-    openJEtatsModal(); validerJEtats();
-    jFormCaps = { impossible: ['Supporter le bruit'], difficile: [], possible: [], incertain: [] };
-    openJCapsModal(); validerJCaps();
-    return { b: jFormBes.map((x) => x.label), e: jFormEtats.map((x) => x.label), c: jFormCaps.impossible };
-  });
-  expect(r.b).toContain('Qu\'on me serre fort');
-  expect(r.b).toContain('Boire');
-  expect(r.e).toContain('Je ne sais pas ce que je ressens');
-  expect(r.c).toContain('Supporter le bruit');
-});
-
-test('saisie d\'une crise : même garde-fou pour les besoins, les états et les capacités', async ({ page }) => {
+test('saisie d\'une crise : valider une fenêtre garde les besoins, les états et les capacités', async ({ page }) => {
   await preparer(page, { noraFormatVersion: '3', onboardingDone: 'true' });
   await page.goto('/enregistrement-crise.html?mode=nouveau&retour=journal');
   const r = await page.evaluate(() => {
@@ -209,8 +191,8 @@ test('saisie d\'une crise : même garde-fou pour les besoins, les états et les 
     openCapsModal(); validateCaps();
     return { b: formBes.map((x) => x.label), e: formEtats.map((x) => x.label), c: formCaps.impossible };
   });
-  // Depuis les essais V2 (20/12), la fenêtre montre les listes V2 : un choix reconnu par son identifiant reprend le mot V2.
-  expect(r.b).toEqual(['Me serrer fort']);
+  // Lot B (24/12) : un choix laissé coché garde le texte enregistré, même si la liste V2 le dit autrement.
+  expect(r.b).toEqual(['Qu\'on me serre fort']);
   expect(r.e).toEqual(['Je ne sais pas ce que je ressens']);
   expect(r.c).toEqual(['Supporter le bruit']);
 });

@@ -53,6 +53,9 @@ const FENETRES = [
   ['besoins', '.ajout-bouton', '.nora-modal.visible', '.nora-modal.visible .nora-btn--secondary'],
   ['parametres', '#cardExport', '#exportModal', '#btnCloseExportModal'],
   ['parametres', '#btnConfirmReset', '#resetModal', '#btnCloseResetModal'],
+  ['journal', '#journalTableBody .date-cell', '#detailModal', '#btnCloseDetailModalFooter'],
+  ['journal', '#journalTableBody .btn-delete-entry', '#deleteModal', '#btnCancelDelete'],
+  ['journal', '#btnShowExportOptions', '#exportModal', '#btnCloseExportModal'],
   ['ma-carte?s=maison', '#btn-fermer', '.nora-modal.visible', null],
   ['index', '#btn-apaiser', '#modale-apaiser', '#apaiser-fermer'],
 ];
@@ -222,10 +225,11 @@ test('fenêtre fermée puis départ : l\'autre page s\'ouvre, et revenir en arri
   await expect.poll(() => nom(page)).toBe('conseils');
 });
 
-test('journal (non modifié) : le geste ferme le détail et reste sur la page', async ({ page }) => {
+test('journal : supprimer par-dessus le détail, chaque geste ferme une fenêtre', async ({ page }) => {
   await ouvrir(page, '/journal.html');
-  await page.evaluate(() => { history.pushState({ noraModal: true }, ''); NoraUI.openModal('detailModal', { closeOnBackdrop: true }); });
-  await page.evaluate(() => { NoraUI.openModal('deleteModal', { closeOnBackdrop: true }); });
+  await page.locator('#journalTableBody .date-cell').first().click();
+  await page.locator('#btnConfirmDelete').click();
+  await expect(page.locator('#deleteModal')).toHaveClass(/visible/);
   await geste(page);
   await expect(page.locator('#deleteModal')).not.toHaveClass(/visible/);
   await expect(page.locator('#detailModal')).toHaveClass(/visible/);

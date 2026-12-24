@@ -685,6 +685,10 @@ function demanderQuitter() { NoraUI.openModal('quitModal', { initialFocus: docum
 var retour = NoraUI.protegerSaisie(formulaireModifie, { demander: demanderQuitter });
 
 /* ---------- PRÉFILL MODE NOUVEAU ---------- */
+// Jour à l'heure du téléphone, comme l'heure affichée (toISOString donnerait le jour de Londres).
+function jourLocal(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 function prefillFromCrisis() {
     var startTime = NoraStore.get('crisisStartTime');
     if (startTime) {
@@ -692,7 +696,7 @@ function prefillFromCrisis() {
         // « Plus tard » a gardé l'heure de fin : la durée ne compte pas l'attente avant l'enregistrement.
         var fin   = parseInt(NoraStore.get('crisisEndTime'), 10);
         var now   = fin >= start.getTime() ? new Date(fin) : new Date();
-        document.getElementById('crisisDate').value = start.toISOString().slice(0, 10);
+        document.getElementById('crisisDate').value = jourLocal(start);
         document.getElementById('crisisTime').value =
             String(start.getHours()).padStart(2,'0') + ':' + String(start.getMinutes()).padStart(2,'0');
         var totalMin = Math.round((now - start) / 60000);
@@ -703,7 +707,7 @@ function prefillFromCrisis() {
             durMinutes = roundM;
         }
     } else {
-        document.getElementById('crisisDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('crisisDate').value = jourLocal(new Date());
     }
 }
 
@@ -716,12 +720,12 @@ function loadEntryForEdit() {
 
     if (e.horodatage) {
         var d = new Date(e.horodatage);
-        document.getElementById('crisisDate').value = d.toISOString().slice(0, 10);
+        document.getElementById('crisisDate').value = jourLocal(d);
         document.getElementById('crisisTime').value =
             String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
     }
-    if (e.typeCrise)         document.getElementById('crisisOrigine').value = e.typeCrise;
-    if (e.typeManifestation) document.getElementById('crisisType').value    = e.typeManifestation;
+    if (e.typeCrise)         choisirOption('crisisOrigine', e.typeCrise);
+    if (e.typeManifestation) choisirOption('crisisType',    e.typeManifestation);
     if (e.remarques)         document.getElementById('crisisRemarks').value  = e.remarques;
 
     if (e.energie      !== '' && e.energie      != null) setSlider('sliderEnergie',  'energieDisplay',  'energie',   e.energie);
@@ -742,13 +746,33 @@ function loadEntryForEdit() {
     formBes   = e.besoins   || null;
     formEtats = e.etats     || null;
     formCaps  = e.capacites || null;
+    situationCrise = typeof e.profil === 'string' && e.profil ? e.profil : 'exterieur';
     updateBesEtaCapsPreview();
+    auDepart = champsCrise();
+}
+
+/* ---------- CE QUI N'EST PAS TOUCHÉ N'EST PAS RÉÉCRIT ---------- */
+var situationCrise = null;   // situation de la crise modifiée : ses listes, pas celles de la situation du moment
+var auDepart = null;
+function champsCrise() {
+    function v(id) { return document.getElementById(id).value; }
+    return {
+        horodatage: v('crisisDate') + ' ' + v('crisisTime'), typeCrise: v('crisisOrigine'), typeManifestation: v('crisisType'),
+        intensite: sliderTouched.intensite ? v('sliderIntensite') : '', energie: sliderTouched.energie ? v('sliderEnergie') : '',
+        chargeMentale: sliderTouched.mentale ? v('sliderMental') : '', chargeSociale: sliderTouched.sociale ? v('sliderSociale') : '',
+        duree: getDur(), remarques: v('crisisRemarks'), declencheurs: JSON.stringify([selectedTriggers, triggerIntensities])
+    };
+}
+// Ancienne valeur absente de la liste : ajoutée, pour ne pas la perdre.
+function choisirOption(id, valeur) {
+    var select = document.getElementById(id);
+    if (!Array.prototype.some.call(select.options, function(o) { return o.value === String(valeur); })) select.add(new Option(valeur, valeur));
+    select.value = valeur;
 }
 
 function normalizeDeclencheurs(arr) {
     if (!arr || !arr.length) return [];
-    if (typeof arr[0] === 'string') return arr.map(function(s) { return { nom: s, intensite: null }; });
-    return arr;
+    return arr.map(function(d) { return typeof d === 'string' ? { nom: d, intensite: null } : d; });
 }
 
 /* ---------- SLIDERS ---------- */
@@ -797,7 +821,8 @@ function adjustDur(unit, dir) {
         durHeures = Math.max(0, Math.min(12, durHeures + dir));
     } else {
         var idx = DUR_MINUTES.indexOf(durMinutes);
-        if (idx === -1) idx = 0;
+        // Ancienne durée entre deux crans (47 min) : on va au cran voisin.
+        if (idx === -1) idx = DUR_MINUTES.filter(function(m) { return m < durMinutes; }).length - (dir > 0 ? 1 : 0);
         durMinutes = DUR_MINUTES[(idx + dir + DUR_MINUTES.length) % DUR_MINUTES.length];
     }
     updateDurDisplay();
@@ -818,8 +843,9 @@ function getDur() {
 
 function setDur(str) {
     if (!str) return;
-    var mH = str.match(/(\d+)h/);
-    var mM = str.match(/(\d+)\s*min/);
+    str = String(str);
+    var mH = str.match(/(\d+)\s*h/i);
+    var mM = str.match(/(\d+)\s*min/i) || str.match(/h\s*(\d+)\s*$/i);
     durHeures  = mH ? parseInt(mH[1]) : 0;
     durMinutes = mM ? parseInt(mM[1]) : 0;
     updateDurDisplay();
@@ -957,7 +983,7 @@ function formesDe(nom) {
     return ['feminin', 'masculin', 'neutre'].map(function(f) { return nom[f]; }).filter(function(t) { return typeof t === 'string'; });
 }
 function elementsV2(type, liste) {
-    var situation = NoraStore.get('profilActuel') || 'exterieur';
+    var situation = situationCrise || NoraStore.get('profilActuel') || 'exterieur';
     if (situation === 'commun') situation = 'exterieur';
     var cfg = null;
     try { cfg = NoraStore.get('contexte_' + situation, null); } catch (e) { cfg = null; }
@@ -1002,10 +1028,19 @@ function ligneChoix(liste, item, choisis) {
            '<span class="sel-emoji">' + escapeHtml(item.emoji) + '</span>' +
            '<span class="sel-text">' + escapeHtml(item.nom) + '</span></div>';
 }
-function choixCoches(conteneur) {
-    return Array.from(document.querySelectorAll('#' + conteneur + ' .sel-item.active')).map(function(el) {
+// Un choix encore coché garde le texte enregistré ; seul un choix nouveau prend le texte d'aujourd'hui.
+function choixValides(liste, avant, affiches, conteneur) {
+    var coches = Array.from(document.querySelectorAll('#' + conteneur + ' .sel-item.active')).map(function(el) {
         return { id: el.dataset.id, label: el.dataset.nom, value: el.dataset.id, icon: el.dataset.emoji };
     });
+    var item = function(c) { return affiches.filter(function(i) { return i.id === c.id; })[0]; };
+    var absents = gardesNonAffiches(liste, avant, affiches);
+    var gardes = (avant || []).filter(function(x) {
+        return absents.indexOf(x) !== -1 || coches.some(function(c) { return correspond(liste, x, item(c)); });
+    });
+    return gardes.concat(coches.filter(function(c) {
+        return !(avant || []).some(function(x) { return correspond(liste, x, item(c)); });
+    }));
 }
 
 /* ---------- BESOINS ---------- */
@@ -1024,7 +1059,7 @@ function openBesModal() {
 function closeBesModal() { NoraUI.closeModal('besModal'); }
 
 function validateBes() {
-    formBes = gardesNonAffiches('besoin', formBes, besAffiches).concat(choixCoches('besContent'));
+    formBes = choixValides('besoin', formBes, besAffiches, 'besContent');
     updateBesEtaCapsPreview();
     closeModalWithHistory('besModal', closeBesModal);
 }
@@ -1045,7 +1080,7 @@ function openEtatsModal() {
 function closeEtatsModal() { NoraUI.closeModal('etatsModal'); }
 
 function validateEtats() {
-    formEtats = gardesNonAffiches('etat', formEtats, etatsAffiches).concat(choixCoches('etatsContent'));
+    formEtats = choixValides('etat', formEtats, etatsAffiches, 'etatsContent');
     updateBesEtaCapsPreview();
     closeModalWithHistory('etatsModal', closeEtatsModal);
 }
@@ -1067,7 +1102,7 @@ function openCapsModal() {
         CAP_STATUTS.forEach(function(s) {
             if (!status && Array.isArray(currCaps[s.key]) && currCaps[s.key].some(function(t) { return correspond('capacite', t, item); })) status = s.key;
         });
-        html += '<div class="cap-item' + (status ? ' ' + status : '') + '" data-index="' + i + '" data-status="' + (status || '') + '">' +
+        html += '<div class="cap-item' + (status ? ' ' + status : '') + '" data-index="' + i + '" data-depart="' + (status || '') + '" data-status="' + (status || '') + '">' +
                 '<span class="cap-emoji">' + escapeHtml(item.emoji) + '</span>' +
                 '<span class="cap-text">' + escapeHtml(item.nom) + '</span>' +
                 '<span class="cap-status">' + escapeHtml(statutLabel(status)) + '</span></div>';
@@ -1093,14 +1128,19 @@ function closeCapsModal() { NoraUI.closeModal('capsModal'); }
 
 function validateCaps() {
     var result = { impossible: [], difficile: [], possible: [], incertain: [] };
+    // Seules les capacités dont le statut a changé sont déplacées ; les autres gardent leur texte et leur place.
+    var changees = Array.from(document.querySelectorAll('#capsContent .cap-item'))
+        .filter(function(it) { return it.dataset.status !== it.dataset.depart; })
+        .map(function(it) { return { item: capsAffiches[Number(it.dataset.index)], statut: it.dataset.status, texte: null }; });
     Object.keys(result).forEach(function(col) {
         ((formCaps && Array.isArray(formCaps[col])) ? formCaps[col] : []).forEach(function(t) {
-            if (!capsAffiches.some(function(item) { return correspond('capacite', t, item); })) result[col].push(t);
+            var c = changees.filter(function(x) { return correspond('capacite', t, x.item); })[0];
+            if (!c) result[col].push(t);
+            else if (c.texte === null) c.texte = t;
         });
     });
-    document.querySelectorAll('#capsContent .cap-item').forEach(function(it) {
-        var s = it.dataset.status, item = capsAffiches[Number(it.dataset.index)];
-        if (s && result[s] && item) result[s].push(item.nom);
+    changees.forEach(function(c) {
+        if (result[c.statut]) result[c.statut].push(c.texte === null ? c.item.nom : c.texte);
     });
     formCaps = result;
     updateBesEtaCapsPreview();
@@ -1112,8 +1152,8 @@ function updateBesEtaCapsPreview() {
     var bPrev = document.getElementById('besPreview');
     var ePrev = document.getElementById('etatsPreview');
     var cPrev = document.getElementById('capsPreview');
-    if (bPrev) bPrev.textContent = (formBes  && formBes.length)  ? formBes.map(function(b) { return b.label; }).join(', ')  : 'Non renseigné';
-    if (ePrev) ePrev.textContent = (formEtats && formEtats.length) ? formEtats.map(function(e) { return e.label; }).join(', ') : 'Non renseigné';
+    if (bPrev) bPrev.textContent = (formBes  && formBes.length)  ? formBes.map(texteElement).join(', ')  : 'Non renseigné';
+    if (ePrev) ePrev.textContent = (formEtats && formEtats.length) ? formEtats.map(texteElement).join(', ') : 'Non renseigné';
     if (cPrev) {
         var parts = [];
         if (formCaps) {
@@ -1135,6 +1175,15 @@ function enregistrerJournal(journal) {
     return false;
 }
 
+// Un déclencheur inchangé garde ce qui était enregistré.
+function declencheursModifies(avant, apres) {
+    return apres.map(function(d) {
+        return (Array.isArray(avant) ? avant : []).filter(function(x) {
+            return typeof x === 'string' ? x === d.nom && d.intensite === null : x && x.nom === d.nom && (x.intensite == null ? null : x.intensite) === d.intensite;
+        })[0] || d;
+    });
+}
+
 function saveEntry() {
     var dateInput = document.getElementById('crisisDate').value;
     if (!dateInput) { NoraUI.toast('La date est obligatoire.', 3000); return; }
@@ -1144,9 +1193,7 @@ function saveEntry() {
     if (timeInput) {
         horodatage = new Date(dateInput + 'T' + timeInput + ':00').toISOString();
     } else {
-        var d = new Date(dateInput);
-        d.setHours(12, 0, 0, 0);
-        horodatage = d.toISOString();
+        horodatage = new Date(dateInput + 'T12:00:00').toISOString();
     }
 
     var tomorrow = new Date();
@@ -1163,16 +1210,13 @@ function saveEntry() {
     if (MODE === 'edition' && ENTRY_ID >= 0 && ENTRY_ID < journal.length) {
         journal.sort(function(a, b) { return new Date(b.horodatage) - new Date(a.horodatage); });
         var e = journal[ENTRY_ID];
-        e.horodatage        = horodatage;
-        e.typeCrise         = document.getElementById('crisisOrigine').value;
-        e.typeManifestation = document.getElementById('crisisType').value;
-        e.intensite         = sliderTouched.intensite ? document.getElementById('sliderIntensite').value : (e.intensite || '');
-        e.duree             = getDur();
-        e.remarques         = document.getElementById('crisisRemarks').value;
-        e.energie           = sliderTouched.energie  ? document.getElementById('sliderEnergie').value  : (e.energie       || '');
-        e.chargeMentale     = sliderTouched.mentale  ? document.getElementById('sliderMental').value   : (e.chargeMentale || '');
-        e.chargeSociale     = sliderTouched.sociale  ? document.getElementById('sliderSociale').value  : (e.chargeSociale || '');
-        e.declencheurs      = declencheurs;
+        var champs = champsCrise();
+        Object.keys(champs).forEach(function(k) {
+            if (champs[k] === auDepart[k]) return;
+            if (k === 'horodatage') e.horodatage = horodatage;
+            else if (k === 'declencheurs') e.declencheurs = declencheursModifies(e.declencheurs, declencheurs);
+            else e[k] = champs[k];
+        });
         if (formBes   !== null) e.besoins   = formBes;
         if (formEtats !== null) e.etats     = formEtats;
         if (formCaps  !== null) e.capacites = formCaps;

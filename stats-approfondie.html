@@ -125,6 +125,9 @@
         .rank-bar-fill { height: 100%; background: var(--dark); border-radius: 3px; }
         .rank-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
 
+        .ressenti-inconnu { font-size: 15px; line-height: 1.45; color: var(--dark); }
+        .ressenti-inconnu--sous { border-top: 1px solid rgba(46, 58, 89, 0.25); margin-top: 12px; padding-top: 10px; }
+
         /* ---------- CAPACITÉS ---------- */
 
         .cap-category { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dark); opacity: 0.5; padding: 10px 0 4px; }
@@ -681,6 +684,7 @@
 
             return {
                 total: entries.length, entries: entries,
+                ressentiInconnu: entries.filter(ressentiInconnu).length,
                 avgIntensity: avgIntensity,
                 avgEnergie: avgArr(energies), avgChargeMentale: avgArr(chargesMentales), avgChargeSociale: avgArr(chargesSociales),
                 avgDuree: avgArr(durees), avgDureeMeltdown: avgArr(meltdownDurees), avgDureeShutdown: avgArr(shutdownDurees),
@@ -1237,7 +1241,7 @@
             var hasBesoins = stats.besoinsCounts.length > 0;
             var hasEtats = stats.etatCounts.length > 0;
             var hasCaps = stats.capImpCounts.length > 0 || stats.capDifCounts.length > 0;
-            if (hasBesoins || hasEtats || hasCaps) {
+            if (hasBesoins || hasEtats || hasCaps || stats.ressentiInconnu) {
                 html += '<div class="section-tag">Impact</div>';
                 if (hasBesoins) {
                     html += '<div class="stat-card" style="padding:12px;margin-bottom:6px">';
@@ -1248,14 +1252,19 @@
                     }
                     html += '</div>';
                 }
-                if (hasEtats) {
+                if (hasEtats || stats.ressentiInconnu) {
                     html += '<div class="stat-card" style="padding:12px;margin-bottom:6px">';
                     html += '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--dark);opacity:0.5;margin-bottom:8px">États ressentis</div>';
-                    var maxEtat = stats.etatCounts[0].count;
+                    var maxEtat = hasEtats ? stats.etatCounts[0].count : 0;
                     for (var ei = 0; ei < Math.min(stats.etatCounts.length, 7); ei++) {
                         var et = stats.etatCounts[ei];
                         var eAvgI = stats.avgIntensityByEtat[et.name];
                         html += rankRow({ name: et.name, count: et.count, avgIntensity: eAvgI, meltdownPct: null }, ei + 1, maxEtat);
+                    }
+                    // Jamais dans le classement : une phrase à part (décision de Marine, 24/12/2026).
+                    if (stats.ressentiInconnu) {
+                        html += '<p class="ressenti-inconnu' + (hasEtats ? ' ressenti-inconnu--sous' : '') + '">Dans ' + stats.ressentiInconnu +
+                            ' crise' + (stats.ressentiInconnu > 1 ? 's' : '') + ' sur ' + stats.total + ', tu ne savais pas ce que tu ressentais.</p>';
                     }
                     html += '</div>';
                 }

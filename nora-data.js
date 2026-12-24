@@ -355,6 +355,12 @@ function horsStats(el) {
     return ETATS_HORS_STATS.includes(idElement('etat', el));
 }
 
+// Vrai si « Je ne sais pas ce que je ressens » était coché. crise : enregistrée, ou lue par vueStats().
+function ressentiInconnu(crise) {
+    const etats = crise && (crise._origine || crise).etats;
+    return Array.isArray(etats) && etats.some(horsStats);
+}
+
 /* ---------- V2 : LISTES, ACCORDS, RÉGLAGES DE DÉPART (lot 1, pas encore utilisés) ---------- */
 // Construits à côté des listes actuelles (BESOINS, ETATS, CAPACITES), qui restent celles de Nora en ligne.
 // Sources : ateliers 3a (besoins), 3b (états), 4b (emojis), conception V2 5.2 (capacités, 19 confirmées
@@ -693,7 +699,7 @@ const NORA_V2 = {
         'partage.coupe': 'Ta position ne sera plus ajoutée au message',
 
         // Paramètres, Voix (textes validés par Marine le 24/12).
-        'voix.description': 'Pour Ma carte, Écrire et Répondre',
+        'voix.description': 'Pour Ma carte, Écrire, Répondre et le Minuteur',
         'voix.titre': 'Choisir la voix',
         'voix.auto': 'Automatique',
         'voix.auto-aide': 'Nora choisit une voix du téléphone',

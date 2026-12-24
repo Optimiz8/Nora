@@ -250,10 +250,10 @@ for (const [accord, mots] of [['feminin', ['Être seule', 'Fatiguée', 'Être to
     expect(r.b).toContain(mots[0]);
     expect(r.e).toContain(mots[1]);
     expect(r.c).toContain(mots[2]);
-    // Rien n'est réécrit sans accord ni mis en double : « Fatiguée » et l'ancien « Fatigué(e) » ne font plus qu'un, au bon accord.
-    expect(r.formBes.map((x) => x.label)).toEqual([mots[0]]);
-    expect(r.formEtats.map((x) => x.label)).toEqual([mots[1]]);
-    expect(r.formCaps.impossible).toEqual([mots[2]]);
+    // Lot B (24/12) : la fenêtre s'accorde, mais valider sans rien changer garde les textes enregistrés.
+    expect(r.formBes.map((x) => x.label)).toEqual(['Être seule']);
+    expect(r.formEtats.map((x) => x.label)).toEqual(['Fatiguée', 'Fatigué(e)']);
+    expect(r.formCaps.impossible).toEqual(['Être touchée']);
     expect(r.formCaps.incertain).toEqual(['Lire']);
   });
 }

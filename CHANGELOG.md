@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.30
+> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.31
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,36 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.31] — 25 décembre 2026 — Journal et statistiques
+
+Maquette et choix de Marine : `audits/journal-stats-maquette.html`, `audits/lot-b-journal-statistiques.md`.
+
+### Ajouté
+- **Statistiques → Analyse** : une phrase à part sous le classement des états, « Dans 3 crises sur 8, tu ne savais pas ce que tu ressentais. » « Je ne sais pas ce que je ressens » n'est toujours jamais classé. Rien ne s'affiche s'il n'a pas été coché sur la période.
+- **Minuteur** : ses annonces et son alarme suivent la voix choisie dans Paramètres. Sans choix, ou si la voix n'est pas sur le téléphone, il parle comme avant.
+
+### Corrigé
+- **Modifier une crise ne change plus que ce qu'on a modifié** (défauts déjà présents dans la V1) :
+  - une durée comme 1h05 devenait 1h en enregistrant ;
+  - une crise juste après minuit reculait d'un jour à chaque enregistrement ;
+  - valider la liste des besoins, des états ou des capacités remplaçait les textes d'origine par ceux d'aujourd'hui ;
+  - une ancienne valeur absente des listes (origine, type) est gardée ; un besoin ou un état enregistré comme simple texte s'affiche dans l'aperçu.
+- **Fin de crise après minuit** : la date proposée est la bonne.
+- **Modifier une crise** : les listes sont celles de la situation de la crise, avec ses ajouts, et non celles de la dernière situation ouverte.
+- **Journal** : une fenêtre fermée par son bouton ne laisse plus de geste retour « pour rien ».
+
+### Retiré
+- L'ancien formulaire caché de `journal.html` et ses quatre fenêtres : plus aucun bouton ne l'ouvrait, déjà dans la V1 (accord de Marine). Ajouter et modifier passent par `enregistrement-crise.html`, avec les listes V2.
+
+### Décidé
+- **« Risque de me faire mal » n'est pas inscrit dans le journal** : Marine ne veut pas ajouter de case au format des données. Sa décision 10 du 13/12 est annulée. Il reste effacé à la fin de la crise.
+
+### Technique
+- Aucun changement du format des données. `nora-data.js` : `ressentiInconnu()`.
+- Nouveau `tests/v2-journal-stats.spec.js` (anciennes crises, sauvegarde importée) ; 803 tests OK.
 
 ---
 

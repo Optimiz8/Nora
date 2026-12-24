@@ -1,7 +1,7 @@
 # Nora — Vision & Stratégie Produit
 
 > **Document vivant.** À mettre à jour à chaque évolution significative : nouvelle fonctionnalité aboutie, décision de déploiement, changement de cap. Demander à Claude Code de le mettre à jour en fin de session si nécessaire.
-> Dernière mise à jour : 24 décembre 2026 — **choisir la voix** de lecture, geste retour qui ferme les fenêtres (v2.30) ; **document remis d'accord avec la V2 en ligne** : écrans, accueil, état du projet, déploiement (v2.29.1) ; **accueil plus aéré**, M'apaiser toujours visible, champ d'Écrire qui n'éblouit plus, lien des contacts dans Urgence (v2.29) ; **voir un exemple de sa carte** avant d'en avoir besoin, cacher ses consignes ou un seul texte, phrase au-dessus des contacts, emoji libre, bouton d'installation (v2.28) ; **agir depuis Ma carte** : l'envoyer (position annoncée), appeler ou écrire à un contact, s'apaiser puis revenir, terminer et enregistrer la crise (v2.27) ; **cacher une situation de l'accueil, choisir les contacts de sa carte, cacher « À propos de moi »** à nouveau (v2.26) ; **masquer un besoin, un état ou une capacité** à nouveau, dans les réglages de chaque situation, avec « Tout afficher / Tout masquer » et « Inclure les … » (v2.25) ; **ajouter ses propres besoins, états et capacités** à nouveau, dans les écrans de crise, avec modifier et supprimer (v2.24) ; **nouvel accueil** (v2.23) : logo et Menu, trois blocs Ma carte, Communiquer (Répondre, Écrire) et M'apaiser ; les Phrases prêtes sont dans l'écran Répondre ; 20 décembre 2026 — **bascule vers la V2** (v2.22) : accueil avec Ma carte par situation, Répondre, Écrire, Phrases prêtes, M'apaiser, Urgence ; première prise en main (prénom, accord, adaptations) ; Comment m'aider ; Mon profil ; « Une seule carte » ; les sections 4 et 6 décrivent encore la V1 et seront revues au lot 17 ; 13 décembre 2026 — logo sans l'étoile de Gemini, icône maskable = « n » seul (v2.21.2) ; restauration dès le premier écran du tutoriel et donnée abîmée mise de côté à la restauration (v2.20) ; sauvegarde envoyée hors du téléphone et rappel doux de sauvegarde (v2.19) ; brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
+> Dernière mise à jour : 25 décembre 2026 — **journal et statistiques** : anciennes crises jamais réécrites, « tu ne savais pas ce que tu ressentais » à part, voix du Minuteur (v2.31) ; **choisir la voix** de lecture, geste retour qui ferme les fenêtres (v2.30) ; **document remis d'accord avec la V2 en ligne** : écrans, accueil, état du projet, déploiement (v2.29.1) ; **accueil plus aéré**, M'apaiser toujours visible, champ d'Écrire qui n'éblouit plus, lien des contacts dans Urgence (v2.29) ; **voir un exemple de sa carte** avant d'en avoir besoin, cacher ses consignes ou un seul texte, phrase au-dessus des contacts, emoji libre, bouton d'installation (v2.28) ; **agir depuis Ma carte** : l'envoyer (position annoncée), appeler ou écrire à un contact, s'apaiser puis revenir, terminer et enregistrer la crise (v2.27) ; **cacher une situation de l'accueil, choisir les contacts de sa carte, cacher « À propos de moi »** à nouveau (v2.26) ; **masquer un besoin, un état ou une capacité** à nouveau, dans les réglages de chaque situation, avec « Tout afficher / Tout masquer » et « Inclure les … » (v2.25) ; **ajouter ses propres besoins, états et capacités** à nouveau, dans les écrans de crise, avec modifier et supprimer (v2.24) ; **nouvel accueil** (v2.23) : logo et Menu, trois blocs Ma carte, Communiquer (Répondre, Écrire) et M'apaiser ; les Phrases prêtes sont dans l'écran Répondre ; 20 décembre 2026 — **bascule vers la V2** (v2.22) : accueil avec Ma carte par situation, Répondre, Écrire, Phrases prêtes, M'apaiser, Urgence ; première prise en main (prénom, accord, adaptations) ; Comment m'aider ; Mon profil ; « Une seule carte » ; les sections 4 et 6 décrivent encore la V1 et seront revues au lot 17 ; 13 décembre 2026 — logo sans l'étoile de Gemini, icône maskable = « n » seul (v2.21.2) ; restauration dès le premier écran du tutoriel et donnée abîmée mise de côté à la restauration (v2.20) ; sauvegarde envoyée hors du téléphone et rappel doux de sauvegarde (v2.19) ; brique QR de Nayuki dans les dépendances (v2.18) ; ajout du réglage de position (v2.16.3) ; le reste du document couvre jusqu'à v2.13.4 · entrée en phase alpha · protocole tests dans TESTS-ALPHA.md
 
 ---
 
@@ -107,7 +107,9 @@ L'accueil mène à cinq endroits : **Ma carte** (par situation), **Communiquer**
 **Détails notables :**
 - Les déclencheurs sont rangés par catégorie (Sensoriel, Social, Changement, Cadre, Cognitif, Divers), avec une intensité pour chacun.
 - L'analyse génère des constats automatiques : tendances, jamais un diagnostic (règles dans [analyse-donnees.md](analyse-donnees.md)).
-- **Pas encore fait :** le formulaire du journal propose encore les anciennes listes de besoins, d'états et de capacités ; « Risque de me faire mal » n'y est pas inscrit.
+- Un seul formulaire pour ajouter ou modifier une crise. Modifier une ancienne crise ne change que ce que la personne a modifié : ses textes d'origine sont gardés.
+- « Je ne sais pas ce que je ressens » n'est jamais classé : une phrase à part le dit dans l'analyse.
+- « Risque de me faire mal » n'est **pas** gardé dans le journal (décision de Marine, 24 décembre 2026).
 
 ### Profil et réglages (au calme)
 
@@ -211,11 +213,11 @@ La V2 reprend les fonctions de la V1. Toute fonction absente ou réduite est un 
 
 ## 7. Roadmap globale
 
-### État courant — 24 décembre 2026
+### État courant — 25 décembre 2026
 
-La **V2 est en ligne** depuis le 20 décembre 2026 (bascule en v2.22) ; dernière version : v2.29.1. Les retours des premiers essais et les fonctions de la V1 qui manquaient ont été repris de la v2.22.1 à la v2.29.
+La **V2 est en ligne** depuis le 20 décembre 2026 (bascule en v2.22) ; dernière version : v2.31. Les retours des premiers essais et les fonctions de la V1 qui manquaient ont été repris de la v2.22.1 à la v2.30.
 
-**Étape en cours :** essais sur téléphone, et deux petits lots de code (journal et statistiques ; nettoyage), après celui des gestes et de la voix (v2.30). Détail dans [ROADMAP.md](ROADMAP.md), « Où on en est ».
+**Étape en cours :** essais sur téléphone, et un petit lot de code (nettoyage), après ceux des gestes et de la voix (v2.30), du journal et des statistiques (v2.31). Détail dans [ROADMAP.md](ROADMAP.md), « Où on en est ».
 
 **Ensuite :** la **phase alpha**, pas encore lancée : tests en conditions réelles par un petit groupe de personnes autistes adultes. Le protocole ([TESTS-ALPHA.md](TESTS-ALPHA.md)) date de mars 2026 et décrit encore les écrans de la V1 : à revoir avant de recruter.
 
@@ -227,7 +229,7 @@ Les idées V3 (post-crise guidé, axe psychoéducatif, nouvelles règles de stat
 
 **Fonctionnel**
 - [x] Toutes les pages de l'app (voir section 4)
-- [x] **Refonte V2** — accueil, Ma carte par situation, Répondre, Écrire, Urgence, Comment m'aider, accords (féminin, masculin, neutre), QR code lisible sans Nora (v2.18 à v2.30)
+- [x] **Refonte V2** — accueil, Ma carte par situation, Répondre, Écrire, Urgence, Comment m'aider, accords (féminin, masculin, neutre), QR code lisible sans Nora (v2.18 à v2.31)
 - [x] Questionnaire de crise V2 (déclencheurs catégorisés + intensité, 6 catégories)
 - [x] Statistiques synthétiques + analyse approfondie avec insights automatiques (règles A–Q)
 - [x] Profil de crise (`profil-crise.html`) — synthèse en phrases, patterns, partage

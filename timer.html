@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="nora-common.css">
   <script src="nora-store.js"></script>
   <script src="nora-ui.js"></script>
+  <script src="nora-voix.js"></script>
   <title>Nora – Timer visuel</title>
   <style>
     /* ---------- LAYOUT ---------- */
@@ -1492,15 +1493,21 @@
       if (finMode === 'vibration') startAlarmVibration();
     }
 
+    // La voix choisie dans Paramètres ; sinon la voix française du téléphone, comme avant.
+    NoraVoix.pretes(function() {});
+    function dire(texte) {
+      const u = new SpeechSynthesisUtterance(texte);
+      const v = NoraVoix.choisie();
+      u.lang = 'fr-FR';
+      if (v) NoraVoix.regler(u, v);
+      speechSynthesis.speak(u);
+    }
+
     function startAlarmVoice() {
       let text = 'Le temps est écoulé';
       if (timerStyle === 'kawaii') text = 'Pluie de paillettes terminée';
       else if (timerStyle === 'espace') text = 'Houston, le temps est écoulé';
-      const say = () => {
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'fr-FR';
-        speechSynthesis.speak(u);
-      };
+      const say = () => dire(text);
       say();
       alarmInterval = setInterval(say, 4500);
     }
@@ -1622,9 +1629,7 @@
             const msgs = timerStyle === 'kawaii' ? THRESHOLD_MSGS_KAWAII
                        : timerStyle === 'espace' ? THRESHOLD_MSGS_ESPACE
                        : THRESHOLD_MSGS;
-            const u = new SpeechSynthesisUtterance(msgs[t]);
-            u.lang = 'fr-FR';
-            speechSynthesis.speak(u);
+            dire(msgs[t]);
           } else if (sonMode === 'vibration') {
             navigator.vibrate && navigator.vibrate([200, 100, 200, 100, 200]);
           } else {
