@@ -286,7 +286,7 @@
         // 13. Qu'est-ce qu'une crise autistique ? (seulement si autiste), puis merci
         if (autiste) {
             var C = V2().CRISE_AUTISTIQUE;
-            bloc('crise-autistique', C.titre, C.lignes.slice(), { replie: true, aRelire: C.aRelire === true ? C.lignes.slice() : [] });
+            bloc('crise-autistique', C.titre, C.lignes.slice(), { replie: true, horsQR: C.horsQR || [], aRelire: C.aRelire === true ? C.lignes.slice() : [] });
         }
         bloc('merci', null, [B.merci]);
 
@@ -326,6 +326,9 @@
         var b = {};
         composer(e).forEach(function (x) { b[x.id] = x; });
         var parties = [prenom ? T['message.debut-' + forme].split('{prenom}').join(prenom) : T['message.sans-prenom-' + forme]];
+        // Coché par la personne, et annoncé sur le bouton Envoyer (Marine, 24/12 ; absent du message de la V1).
+        var risque = !!b.securite, S = V2().SECURITE;
+        if (risque) parties.push(T['message.securite'] + '\n' + S.nom + '. ' + S.phrases[S.phrases.length - 1]);
         if (b.capacites) {
             var caps = b.capacites.groupes.filter(function (g) { return T['message.capacites-' + g.statut]; })
                 .map(function (g) { return T['message.capacites-' + g.statut] + g.elements.join(', '); });
@@ -335,7 +338,7 @@
         // La carte sort la respiration des états : elle y revient ici, comme dans la V1.
         var etats = (b.respiration ? [V2().RESPIRATION.lignes[0].replace(/\.$/, '')] : []).concat(b.etats ? b.etats.lignes : []);
         if (etats.length) parties.push(T['message.etats'] + '\n' + etats.join(', '));
-        return { titre: T['message.titre-' + forme], texte: parties.join('\n\n') };
+        return { titre: T['message.titre-' + forme], texte: parties.join('\n\n'), risque: risque };
     }
 
     /* ---------- Numéro d'un contact : même règle que urgence.html ---------- */

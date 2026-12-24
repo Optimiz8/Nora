@@ -337,7 +337,15 @@ const RICHE = {
   contexte_exterieur: { carte: { direAutiste: true, contacts: true, consignes: 'Ne me touchez pas.\nParlez doucement.' } },
 };
 // Rien ne déborde sur le côté, aucun texte n'est coupé, tous les boutons restent atteignables.
+// Partie « Ajouter à ma carte » repliée d'elle-même (texte agrandi) : vérifiée repliée, puis dépliée à la main.
 async function verifierLisible(page) {
+  if (await page.locator('#btn-plier').getAttribute('aria-expanded') === 'false') {
+    await verifierEtat(page, ['✕ Fermer', 'Partager', 'Ajouter à ma carte :', 'Répondre', "M'apaiser", 'Tout lire']);
+    await page.locator('#btn-plier').click();
+  }
+  await verifierEtat(page, ['✕ Fermer', 'Partager', 'Besoins', 'Capacités', 'Je me sens', 'Répondre', "M'apaiser", 'Tout lire']);
+}
+async function verifierEtat(page, noms) {
   const mesure = await page.evaluate(() => {
     const large = document.documentElement.clientWidth;
     const debordent = Array.from(document.querySelectorAll('#haut *, main *, #bas *')).filter((e) => {
@@ -351,7 +359,7 @@ async function verifierLisible(page) {
   expect(mesure.debord).toBeLessThanOrEqual(0);
   expect(mesure.debordent).toEqual([]);
   expect(mesure.coupes).toEqual([]);
-  for (const nom of ['✕ Fermer', 'Partager', 'Besoins', 'Capacités', 'Je me sens', 'Répondre', "M'apaiser", 'Tout lire']) {
+  for (const nom of noms) {
     const b = page.getByRole('button', { name: nom, exact: true });
     await b.evaluate((e) => e.scrollIntoView({ block: 'center' }));   // au milieu : jamais sous le bas fixe
     await expect(b).toBeVisible();
@@ -436,7 +444,10 @@ test('le QR est relu par lire.html (sans la modifier) : mêmes textes, même ord
       }
       if (b.id === 'contacts') { expect(texte).toContain('Léa'); expect(texte).toContain('06 12 34 56 78'); continue; }
       const lignes = b.titre ? [b.titre.toUpperCase() === b.titre ? b.titre : b.titre, ...b.lignes] : b.lignes;
-      for (const l of lignes) expect(texte.replace(/\s+/g, ' ').toLowerCase()).toContain(l.replace(/\s+/g, ' ').trim().toLowerCase());
+      // Lignes gardées pour la carte seulement (code plus facile à scanner)
+      const hors = (b.horsQR || []).map((i) => b.lignes[i]);
+      for (const l of hors) expect(texte).not.toContain(l);
+      for (const l of lignes.filter((x) => !hors.includes(x))) expect(texte.replace(/\s+/g, ' ').toLowerCase()).toContain(l.replace(/\s+/g, ' ').trim().toLowerCase());
       // Ordre : chaque bloc arrive après le précédent (la crise autistique et le contact sont rangés par lire.js)
       if (!['crise-autistique'].includes(b.id)) {
         const i = texte.replace(/\s+/g, ' ').indexOf(b.lignes[0].replace(/\s+/g, ' ').trim());

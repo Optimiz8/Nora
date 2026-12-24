@@ -286,12 +286,12 @@ test('Répondre n\'écrit rien dans la crise ni dans les phrases prêtes ; seule
 
 /* ---------- Allers-retours ---------- */
 
-test('Ma carte → « Répondre par oui ou par non » → geste retour : la même carte revient', async ({ page }) => {
+test('Ma carte → « Répondre » → geste retour : la même carte revient', async ({ page }) => {
   await preparer(page, { profilActuel: 'exterieur', criseEnCours: true, userPrenom: 'Camille', carteQuestionAutisteFaite: true });
   await page.goto('/ma-carte.html');
   await expect(page.locator('#carte h1')).toBeVisible();
   const avant = await page.locator('#carte').innerText();
-  await page.getByRole('button', { name: 'Répondre par oui ou par non' }).click();
+  await page.getByRole('button', { name: 'Répondre', exact: true }).click();
   await expect(page).toHaveURL(/repondre(\.html)?$/);
   await reponse(page, 'OUI').click();
   await page.getByRole('button', { name: 'Ne me touchez pas' }).click();
@@ -306,7 +306,7 @@ test('« ‹ Ma carte » (l\'ancien bouton) apparaît seulement en venant de Ma 
   await preparer(page, { profilActuel: 'exterieur', criseEnCours: true, userPrenom: 'Camille', carteQuestionAutisteFaite: true });
   await page.goto('/ma-carte.html');
   const avant = await page.locator('#carte').innerText();
-  await page.getByRole('button', { name: 'Répondre par oui ou par non' }).click();
+  await page.getByRole('button', { name: 'Répondre', exact: true }).click();
   const b = page.getByRole('button', { name: '‹ Ma carte' });
   await expect(b).toBeVisible();
   await expect(b).toHaveAttribute('data-nora-back', 'ma-carte.html');
@@ -330,7 +330,7 @@ for (const t of [{ width: 375, height: 667 }, { width: 360, height: 640 }]) {
       await fausseVoix(page, [VOIX_LOCALE]);
       await preparer(page, { profilActuel: 'exterieur', criseEnCours: true, carteQuestionAutisteFaite: true });
       await page.goto('/ma-carte.html');
-      await page.getByRole('button', { name: 'Répondre par oui ou par non' }).click();
+      await page.getByRole('button', { name: 'Répondre', exact: true }).click();
       await expect(page.getByRole('button', { name: '‹ Ma carte' })).toBeVisible();
       await taille(page, pourcent);
       const r = await page.evaluate(() => {
@@ -367,7 +367,7 @@ test('la maison de l\'en-tête ramène à l\'accueil', async ({ page }) => {
 test('le bouton « Répondre » de la carte reste affiché même avec « Ne pas me parler » coché', async ({ page }) => {
   await preparer(page, { profilActuel: 'exterieur', criseEnCours: true, profilAdaptations: { actif: true, parole: 'non' }, carteQuestionAutisteFaite: true });
   await page.goto('/ma-carte.html');
-  await expect(page.getByRole('button', { name: 'Répondre par oui ou par non' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Répondre', exact: true })).toBeVisible();
 });
 
 /* ---------- Mise en page ---------- */

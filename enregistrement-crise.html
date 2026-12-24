@@ -686,7 +686,9 @@ function prefillFromCrisis() {
     var startTime = NoraStore.get('crisisStartTime');
     if (startTime) {
         var start = new Date(parseInt(startTime));
-        var now   = new Date();
+        // « Plus tard » a gardé l'heure de fin : la durée ne compte pas l'attente avant l'enregistrement.
+        var fin   = parseInt(NoraStore.get('crisisEndTime'), 10);
+        var now   = fin >= start.getTime() ? new Date(fin) : new Date();
         document.getElementById('crisisDate').value = start.toISOString().slice(0, 10);
         document.getElementById('crisisTime').value =
             String(start.getHours()).padStart(2,'0') + ':' + String(start.getMinutes()).padStart(2,'0');
@@ -1215,7 +1217,7 @@ function saveEntry() {
 
 /* ---------- CLEANUP ---------- */
 function cleanupCrisisData() {
-    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'currentSecurite', 'lastCrisisCheck', 'criseATraiter']);
+    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'crisisEndTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'currentSecurite', 'lastCrisisCheck', 'criseATraiter']);
 }
 
 /* ---------- HELPER POPSTATE ---------- */

@@ -612,9 +612,12 @@ const NORA_V2 = {
         'macarte.envoyer': 'Envoyer ma carte',
         'macarte.envoyer-avec': 'Par message, avec ma position',
         'macarte.envoyer-sans': 'Par message, sans ma position',
+        // « Risque de me faire mal » coché : il part avec le message, donc le bouton le dit (Marine, 24/12).
+        'macarte.envoyer-avec-risque': 'Par message, avec ma position et « Risque de me faire mal »',
+        'macarte.envoyer-sans-risque': 'Par message, sans ma position, avec « Risque de me faire mal »',
         'macarte.cherche': 'Je cherche ma position…',
         'macarte.retoucher': 'Position trouvée. Touche encore pour envoyer.',
-        'macarte.sans-position': "Position introuvable : le message part sans ta position.",
+        'macarte.sans-position': 'Position introuvable : le message part sans ma position.',
         'macarte.copie': '✅ Message copié : colle-le où tu veux',
         'macarte.copie-impossible': "❌ Impossible de copier. Tu peux faire une capture d'écran.",
         'macarte.annuler': 'Annuler',
@@ -642,6 +645,7 @@ const NORA_V2 = {
         'message.debut-neutre': "🚨 {prenom} est en difficulté et a besoin d'aide.",
         'message.sans-prenom-autiste': '🚨 Je suis en train de faire une crise autistique.',
         'message.sans-prenom-neutre': "🚨 Je suis en difficulté et j'ai besoin d'aide.",
+        'message.securite': '⚠️ POUR MA SÉCURITÉ :',
         'message.capacites': 'MES CAPACITÉS ACTUELLES :',
         'message.capacites-impossible': "⛔ Ce qui m'est impossible : ",
         'message.capacites-difficile': "⚠️ Ce qui m'est difficile : ",
@@ -855,14 +859,19 @@ const NORA_V2 = {
     // « Qu'est-ce qu'une crise autistique ? » (4a, point 12), seulement si « dire que je suis autiste » est sur oui.
     // Repris de la fenêtre de recap.html SANS la partie « Ce que ce n'est PAS » ni la ligne du 112 (textes
     // retirés par 3c). Validé tel quel par Marine le 19/12/2026.
+    // « Ce n'est pas un choix » et « Comment ça se manifeste » : textes de la V1 remis le 24/12 (Marine), sur la carte
+    // seulement (horsQR) : dans le QR code, ils le rendraient plus serré, donc plus dur à scanner.
     CRISE_AUTISTIQUE: {
         titre: "Qu'est-ce qu'une crise autistique ?",
         lignes: [
             "Une crise autistique est une réaction involontaire du système nerveux face à une surcharge sensorielle, émotionnelle ou cognitive. Elle peut prendre deux formes : le meltdown (réaction extériorisée : agitation, cris, pleurs) ou le shutdown (repli intérieur : figement, mutisme, effacement). Les deux peuvent se combiner.",
+            "Ce n'est pas un choix. La personne ne peut pas se contrôler ou se calmer par la volonté : son cerveau est saturé et a besoin de temps pour se réguler.",
             "Causes fréquentes : surcharge sensorielle (bruit, lumière, foule, textures), stress émotionnel intense ou prolongé, changement imprévu ou rupture de routine, fatigue accumulée, trop de sollicitations cognitives ou sociales.",
+            "Comment ça se manifeste : cela varie d'une personne à l'autre. Par exemple : incapacité totale ou partielle de parler, pleurs intenses, cris, figement complet (shutdown), mouvements répétitifs (stims intensifiés), hypersensibilité extrême, désorientation, confusion.",
             "Ce qui aide : réduire les stimulations (lumière, bruit, sollicitations), ne pas toucher sans autorisation claire, laisser l'espace nécessaire, parler calmement avec des phrases courtes, respecter les mouvements de réassurance (stims), attendre que ça passe, sans forcer.",
             "Une crise peut durer de quelques minutes à plusieurs heures. La récupération peut prendre plusieurs jours."
-        ]
+        ],
+        horsQR: [1, 3]
     },
 
     _accordLu: null

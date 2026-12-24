@@ -307,12 +307,13 @@ test('« C\'est passé » : la même question qu\'aujourd\'hui, trois réponses'
   await page.getByRole('button', { name: /^Plus tard/ }).click();
   expect(await lire(page, 'criseATraiter')).toBe('true');
   await expect(page.locator('#bandeau-texte')).toHaveText('Crise à enregistrer');
-  await expect(page.getByRole('button', { name: 'Reprendre' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'C\'est passé' })).toBeHidden();
   // Non : tout est effacé, le bandeau disparaît
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
   await page.getByRole('button', { name: 'Non, je ne souhaite pas' }).click();
   await expect(page.locator('#bandeau')).toBeHidden();
-  for (const cle of ['criseEnCours', 'crisisStartTime', 'criseATraiter']) expect(await lire(page, cle)).toBeNull();
+  for (const cle of ['criseEnCours', 'crisisStartTime', 'crisisEndTime', 'criseATraiter']) expect(await lire(page, cle)).toBeNull();
 });
 
 test('« C\'est passé » puis « Enregistrer maintenant » ouvre l\'enregistrement de la crise', async ({ page }) => {

@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.26
+> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.27
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,41 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.27] — 24 décembre 2026 — Les actions de Ma carte : partager, appeler, s'apaiser, terminer la crise
+
+Fonctions du récapitulatif de la V1 (`recap.html`) remises sur Ma carte. Maquette, textes et décisions validés par Marine le 24/12 (`audits/actions-carte.md`). Une partie de ce travail était déjà en ligne, par erreur, dans le second commit nommé v2.26 (95d158a) ; cette version la termine.
+
+### Ajouté
+- **Partager**, en haut de la carte : « Montrer un QR code » ou « Envoyer ma carte ». Le message reprend celui de la V1 et suit la carte (éléments masqués, accord). Le bouton annonce ce qui part : avec ou sans la position, et « Risque de me faire mal » s'il est coché (nouveau, absent du message de la V1). Rien ne part sans un appui.
+- **Le message suit « Dire que je suis autiste »** : sur non, « 🚨 [Prénom] est en difficulté et a besoin d'aide. »
+- **Appeler et Message** sous chaque contact. Le SMS est déjà écrit, sans la position ; on peut le changer avant de l'envoyer.
+- **M'apaiser** en bas de la carte, à côté de Répondre. Le bouton Retour de chaque outil ramène à la carte, avec tout ce qui était coché.
+- **« C'est passé »** dans la fenêtre Fermer : enregistrer maintenant, plus tard, ou ne pas enregistrer. « Mettre en pause » garde tout.
+- **« Reprendre »** sur l'accueil, à côté de « Enregistrer », quand une crise attend d'être enregistrée.
+- **Paramètres → Partage : « Ajouter ma position »**, réglage de la V1, activé au départ.
+- **« Qu'est-ce qu'une crise autistique ? »** : « Ce n'est pas un choix » et « Comment ça se manifeste » sont de retour sur la carte. Ils ne sont pas dans le QR code, qui serait plus dur à scanner.
+
+### Changé
+- **Haut de la carte fixe** : Fermer et Partager restent visibles.
+- **Lecture à voix haute** : un seul haut-parleur par groupe, plus petit (44 px) ; le retoucher arrête la lecture.
+- **Texte très agrandi ou téléphone couché** : « Ajouter à ma carte » s'ouvre repliée si cela permet à Répondre et M'apaiser de rester visibles en bas.
+- **Geste retour du téléphone** : il ferme la fenêtre ouverte sans quitter la carte.
+- **Confidentialité et FAQ** : envoi, position, appels et SMS.
+
+### Retiré (décision de Marine, 24/12)
+- La « Durée : 1h20 » que la V1 affichait en bas de la carte et remettait à jour chaque minute. L'accueil garde « Carte ouverte depuis 14 h 30 » et la durée est proposée au moment d'enregistrer.
+
+### Corrigé
+- **Durée au journal** : avec « Plus tard », l'attente avant l'enregistrement était comptée (défaut déjà présent en V1). « Mettre en pause » continue de compter.
+- **Crise terminée depuis la carte** : elle entre au journal avec ses besoins, capacités et états (la V1 les perdait).
+
+### Technique
+- Nouvelle clé `crisisEndTime` (crise en cours, effacée avec elle). Valeur `carte` pour `calmSource`.
+- `nora-carte.js` : `message(entree)`, `numeroSur(tel)`, `horsQR`.
+- Nouveau `tests/v2-actions-carte.spec.js` ; `v2-carte`, `v2-accueil`, `v2-masquer`, `v2-repondre` et `bascule` adaptés ; 705 tests OK.
 
 ---
 

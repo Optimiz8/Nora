@@ -62,13 +62,14 @@ test('envoyer : le message de la V1, avec la position ; ni contacts ni infos mé
   await faux(page);
   await ouvrir(page);
   await page.getByRole('button', { name: 'Partager' }).click();
-  await expect(page.locator('#envoyer-etat')).toHaveText('Par message, avec ma position');
+  await expect(page.locator('#envoyer-etat')).toHaveText('Par message, avec ma position et « Risque de me faire mal »');
   expect(await page.evaluate(() => [window.__demandes, window.__partages.length])).toEqual([0, 0]);
   await page.locator('#btn-envoyer').click();
   await expect(page.locator('#modale-partager')).toBeHidden();
   expect(await partages(page)).toEqual([{
     title: '🚨 Crise autistique en cours',
     text: '🚨 Camille est en train de faire une crise autistique.\n\n' +
+      '⚠️ POUR MA SÉCURITÉ :\nRisque de me faire mal / de me frapper. Si je me blesse, appelez le 15 ou le 18.\n\n' +
       "MES CAPACITÉS ACTUELLES :\n⛔ Ce qui m'est impossible : Parler, Lire\n⚠️ Ce qui m'est difficile : Marcher\n✅ Ce qui m'est possible : Me lever\n\n" +
       "CE QUI VA M'AIDER :\nDormir, Être seule\n\nCOMMENT JE ME SENS :\nJ'ai du mal à respirer, Épuisée\n\n" +
       '📍 MA POSITION :\nhttps://www.google.com/maps?q=48.85,2.35',
@@ -85,18 +86,29 @@ test('envoyer : réglage de position coupé dans Paramètres = position jamais d
   expect(await stocke(page, 'partageAvecPosition')).toBe(false);
   await page.goto('/ma-carte');
   await page.getByRole('button', { name: 'Partager' }).click();
-  await expect(page.locator('#envoyer-etat')).toHaveText('Par message, sans ma position');
+  await expect(page.locator('#envoyer-etat')).toHaveText('Par message, sans ma position, avec « Risque de me faire mal »');
   await page.locator('#btn-envoyer').click();
   await expect.poll(async () => (await partages(page)).length).toBe(1);
   expect((await partages(page))[0].text).not.toContain('POSITION');
   expect(await page.evaluate(() => window.__demandes)).toBe(0);
 });
 
+test('envoyer : « Risque de me faire mal » pas coché = ni dans le message, ni sur le bouton, ni dans le SMS', async ({ page }) => {
+  await faux(page);
+  await ouvrir(page, { ...BASE, currentSecurite: [] });
+  expect(decodeURIComponent(await page.locator('.contact a[href^="sms:"]').getAttribute('href'))).not.toMatch(/Risque|SÉCURITÉ/);
+  await page.getByRole('button', { name: 'Partager' }).click();
+  await expect(page.locator('#envoyer-etat')).toHaveText('Par message, avec ma position');
+  await page.locator('#btn-envoyer').click();
+  await expect.poll(async () => (await partages(page)).length).toBe(1);
+  expect((await partages(page))[0].text).not.toMatch(/Risque|SÉCURITÉ/);
+});
+
 test('envoyer : position refusée = le message part sans', async ({ page }) => {
   await faux(page, { position: 'refus', partage: 'annule' });
   await ouvrir(page);
   await toucherEnvoyer(page);
-  await expect(page.locator('#envoyer-etat')).toContainText('sans ta position');
+  await expect(page.locator('#envoyer-etat')).toContainText('sans ma position');
   expect((await partages(page))[0].text).not.toContain('POSITION');
   await expect(page.locator('#modale-partager')).toBeVisible();   // partage annulé : on peut recommencer
 });
@@ -141,7 +153,7 @@ for (const partage of ['absent', 'erreur']) {
 test('message : « autiste » seulement avec accord (réglage oui et question posée) ; Maison garde la phrase de la V1', async ({ page }) => {
   await ouvrir(page);
   const msg = (d) => page.evaluate((x) => {
-    for (const [k, v] of Object.entries(x)) localStorage.setItem(k, JSON.stringify(v));
+    for (const [k, v] of Object.entries(x)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
     return fetch('/robots.txt').then(() => null);
   }, d).then(async () => { await page.reload(); return page.evaluate(() => NoraCarte.message(entreeCarte())); });
   const non = await msg({ contexte_exterieur: { carte: { direAutiste: false } }, currentBesoins: [{ id: 'custom_1', label: 'Mon casque autiste' }, { id: 'dormir' }] });
@@ -169,7 +181,7 @@ test('message : ce que la situation masque n\'y est pas', async ({ page }) => {
 test('contacts : Appeler et Message seulement pour un numéro reconnu ; jamais de code', async ({ page }) => {
   const IMG = '<img src=x onerror="window.__pirate=1">';
   await ouvrir(page, { ...BASE, contactsUrgence: [LEA, { id: 2, nom: IMG, telephone: '06 12;body=x' }, { id: 3, nom: 'Sam', telephone: '+33 6 12 34 56 78' }, { id: 4, nom: 'Ali', telephone: '' }] });
-  const liens = await page.locator('.contact-boutons a').evaluateAll((l) => l.map((a) => [a.textContent, a.getAttribute('aria-label'), a.getAttribute('href'), a.getBoundingClientRect().height >= 48]));
+  const liens = await page.locator('.contact-boutons a').evaluateAll((l) => l.map((a) => [a.textContent, a.getAttribute('aria-label'), a.getAttribute('href').split('?')[0], a.getBoundingClientRect().height >= 48]));
   expect(liens).toEqual([
     ['Appeler', 'Appeler Léa', 'tel:0612345678', true], ['Message', 'Message à Léa', 'sms:0612345678', true],
     ['Appeler', 'Appeler Sam', 'tel:+33612345678', true], ['Message', 'Message à Sam', 'sms:+33612345678', true]]);
@@ -187,6 +199,22 @@ test('numéros : même réponse que la vérification de urgence.html', async ({ 
   expect(ecarts).toEqual([]);
 });
 
+test('Message : SMS déjà écrit avec le texte de « Envoyer ma carte », sans position ni infos médicales ; suit le réglage autiste', async ({ page }) => {
+  await faux(page);
+  await ouvrir(page, { ...BASE, currentBesoins: [{ id: 'custom_1', label: 'Eau & sucre ? #1 + 100 %' }] });
+  const lire = () => page.locator('a[aria-label="Message à Léa"]').evaluate((a) => ({ href: a.getAttribute('href'), attendu: NoraCarte.message(entreeCarte()).texte }));
+  const { href, attendu } = await lire();
+  expect(href.startsWith('sms:0612345678?&body=')).toBe(true);
+  expect(decodeURIComponent(href.split('body=')[1])).toBe(attendu);
+  expect(href.split('body=')[1]).not.toMatch(/[&#?+ ]/);
+  expect(attendu).toContain('Eau & sucre ? #1 + 100 %');
+  expect(attendu).not.toMatch(/POSITION|Pénicilline/);
+  expect(await page.evaluate(() => window.__demandes)).toBe(0);
+  await page.evaluate(() => localStorage.setItem('contexte_exterieur', JSON.stringify({ carte: { direAutiste: false } })));
+  await page.reload();
+  expect(decodeURIComponent((await lire()).href)).not.toMatch(/autis/i);
+});
+
 /* ---------- M'apaiser et Répondre : on revient à la carte ---------- */
 
 for (const outil of ['conseils', 'coherence', 'sons', 'playlist', 'fidgets', 'harmonie-visuelle']) {
@@ -195,7 +223,7 @@ for (const outil of ['conseils', 'coherence', 'sons', 'playlist', 'fidgets', 'ha
     await page.locator('#btn-apaiser').click();
     await page.locator(`#outils-apaiser a[href="${outil}.html"]`).click();
     await expect(page).toHaveURL(new RegExp(outil));
-    await page.locator('#btnRetour, #btnBack').first().click();
+    await page.locator('#btnRetour, #headerBackBtn').first().click();
     await expect(page).toHaveURL(/ma-carte/);
     await expect(page.locator('[data-bloc="besoins"]')).toContainText('Dormir');
     await expect(page.locator('#modale-apaiser')).toBeHidden();
@@ -282,6 +310,91 @@ test('« C\'est passé », plus tard : tout est gardé, l\'accueil propose d\'en
   expect(await stocke(page, 'currentBesoins')).toHaveLength(2);
 });
 
+for (const depuis of ['Ma carte', 'accueil']) {
+  test(`durée au journal : « Plus tard » depuis ${depuis} garde l'heure de fin, enregistrer 5 h après donne la vraie durée`, async ({ page }) => {
+    const debut = Date.now() - 40 * 60000;
+    await preparer(page, { ...BASE, crisisStartTime: String(debut) });
+    await page.goto(depuis === 'accueil' ? '/index.html' : '/ma-carte');
+    if (depuis === 'accueil') await page.getByRole('button', { name: "C'est passé" }).click(); else await cestPasse(page);
+    await page.locator('#btn-enregistrer-plus-tard').click();
+    await expect(page.locator('#bandeau-texte')).toHaveText('Crise à enregistrer');
+    // 5 heures passent : début et fin reculent ensemble
+    await page.evaluate(() => { for (const c of ['crisisStartTime', 'crisisEndTime']) localStorage.setItem(c, String(Number(localStorage.getItem(c)) - 5 * 3600000)); });
+    const fin = await page.evaluate(() => localStorage.getItem('crisisEndTime'));
+    // Redemandé puis encore « Plus tard » : la première fin reste
+    await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+    await page.locator('#btn-enregistrer-plus-tard').click();
+    expect(await page.evaluate(() => localStorage.getItem('crisisEndTime'))).toBe(fin);
+    await page.goto('/enregistrement-crise?mode=nouveau&retour=index');
+    await page.locator('#btnSave').click();
+    await expect(page).toHaveURL(/(index(\.html)?|\/)$/);
+    expect((await stocke(page, 'journalCrises'))[0].duree).toBe('40 min');
+    expect(await stocke(page, 'crisisEndTime')).toBeNull();
+  });
+}
+
+test('durée au journal : « Mettre en pause » puis reprendre, tout le temps compte (toujours en crise)', async ({ page }) => {
+  await ouvrir(page, { ...BASE, crisisStartTime: String(Date.now() - 3 * 3600000) });
+  await page.getByRole('button', { name: '✕ Fermer' }).click();
+  await page.locator('#btn-pause-carte').click();
+  await page.getByRole('button', { name: 'Reprendre' }).click();
+  await expect(page.locator('#carte h1')).toBeVisible();
+  expect(await stocke(page, 'crisisEndTime')).toBeNull();
+  await page.goto('/enregistrement-crise?mode=nouveau&retour=index');
+  await page.locator('#btnSave').click();
+  await expect(page).toHaveURL(/(index(\.html)?|\/)$/);
+  expect((await stocke(page, 'journalCrises'))[0].duree).toBe('3h');
+});
+
+test('« Qu\'est-ce qu\'une crise autistique ? » : repliée, avec les deux textes de la V1 remis (24/12)', async ({ page }) => {
+  await ouvrir(page, { ...BASE, contexte_exterieur: { carte: { direAutiste: true } } });
+  const partie = page.locator('[data-bloc="crise-autistique"]');
+  await expect(partie.getByText("Ce n'est pas un choix.")).toBeHidden();
+  await partie.locator('summary').click();
+  await expect(partie.getByText("Ce n'est pas un choix.")).toBeVisible();
+  await expect(partie.getByText('Comment ça se manifeste')).toBeVisible();
+  await expect(partie).not.toContainText('hospitaliser');
+});
+
+test('« Plus tard » puis « Reprendre » : la carte revient avec ses choix, l\'heure de fin est oubliée', async ({ page }) => {
+  await ouvrir(page, { ...BASE, crisisStartTime: String(Date.now() - 2 * 3600000) });
+  await cestPasse(page);
+  await page.locator('#btn-enregistrer-plus-tard').click();
+  await page.getByRole('button', { name: 'Reprendre' }).click();
+  await expect(page.locator('#carte')).toContainText('Dormir');
+  for (const cle of ['criseATraiter', 'crisisEndTime']) expect(await stocke(page, cle)).toBeNull();
+  await page.getByRole('button', { name: '✕ Fermer' }).click();
+  await page.locator('#btn-pause-carte').click();
+  await expect(page.locator('#bandeau-texte')).toContainText('Carte ouverte depuis');
+  await page.goto('/enregistrement-crise?mode=nouveau&retour=index');
+  await page.locator('#btnSave').click();
+  await expect(page).toHaveURL(/(index(\.html)?|\/)$/);
+  expect((await stocke(page, 'journalCrises'))[0].duree).toBe('2h');
+});
+
+for (const [largeur, zoom] of [[375, 100], [360, 130], [188, 100]]) {
+  test(`« Crise à enregistrer » : Enregistrer et Reprendre lisibles (${largeur} px, texte ${zoom} %)`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 667 });
+    await agrandir(page, zoom);
+    await preparer(page, { ...BASE, criseATraiter: true });
+    await page.goto('/index.html');
+    for (const nom of ['Reprendre', 'Enregistrer']) {
+      const m = await page.getByRole('button', { name: nom, exact: true }).evaluate((e) => { const r = e.getBoundingClientRect(); return { dedans: r.left >= 0 && r.right <= innerWidth, haut: r.height >= 44, coupe: e.scrollWidth > e.clientWidth + 1 }; });
+      expect(m, nom).toEqual({ dedans: true, haut: true, coupe: false });
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.locator('#bandeau').screenshot({ path: process.env.CAPTURE ? `${process.env.CAPTURE}/bandeau-${largeur}-${zoom}.png` : undefined });
+  });
+}
+
+test('durée : jamais sur Ma carte (décision de Marine, 24/12), l\'accueil dit depuis quand elle est ouverte', async ({ page }) => {
+  await ouvrir(page);
+  await expect(page.locator('body')).not.toContainText(/Durée|ouverte depuis/);
+  await page.getByRole('button', { name: '✕ Fermer' }).click();
+  await page.locator('#btn-pause-carte').click();
+  await expect(page.locator('#bandeau-texte')).toContainText('Carte ouverte depuis');
+});
+
 test('« C\'est passé », ne pas enregistrer : crise terminée, rien au journal', async ({ page }) => {
   await ouvrir(page);
   await cestPasse(page);
@@ -358,7 +471,7 @@ for (const [largeur, hauteur, zoom] of [[375, 667, 100], [360, 640, 100], [375, 
       expect(await page.locator('#haut').evaluate((e) => e.getBoundingClientRect().top)).toBe(0);
     }
     for (const id of ['partager', 'fermer', 'enregistrer', 'apaiser']) {
-      await page.evaluate((i) => ouvrirFenetre('modale-' + i), id);
+      await page.evaluate((i) => ({ partager: ouvrirPartager, fermer: ouvrirFermer }[i] || (() => ouvrirFenetre('modale-' + i)))(), id);
       const m = await page.locator(`#modale-${id} .nora-modal-box`).evaluate((b) => {
         const r = b.getBoundingClientRect();
         const cibles = Array.from(b.querySelectorAll('button:not([hidden]), a'));
@@ -371,6 +484,60 @@ for (const [largeur, hauteur, zoom] of [[375, 667, 100], [360, 640, 100], [375, 
     }
   });
 }
+
+/* ---------- Texte agrandi : « Ajouter à ma carte » repliée d'elle-même (décision de Marine, 24/12) ---------- */
+
+async function agrandir(page, zoom) {   // avant que la page s'ouvre, comme un réglage du téléphone
+  await page.addInitScript((z) => {
+    const poser = () => { document.documentElement.style.fontSize = z + '%'; };
+    if (document.documentElement) poser(); else new MutationObserver((_, o) => { o.disconnect(); poser(); }).observe(document, { childList: true });
+  }, zoom);
+}
+const etatBas = (page) => page.evaluate(() => ({
+  deplie: document.getElementById('btn-plier').getAttribute('aria-expanded') === 'true' && !document.getElementById('trois').hidden,
+  fixe: !document.getElementById('bas').classList.contains('libre'), h: document.getElementById('bas').offsetHeight }));
+
+for (const [largeur, hauteur, zoom, deplie] of [[375, 667, 100, true], [360, 640, 100, true], [375, 667, 130, false], [360, 640, 130, false]]) {
+  test(`« Ajouter à ma carte » ${deplie ? 'dépliée' : 'repliée'} à l'ouverture, Répondre et M'apaiser fixes (${largeur}×${hauteur}, texte ${zoom} %)`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await agrandir(page, zoom);
+    await ouvrir(page);
+    const e = await etatBas(page);
+    expect(e).toMatchObject({ deplie, fixe: true });
+    expect(e.h).toBeLessThanOrEqual(hauteur / 4);
+    await page.evaluate(() => scrollTo(0, 400));
+    for (const nom of ['Répondre', "M'apaiser"]) await expect(page.locator('#bas').getByRole('button', { name: nom }).or(page.locator('#bas').getByRole('link', { name: nom }))).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test('texte agrandi : dépliée à la main, elle reste dépliée ; la carte suivante s\'ouvre repliée', async ({ page }) => {
+  await agrandir(page, 130);
+  await ouvrir(page);
+  await page.locator('#btn-plier').click();
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+  await page.setViewportSize({ width: 360, height: 640 });
+  expect(await etatBas(page)).toMatchObject({ deplie: true, fixe: false });
+  await page.reload();
+  await expect(page.locator('#carte h1')).toBeVisible();
+  expect(await etatBas(page)).toMatchObject({ deplie: false, fixe: true });
+});
+
+test('taille normale : repliée à la main, elle reste repliée ; la barre d\'adresse ne change rien', async ({ page }) => {
+  await ouvrir(page);
+  await page.setViewportSize({ width: 375, height: 560 });
+  expect((await etatBas(page)).deplie).toBe(true);
+  await page.locator('#btn-plier').click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect((await etatBas(page)).deplie).toBe(false);
+});
+
+test('téléphone couché puis redressé : repliée puis dépliée', async ({ page }) => {
+  await ouvrir(page);
+  await page.setViewportSize({ width: 667, height: 375 });
+  await expect.poll(async () => await etatBas(page)).toMatchObject({ deplie: false, fixe: true });
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect.poll(async () => (await etatBas(page)).deplie).toBe(true);
+});
 
 test('« sans illustrations » : pas de fleur ni de pictogramme dans les boutons', async ({ page }) => {
   await ouvrir(page, { ...BASE, profilPictos: 'sans' });

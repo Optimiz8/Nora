@@ -131,8 +131,8 @@ html { scroll-padding: var(--haut-hauteur, 0px) 0 var(--bas-hauteur, 0px); }
 .tete { position: relative; }
 .tete .lire-partie { position: absolute; top: 0; right: 0; }
 .partie-titre { display: flex; align-items: center; margin-top: 0.5rem; }
-.carte .partie-titre h2 { margin: 0; }
-.carte details .lire-partie { margin-left: -13px; }
+.carte .partie-titre h2 { min-width: 0; margin: 0; }
+.carte details .lire-partie { margin-left: -0.5rem; }
 .lire-partie {
   flex: 0 0 auto;
   display: flex;
@@ -194,6 +194,9 @@ html { scroll-padding: var(--haut-hauteur, 0px) 0 var(--bas-hauteur, 0px); }
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
   transform: translateY(-75%) rotate(45deg);
+}
+@media (min-height: 481px) {   /* téléphone couché : pas la place, la barre reste fine */
+  .plier[aria-expanded="false"] { min-height: var(--touch-min); margin-bottom: -0.5rem; }
 }
 .plier[aria-expanded="false"]::after { transform: translateY(-25%) rotate(-135deg); }
 .trois { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -443,6 +446,11 @@ function repliable(b, contenu) {
   d.appendChild(dedans);
   return d;
 }
+// SMS déjà écrit (Marine, 24/12) : le texte de « Envoyer ma carte », sans la position. « ?& » : compris par iPhone et Android.
+function lienSms(numero) {
+  try { return 'sms:' + numero + '?&body=' + encodeURIComponent(NoraCarte.message(entreeCarte()).texte); }
+  catch (e) { return 'sms:' + numero; }
+}
 function noeudContact(c) {
   var T = NORA_V2.TEXTES, d = el('div', 'contact');
   d.appendChild(el('p', 'fort', c.nom + (c.lien ? ' (' + c.lien + ')' : '')));
@@ -451,9 +459,9 @@ function noeudContact(c) {
   var n = NoraCarte.numeroSur(c.telephone);
   if (!n) return d;   // numéro non reconnu : écrit, sans bouton
   var boutons = el('div', 'contact-boutons');
-  [['tel', T['macarte.appeler'], ' '], ['sms', T['macarte.message'], ' à ']].forEach(function (x) {
+  [['tel:' + n, T['macarte.appeler'], ' '], [lienSms(n), T['macarte.message'], ' à ']].forEach(function (x) {
     var a = el('a', '', x[1]);
-    a.setAttribute('href', x[0] + ':' + n);
+    a.setAttribute('href', x[0]);
     a.setAttribute('aria-label', x[1] + x[2] + c.nom);
     boutons.appendChild(a);
   });
@@ -580,7 +588,31 @@ function afficher() {
 }
 
 /* ---------- Le haut et le bas fixes : chacun défile avec la page s'il prend plus d'un quart de l'écran (R9) ---------- */
+function plier(plie) {
+  document.getElementById('btn-plier').setAttribute('aria-expanded', String(!plie));
+  document.getElementById('trois').hidden = plie;
+  document.getElementById('trait').hidden = plie;
+}
+// Texte très agrandi : « Ajouter à ma carte » se replie seule si cela permet à Répondre et M'apaiser de rester fixes.
+// Décidé à l'ouverture, puis seulement si la largeur ou la taille du texte change (pas quand la barre d'adresse bouge).
+// Dès que la personne plie ou déplie elle-même, on n'y touche plus.
+var plieParMoi = false, mesurePli = '';
+function plierSiTropHaut() {
+  if (plieParMoi || document.getElementById('btn-plier').hidden) return;
+  var bas = document.getElementById('bas');
+  bas.classList.remove('libre');
+  var avant = document.getElementById('trois').hidden;
+  plier(false);
+  var mesure = window.innerWidth + '/' + bas.offsetHeight;
+  if (mesure === mesurePli) { plier(avant); return; }
+  mesurePli = mesure;
+  var limite = window.innerHeight / 4;
+  if (bas.offsetHeight <= limite) return;
+  plier(true);
+  if (bas.offsetHeight > limite) plier(false);
+}
 function ajusterBas() {
+  plierSiTropHaut();
   var haut = document.getElementById('haut');
   haut.classList.remove('libre');
   if (haut.offsetHeight > window.innerHeight / 4) haut.classList.add('libre');
@@ -613,7 +645,7 @@ function donneesQR() {
       // Les infos médicales ne voyagent dans le QR que pour Secours : il reste dans l'historique du téléphone qui scanne.
       if (secours) d.m = (b.champs || []).slice(0, 20).map(function (c) { return [coupe(c[0], 100), coupe(c[1], 2000)]; });
     } else if (d.s.length < 20) {
-      d.s.push([coupe(b.titre || '', 200), b.lignes.slice(0, 80).map(function (l) { return coupe(l, 2000); }),
+      d.s.push([coupe(b.titre || '', 200), b.lignes.filter(function (_, i) { return (b.horsQR || []).indexOf(i) === -1; }).slice(0, 80).map(function (l) { return coupe(l, 2000); }),
                 STYLE_LISTE.indexOf(b.id) !== -1 ? 'l' : 't']);
     }
   });
@@ -655,10 +687,14 @@ var envoi = 0;        // numéro de l'envoi en cours : une fenêtre fermée l'an
 var pret = null;      // message prêt (position trouvée), si le téléphone demande un nouvel appui
 var enRecherche = false;
 function avecPosition() { return lireStockage('partageAvecPosition', true) !== false && 'geolocation' in navigator; }
+// Tout ce qui part et qui est sensible est écrit sur le bouton : la position, « Risque de me faire mal ».
+function texteEnvoi(position) {
+  return NORA_V2.TEXTES['macarte.envoyer-' + (position ? 'avec' : 'sans') + (NoraCarte.message(entreeCarte()).risque ? '-risque' : '')];
+}
 function etatEnvoi(t) { document.getElementById('envoyer-etat').textContent = t; }
 function annulerEnvoi() { envoi++; pret = null; enRecherche = false; }
 function ouvrirPartager() {
-  etatEnvoi(NORA_V2.TEXTES[avecPosition() ? 'macarte.envoyer-avec' : 'macarte.envoyer-sans']);
+  etatEnvoi(texteEnvoi(avecPosition()));
   ouvrirFenetre('modale-partager', 'btn-qr');
 }
 function copier(texte) {
@@ -701,7 +737,7 @@ function envoyer() {
     if (moi !== envoi) return;   // fenêtre fermée entre-temps : rien ne part
     enRecherche = false;
     m.texte += '\n\n' + NORA_V2.TEXTES['message.position'] + '\nhttps://www.google.com/maps?q=' + pos.coords.latitude + ',' + pos.coords.longitude;
-    etatEnvoi(NORA_V2.TEXTES['macarte.envoyer-avec']);
+    etatEnvoi(texteEnvoi(true));
     partager(m, moi);
   }, function () {
     if (moi !== envoi) return;
@@ -739,11 +775,12 @@ function brancherFenetres() {
   clic('btn-enregistrer-maintenant', function () { partir('enregistrement-crise.html?mode=nouveau&retour=index'); });
   clic('btn-enregistrer-plus-tard', function () {
     noterAujourdhui();
+    if (!NoraStore.get('crisisEndTime')) NoraStore.set('crisisEndTime', Date.now().toString());
     NoraStore.set('criseATraiter', true);
     partir('index.html');
   });
   clic('btn-enregistrer-non', function () {
-    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'currentSecurite', 'lastCrisisCheck', 'criseATraiter']);
+    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'crisisEndTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'currentSecurite', 'lastCrisisCheck', 'criseATraiter']);
     partir('index.html');
   });
   clic('outils-apaiser', function (e) {
@@ -909,10 +946,8 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('btn-lire').addEventListener('click', function () { lireAVoixHaute(phrasesLues(), this); });
   document.getElementById('btn-pause').addEventListener('click', pauseVoix);
   document.getElementById('btn-plier').addEventListener('click', function () {
-    var plie = this.getAttribute('aria-expanded') === 'true';   // dépliée à chaque ouverture, jamais mémorisée
-    this.setAttribute('aria-expanded', String(!plie));
-    document.getElementById('trois').hidden = plie;
-    document.getElementById('trait').hidden = plie;
+    plieParMoi = true;   // jamais mémorisé : la carte suivante s'ouvre selon la place
+    plier(this.getAttribute('aria-expanded') === 'true');
     ajusterBas();
   });
   window.addEventListener('resize', ajusterBas);

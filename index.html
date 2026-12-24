@@ -459,7 +459,7 @@ document.addEventListener('DOMContentLoaded', function () {
     NoraStore.set('profilActuel', id);
     NoraStore.set('criseEnCours', true);
     NoraStore.set('crisisStartTime', Date.now().toString());
-    NoraStore.remove(['currentCapacites', 'currentBesoins', 'currentEtats', 'currentSecurite']);
+    NoraStore.remove(['crisisEndTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'currentSecurite']);
     NoraUI.goTo('ma-carte.html?s=' + encodeURIComponent(id));
   }
   function ouvrir(id) {
@@ -539,13 +539,14 @@ document.addEventListener('DOMContentLoaded', function () {
     bandeau.hidden = false;
     var aTraiter = lire('criseATraiter', false) === true;
     document.getElementById('bandeau-texte').textContent = aTraiter ? 'Crise à enregistrer' : depuis(lire('crisisStartTime', null));
-    document.getElementById('btn-reprendre').hidden = aTraiter;
     document.getElementById('btn-passe').hidden = aTraiter;
     document.getElementById('btn-enregistrer').hidden = !aTraiter;
   }
   afficherBandeau();
 
   document.getElementById('btn-reprendre').addEventListener('click', function () {
+    // Après « Plus tard » : la crise n'est pas finie, on oublie l'heure de fin et tout le temps compte.
+    NoraStore.remove(['criseATraiter', 'crisisEndTime']);
     var actuelle = lire('profilActuel', null);
     var id = typeof actuelle === 'string' && NoraSituationsV2.trouver(actuelle) ? actuelle : 'exterieur';
     NoraUI.goTo('ma-carte.html?s=' + encodeURIComponent(id));
@@ -555,7 +556,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ---------- « C'est passé » : enregistrer la crise ---------- */
   function nettoyerCrise() {
-    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'currentSecurite', 'lastCrisisCheck', 'criseATraiter']);
+    NoraStore.remove(['criseEnCours', 'crisisStartTime', 'crisisEndTime', 'currentCapacites', 'currentBesoins', 'currentEtats', 'currentSecurite', 'lastCrisisCheck', 'criseATraiter']);
     afficherBandeau();
   }
   document.getElementById('btn-enregistrer-maintenant').addEventListener('click', function () {
@@ -564,6 +565,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   document.getElementById('btn-enregistrer-plus-tard').addEventListener('click', function () {
     NoraStore.set('lastCrisisCheck', aujourdhui());
+    if (!lire('crisisEndTime', null)) NoraStore.set('crisisEndTime', Date.now().toString());
     NoraStore.set('criseATraiter', true);
     NoraUI.closeModal('modale-enregistrer');
     afficherBandeau();

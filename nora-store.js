@@ -112,6 +112,7 @@
         criseEnCours:             { type: B, cat: 'crise' },
         criseATraiter:            { type: B, cat: 'crise' },
         crisisStartTime:          { type: S, cat: 'crise' },
+        crisisEndTime:            { type: S, cat: 'crise' },   // « C'est passé » puis « Plus tard » : heure de fin, pour la durée au journal
         currentCapacites:         { type: J, forme: 'objet', cat: 'crise' },
         currentBesoins:           { type: J, forme: 'liste', cat: 'crise' },
         currentEtats:             { type: J, forme: 'liste', cat: 'crise' },
