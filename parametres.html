@@ -59,6 +59,8 @@
             min-height: 52px;
         }
 
+        .settings-card[hidden] { display: none; }
+
         .pm-point-ligne { margin-left: 8px; vertical-align: middle; }
 
         .settings-card:active {
@@ -417,6 +419,17 @@
         <!-- 4) À PROPOS -->
         <section class="section">
             <h2 class="section-title">ℹ️ À propos</h2>
+
+            <div class="settings-card" id="cardInstaller" role="button" tabindex="0" hidden>
+                <div class="settings-card-content">
+                    <div class="settings-icon">📲</div>
+                    <div class="settings-text">
+                        <div class="settings-label" data-texte="installer.titre"></div>
+                        <div class="settings-sublabel" data-texte="installer.aide"></div>
+                    </div>
+                </div>
+                <div class="settings-arrow">›</div>
+            </div>
 
             <div class="settings-card" data-page="a-propos.html">
                 <div class="settings-card-content">
@@ -851,6 +864,29 @@
                 confirmExport();
             }
         });
+    </script>
+    <script>
+    /* ---------- Installer Nora : visible seulement si le navigateur le propose (V1, tutoriel) ---------- */
+    (function () {
+        var carte = document.getElementById('cardInstaller'), invite = null;
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            invite = e;
+            carte.hidden = false;
+        });
+        window.addEventListener('appinstalled', function () { invite = null; carte.hidden = true; });
+        function installer() {
+            if (!invite) return;
+            var i = invite;
+            invite = null;   // une invitation ne sert qu'une fois ; le navigateur en redonne une s'il le permet
+            i.prompt();
+            i.userChoice.then(function () { carte.hidden = !invite; }, function () { carte.hidden = !invite; });
+        }
+        carte.addEventListener('click', installer);
+        carte.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); installer(); }
+        });
+    })();
     </script>
     <script>
     /* ---------- Point rose sur Mon profil : nouvelles questions pas encore répondues ---------- */

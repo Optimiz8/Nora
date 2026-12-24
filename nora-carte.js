@@ -5,14 +5,16 @@
    Entrée de NoraCarte.composer(e) :
    - e.situation : { id, modele, aPropos, contactsSelection, listes } ; situationDe(id, contexte_<id>) le fabrique
                    (listes : parties incluses et éléments masqués, retirés de la carte comme de l'écran de crise) ;
-   - e.reglages  : les 8 réglages et aProposAffiche (false : « À propos de moi » caché, textes gardés),
+   - e.reglages  : les 8 réglages, aProposAffiche (false : « À propos de moi » caché, textes gardés)
+                   et consignesAffiche (false : consignes cachées, gardées),
                    donnés par NoraSituationsV2.reglages(id) ; un champ absent ou invalide reprend
                    le réglage de départ ;
    - e.crise     : { besoins, etats, capacites, securite } (currentBesoins, currentEtats, currentCapacites,
                    currentSecurite) ;
    - e.profil    : { prenom, nom, accord, adaptations, questionAutisteFaite } (userPrenom, userNom,
                    profilAccord, profilAdaptations, carteQuestionAutisteFaite) ;
-   - e.medical   : infosMedicales ; e.contacts : contactsUrgence.
+   - e.medical   : infosMedicales ; e.contacts : contactsUrgence ;
+   - e.contactsNote : phrase au-dessus des contacts (carteContactsNote) ; vide : phrase de départ.
    Sortie : liste ordonnée de blocs { id, titre, lignes } (chaînes seulement, jamais de HTML ; la page
    les affiche avec textContent). Jamais d'image : la carte est lue par l'autre (atelier 4b). */
 (function (global) {
@@ -44,7 +46,8 @@
         return {
             id: String(id),
             modele: typeof carte.modele === 'string' ? carte.modele : null,
-            aPropos: liste(carte.aPropos).filter(function (t) { return typeof t === 'string'; }),
+            aPropos: liste(carte.aPropos).filter(function (t) { return typeof t === 'string'; })
+                .filter(function (t, i) { return liste(carte.aProposMasques)[i] !== true; }),   // texte caché seul, pas effacé
             contactsSelection: Array.isArray(contacts.selection) ? contacts.selection : liste(c.contactsVisibles),   // contactsVisibles : V1 très ancienne
             listes: listesDe(c)
         };
@@ -228,7 +231,7 @@
         bloc('a-savoir', A.titre, savoir, { fixe: true });
 
         // 6. Consignes, juste après « À savoir » (essais V2, Marine 20/12), puis la phrase « éviter les urgences » (jamais dans Secours, effacée par respiration ou sécurité)
-        var consignes = lignesDe(r.consignes);
+        var consignes = estObjet(e.reglages) && e.reglages.consignesAffiche === false ? [] : lignesDe(r.consignes);   // cachées, pas effacées
         if (paroleNon) consignes = consignes.filter(function (l) { return l !== V2().CONSIGNE_DOUBLON_PAROLE; });
         if (r.eviterUrgences && base !== 'secours' && !respiration && !securite) consignes.push(V2().REGLAGES_PHRASES.eviterUrgences.oui);
         if (consignes.length) bloc('consignes', null, consignes);
@@ -268,7 +271,7 @@
                 bloc('contacts', cts.length > 1 ? B.contacts : B.contact, cts.map(function (c) {
                     return c.nom + (c.lien ? ' (' + c.lien + ')' : '') + (c.telephone ? ' : ' + c.telephone : '') +
                         (c.remarque ? ' — ' + c.remarque : '');
-                }), { contacts: cts });
+                }), { contacts: cts, note: texte(e.contactsNote) || T['carte.contacts-phrase'] });
             }
         }
 
@@ -301,6 +304,7 @@
             var c = Object.assign({}, b, { lignes: b.lignes.filter(function (l, i) { return garde[i]; }) });
             if (b.champs) c.champs = b.champs.filter(function (ch, i) { return garde[i]; });
             if (b.contacts) c.contacts = b.contacts.filter(function (ct, i) { return garde[i]; });
+            if (b.note && MOT_AUTISTE.test(b.note)) c.note = '';
             if (b.groupes) {
                 c.groupes = b.groupes.map(function (g) {
                     return Object.assign({}, g, { elements: g.elements.filter(function (x) { return !MOT_AUTISTE.test(x); }) });

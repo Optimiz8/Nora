@@ -61,6 +61,15 @@
         var n = String(nom === undefined || nom === null ? '' : nom).trim();
         return n.length >= 1 && n.length <= NOM_MAX ? n : null;
     }
+    // Emoji libre : le premier caractère affiché seulement (un emoji peut en contenir plusieurs). Vide : 📍, comme en V1.
+    function emojiPropre(e) {
+        var t = String(e === undefined || e === null ? '' : e).trim();
+        if (!t) return '📍';
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+            return Array.from(new Intl.Segmenter('fr', { granularity: 'grapheme' }).segment(t))[0].segment.slice(0, 32);
+        }
+        return t.slice(0, 16);
+    }
     function nomLong(nom) { return String(nom).trim().length > NOM_LONG; }
 
     /* ---------- Réglages ---------- */
@@ -89,6 +98,7 @@
         else if (estObjet(cfg.contacts) && typeof cfg.contacts.inclure === 'boolean') r.contacts = cfg.contacts.inclure;
         if (typeof c.consignes === 'string') r.consignes = c.consignes;
         r.aProposAffiche = aProposAffiche(id, cfg);
+        r.consignesAffiche = c.consignesAffiche !== false;
         if (id === 'exterieur') r.connaissent = false;
         if (r.connaissent) r.direAutiste = null;
         else if (r.direAutiste === null) r.direAutiste = false;   // rien n'est révélé sans accord
@@ -108,9 +118,16 @@
         var c = config(id).carte;
         return estObjet(c) && Array.isArray(c.aPropos) ? c.aPropos.filter(function (t) { return typeof t === 'string'; }) : [];
     }
-    // Des textes cachés le restent quand on en modifie un.
-    function ecrireAPropos(id, textes) {
-        ecrire(id, aProposAffiche(id) ? { aPropos: textes } : { aPropos: textes, aProposAffiche: false });
+    // Textes cachés un par un : carte.aProposMasques, dans le même ordre que carte.aPropos (true = caché).
+    function aProposMasques(id) {
+        var c = config(id).carte, m = estObjet(c) && Array.isArray(c.aProposMasques) ? c.aProposMasques : [];
+        return aPropos(id).map(function (t, i) { return m[i] === true; });
+    }
+    // Des textes cachés le restent quand on en modifie ou en retire un.
+    function ecrireAPropos(id, textes, masques) {
+        var patch = { aPropos: textes, aProposMasques: masques || aProposMasques(id) };
+        if (!aProposAffiche(id)) patch.aProposAffiche = false;
+        ecrire(id, patch);
     }
 
     /* ---------- « À propos de moi » : afficher ou cacher, sans effacer (V1 : « Afficher la présentation ») ---------- */
@@ -148,7 +165,8 @@
     // Message de passage à la V2 : vrai seulement si un texte caché en V1 est écrit sur la carte Extérieur.
     function textesMasquesMontres() {
         var masques = masquesEnV1('exterieur', config('exterieur'));
-        return aProposAffiche('exterieur') && aPropos('exterieur').some(function (t) { return masques.indexOf(propre(t)) !== -1; });
+        var caches = aProposMasques('exterieur');
+        return aProposAffiche('exterieur') && aPropos('exterieur').some(function (t, i) { return !caches[i] && masques.indexOf(propre(t)) !== -1; });
     }
 
     /* ---------- Contacts de la carte : 3 au plus par situation (contacts.selection, clé de la V1) ---------- */
@@ -188,14 +206,29 @@
         cfg.contacts = Object.assign({}, estObjet(cfg.contacts) ? cfg.contacts : {}, { selection: choisis.map(function (c) { return c.id; }) });
         return ecrireConfig(id, cfg) ? 'ok' : 'echec';
     }
-    // « Remettre les réglages de départ » : les 8 réglages et les consignes de cette situation seulement.
-    // Les besoins, états, capacités et contacts choisis ne bougent pas.
+    /* ---------- Phrase au-dessus des contacts : la même pour toutes les situations (carteContactsNote, V1) ---------- */
+    function phraseContacts() { return propre(lit('carteContactsNote', '')) || V2().TEXTES['carte.contacts-phrase']; }
+    // Vide, ou identique à la phrase de départ : enregistrée vide, comme en V1.
+    function ecrirePhraseContacts(t) {
+        t = propre(t).replace(/\s*\n\s*/g, ' ');
+        try { return NoraStore.set('carteContactsNote', t === V2().TEXTES['carte.contacts-phrase'] ? '' : t) !== false; } catch (e) { return false; }
+    }
+    // Nom et emoji de départ d'une situation fournie par Nora ; null pour une situation créée.
+    function identiteDepart(id) {
+        var d = DEPART.filter(function (c) { return c.id === id; })[0];
+        return d ? { nom: d.nom, emoji: d.emoji } : null;
+    }
+    // « Remettre les réglages de départ » : les 8 réglages, les consignes, et le nom et l'emoji de départ (V1)
+    // de cette situation seulement. Les besoins, états, capacités et contacts choisis ne bougent pas.
     function remettreDepart(id) {
         var d = depart(id);
         var patch = {};
         CHAMPS.forEach(function (k) { patch[k] = d[k]; });
         if (!REGLAGES()[id]) patch.modele = racine(id);
+        patch.consignesAffiche = true;
         ecrire(id, patch);
+        var d0 = identiteDepart(id), c = trouver(id);
+        if (d0 && c && (c.nom !== d0.nom || c.emoji !== d0.emoji)) renommer(id, d0.nom, d0.emoji);
     }
 
     /* ---------- Consignes : une par ligne ---------- */
@@ -400,13 +433,14 @@
     global.NoraSituationsV2 = {
         MAX: MAX, NOM_MAX: NOM_MAX, EMOJIS: EMOJIS, CHAMPS: CHAMPS,
         liste: liste, trouver: trouver, nomValide: nomValide, nomLong: nomLong,
-        reglages: reglages, depart: depart, ecrire: ecrire, aPropos: aPropos, ecrireAPropos: ecrireAPropos, remettreDepart: remettreDepart,
+        reglages: reglages, depart: depart, ecrire: ecrire, aPropos: aPropos, aProposMasques: aProposMasques, ecrireAPropos: ecrireAPropos, remettreDepart: remettreDepart,
         lignes: lignes, consignesRemises: consignesRemises,
         creer: creer, dupliquer: dupliquer, renommer: renommer, deplacer: deplacer, supprimer: supprimer,
         questionFaite: questionFaite, repondreAutiste: repondreAutiste, titreContientAutiste: titreContientAutiste,
         listeElements: listeElements, afficherElement: afficherElement, toutAfficher: toutAfficher, toutMasquer: toutMasquer,
         inclure: inclure, inclus: inclus,
         surAccueil: surAccueil, montrerAccueil: montrerAccueil, contactsDe: contactsDe, choisirContact: choisirContact,
-        aProposAffiche: aProposAffiche, afficherAPropos: afficherAPropos, textesMasquesMontres: textesMasquesMontres
+        aProposAffiche: aProposAffiche, afficherAPropos: afficherAPropos, textesMasquesMontres: textesMasquesMontres,
+        phraseContacts: phraseContacts, ecrirePhraseContacts: ecrirePhraseContacts, identiteDepart: identiteDepart, emojiPropre: emojiPropre
     };
 })(window);

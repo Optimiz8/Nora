@@ -99,6 +99,25 @@
 #liste-contacts .nora-choix-nom { overflow-wrap: anywhere; }
 .contact-remarque { display: block; font-size: 0.875rem; }
 
+/* ---------- PHRASE DES CONTACTS, INFOS MÉDICALES, CONSEILS, EXEMPLE ---------- */
+.nora-v2 .bouton-long { width: 100%; min-height: 48px; margin-top: 0.75rem; }
+.note-contacts { margin-top: 1rem; }
+.note-contacts label { display: block; margin-bottom: 0.5rem; }
+.note-contacts textarea { display: block; width: 100%; padding: 0.5rem 0.75rem; border: 2px solid var(--light); border-radius: var(--radius-md); background-color: var(--light); color: var(--dark); font-family: inherit; font-size: 1rem; line-height: 1.4; box-sizing: border-box; }
+.nora-v2 .apropos-case { min-height: 48px; }
+.apropos-case[aria-checked="true"] { background-color: var(--accent); border-color: var(--dark); box-shadow: var(--shadow-selected); }
+.apropos-case[aria-checked="true"] .nora-choix-coche { visibility: visible; }
+.conseils { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; line-height: 1.4; }
+.exemple { margin: 0.75rem 0 1rem; padding: 0.75rem; border: 2px dashed var(--light); border-radius: var(--radius-md); line-height: 1.4; overflow-wrap: anywhere; }
+.exemple p { margin: 0 0 0.25rem; }
+.exemple ul { margin: 0; padding-left: 1.25rem; }
+.exemple h3 { margin: 0.875rem 0 0.25rem; color: var(--accent); font-size: 0.95rem; text-transform: uppercase; }
+.exemple .ex-titre { padding: 0.5rem; border: 3px solid var(--accent); border-radius: var(--radius-md); color: var(--accent); font-size: 1.25rem; font-weight: 700; line-height: 1.2; text-align: center; }
+.exemple .ex-sous-titre { font-weight: 600; text-align: center; }
+.exemple details { margin-top: 0.75rem; border-top: 1px solid rgba(245, 228, 204, 0.25); }
+.exemple summary { min-height: var(--touch-min); padding: 0.625rem 0; font-weight: 700; cursor: pointer; }
+.exemple [data-bloc="consignes"], .exemple [data-bloc="merci"] { margin-top: 0.75rem; }
+
 /* ---------- BAS ---------- */
 .bas { margin-top: 2rem; }
 .nora-v2 .bas .nora-btn { width: 100%; font-size: 1.0625rem; overflow-wrap: anywhere; }
@@ -140,6 +159,7 @@
   <div id="reglages" hidden>
     <p class="intro phrase-carte"></p>
     <p class="intro">Chaque situation est déjà réglée. Tu peux changer ce que tu veux ici.</p>
+    <div class="reglage"><button type="button" class="nora-btn btn-discret bouton-long" id="btn-conseils" aria-haspopup="dialog" data-texte="situation.conseils-bouton"></button></div>
 
     <section class="reglage" aria-labelledby="h-accueil">
       <h2 id="h-accueil" data-texte="situation.accueil-titre"></h2>
@@ -180,6 +200,7 @@
       <h2 id="h-medical">Infos médicales</h2>
       <div class="nora-radios" role="radiogroup" aria-labelledby="h-medical" id="r-medical"></div>
       <p class="phrase" id="p-medical" aria-live="polite"></p>
+      <button type="button" class="nora-btn btn-discret bouton-long" id="btn-medical" data-texte="situation.medical-modifier"></button>
     </section>
 
     <section class="reglage" aria-labelledby="h-contacts">
@@ -190,11 +211,20 @@
         <p class="phrase masquage-etiquette" id="l-contacts"></p>
         <ul class="nora-choix" id="liste-contacts" aria-labelledby="l-contacts"></ul>
         <p class="phrase" id="p-contacts-etat" aria-live="polite"></p>
+        <div class="note-contacts">
+          <label for="note-contacts" class="phrase masquage-etiquette" data-texte="situation.contacts-note"></label>
+          <textarea id="note-contacts" rows="3" maxlength="300" autocomplete="off" aria-describedby="p-note"></textarea>
+          <p class="phrase" id="p-note" data-texte="situation.contacts-note-aide"></p>
+        </div>
       </div>
+      <button type="button" class="nora-btn btn-discret bouton-long" id="btn-contacts" data-texte="situation.contacts-ajouter" hidden></button>
     </section>
 
     <section class="reglage" aria-labelledby="h-consignes">
       <h2 id="h-consignes">Mes consignes</h2>
+      <p class="phrase masquage-etiquette" id="l-consignes" data-texte="situation.consignes-titre"></p>
+      <div class="nora-radios" role="radiogroup" aria-labelledby="l-consignes" id="r-consignes"></div>
+      <p class="phrase" id="p-consignes-affiche" aria-live="polite"></p>
       <p class="phrase" id="p-consignes"></p>
       <p class="phrase" id="p-consignes-att"></p>
       <ul class="consignes" id="consignes"></ul>
@@ -222,6 +252,9 @@
     <div id="masquage"></div>
 
     <div class="bas">
+      <button type="button" class="nora-btn btn-discret" id="btn-exemple" aria-haspopup="dialog" data-texte="exemple.bouton"></button>
+    </div>
+    <div class="bas">
       <button type="button" class="nora-btn nora-btn--danger" id="btn-depart">Remettre les réglages de départ</button>
     </div>
   </div>
@@ -242,8 +275,33 @@
   </form>
 </div>
 
+<div class="nora-modal" id="modale-conseils" role="dialog" aria-modal="true" aria-labelledby="conseils-titre">
+  <div class="nora-modal-box nora-modal-box--compact">
+    <h2 class="nora-modal-title" id="conseils-titre" data-texte="situation.conseils-titre"></h2>
+    <ul class="conseils">
+      <li data-texte="situation.conseil-1"></li>
+      <li data-texte="situation.conseil-2"></li>
+      <li data-texte="situation.conseil-3"></li>
+      <li data-texte="situation.conseil-4"></li>
+      <li data-texte="situation.conseil-5"></li>
+    </ul>
+    <div class="nora-modal-actions"><button type="button" class="nora-btn nora-btn--primary" id="conseils-fermer" data-texte="situation.fermer"></button></div>
+  </div>
+</div>
+
+<div class="nora-modal" id="modale-exemple" role="dialog" aria-modal="true" aria-labelledby="exemple-titre" aria-describedby="exemple-phrase">
+  <div class="nora-modal-box nora-modal-box--compact">
+    <h2 class="nora-modal-title" id="exemple-titre" tabindex="-1" data-texte="exemple.titre"></h2>
+    <p class="phrase" id="exemple-phrase" data-texte="exemple.phrase"></p>
+    <div class="exemple" id="exemple"></div>
+    <div class="nora-modal-actions"><button type="button" class="nora-btn nora-btn--primary" id="exemple-fermer" data-texte="situation.fermer"></button></div>
+  </div>
+</div>
+
 <script src="nora-profil-v2.js"></script>
 <script src="nora-situations-v2.js"></script>
+<script src="nora-carte.js"></script>
+<script src="nora-exemple.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
@@ -267,8 +325,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var id = new URLSearchParams(location.search).get('id');
   var situation = id ? S.trouver(id) : null;
   if (!situation) { $('absente').hidden = false; $('titre').textContent = 'Réglages'; $('titre').focus({ preventScroll: true }); return; }
-  $('titre').textContent = situation.emoji + ' ' + situation.nom;
-  document.title = 'Nora – Réglages de ' + situation.nom;
+  function majTitre() {
+    $('titre').textContent = situation.emoji + ' ' + situation.nom;
+    document.title = 'Nora – Réglages de ' + situation.nom;
+  }
+  majTitre();
 
   var r = S.reglages(id);
   var silence = false;
@@ -312,6 +373,7 @@ document.addEventListener('DOMContentLoaded', function () {
   groupes.medical = radio('r-medical', [{ v: 'ouvert', nom: 'Ouvertes' }, { v: 'replie', nom: 'Repliées' }], r.medical,
     function (v) { change({ medical: v }); });
   groupes.contacts = radio('r-contacts', OUI_NON, ouiNon(r.contacts), function (v) { change({ contacts: v === 'oui' }); });
+  groupes.consignes = radio('r-consignes', OUI_NON, ouiNon(r.consignesAffiche), function (v) { change({ consignesAffiche: v === 'oui' }); });
   groupes.urgences = radio('r-urgences', OUI_NON, ouiNon(r.eviterUrgences), function (v) { change({ eviterUrgences: v === 'oui' }); });
   construireTitres();
 
@@ -356,6 +418,8 @@ document.addEventListener('DOMContentLoaded', function () {
     mettre(groupes.urgences, ouiNon(r.eviterUrgences));
     desactiver(groupes.urgences, secours);
     phrase('p-urgences', secours ? T.eviterUrgences.grise : (r.eviterUrgences ? T.eviterUrgences.oui : T.eviterUrgences.non), secours);
+    mettre(groupes.consignes, ouiNon(r.consignesAffiche));
+    phrase('p-consignes-affiche', V2.TEXTES['situation.consignes-' + (r.consignesAffiche ? 'oui' : 'non')]);
     phrase('p-consignes', T.consignes.phrase);
     phrase('p-consignes-att', T.consignes.attention);
   }
@@ -383,6 +447,7 @@ document.addEventListener('DOMContentLoaded', function () {
     phrase('p-contacts', !r.contacts ? T.contacts.non : !d.contacts.length ? TC['situation.contacts-vide']
       : d.disparus ? TC['situation.contacts-disparus'] : T.contacts.oui);
     $('choix-contacts').hidden = !r.contacts || !d.contacts.length;
+    $('btn-contacts').hidden = !r.contacts || d.contacts.length > 0;
     $('l-contacts').textContent = TC['situation.contacts-phrase'];
     phrase('p-contacts-etat', d.choisis || d.disparus ? '' : TC['situation.contacts-aucun-choix']);
     var ul = $('liste-contacts');
@@ -406,6 +471,52 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     d.contacts.forEach(function (c, i) { ul.children[i].firstChild.setAttribute('aria-checked', String(c.choisi)); });
   }
+
+  /* ---------- Phrase au-dessus des contacts, la même pour toutes les situations (carteContactsNote, V1) ---------- */
+  $('note-contacts').value = S.phraseContacts();
+  $('note-contacts').addEventListener('input', function () { S.ecrirePhraseContacts(this.value); });
+  $('note-contacts').addEventListener('change', function () {
+    var ok = S.ecrirePhraseContacts(this.value);
+    this.value = S.phraseContacts();
+    enregistre(ok);
+  });
+
+  /* ---------- Infos médicales, contacts : ouvrir la page, puis revenir ici, au même réglage (returnTo, V1) ---------- */
+  function ouvrirPage(url, retourA) {
+    NoraStore.set('returnTo', 'contexte-detail?id=' + id + '&a=' + retourA);
+    NoraUI.goTo(url);
+  }
+  $('btn-medical').addEventListener('click', function () { ouvrirPage('infos-medicales.html', 'r-medical'); });
+  $('btn-contacts').addEventListener('click', function () { ouvrirPage('contacts-urgence.html', 'r-contacts'); });
+  // Revenu par le bouton retour du téléphone : l'adresse de retour n'a pas servi, on l'oublie.
+  function oublierRetour() { if (NoraStore.has('returnTo')) NoraStore.remove('returnTo'); }
+  oublierRetour();
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    oublierRetour();
+    $('liste-contacts').textContent = '';
+    majContacts();
+  });
+
+  /* ---------- Conseils et exemple de la carte (V1) : la touche retour du téléphone ferme la fenêtre ---------- */
+  function fenetre(boutonId, modaleId, fermerId, avant, focusId) {
+    $(boutonId).addEventListener('click', function () {
+      if (avant) avant();
+      history.pushState({ noraFenetre: modaleId }, '');
+      NoraUI.openModal(modaleId, {
+        initialFocus: $(focusId || fermerId),
+        onClose: function (raison) {
+          if (raison !== 'retour-telephone' && history.state && history.state.noraFenetre === modaleId) history.back();
+        }
+      });
+    });
+    $(fermerId).addEventListener('click', function () { NoraUI.closeModal(modaleId); });
+    window.addEventListener('popstate', function () {
+      if ($(modaleId).classList.contains('visible')) NoraUI.closeModal(modaleId, 'retour-telephone');
+    });
+  }
+  fenetre('btn-conseils', 'modale-conseils', 'conseils-fermer');
+  fenetre('btn-exemple', 'modale-exemple', 'exemple-fermer', function () { NoraExemple.dessiner(id, $('exemple')); }, 'exemple-titre');
 
   /* ---------- Consignes : une par ligne, chacune se change ou s'enlève seule ---------- */
   var lignesConsignes = [];
@@ -451,7 +562,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ---------- À propos de moi : chaque texte se modifie ou se retire seul ---------- */
-  var textesAPropos = [];
+  var textesAPropos = [], masquesAPropos = [];   // masques : true = ce texte seul est caché (V1)
   var modale = $('modale-apropos'), champAP = $('ap-fen-champ'), indexAP = -1, declencheurAP = null;
   function dessinerAPropos(focusIndex) {
     var ul = $('apropos');
@@ -477,23 +588,48 @@ document.addEventListener('DOMContentLoaded', function () {
           { danger: true, okLabel: 'Retirer', cancelLabel: 'Garder' }).then(function (ok) {
           if (!ok) return;
           textesAPropos.splice(i, 1);
-          S.ecrireAPropos(id, textesAPropos);
+          masquesAPropos.splice(i, 1);
+          S.ecrireAPropos(id, textesAPropos, masquesAPropos);
+          majAProposAffiche();
           dessinerAPropos(textesAPropos.length ? Math.min(i, textesAPropos.length - 1) : -1);
           NoraUI.toast('Le texte est retiré.', 1500);
         });
       });
+      var cocher = el('button', 'nora-choix-item apropos-case');
+      cocher.type = 'button';
+      cocher.setAttribute('role', 'checkbox');
+      cocher.setAttribute('aria-checked', String(!masquesAPropos[i]));
+      cocher.setAttribute('aria-label', V2.TEXTES['situation.apropos-texte'] + ', texte ' + (i + 1));
+      cocher.appendChild(el('span', 'nora-choix-nom', V2.TEXTES['situation.apropos-texte']));
+      var co = el('span', 'nora-choix-coche'); co.setAttribute('aria-hidden', 'true'); cocher.appendChild(co);
+      cocher.addEventListener('click', function () {
+        masquesAPropos[i] = !masquesAPropos[i];
+        S.ecrireAPropos(id, textesAPropos, masquesAPropos);
+        cocher.setAttribute('aria-checked', String(!masquesAPropos[i]));
+        majAProposAffiche();
+        NoraUI.toast("C'est enregistré.", 1500);
+      });
+      li.appendChild(cocher);
       actions.appendChild(modifier); actions.appendChild(retirer);
       li.appendChild(actions);
       ul.appendChild(li);
     });
     $('s-apropos').hidden = textesAPropos.length === 0;
-    if (focusIndex >= 0) ul.children[focusIndex].querySelector('button').focus();
+    majCases();
+    if (focusIndex >= 0) ul.children[focusIndex].querySelector('.apropos-actions button').focus();
     else if (focusIndex === -1 && textesAPropos.length === 0) $('titre').focus({ preventScroll: true });
+  }
+  // Une case par texte : seulement s'il y en a plusieurs (ou un texte déjà caché seul), et si la partie est affichée.
+  function casesUtiles() { return S.aProposAffiche(id) && (textesAPropos.length > 1 || masquesAPropos.indexOf(true) !== -1); }
+  function majCases() {
+    var oui = casesUtiles();
+    $('apropos').querySelectorAll('.apropos-case').forEach(function (b) { b.hidden = !oui; });
   }
   function majAProposAffiche() {
     var oui = S.aProposAffiche(id);
     mettre(groupes.apropos, ouiNon(oui));
-    phrase('p-apropos', V2.TEXTES['situation.apropos-' + (oui ? 'oui' : 'non')]);
+    phrase('p-apropos', V2.TEXTES['situation.apropos-' + (!oui ? 'non' : casesUtiles() ? 'coches' : 'oui')]);
+    majCases();
   }
   groupes.apropos = radio('r-apropos', OUI_NON, ouiNon(S.aProposAffiche(id)), function (v) {
     var ok = S.afficherAPropos(id, v === 'oui');
@@ -505,7 +641,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var t = champAP.value.trim();
     if (!t) { $('ap-fen-avert').textContent = 'Écris un texte, ou utilise « Retirer ».'; champAP.focus(); return; }
     textesAPropos[indexAP] = t;
-    S.ecrireAPropos(id, textesAPropos);
+    S.ecrireAPropos(id, textesAPropos, masquesAPropos);
     NoraUI.closeModal(modale);
     dessinerAPropos(indexAP);
     NoraUI.toast("C'est enregistré.", 1500);
@@ -612,10 +748,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ---------- Remettre les réglages de départ : cette situation seulement ---------- */
   $('btn-depart').addEventListener('click', function () {
-    NoraUI.confirm(V2.TEXTES['situations.remettre-question'],
+    var d0 = S.identiteDepart(id), change0 = d0 && (d0.nom !== situation.nom || d0.emoji !== situation.emoji);
+    NoraUI.confirm(V2.TEXTES['situations.remettre-question'] +
+      (change0 ? V2.TEXTES['situation.remettre-nom'].replace('{emoji}', d0.emoji).replace('{nom}', d0.nom) : ''),
       { danger: true, okLabel: 'Remettre', cancelLabel: 'Annuler' }).then(function (ok) {
       if (!ok) return;
       S.remettreDepart(id);
+      situation = S.trouver(id);
+      majTitre();
       r = S.reglages(id);
       maj();
       lignesConsignes = S.lignes(r.consignes);
@@ -633,11 +773,15 @@ document.addEventListener('DOMContentLoaded', function () {
     lignesConsignes = S.lignes(r.consignes);
     dessinerConsignes();
     textesAPropos = S.aPropos(id);
+    masquesAPropos = S.aProposMasques(id);
     dessinerAPropos(-2);
     majAProposAffiche();
     majAccueil();
     dessinerMasquage();
-    $('titre').focus({ preventScroll: true });
+    var a = new URLSearchParams(location.search).get('a');   // revenu des infos médicales ou des contacts
+    var retour = a === 'r-medical' || a === 'r-contacts' ? $(a) : null;
+    if (retour) { retour.scrollIntoView({ block: 'center' }); (retour.querySelector('[aria-checked="true"]') || retour.firstChild).focus({ preventScroll: true }); }
+    else $('titre').focus({ preventScroll: true });
   }
   if (S.questionFaite()) {
     montrerReglages();

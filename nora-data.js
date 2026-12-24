@@ -539,6 +539,9 @@ const NORA_V2 = {
         'carte.audition': "J'entends mal. Parlez en face, doucement, ou écrivez-moi.",
         'carte.vue': 'Je vois mal ou pas du tout. Dites-moi ce que vous faites avant de me toucher.',
 
+        // Au-dessus des contacts : phrase de la V1, corrigée, modifiable (carteContactsNote ; Marine, 24/12).
+        'carte.contacts-phrase': "S'il y a une urgence ou si je vous le demande, contacter :",
+
         // Liste des situations (décision du 12/12, texte validé par Marine le 20/12).
         'situations.une-seule-carte': 'Tu préfères une seule carte pour toutes les situations ? Tu peux l\'activer dans Paramètres.',
         // Phrase de la carte, en haut de chaque situation (texte validé par Marine le 20/12).
@@ -603,6 +606,34 @@ const NORA_V2 = {
         'situation.apropos-titre': 'Afficher ces textes sur la carte',
         'situation.apropos-oui': 'Ces textes sont écrits sur la carte de cette situation, juste après les consignes.',
         'situation.apropos-non': 'Ces textes sont gardés ici, mais ils ne sont pas écrits sur la carte.',
+
+        // Derniers petits manques V1 (réglages d'une situation). Textes de la V1 mis au tutoiement, et nouveaux textes : validés par Marine le 24/12.
+        'situation.remettre-nom': ' Son nom et son emoji redeviendront {emoji} {nom}.',
+        'situation.medical-modifier': 'Modifier les informations médicales',
+        'situation.contacts-ajouter': "➕ Ajouter des contacts d'urgence",
+        'situation.contacts-note': 'Phrase écrite au-dessus des contacts',
+        'situation.contacts-note-aide': 'C\'est la même phrase pour toutes tes situations. Si tu effaces tout, la phrase de départ revient.',
+        'situation.consignes-titre': 'Afficher mes consignes sur la carte',
+        'situation.consignes-oui': 'Tes consignes sont écrites sur la carte de cette situation.',
+        'situation.consignes-non': 'Tes consignes sont gardées ici, mais elles ne sont pas écrites sur la carte. La personne en face saura moins bien quoi faire pour t\'aider.',
+        'situation.apropos-coches': 'Seuls les textes cochés sont écrits sur la carte de cette situation, juste après les consignes.',
+        'situation.apropos-texte': 'Afficher sur la carte',
+        'situation.conseils-bouton': '💡 Quelques conseils pour bien remplir cette carte',
+        'situation.conseils-titre': '💡 Conseils pour bien remplir ta carte',
+        'situation.conseil-1': "✂️ Garde l'essentiel : trop d'informations peut décourager la lecture dans l'urgence. Chaque mot compte.",
+        'situation.conseil-2': "👤 Ta carte peut être lue par n'importe qui : un passant, un soignant, des pompiers. Utilise un langage simple et clair, sans jargon.",
+        'situation.conseil-3': "🛟 Les consignes sont la partie la plus importante : c'est ce que la personne doit faire ou ne pas faire en premier.",
+        'situation.conseil-4': '🔄 Mets à jour ta carte régulièrement si ta situation, tes contacts ou tes besoins évoluent.',
+        'situation.conseil-5': '📞 Sélectionne des contacts facilement joignables et, idéalement, qui connaissent bien ta situation.',
+        'situation.fermer': 'Fermer',
+        'exemple.bouton': "👁️ Voir l'exemple",
+        'exemple.titre': 'Exemple de ta carte',
+        'exemple.phrase': "Ce sont tes vrais réglages, avec des besoins, des capacités et des états choisis pour l'exemple. Rien n'est enregistré.",
+
+        // Paramètres : installer Nora (bouton du tutoriel de la V1, seulement si le navigateur le permet).
+        'installer.titre': "Ajouter à mon écran d'accueil",
+        'installer.aide': 'Ouvrir Nora comme une application',
+
 
         // Ma carte : Partager, Fermer, M'apaiser (maquette validée par Marine le 24/12).
         'macarte.partager': 'Partager',

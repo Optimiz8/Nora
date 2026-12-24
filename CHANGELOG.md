@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.27
+> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.28
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,39 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.28] — 24 décembre 2026 — Derniers petits manques de la V1
+
+V1 et V2 comparées fonction par fonction (`audits/comparaison-v1-v2.md`). Choix et textes validés par Marine le 24/12.
+
+### Ajouté (fonctions de la V1, de retour)
+- **Emoji de son choix pour une situation** : champ « Ou tape directement : » sous les 12 emojis.
+- **« Modifier les informations médicales »** dans les réglages d'une situation, et **« ➕ Ajouter des contacts d'urgence »** quand il n'y en a aucun. Le retour ramène à la situation, au même réglage.
+- **« À propos de moi » : une case par texte**, quand il y en a plusieurs. Le Oui / Non général reste.
+- **« Afficher mes consignes sur la carte »** (Oui / Non, par situation) : cachées, elles restent enregistrées. Oui au départ.
+- **« 👁️ Voir l'exemple »** : la carte avec les vrais réglages et des choix inventés. Rien n'est enregistré.
+- **« 💡 Quelques conseils pour bien remplir cette carte »** : 5 des 6 conseils de la V1 (sans « le plus général possible », écrit pour une carte unique).
+- **Phrase au-dessus des contacts**, sur Ma carte et dans le QR : « S'il y a une urgence ou si je vous le demande, contacter : ». Modifiable, la même pour toutes les situations ; une phrase personnalisée en V1 revient telle quelle.
+- **« Ajouter à mon écran d'accueil »** dans Paramètres → À propos (tutoriel en V1), visible seulement si le navigateur le permet.
+
+### Changé
+- **« Remettre les réglages de départ »** remet aussi le nom et l'emoji de départ (comme la V1), annoncé dans la confirmation. Une situation créée garde les siens.
+- **FAQ** : installation, contacts, personnalisation.
+
+### Corrigé
+- **Infos médicales** : la phrase du haut disait qu'on pouvait les cacher ; elles sont ouvertes ou repliées.
+- **FAQ** : le chemin vers « Réinitialiser toutes les données » (Zone de danger, et non Données).
+
+### Pas remis (décision de Marine, 24/12)
+- Le gras automatique d'une consigne écrite en MAJUSCULES.
+- La présentation de Nora dans le tutoriel : lot à part, avec la première prise en main.
+
+### Technique
+- Clés de la V1 : `carteContactsNote`, `returnTo`. Champs ajoutés dans `contexte_<situation>.carte` : `aProposMasques`, `consignesAffiche`. Aucune nouvelle clé, rien n'est effacé, le journal n'est jamais réécrit.
+- Nouveau `nora-exemple.js` (dans le cache de `sw.js`).
+- Nouveau `tests/v2-petits-manques.spec.js` (16 tests) ; 721 tests OK.
 
 ---
 

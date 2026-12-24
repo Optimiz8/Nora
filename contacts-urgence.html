@@ -589,8 +589,10 @@
         }
 
         function goBack() {
-            NoraStore.remove('returnTo');   // posé seulement par l'ancienne carte d'urgence (V1)
-            NoraUI.goBack('parametres.html');
+            // Venu des réglages d'une situation : on y revient. Sinon, Paramètres.
+            const returnTo = String(NoraStore.get('returnTo') || '');
+            NoraStore.remove('returnTo');
+            NoraUI.goBack(/^contexte-detail\?id=[A-Za-z0-9_-]+&a=r-contacts$/.test(returnTo) ? returnTo.replace('?', '.html?') : 'parametres.html');
         }
 
         document.getElementById('btnRetour').addEventListener('click', goBack);

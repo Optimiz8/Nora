@@ -424,7 +424,8 @@ function entreeCarte() {
       questionAutisteFaite: lireStockage('carteQuestionAutisteFaite', false)
     },
     medical: lireStockage('infosMedicales', {}),
-    contacts: lireStockage('contactsUrgence', [])
+    contacts: lireStockage('contactsUrgence', []),
+    contactsNote: lireStockage('carteContactsNote', '')
   };
 }
 
@@ -514,6 +515,7 @@ function noeudBloc(b) {
     case 'contacts':
       n = el('div');
       n.appendChild(el('h2', '', b.titre));
+      if (b.note) n.appendChild(el('p', '', b.note));
       b.contacts.forEach(function (c) { n.appendChild(noeudContact(c)); });
       return n;
     case 'medical':
@@ -638,7 +640,7 @@ function donneesQR() {
     } else if (b.id === 'merci') {
       d.f = coupe(b.lignes[0], 200);
     } else if (b.id === 'contacts') {
-      d.k = ['', (b.contacts || []).slice(0, 20).map(function (c) {
+      d.k = [coupe(b.note, 300), (b.contacts || []).slice(0, 20).map(function (c) {
         return [coupe(c.nom, 200), coupe(c.lien, 200), coupe(c.telephone, 60), coupe(c.remarque, 500)];
       })];
     } else if (b.id === 'medical') {
@@ -802,6 +804,7 @@ var boutonActif = null; // bouton qui lit : le retoucher arrête la lecture
 function phrasesDe(b) {
   var p = [];
   if (b.titre) p.push(b.titre);
+  if (b.note) p.push(b.note);
   if (b.groupes) {
     b.groupes.forEach(function (g) { p.push(g.nom + ' : ' + g.elements.join(', ')); });
   } else {

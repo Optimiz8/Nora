@@ -128,6 +128,8 @@
     <div class="fen-champ" id="fen-bloc-emoji">
       <span class="fen-etiquette" id="fen-etiq-emoji">Emoji</span>
       <div class="fen-emojis" id="fen-emojis" role="radiogroup" aria-labelledby="fen-etiq-emoji"></div>
+      <label for="fen-emoji-libre" id="fen-etiq-libre"></label>
+      <input type="text" id="fen-emoji-libre" maxlength="16" autocomplete="off">
     </div>
     <p class="fen-avert" id="fen-avert" role="status" aria-live="polite"></p>
     <div class="nora-modal-actions">
@@ -148,6 +150,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var champNom = document.getElementById('fen-nom');
   var avert = document.getElementById('fen-avert');
   var emojis = document.getElementById('fen-emojis');
+  var champEmoji = document.getElementById('fen-emoji-libre');
+  document.getElementById('fen-etiq-libre').textContent = NORA_V2.TEXTES['ajouts.emoji-libre'];
   var courant = null; // { mode, id, emoji }
 
   function el(tag, classe, texte) {
@@ -255,19 +259,21 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---------- Fenêtre : nom (et emoji) ---------- */
   var choixEmoji = '📍';
   function dessinerEmojis() {
+    var connu = S.EMOJIS.indexOf(choixEmoji) !== -1;
     emojis.textContent = '';
     S.EMOJIS.forEach(function (e, i) {
       var b = el('button', 'fen-emoji', e);
       b.type = 'button';
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(e === choixEmoji));
-      b.tabIndex = e === choixEmoji ? 0 : -1;
+      b.tabIndex = e === choixEmoji || (!connu && i === 0) ? 0 : -1;
       b.dataset.emoji = e;
       emojis.appendChild(b);
     });
   }
   function choisirEmoji(e, focus) {
     choixEmoji = e;
+    champEmoji.value = e;
     dessinerEmojis();
     if (focus) emojis.querySelector('[data-emoji="' + e + '"]').focus();
   }
@@ -282,6 +288,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var i = S.EMOJIS.indexOf(choixEmoji);
     choisirEmoji(S.EMOJIS[(i + pas + S.EMOJIS.length) % S.EMOJIS.length], true);
   });
+  champEmoji.addEventListener('input', function () { choixEmoji = champEmoji.value.trim(); dessinerEmojis(); });
   function prevenir() {
     var n = champNom.value;
     avert.textContent = S.nomLong(n)
@@ -298,7 +305,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('fen-valider').textContent = { ajouter: 'Ajouter', renommer: 'Renommer', dupliquer: 'Dupliquer' }[mode];
     champNom.value = mode === 'ajouter' ? '' : (mode === 'dupliquer' ? (c.nom + ' (copie)').slice(0, S.NOM_MAX) : c.nom);
     choixEmoji = c ? c.emoji : '📍';
-    if (S.EMOJIS.indexOf(choixEmoji) === -1 && c) S.EMOJIS.push(choixEmoji);
+    champEmoji.value = choixEmoji;
     document.getElementById('fen-bloc-emoji').hidden = mode === 'dupliquer';
     dessinerEmojis();
     avert.textContent = '';
@@ -313,6 +320,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ev.preventDefault();
     var nom = S.nomValide(champNom.value);
     if (!nom) { avert.textContent = 'Écris un nom pour la situation.'; champNom.focus(); return; }
+    choixEmoji = S.emojiPropre(choixEmoji);
     var mode = courant.mode, id = courant.id, cible = null, message = '';
     if (mode === 'ajouter') { cible = S.creer(choixEmoji, nom); message = '« ' + nom + ' » est ajoutée. Elle part des réglages d\'Extérieur.'; }
     else if (mode === 'dupliquer') { cible = S.dupliquer(id, nom); message = '« ' + nom + ' » est une copie, avec les mêmes réglages.'; }
