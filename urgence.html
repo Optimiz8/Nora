@@ -186,11 +186,16 @@ document.addEventListener('DOMContentLoaded', function () {
     var v = NoraStore.get(cle);
     return typeof v === 'string' ? v.trim() : '';
   }
+  // « (époux) » après le nom, comme sur Ma carte ; relation : ancien nom de la clé.
+  function lienDe(c) {
+    var l = [c.lien, c.relation].filter(function (x) { return typeof x === 'string' && x.trim() !== ''; })[0];
+    return l ? ' (' + l.trim() + ')' : '';
+  }
   function lireContacts() {
     var l = NoraStore.get('contactsUrgence');
     if (!Array.isArray(l)) return [];
     return l.filter(function (c) { return c && typeof c === 'object' && typeof c.nom === 'string' && c.nom.trim() !== ''; })
-      .map(function (c) { return { nom: c.nom.trim(), tel: typeof c.telephone === 'string' ? c.telephone.trim() : '' }; });
+      .map(function (c) { return { nom: c.nom.trim() + lienDe(c), tel: typeof c.telephone === 'string' ? c.telephone.trim() : '' }; });
   }
   // Le 114 et le SMS au contact passent en premier si les adaptations sont actives et disent : parle peu, ou case « Urgence : le SMS en premier ».
   // Case jamais touchée (profil plus ancien) : « Je ne parle pas » ou l'audition suffisent.

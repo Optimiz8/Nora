@@ -146,11 +146,29 @@ test('champs remplis : prénom, nom, date de naissance, infos médicales, tous l
     contactsUrgence: [LEA, PAUL],
   });
   const t = await page.locator('#bloc-secours').innerText();
-  for (const a of ['Camille', 'Martin', '3 mars 1990', 'Pénicilline', 'Aucun', 'Je ne supporte pas le bruit', 'A+', 'Léa · 06 12 34 56 78', 'Paul · +33 7 98 76 54 32']) expect(t).toContain(a);
+  for (const a of ['Camille', 'Martin', '3 mars 1990', 'Pénicilline', 'Aucun', 'Je ne supporte pas le bruit', 'A+', 'Léa (Sœur) · 06 12 34 56 78', 'Paul (Ami) · +33 7 98 76 54 32']) expect(t).toContain(a);
   const vide = await page.locator('#bloc-secours dl').evaluate((dl) => Array.from(dl.querySelectorAll('dt')).filter((dt) => dt.nextElementSibling.textContent === 'Non renseigné').map((dt) => dt.textContent));
   expect(vide).toEqual(['Autres allergies', 'Antécédents médicaux majeurs']);
   await expect(page.getByRole('link', { name: /Ma carte pour les secours/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Ma carte pour les secours/ })).toHaveAttribute('href', 'ma-carte.html?s=secours');
+});
+
+test('le lien de chaque contact est écrit partout : appeler, SMS, choix, 3114, secours, numéro non reconnu', async ({ page }) => {
+  const ancien = { nom: 'Inès', relation: 'Mère', telephone: 'abc' };          // ancien nom de la clé, numéro non reconnu
+  const pirate = { nom: 'Max', lien: IMG, telephone: '0600000000' };
+  const sans = { nom: 'Zoé', lien: '  ', telephone: '0611111111' };
+  await ouvrir(page, { contactsUrgence: [LEA, ancien, pirate, sans] });
+  await expect(page.locator('[data-appel="tel-contact"]')).toHaveText('Appeler Léa (Sœur)');
+  await expect(page.locator('[data-appel="sms-contact"]')).toHaveText('SMS à Léa (Sœur)');
+  expect(await page.locator('[data-replie="3114"]').textContent()).toContain('un message à Léa (Sœur).');
+  const choix = page.locator('.autre-contact .choix button');
+  expect(await choix.allTextContents()).toEqual(['Léa (Sœur)', 'Inès (Mère)', `Max (${IMG})`, 'Zoé']);
+  expect(await page.locator('#bloc-secours li').allTextContents()).toEqual(['Léa (Sœur) · 06 12 34 56 78', 'Inès (Mère) · abc', `Max (${IMG}) · 0600000000`, 'Zoé · 0611111111']);
+  await page.locator('[data-replie="autre"] summary').click();
+  await choix.nth(1).click();
+  await expect(page.locator('[data-appel="contact-sans-lien"] .nom-n')).toHaveText('Inès (Mère)');
+  await expect(page.locator('main img')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
 });
 
 test('question 13 : « Appeler [mon contact] » prend le premier contact, on peut en choisir un autre', async ({ page }) => {

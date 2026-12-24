@@ -529,6 +529,111 @@ for (const [w, h] of [[375, 667], [360, 640]]) {
   });
 }
 
+/* ---------- M'apaiser toujours visible, même si le téléphone annonce une hauteur trop grande (retours v2.28) ---------- */
+
+const SIX = ['École', 'Courses'].map((nom, i) => ({ id: 'custom_' + i, emoji: '🎯', nom, default: false }));
+const BASE4 = [['exterieur', '🌍', 'Extérieur'], ['travail', '💼', 'Travail'], ['secours', '🚑', 'Secours'], ['maison', '🏠', 'Maison']].map(([id, emoji, nom]) => ({ id, emoji, nom, default: true }));
+// Le téléphone de Marine annonce 56 px de plus que la partie visible : toutes les hauteurs dvh et svh sont gonflées d'autant.
+async function hauteurTropGrande(page) {
+  await page.route(/\.(html|css)(\?|$)|\/index$/, async (r) => {
+    const rep = await r.fetch();
+    const corps = (await rep.text()).replace(/(\d+(?:\.\d+)?)(dvh|svh)(?=[;)\s])/g, (m, n) => `calc(${n}vh + ${n * 0.56}px)`);
+    await r.fulfill({ response: rep, body: corps });
+  });
+}
+function mesureBas() {
+  const r = (s) => document.querySelector(s).getBoundingClientRect();
+  const a = r('#btn-apaiser'), p = r('.pied'), c = r('.com');
+  const e = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2);
+  return { sousPied: Math.round(a.bottom - p.top), chevauche: Math.round(c.bottom - a.top), touchable: !!e && !!e.closest('#btn-apaiser'), trop: document.documentElement.scrollHeight - innerHeight };
+}
+for (const [w, h] of [[360, 640], [375, 667], [411, 807], [412, 915]]) {
+  test(`hauteur annoncée 56 px trop grande, ${w}×${h} : M'apaiser visible, rien de caché, avec et sans crise, texte 100 et 130 %`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await hauteurTropGrande(page);
+    for (const d of [{}, CRISE]) for (const pourcent of [100, 130]) {
+      await ouvrir(page, d);
+      await taille(page, pourcent);
+      const m = await page.evaluate(mesureBas);
+      expect(m.trop, 'la simulation étire bien la page').toBe(56);
+      expect(m.sousPied, 'M\'apaiser sous le pied').toBeLessThanOrEqual(0);
+      expect(m.chevauche, 'M\'apaiser sur Communiquer').toBeLessThanOrEqual(0);
+      expect(m.touchable).toBe(true);
+    }
+  });
+}
+
+test('beaucoup de situations ou écran très court : M\'apaiser reste visible au-dessus du pied, tout s\'atteint en défilant, les lignes apparaissent', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await ouvrir(page, { ...CRISE, contextes: [...BASE4, ...SIX] });
+  let m = await page.evaluate(mesureBas);
+  expect(m.sousPied).toBeLessThanOrEqual(0);
+  expect(m.touchable).toBe(true);
+  await expect(page.locator('body')).toHaveClass(/passe-bas/);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('body')).toHaveClass(/passe-haut/);
+  await expect(page.locator('body')).not.toHaveClass(/passe-bas/);
+  m = await page.evaluate(mesureBas);
+  expect(m.chevauche).toBeLessThanOrEqual(0);
+  expect(m.sousPied).toBeLessThanOrEqual(0);
+});
+
+test('au clavier sur un écran très court : le bouton choisi n\'est jamais caché derrière M\'apaiser ou le pied', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await ouvrir(page, { ...CRISE, contextes: [...BASE4, ...SIX] });
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press('Tab');
+    const r = await page.evaluate(() => { const e = document.activeElement, b = e.getBoundingClientRect(), v = document.elementFromPoint(b.left + b.width / 2, b.bottom - 6); return { nom: e.textContent.trim(), vu: !!v && (e === v || e.contains(v)) }; });
+    expect(r.vu, r.nom).toBe(true);
+  }
+});
+
+test('3 situations par ligne à partir de 5, 2 par ligne jusqu\'à 4', async ({ page }) => {
+  const parLigne = () => page.locator('#situations li').evaluateAll((l) => l.filter((e) => Math.abs(e.getBoundingClientRect().top - l[0].getBoundingClientRect().top) < 2).length);
+  await ouvrir(page, { contextes: BASE4 });
+  expect(await parLigne()).toBe(2);
+  await ouvrir(page, { contextes: [...BASE4, SIX[0]] });
+  expect(await parLigne()).toBe(3);
+  await page.setViewportSize({ width: 360, height: 640 });
+  expect(await parLigne()).toBe(3);
+});
+
+test('mêmes espaces et mêmes bords : Menu, Ma carte, Communiquer, M\'apaiser, Minuteur ; coins 22 px pour les cadres, 12 px pour les boutons ; pas de ligne', async ({ page }) => {
+  await page.setViewportSize({ width: 411, height: 807 });
+  await ouvrir(page);
+  const m = await page.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect(), st = (s) => getComputedStyle(document.querySelector(s));
+    const [menu, carte, com, ap, min, urg] = ['.btn-menu-cadre', '#cadre-carte', '.com', '#btn-apaiser', '.pied a', '#lien-pied-urgence'].map(r);
+    return { espaces: [carte.top - menu.bottom, com.top - carte.bottom, min.top - ap.bottom].map(Math.round), gauche: [r('.logo'), carte, com, ap, min].map((x) => Math.round(x.left)), droite: [menu, carte, com, ap, urg].map((x) => Math.round(x.right)),
+      cadres: ['#cadre-carte', '.com', '#bandeau'].map((s) => st(s).borderTopLeftRadius), boutons: ['#situations button', '.com a', '#btn-apaiser', '.pied a'].map((s) => st(s).borderTopLeftRadius),
+      lignes: [st('.entete').borderBottomColor, st('.pied').borderTopColor], hauteur: Math.round(ap.height), cadreMenu: st('.btn-menu-cadre').borderTopWidth };
+  });
+  expect(m).toEqual({ espaces: [16, 16, 16], gauche: [12, 12, 12, 12, 12], droite: [399, 399, 399, 399, 399], cadres: ['22px', '22px', '22px'], boutons: ['12px', '12px', '12px', '12px'],
+    lignes: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'], hauteur: 64, cadreMenu: '0px' });
+});
+
+test.describe('à la densité d\'un vrai téléphone (les lettres y sont placées sans arrondi au pixel)', () => {
+  test.use({ deviceScaleFactor: 2.625 });
+  test('point rose centré sur la hauteur des lettres : Menu, Paramètres, Mon profil', async ({ page }) => {
+    const ecart = (sel) => page.locator(sel).evaluate((c) => {
+      const pt = c.querySelector('.nora-point-nouveau').getBoundingClientRect();
+      const texte = document.createTreeWalker(c, NodeFilter.SHOW_TEXT).nextNode();
+      const s = document.createElement('span'); texte.replaceWith(s); s.append(texte);
+      const base = document.createElement('span'); base.style.cssText = 'display:inline-block;width:0;height:0'; s.append(base);
+      const st = getComputedStyle(c), x = document.createElement('canvas').getContext('2d');
+      x.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      return Math.abs(pt.top + pt.height / 2 - (base.getBoundingClientRect().bottom - x.measureText('P').actualBoundingBoxAscent / 2));
+    });
+    await ouvrir(page);
+    await btnMenu(page).click();
+    expect(await ecart('#menu-parametres')).toBeLessThan(1);
+    await page.goto('/parametres.html');
+    expect(await ecart('#label-mon-profil')).toBeLessThan(1);
+    await page.goto('/mon-profil.html');
+    expect(await ecart('#t-adapt')).toBeLessThan(1);
+  });
+});
+
 test('point rose de nouveauté : sur Menu (lu en description) et sur Paramètres dans le Menu', async ({ page }) => {
   await ouvrir(page, { profilAccordDemande: 'true' });
   await expect(btnMenu(page).locator('.nora-point-nouveau')).toBeVisible();

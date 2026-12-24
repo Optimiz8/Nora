@@ -113,6 +113,30 @@ test('toucher le mot ou le fond ne fait rien (pas de geste caché)', async ({ pa
   expect((await lus(page)).length).toBe(1);
 });
 
+for (const allume of [false, true]) {
+  test(`toucher la consigne la lit à voix haute, son ${allume ? 'allumé' : 'coupé'} ; le réglage du son et la consigne ne changent pas`, async ({ page }) => {
+    await ouvrir(page, [VOIX_LOCALE], { repondreVoix: allume });
+    const consigne = page.locator('#consigne');
+    const avant = await consigne.boundingBox();
+    await consigne.click();
+    await expect.poll(async () => (await lus(page)).map((x) => x.text)).toEqual(["Une question simple à la fois. Je réponds en touchant l'écran."]);
+    await expect(son(page)).toHaveAttribute('aria-pressed', String(allume));
+    await expect(consigne).toBeVisible();
+    expect(await consigne.boundingBox()).toEqual(avant);
+  });
+}
+
+test('toucher la consigne sans voix française : la page le dit, rien ne sort du cadre, une réponse efface le message', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await ouvrir(page, [VOIX_SERVEUR]);
+  await page.locator('#consigne').click();
+  await expect(page.locator('#consigne-parle')).toContainText('rien n\'est lu');
+  expect(await page.locator('#cadre').evaluate((c) => c.scrollHeight - c.clientHeight)).toBeLessThanOrEqual(1);
+  await reponse(page, 'OUI').click();
+  await expect(page.locator('#consigne-parle')).toBeHidden();
+  expect(await lus(page)).toEqual([]);
+});
+
 test('tailles : réponses, phrases, son et Agrandir d\'au moins 48 px ; OUI et NON côte à côte ; aucun mot sous les icônes', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await ouvrir(page);

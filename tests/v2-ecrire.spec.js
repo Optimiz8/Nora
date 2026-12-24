@@ -163,7 +163,7 @@ test('champ vide : « Montrer en grand » et « Lire » le disent, sans rien fai
   expect(await lus(page)).toEqual([]);
 });
 
-test('« Montrer en grand » ne se ferme que par son bouton : ni toucher, ni Échap, ni Entrée', async ({ page }) => {
+test('« Montrer en grand » se ferme par son bouton (ou le geste retour) : ni toucher, ni Échap, ni Entrée', async ({ page }) => {
   await ouvrir(page);
   await page.locator('#champ').fill('Merci de patienter');
   await page.getByRole('button', { name: 'Montrer en grand' }).click();
@@ -181,6 +181,58 @@ test('« Montrer en grand » ne se ferme que par son bouton : ni toucher, ni Éc
   await page.getByRole('button', { name: 'Retour au texte' }).click();
   await expect(grand).toBeHidden();
   await expect(page.locator('#champ')).toBeFocused();
+});
+
+test('« Montrer en grand » : le geste retour du téléphone revient au texte, sans quitter Écrire ; le bouton ne laisse rien dans l\'historique', async ({ page }) => {
+  await ouvrir(page);
+  await page.goto('/urgence.html');
+  await page.goto(URL);
+  await page.locator('#champ').fill('Merci de patienter');
+  for (let i = 0; i < 2; i++) {
+    await page.locator('#btn-grand').click();
+    await page.goBack();
+    await expect(page.locator('#grand')).toBeHidden();
+    await expect(page.locator('#champ')).toHaveValue('Merci de patienter');
+    await expect(page.locator('#champ')).toBeFocused();
+  }
+  await page.locator('#btn-grand').click();
+  await page.locator('#btn-retour-texte').click();
+  await expect(page.locator('#grand')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
+  await page.goBack();
+  await expect(page).toHaveURL(/urgence/);
+});
+
+for (const [w, h] of [[360, 640], [411, 807]]) {
+  test(`« Montrer en grand » à ${w}×${h} : texte court centré, texte long à gauche et lisible en entier`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await ouvrir(page);
+    const mesurer = () => page.evaluate(() => {
+      const t = document.getElementById('grand-texte').getBoundingClientRect(), b = document.querySelector('.grand-bas').getBoundingClientRect();
+      return { haut: t.top + scrollY, dessous: b.top - t.bottom, h: t.height, aligne: getComputedStyle(document.getElementById('grand-texte')).textAlign, large: document.documentElement.scrollWidth - innerWidth };
+    });
+    await page.locator('#champ').fill("J'ai besoin d'eau.");
+    await page.locator('#btn-grand').click();
+    let m = await mesurer();
+    expect(m.aligne).toBe('center');
+    expect(Math.abs(m.haut - m.dessous), 'autant de place au-dessus qu\'en dessous').toBeLessThanOrEqual(20);
+    await page.locator('#btn-retour-texte').click();
+    await page.locator('#champ').fill('Je ne peux pas parler en ce moment, merci de m\'écrire. '.repeat(15) + 'FIN');
+    await page.locator('#btn-grand').click();
+    m = await mesurer();
+    expect(m.aligne).not.toBe('center');
+    expect(m.haut).toBeGreaterThanOrEqual(0);
+    expect(m.haut).toBeLessThan(40);
+    expect(m.large).toBeLessThanOrEqual(0);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    expect((await mesurer()).dessous, 'la fin du texte se lit au-dessus des boutons').toBeGreaterThanOrEqual(0);
+  });
+}
+
+test('le champ n\'éblouit plus : fond de la page, texte crème', async ({ page }) => {
+  await ouvrir(page);
+  const c = await page.locator('#champ').evaluate((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.color]; });
+  expect(c).toEqual(['rgba(0, 0, 0, 0)', 'rgb(245, 228, 204)']);
 });
 
 test('le texte est là après un aller-retour vers une autre page, et plus là après fermeture de l\'appli', async ({ page, browser }) => {

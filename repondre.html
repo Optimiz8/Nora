@@ -43,7 +43,7 @@ body.nora-v2 { display: flex; flex-direction: column; }
 .cadre { position: relative; flex: 0 0 auto; height: 9.5rem; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; margin-bottom: 0.5rem; padding: 0.5rem 58px; border-radius: var(--radius-lg); background-color: var(--dark); text-align: center; }
 .cadre .agrandir { position: absolute; top: 2px; right: 2px; border: none; opacity: 0.85; }
 .cadre .son { position: absolute; right: 6px; bottom: 6px; }
-.consigne { margin: 0; color: var(--light); font-size: 1.45rem; font-weight: 700; line-height: 1.3; }
+.consigne { flex: 0 0 auto; min-height: 48px; margin: 0; padding: 0; border: none; border-radius: 8px; background: none; cursor: pointer; font-family: inherit; text-align: center; color: var(--light); font-size: 1.45rem; font-weight: 700; line-height: 1.3; }
 .grand { flex: 1 1 auto; align-self: stretch; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; }
 .grand-texte { flex: 0 1 auto; min-height: 0; max-width: 100%; overflow: hidden; color: var(--light); font-size: 2.6rem; font-weight: 800; line-height: 1.15; text-align: center; overflow-wrap: break-word; }
 .grand-texte.long { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
@@ -119,7 +119,8 @@ body.nora-v2 { display: flex; flex-direction: column; }
 <main id="contenu">
   <div class="cadre" id="cadre">
     <button type="button" class="icone agrandir" id="btn-agrandir" aria-label="Agrandir en plein écran" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M10 20H4v-6"/><path d="M4 20l7-7"/></svg></button>
-    <p class="consigne" id="consigne">Une question simple à la fois.<br>Je réponds en touchant l'écran.</p>
+    <button type="button" class="consigne" id="consigne">Une question simple à la fois.<br>Je réponds en touchant l'écran.</button>
+    <p class="parle" id="consigne-parle" role="status"></p>
     <div class="grand" id="grand" hidden>
       <div class="grand-texte" id="grand-texte" role="status"></div>
       <p class="parle" id="parle" role="status"></p>
@@ -168,6 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var phrasesLues = [];
 
   var consigne = document.getElementById('consigne');
+  var consigneParle = document.getElementById('consigne-parle');
   var grand = document.getElementById('grand');
   var grandTexte = document.getElementById('grand-texte');
   var parle = document.getElementById('parle');
@@ -215,18 +217,21 @@ document.addEventListener('DOMContentLoaded', function () {
     if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', fin);
     setTimeout(fin, 800);
   }
-  function dire(texte, sortie) {
-    if (!synth) { sortie.textContent = 'Ce téléphone ne sait pas lire à voix haute.'; return; }
+  function dire(texte, sortie, suite) {
+    if (!synth) { sortie.textContent = 'Ce téléphone ne sait pas lire à voix haute.'; if (suite) suite(); return; }
     quandVoixPretes(function () {
       var v = voixFrancaise();
-      if (!v) { sortie.textContent = "Ce téléphone n'a pas de voix française : rien n'est lu."; return; }
+      if (!v) { sortie.textContent = "Ce téléphone n'a pas de voix française : rien n'est lu."; if (suite) suite(); return; }
       var u = new SpeechSynthesisUtterance(texte);
       u.lang = 'fr-FR';
       u.voice = v;
       try { synth.cancel(); synth.speak(u); } catch (e) { sortie.textContent = "Ce téléphone n'a pas pu lire à voix haute."; return; }
-      sortie.textContent = 'Dit à voix haute.';
+      sortie.textContent = suite ? '' : 'Dit à voix haute.';   // consigne : pas de message, le cadre garde sa taille
+      if (suite) suite();
     });
   }
+  // La consigne touchée est lue, même si le son est coupé : c'est elle qu'on touche pour l'entendre.
+  consigne.addEventListener('click', function () { dire('Une question simple à la fois. Je réponds en touchant l\'écran.', consigneParle, ajusterTaille); });
   function taireVoix() { if (synth) { try { synth.cancel(); } catch (e) { /* rien à faire */ } } }
 
   /* ---------- Bouton de son : un seul réglage, gardé d'une fois sur l'autre (clé repondreVoix), coupé au départ ---------- */
@@ -276,6 +281,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function montrer(texte, mot) {
     phrase = texte;
     consigne.hidden = true;
+    consigneParle.textContent = '';
     grand.hidden = false;
     agrandir.hidden = false;
     parle.textContent = '';

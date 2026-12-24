@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.28
+> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.29
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,31 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.29] — 24 décembre 2026 — Retours des essais de la v2.28 : accueil, point rose, Écrire, Répondre, Urgence
+
+Choix faits par Marine sur maquette le 24/12 (`audits/retours-essais-v2.28.md`).
+
+### Corrigé
+- **Accueil : M'apaiser caché derrière Minuteur et Urgence.** Le téléphone annonçait une hauteur 56 px plus grande que l'écran. M'apaiser reste maintenant toujours visible au-dessus du pied, même dans ce cas, avec beaucoup de situations ou sur un écran court.
+- **Écrire, « Montrer en grand »** : le geste retour du téléphone revient au texte, au lieu d'aller à l'accueil.
+- **Urgence** : le lien de chaque contact (époux, mère…) est écrit partout : appeler, SMS, choix du contact, « C'est quoi, le 3114 ? », partie « Pour les secours ».
+- **Point rose** : centré sur la hauteur des lettres (Menu, Paramètres, Mon profil).
+
+### Changé
+- **Accueil plus aéré** : même espace entre Menu, Ma carte et Communiquer, et entre M'apaiser et Minuteur ; mêmes bords partout ; boutons plus hauts si l'écran le permet. Coins de 12 px pour ce qui se touche, 22 px pour un cadre qui contient des boutons.
+- **Accueil** : Menu sans cadre ; les lignes de l'en-tête et du pied n'apparaissent que si la page défile.
+- **Accueil, à partir de 5 situations** : 3 par ligne, le dessin au-dessus du mot (moins si le texte est très agrandi).
+- **Écrire** : le champ a le fond de la page, il n'éblouit plus. « Montrer en grand » : texte centré en hauteur ; centré aussi en largeur jusqu'à 4 lignes, aligné à gauche au-delà.
+
+### Ajouté
+- **Répondre** : toucher la consigne la lit à voix haute, même quand le son est coupé.
+
+### Technique
+- Aucune nouvelle clé, aucun nouveau texte, `nora-common.css` inchangé.
+- 17 nouveaux tests, dont la hauteur annoncée 56 px trop grande ; 738 tests OK.
 
 ---
 
