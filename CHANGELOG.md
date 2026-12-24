@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.29
+> Dernière mise à jour : 24 décembre 2026 — couvre jusqu'à v2.29.1
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,17 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.29.1] — 24 décembre 2026 — Icônes Accueil et Paramètres redessinées
+
+Choix fait par Marine sur maquette, à la taille réelle du téléphone, le 24/12 (variante A).
+
+### Changé
+- **Icône Accueil**, en haut de 26 pages : même dessin que la situation Maison (toit, murs, porte), au trait, tout crème, 24 px. Le nom lu par le lecteur d'écran (« Accueil ») et la zone à toucher (44 px) ne changent pas.
+- **Même fond partout** : la maison est posée sur le même petit carré clair sur les 26 pages. Il manquait sur 9 pages : À propos, Phrases prêtes (affichage et réglages), Confidentialité, Contacts d'urgence, FAQ, Informations médicales, Journal et Paramètres.
+- **Icône Paramètres** : une roue à 6 dents au trait, dans le même style, à la place de l'ancienne, qui ressemblait à une fleur. Aucune page ne l'affiche aujourd'hui (on ouvre Paramètres par le Menu, en texte) ; elle est prête si un bouton revient.
 
 ---
 
