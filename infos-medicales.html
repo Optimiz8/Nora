@@ -242,7 +242,8 @@
                 autresInfos: document.getElementById('autresInfos').value.trim()
             };
 
-            NoraStore.set('infosMedicales', infos);
+            // Pas enregistré (stockage plein) : NoraUI l'a déjà dit, la saisie reste à l'écran.
+            if (!NoraStore.set('infosMedicales', infos)) return;
             infosDepart = saisie();
             
             // Afficher le toast en bas de l'écran

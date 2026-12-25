@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.32
+> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.33
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,33 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.33] — 25 décembre 2026 — Données sûres
+
+Nora ne perd plus une donnée sans le dire, et ne dit plus « enregistré » quand ce n'est pas vrai. Défauts trouvés par la revue de la v2.32, reproduits avant correction. Choix de Marine : `audits/lot-donnees-sures.md`.
+
+### Corrigé
+- **Crise en double** : après avoir coché un déclencheur, un appui sur « Enregistrer » donne une seule crise et quitte le formulaire.
+- **Choix cochés** : changer de situation garde aussi ceux que la nouvelle n'affiche pas. Un choix masqué ici n'est ni compté ni enlevé par « Tout enlever ». Un ajout fait dans une autre situation reste sur la carte, et l'écran le montre pour pouvoir l'enlever.
+- **Crise restée ouverte** : commencée un autre jour et il y a plus de 6 heures, toucher la même situation demande quoi faire, avec la date.
+- **Stockage plein** : la crise en attente n'est plus effacée si l'enregistrement a échoué, et un message le dit.
+- **Infos médicales et contacts** : « enregistré » seulement si c'est vrai ; sinon la saisie reste à l'écran.
+- **Réinitialiser avec un wifi sans internet** ne bloque plus Nora, page Urgence comprise. Le texte de l'écran Écrire est effacé aussi.
+- **Ajouter une crise depuis le journal** pendant une crise n'efface plus la crise en cours. Le formulaire s'ouvre vide, à la date du jour (défaut déjà présent dans la V1).
+- **Journal illisible** : une copie est gardée sur le téléphone avant d'écrire par-dessus.
+- **« L'enregistrer »** inscrit la durée quand la fin est connue.
+
+### Modifié
+- **Sauvegarde** : après « Télécharger » ou « Envoyer », Nora demande « As-tu bien ton fichier de sauvegarde ? ». Elle n'est notée que si la réponse est oui.
+- **Message « Stockage plein »** : ne conseille plus de réinitialiser.
+- **« Plus tard »** : « Elle reste en attente sur l'accueil », au lieu de « On te redemandera demain ».
+
+### Technique
+- Format des données inchangé. Nouvelle clé `journalCrisesIllisible` (`local`, hors sauvegarde). `sw.js` : message `REFAIRE_COPIE`. `NoraUI.criseEnAttente()`, `NoraAjouts.venusDAilleurs()`.
+- `.claude/` ignoré par git ; numéros de commit des docs remis d'accord avec l'historique réécrit.
+- Nouveau `tests/v2-donnees-sures.spec.js`, wifi sans internet dans `tests/offline.spec.js` ; 886 tests OK.
 
 ---
 
@@ -163,7 +190,7 @@ V1 et V2 comparées fonction par fonction (`audits/comparaison-v1-v2.md`). Choix
 
 ## [2.27] — 24 décembre 2026 — Les actions de Ma carte : partager, appeler, s'apaiser, terminer la crise
 
-Fonctions du récapitulatif de la V1 (`recap.html`) remises sur Ma carte. Maquette, textes et décisions validés par Marine le 24/12 (`audits/actions-carte.md`). Une partie de ce travail était déjà en ligne, par erreur, dans le second commit nommé v2.26 (95d158a) ; cette version la termine.
+Fonctions du récapitulatif de la V1 (`recap.html`) remises sur Ma carte. Maquette, textes et décisions validés par Marine le 24/12 (`audits/actions-carte.md`). Une partie de ce travail était déjà en ligne, par erreur, dans le second commit nommé v2.26 (e1e1acc) ; cette version la termine.
 
 ### Ajouté
 - **Partager**, en haut de la carte : « Montrer un QR code » ou « Envoyer ma carte ». Le message reprend celui de la V1 et suit la carte (éléments masqués, accord). Le bouton annonce ce qui part : avec ou sans la position, et « Risque de me faire mal » s'il est coché (nouveau, absent du message de la V1). Rien ne part sans un appui.
@@ -511,7 +538,7 @@ Un manque de la bascule V2 (lot 16) : la V1 permettait d'ajouter ses propres él
 
 ## [2.21.11] — 19 décembre 2026 — Situations V2, pages construites à côté (lot 8)
 
-> Une première partie de ce lot est partie par erreur avec la 2.21.10 (commit d800cf7, lot 9) : `contextes-liste-v2.html`, `contexte-detail-v2.html`, `nora-situations-v2.js`, les textes de `nora-data.js`, `tests/v2-situations.spec.js` et l'adaptation de `tests/v2-listes.js` et de `tests/v2-profil.spec.js`, `sw.js`, `securite.spec.js`, `defilement.spec.js`. Cette version ajoute le numéro de version et les docs ; le code est inchangé.
+> Une première partie de ce lot est partie par erreur avec la 2.21.10 (commit c7fa0cc, lot 9) : `contextes-liste-v2.html`, `contexte-detail-v2.html`, `nora-situations-v2.js`, les textes de `nora-data.js`, `tests/v2-situations.spec.js` et l'adaptation de `tests/v2-listes.js` et de `tests/v2-profil.spec.js`, `sw.js`, `securite.spec.js`, `defilement.spec.js`. Cette version ajoute le numéro de version et les docs ; le code est inchangé.
 
 ### Ajouté
 - **`contextes-liste-v2.html`** : liste des situations, sans lien depuis les pages actuelles. Renommer, dupliquer (garde tout sauf le nom, juste après l'originale), monter, descendre, supprimer avec confirmation (jamais Extérieur), ajouter (part des réglages de départ d'Extérieur). Ordre de départ : Extérieur, Travail, Secours, Maison. Maximum de 6 situations. Un nom de plus de 12 lettres est signalé sans être refusé.
@@ -1053,7 +1080,7 @@ Objectif : rien de ce qui est écrit dans Nora (noms, textes, fichier de sauvega
 
 ---
 
-## [socle] — 10 décembre 2026 (commit 1379a9b, sans numéro de version)
+## [socle] — 10 décembre 2026 (commit 6902a45, sans numéro de version)
 
 ### Ajouté
 - **`nora-store.js`** (registre des clés de stockage, numéro de format, migrations, sauvegarde et restauration) et **`nora-ui.js`** (toast, modale, confirmation, échappement) — pas encore branchés sur les pages à cette date.
@@ -1067,14 +1094,14 @@ Objectif : rien de ce qui est écrit dans Nora (noms, textes, fichier de sauvega
 ## [2.16.2] — avril 2026
 
 ### Corrigé
-- **`nora-common.css`** — en-tête invisible (d'après le message du commit 5851785).
+- **`nora-common.css`** — en-tête invisible (d'après le message du commit 81ec779).
 
 ---
 
 ## [2.16.1] — avril 2026
 
 ### Corrigé
-- **`index.html`** — icônes invisibles dans l'en-tête (d'après le message du commit d77f0e7).
+- **`index.html`** — icônes invisibles dans l'en-tête (d'après le message du commit 0ba525c).
 
 ---
 

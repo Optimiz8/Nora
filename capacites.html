@@ -173,6 +173,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var STATUTS = V2.STATUTS_CAPACITE; // impossible, difficile, possible, incertain
   var items = [];      // capacités affichées, dans l'ordre : { id, emoji, label, formes, radios }
   var etat = {};       // id → identifiant du statut choisi
+  var horsEcran = {};  // statut → textes choisis dans une autre situation et pas affichés ici : gardés tels quels (Marine, 25/12)
   var memo = null;     // copie gardée par « Tout enlever » pour « Les remettre »
 
   function el(tag, classe, texte) {
@@ -193,6 +194,13 @@ document.addEventListener('DOMContentLoaded', function () {
       .sort(function (a, b) { return a.k - b.k || a.i - b.i; })
       .map(function (x) { return x.e; });
   }
+  // Ajouts d'une autre situation, déjà choisis.
+  var ailleurs = (function () {
+    var c = null, textes = [];
+    try { c = NoraStore.get('currentCapacites', {}); } catch (e) { c = null; }
+    STATUTS.forEach(function (s) { if (c && Array.isArray(c[s.id])) textes = textes.concat(c[s.id]); });
+    return NoraAjouts.venusDAilleurs('capacites', textes);
+  })();
   function formesDe(nom) {
     if (typeof nom === 'string') return [nom];
     return ['feminin', 'masculin', 'neutre'].map(function (f) { return nom[f]; }).filter(function (t) { return typeof t === 'string'; });
@@ -236,7 +244,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var ajoutes = perso.filter(function (p) { return visible(p.id); }).map(function (p) {
       return { id: p.id, emoji: typeof p.emoji === 'string' ? p.emoji : '', label: p.nom, formes: [p.nom], perso: true };
     });
-    if (ajoutes.length) groupes.push({ id: 'ajoutes', nom: 'Ajoutés par moi', items: trier(ajoutes, ordre) });
+    if (ajoutes.length || ailleurs.length) groupes.push({ id: 'ajoutes', nom: 'Ajoutés par moi', items: trier(ajoutes, ordre).concat(ailleurs) });
 
     items = [];
     sections.textContent = '';
@@ -302,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ---------- État : ce qui est déjà choisi ---------- */
   function lireChoix() {
-    etat = {};
+    etat = {}; horsEcran = {};
     var stocke = null;
     try { stocke = NoraStore.get('currentCapacites', {}); } catch (e) { stocke = null; }
     if (!stocke || typeof stocke !== 'object' || Array.isArray(stocke)) return;
@@ -313,7 +321,8 @@ document.addEventListener('DOMContentLoaded', function () {
         // Texte enregistré sous n'importe quel accord, ou avec l'ancien libellé : retrouvé par son identifiant.
         var ident = NoraStore.identifiant('capacite', texte);
         var trouve = items.filter(function (it) { return it.formes.indexOf(texte) !== -1 || (ident && it.id === ident); })[0];
-        if (trouve && !etat[trouve.id]) etat[trouve.id] = s.id;
+        if (!trouve) (horsEcran[s.id] = horsEcran[s.id] || []).push(texte);
+        else if (!etat[trouve.id]) etat[trouve.id] = s.id;
       });
     });
   }
@@ -337,9 +346,11 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('btn-remettre').hidden = !memo;
   }
   // Chaque choix va sur la carte dès qu'on le touche (décision du 13/12). Même forme que la V1 : des textes rangés par statut.
+  // Les choix que cette situation n'affiche pas restent.
   function enregistrer() {
     var sortie = { impossible: [], difficile: [], possible: [], incertain: [] };
     items.forEach(function (it) { if (etat[it.id]) sortie[etat[it.id]].push(it.label); });
+    Object.keys(horsEcran).forEach(function (s) { sortie[s] = sortie[s].concat(horsEcran[s]); });
     NoraStore.set('currentCapacites', sortie);
     dessinerEtat();
   }

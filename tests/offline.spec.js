@@ -312,6 +312,7 @@ test.describe('Réinitialiser', () => {
     await page.evaluate(async (name) => {
       const c = await caches.open(name);
       await c.put('/fichier-piege.js', new Response('piège'));
+      await c.put(new URL('./index.html', location.href).href, new Response('piège', { headers: { 'Content-Type': 'text/html' } }));
     }, STATIC_CACHE);
 
     await page.goto('/parametres.html');
@@ -319,10 +320,36 @@ test.describe('Réinitialiser', () => {
     await page.waitForURL(/index\.html|tutoriel\.html/, { timeout: 15000 });
 
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 60000 });
-    const piege = await page.evaluate(() => caches.match('/fichier-piege.js').then(r => !!r));
-    expect(piege, 'le fichier piégé doit avoir disparu').toBe(false);
+    // La copie neuve est téléchargée en arrière-plan, puis remplace l'ancienne.
+    await expect.poll(() => page.evaluate(() => caches.keys().then(k => k.join())), { timeout: 60000 }).toBe(STATIC_CACHE);
+    await expect.poll(() => page.evaluate(() => caches.match('/fichier-piege.js').then(r => !!r)), { message: 'le fichier piégé doit avoir disparu', timeout: 60000 }).toBe(false);
+    await expect.poll(() => page.evaluate(() => caches.match('./index.html').then(r => r.text())), { message: 'une page modifiée est remplacée' }).not.toBe('piège');
     const hasIndex = await page.evaluate(() => caches.match('./index.html').then(r => !!r));
     expect(hasIndex, 'la copie hors ligne est retéléchargée').toBe(true);
+  });
+
+  test('wifi sans internet : données effacées, et Nora s\'ouvre encore, Urgence comprise', async ({ page }) => {
+    await installNora(page);
+    await page.evaluate(() => {
+      localStorage.setItem('userPrenom', 'Alice');
+      localStorage.setItem('journalCrises', '[{"horodatage":"2026-12-01T10:00:00.000Z"}]');
+      sessionStorage.setItem('ecrireTexte', 'Un texte à moi');
+    });
+    await page.goto('/parametres.html');
+    networkDown = true; // le téléphone se dit connecté (navigator.onLine), mais rien ne répond
+    expect(await page.evaluate(() => navigator.onLine)).toBe(true);
+    await page.evaluate(() => resetAllData());
+    await page.waitForURL(/index\.html|tutoriel\.html/, { timeout: 15000 });
+    await expect(page).toHaveTitle(/Nora/);
+    const reste = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+    expect(reste).not.toContain('Alice');
+    expect(reste).not.toContain('horodatage');
+    expect(reste).not.toContain('Un texte à moi');
+    for (const p of ['urgence.html', 'index.html', 'parametres.html']) {
+      await page.goto('/' + p);
+      await expect(page, `${p} après la réinitialisation`).toHaveTitle(p === 'index.html' ? /Nora/ : titleOf(p));
+    }
+    await expect.poll(() => page.evaluate(() => caches.keys())).toEqual([STATIC_CACHE]);
   });
 
   test('hors ligne : la copie hors ligne est gardée (Nora reste utilisable)', async ({ page, context }) => {

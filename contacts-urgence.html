@@ -415,13 +415,14 @@
                 }
             });
 
-            if (needsSave) {
-                saveToStorage();
-            }
+            if (needsSave) enregistrerListe(contacts);
         }
 
-        function saveToStorage() {
-            NoraStore.set('contactsUrgence', contacts);
+        // Renvoie true si c'est bien enregistré. Sinon (stockage plein), NoraUI l'a déjà dit et la liste ne change pas.
+        function enregistrerListe(liste) {
+            if (!NoraStore.set('contactsUrgence', liste)) return false;
+            contacts = liste;
+            return true;
         }
 
         function updateAddButton() {
@@ -514,8 +515,7 @@
                 danger: true,
                 okLabel: 'Supprimer',
                 onOk: function () {
-                    contacts.splice(index, 1);
-                    saveToStorage();
+                    if (!enregistrerListe(contacts.filter((c, i) => i !== index))) return;
                     renderContacts();
                     updateAddButton();
                 }
@@ -572,17 +572,18 @@
                 remarque
             };
 
+            const liste = contacts.slice();
             if (editingIndex !== null) {
                 // Modification : garder l'ID existant
                 contact.id = contacts[editingIndex].id;
-                contacts[editingIndex] = contact;
+                liste[editingIndex] = contact;
             } else {
                 // Ajout : générer un nouvel ID unique
                 contact.id = 'contact_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-                contacts.push(contact);
+                liste.push(contact);
             }
 
-            saveToStorage();
+            if (!enregistrerListe(liste)) return;   // la fenêtre reste ouverte, avec ce qui est écrit
             renderContacts();
             updateAddButton();
             NoraUI.closeModal('contactModal');

@@ -1,6 +1,6 @@
 # Analyse des données — Nora
 
-> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.32 : durées justes, un seul calcul (v2.32) ; phrase à part « Je ne sais pas ce que je ressens » (v2.31) ; règles des insights inchangées depuis la v2.21 (comptage par identifiant)
+> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.33 : durée inscrite aussi par « L'enregistrer » quand la fin est connue (v2.33) ; durées justes, un seul calcul (v2.32) ; phrase à part « Je ne sais pas ce que je ressens » (v2.31) ; règles des insights inchangées depuis la v2.21 (comptage par identifiant)
 
 ---
 

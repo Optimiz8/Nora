@@ -97,7 +97,7 @@ test.describe('Formulaire de crise — stockage plein', () => {
     });
     await page.goto('/enregistrement-crise.html?mode=nouveau&retour=index');
     await page.click('#btnSave');
-    await expect(page.locator('.nora-toast')).toContainText('n\'a pas pu être enregistrée');
+    await expect(page.locator('.nora-toast')).toContainText('Stockage plein');
     await page.waitForTimeout(500);
     expect(page.url()).toContain('enregistrement-crise');
     const etat = await page.evaluate(() => ({ c: localStorage.getItem('criseEnCours'), b: localStorage.getItem('currentBesoins'), j: localStorage.getItem('journalCrises') }));

@@ -144,6 +144,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var situation = NoraStore.get('profilActuel') || 'exterieur';
   if (situation === 'commun') situation = 'exterieur';
   var ajoutes = [];
+  var ailleurs = NoraAjouts.venusDAilleurs('etats', liste('currentEtats'));   // ajouts d'une autre situation, déjà cochés
 
   function trier(elements, ordre) {
     return elements.map(function (e, i) { var o = ordre.indexOf(e.id); return { e: e, k: o === -1 ? 1e9 : o, i: i }; })
@@ -205,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ajoutes = perso.filter(function (p) { return visible(p.id); }).map(function (p) {
       return { id: p.id, emoji: typeof p.emoji === 'string' ? p.emoji : '', label: p.nom, perso: true };
     });
-    if (ajoutes.length) groupes.push({ id: 'ajoutes', nom: 'Ajoutés par moi', items: trier(ajoutes, ordre) });
+    if (ajoutes.length || ailleurs.length) groupes.push({ id: 'ajoutes', nom: 'Ajoutés par moi', items: trier(ajoutes, ordre).concat(ailleurs) });
 
     ids = []; lienUrgence = null;
     var ulTete = document.getElementById('tete');
@@ -248,14 +249,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ---------- État : ce qui est déjà choisi ---------- */
   var choisis = {}; // id → true
+  var horsEcran = []; // choix faits dans une autre situation et pas affichés ici : gardés tels quels (Marine, 25/12)
   function lireChoix() {
-    choisis = {};
+    choisis = {}; horsEcran = [];
     liste('currentEtats').forEach(function (e) {
-      if (!e || typeof e !== 'object') return;
+      if (!e || typeof e !== 'object') { horsEcran.push(e); return; }
       var id = typeof e.id === 'string' ? e.id : NoraStore.identifiant('etat', e.label);
       if (id) choisis[id] = true;
       // État ajouté par la personne, enregistré sans identifiant : retrouvé par son texte.
-      ajoutes.forEach(function (a) { if (typeof e.label === 'string' && a.label === e.label) choisis[a.id] = true; });
+      ajoutes.forEach(function (a) { if (typeof e.label === 'string' && a.label === e.label) { choisis[a.id] = true; id = a.id; } });
+      ailleurs.forEach(function (a) { if (a.label === e.label && a.origine.id === e.id) { choisis[a.id] = true; id = a.id; } });
+      if (!ids.some(function (it) { return it.id === id; })) horsEcran.push(e);
     });
   }
   function dessinerEtat() {
@@ -270,10 +274,10 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('btn-enlever').hidden = !!memo || n === 0;
     document.getElementById('btn-remettre').hidden = !memo;
   }
-  // Chaque choix va sur la carte dès qu'on le touche (décision du 13/12). Seuls les états affichés sont écrits.
+  // Chaque choix va sur la carte dès qu'on le touche (décision du 13/12). Les choix que cette situation n'affiche pas restent.
   function enregistrer() {
     NoraStore.set('currentEtats', ids.filter(function (it) { return choisis[it.id]; })
-      .map(function (it) { return { id: it.id, label: it.label, icon: it.emoji }; }));
+      .map(function (it) { return it.origine || { id: it.id, label: it.label, icon: it.emoji }; }).concat(horsEcran));
     dessinerEtat();
   }
   function basculer(item) {

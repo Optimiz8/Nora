@@ -569,6 +569,20 @@
         </div>
     </div>
 
+    <!-- Après « Télécharger » ou « Envoyer » : une page web ne peut pas savoir si le fichier est arrivé -->
+    <div class="modal" id="fichierModal" role="dialog" aria-modal="true" aria-labelledby="fichierTitre">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="fichierTitre">As-tu bien ton fichier de sauvegarde ?</h2>
+            </div>
+            <div class="modal-text">Il s'appelle «&nbsp;<span id="fichierNom" style="overflow-wrap:anywhere;"></span>&nbsp;». Regarde dans tes téléchargements, ou là où tu l'as envoyé.</div>
+            <div class="modal-actions pile">
+                <button type="button" class="modal-button principal" id="btnFichierOui">Oui, je l'ai</button>
+                <button type="button" class="modal-button secondary" id="btnFichierNon">Non, pas encore</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Choisir la voix -->
     <div class="nora-modal" id="voixModal" role="dialog" aria-modal="true" aria-labelledby="voixTitre">
         <div class="nora-modal-box voix-boite">
@@ -628,9 +642,24 @@
             a.download = nomSauvegarde('json');
             a.click();
             URL.revokeObjectURL(url);
-            const sizeKo = (blob.size / 1024).toFixed(1);
-            noterSauvegarde();
-            setTimeout(() => NoraUI.toast(`✅ Données exportées — ${sizeKo} Ko`, 2800), 1000);
+            demanderFichier();
+        }
+
+        // La sauvegarde n'est notée (et le rappel de l'accueil ne se tait) que si la personne a son fichier.
+        // Geste retour ou Échap : comme « Non, pas encore ».
+        function demanderFichier() {
+            // La fenêtre d'export est en train de quitter l'historique : on attend, sinon elle emporterait celle-ci.
+            if (history.state && history.state.noraFenetre === 'export') {
+                window.addEventListener('popstate', demanderFichier, { once: true });
+                return;
+            }
+            document.getElementById('fichierNom').textContent = nomSauvegarde('json').replace(/\.json$/, '');
+            NoraUI.openModal('fichierModal', {
+                onClose: function (raison) {
+                    if (raison === 'oui') { noterSauvegarde(); NoraUI.toast('✅ Sauvegarde notée', 2800); }
+                    else NoraUI.toast('La sauvegarde n\'est pas notée. Tu peux réessayer.', 4000);
+                }
+            });
         }
 
         // Envoi hors du téléphone par le menu de partage (Drive, mail…).
@@ -654,8 +683,7 @@
             if (!file) { exportData(); return; }
             try {
                 await navigator.share({ files: [file], title: 'Sauvegarde Nora' });
-                noterSauvegarde();
-                NoraUI.toast('✅ Sauvegarde envoyée', 2800);
+                demanderFichier();
             } catch (e) {
                 if (e && e.name === 'AbortError') return;
                 exportData();
@@ -748,21 +776,16 @@
             // Fermer la modale
             closeResetModal();
             // Supprimer toutes les données
-            NoraStore.clearAll();
+            if (!NoraStore.clearAll()) return;   // rien n'a pu être effacé : NoraUI l'a déjà dit
             // Recréer les contextes par défaut
             ensureDefaultContextes();
             NoraUI.toast('✅ Toutes les données ont été supprimées', 2800);
-            const goHome = () => setTimeout(() => { window.location.href = 'index.html'; }, 2000);
-            // Copie hors ligne des pages : effacée et retéléchargée seulement si le
-            // téléphone est connecté, sinon Nora ne s'ouvrirait plus hors ligne.
-            // Le cache des sons (nora-audio-stable) est gardé : il ne contient pas de code.
-            if (!navigator.onLine || !('caches' in window)) { goHome(); return; }
-            caches.keys()
-                .then(keys => Promise.all(keys.filter(k => k !== 'nora-audio-stable').map(k => caches.delete(k))))
-                .then(() => navigator.serviceWorker ? navigator.serviceWorker.getRegistrations() : [])
-                .then(regs => Promise.all(regs.map(r => r.unregister())))
-                .catch(err => console.error('Nora : copie hors ligne non effacée', err))
-                .then(goHome);
+            // Copie hors ligne des pages (aucune donnée personnelle) : le service worker la refait à neuf,
+            // et garde l'ancienne si le téléchargement n'aboutit pas (voir refaireCopie dans sw.js).
+            if (navigator.onLine && navigator.serviceWorker && navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({ type: 'REFAIRE_COPIE' });
+            }
+            setTimeout(() => { window.location.href = 'index.html'; }, 2000);
         }
 
         // La touche retour du téléphone ferme d'abord la fenêtre de sauvegarde (au lieu de quitter Paramètres).
@@ -837,6 +860,8 @@
             document.getElementById('btnCloseExportModal').addEventListener('click', closeExportModal);
             document.getElementById('btnDoExport').addEventListener('click', function() { closeExportModal(); exportData(); });
             document.getElementById('btnShareExport').addEventListener('click', function() { closeExportModal(); shareData(); });
+            document.getElementById('btnFichierOui').addEventListener('click', function() { NoraUI.closeModal('fichierModal', 'oui'); });
+            document.getElementById('btnFichierNon').addEventListener('click', function() { NoraUI.closeModal('fichierModal', 'non'); });
             document.getElementById('btnCloseImportModal').addEventListener('click', closeImportModal);
             document.getElementById('btnDoImport').addEventListener('click', function() { importData(); closeImportModal(); });
 

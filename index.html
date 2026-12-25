@@ -368,7 +368,7 @@ body.nora-v2 { --hv: 1vh; --e: clamp(12px, calc(5 * var(--hv) - 24px), 16px); --
     <p class="nora-modal-text">Souhaites-tu enregistrer cette crise dans ton journal ?</p>
     <div class="pile">
       <button type="button" class="nora-btn nora-btn--primary" id="btn-enregistrer-maintenant">Enregistrer maintenant<small>Ajouter au journal avec les données de la crise</small></button>
-      <button type="button" class="nora-btn nora-btn--secondary" id="btn-enregistrer-plus-tard">Plus tard<small>On te redemandera demain</small></button>
+      <button type="button" class="nora-btn nora-btn--secondary" id="btn-enregistrer-plus-tard">Plus tard<small>Elle reste en attente sur l'accueil</small></button>
       <button type="button" class="nora-btn nora-btn--secondary" id="btn-enregistrer-non">Non, je ne souhaite pas</button>
     </div>
   </div>
@@ -482,10 +482,20 @@ document.addEventListener('DOMContentLoaded', function () {
     NoraStore.remove(['criseATraiter', 'crisisEndTime']);
     NoraUI.goTo('ma-carte.html?s=' + encodeURIComponent(id));
   }
+  // « 21 décembre » si la crise a commencé un autre jour ET il y a plus de 6 heures, sinon null.
+  function jourOublie(ts) {
+    var d = new Date(parseInt(ts, 10));
+    if (isNaN(d.getTime()) || d.toDateString() === new Date().toDateString() || Date.now() - d.getTime() <= 6 * 3600000) return null;
+    return (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + d.toLocaleDateString('fr-FR', { month: 'long' });
+  }
   function ouvrir(id) {
     if (lire('criseEnCours', false) === true) {
-      // Carte déjà ouverte : on la rouvre. Après « Plus tard », c'est peut-être une nouvelle crise : on demande.
-      if (lire('profilActuel', null) === id && lire('criseATraiter', false) !== true) { continuer(id); return; }
+      // Carte déjà ouverte : on la rouvre. Après « Plus tard », ou si elle est restée ouverte depuis un autre
+      // jour, c'est peut-être une nouvelle crise : on demande.
+      var memeCarte = lire('profilActuel', null) === id && lire('criseATraiter', false) !== true;
+      var oubliee = memeCarte ? jourOublie(lire('crisisStartTime', null)) : null;
+      if (memeCarte && !oubliee) { continuer(id); return; }
+      document.getElementById('titre-nouvelle').textContent = oubliee ? 'Une crise est restée ouverte depuis le ' + oubliee : 'Une crise est déjà en cours';
       enAttente = id;
       var info = NoraSituationsV2.trouver(id);
       document.getElementById('nouvelle-continuer-nom').textContent = 'Continuer avec la carte ' + (info ? info.nom : 'Extérieur');
@@ -602,6 +612,17 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ---------- Nouvelle crise alors qu'une est en cours ---------- */
+  // Durée seulement si la fin est connue (« C'est passé » puis « Plus tard »). Même règle que le formulaire :
+  // au plus près de 5 minutes, et rien à partir de 10 heures.
+  function dureeConnue(debut, fin) {
+    var min = Math.round((parseInt(fin, 10) - parseInt(debut, 10)) / 60000);
+    if (!(min > 0 && min < 600)) return '';
+    min = Math.round(min / 5) * 5;
+    var h = Math.floor(min / 60), m = min % 60;
+    if (h === 0) return m === 0 ? '' : m + ' min';
+    return h + 'h' + (m === 0 ? '' : String(m).padStart(2, '0'));
+  }
+  // Renvoie true si la crise est bien dans le journal.
   function ajouterAuJournal() {
     var profil = lire('profilActuel', null) || 'commun';
     var info = NoraSituationsV2.trouver(profil) || (profil === 'commun' ? { emoji: '🌐', nom: 'Profil commun' } : { emoji: '📍', nom: 'Contexte' });
@@ -610,20 +631,21 @@ document.addEventListener('DOMContentLoaded', function () {
       horodatage: debut ? new Date(parseInt(debut, 10)).toISOString() : new Date().toISOString(),
       profil: profil, profilNom: info.nom, profilEmoji: info.emoji,
       capacites: lire('currentCapacites', {}), besoins: lire('currentBesoins', []), etats: lire('currentEtats', []),
-      typeCrise: '', typeManifestation: '', intensite: '', duree: '', declencheurs: [],
+      typeCrise: '', typeManifestation: '', intensite: '', duree: dureeConnue(debut, lire('crisisEndTime', null)), declencheurs: [],
       remarques: 'Enregistrement automatique', energie: '', chargeMentale: '', chargeSociale: '', manual: false
     };
     NoraStore.identifierCrise(entree);
     var journal = lire('journalCrises', []);
     journal.unshift(entree);
-    NoraStore.set('journalCrises', journal);
+    return NoraStore.set('journalCrises', journal);
   }
   function relancer(enregistrer) {
     NoraUI.closeModal('modale-nouvelle');
-    if (enregistrer) ajouterAuJournal();
-    nettoyerCrise();
     var id = enAttente;
     enAttente = null;
+    // Journal non écrit (stockage plein) : rien n'est effacé, la crise reste dans le bandeau.
+    if (enregistrer && !ajouterAuJournal()) { NoraUI.criseEnAttente(); return; }
+    nettoyerCrise();
     if (id) demarrer(id);
   }
   document.getElementById('btn-nouvelle-continuer').addEventListener('click', function () {

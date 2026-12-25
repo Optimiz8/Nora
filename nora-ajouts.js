@@ -230,6 +230,25 @@
         }
         p.hidden = !vide;
     }
+    /* ---------- Ajouts d'une autre situation ---------- */
+    // Choix cochés que Nora et cette situation ne connaissent pas (ajout fait dans une autre situation, ancien texte) :
+    // Ma carte les montre, l'écran aussi, pour pouvoir les enlever (Marine, 25/12). Rien n'entre dans les réglages.
+    // Un choix connu mais masqué ici n'en fait pas partie : il n'est pas sur la carte non plus.
+    var LISTES = { besoins: ['BESOINS', 'besoin'], etats: ['ETATS', 'etat'], capacites: ['CAPACITES', 'capacite'] };
+    function venusDAilleurs(type, choix) {
+        var connus = NORA_V2[LISTES[type][0]].map(function (x) { return x.id; });
+        var cfg = lireConfig(), ici = (estObjet(cfg[type]) && Array.isArray(cfg[type].personnalisees) ? cfg[type].personnalisees : []).filter(estAjout);
+        var vus = [];
+        return (Array.isArray(choix) ? choix : []).map(function (c) {
+            var nom = typeof c === 'string' ? c : estObjet(c) && typeof c.label === 'string' ? c.label : '';
+            var id = estObjet(c) && typeof c.id === 'string' ? c.id : NoraStore.identifiant(LISTES[type][1], nom);
+            if (!nom.trim() || connus.indexOf(id) !== -1 || ici.some(function (p) { return p.id === id || p.nom === nom; })) return null;
+            id = id || 'ailleurs:' + nom;
+            if (vus.indexOf(id) !== -1) return null;
+            vus.push(id);
+            return { id: id, emoji: estObjet(c) && typeof c.icon === 'string' ? c.icon : '', label: nom, formes: [nom], origine: c };
+        }).filter(Boolean);
+    }
     function boutonModifier(type, item, fini) {
         var b = el('button', 'nora-btn ajout-crayon');
         b.type = 'button';
@@ -248,6 +267,7 @@
         boutonAjouter: boutonAjouter,
         boutonModifier: boutonModifier,
         signalerVide: signalerVide,
+        venusDAilleurs: venusDAilleurs,
         NOM_MAX: NOM_MAX
     };
 })(window);

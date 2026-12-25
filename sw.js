@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nora-v2.32';
+const CACHE_VERSION = 'nora-v2.33';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const AUDIO_CACHE  = 'nora-audio-stable'; // Indépendant de la version — survit aux mises à jour
 
@@ -220,11 +220,40 @@ function estSonDeNora(adresse) {
   }
 }
 
+/* ---------- COPIE HORS LIGNE REFAITE À NEUF (Paramètres → Réinitialiser) ---------- */
+// La copie neuve est d'abord téléchargée en entier à côté. Si un seul fichier manque (wifi sans
+// internet…), l'ancienne reste en place : Nora doit toujours pouvoir s'ouvrir, page Urgence comprise.
+async function refaireCopie() {
+  const nomNeuf = `${STATIC_CACHE}-neuve`;
+  try {
+    await caches.delete(nomNeuf);
+    const neuve = await caches.open(nomNeuf);
+    await neuve.addAll(STATIC_ASSETS.map(url => new Request(url, { cache: 'reload' })));
+    const copie = await caches.open(STATIC_CACHE);
+    const gardes = new Set();
+    for (const requete of await neuve.keys()) {
+      await copie.put(requete, await neuve.match(requete));
+      gardes.add(requete.url);
+    }
+    for (const requete of await copie.keys()) {
+      if (!gardes.has(requete.url)) await copie.delete(requete);
+    }
+  } catch (e) {
+    console.warn('Nora : copie hors ligne non refaite, l\'ancienne est gardée', e);
+  }
+  await caches.delete(nomNeuf);
+}
+
 /* ---------- MESSAGES ---------- */
 self.addEventListener('message', event => {
   // Mise à jour demandée par sw-register.js (accueil, aucune crise en cours)
   if (event.data?.type === 'SKIP_WAITING') {
     self.skipWaiting();
+    return;
+  }
+
+  if (event.data?.type === 'REFAIRE_COPIE') {
+    event.waitUntil(refaireCopie());
     return;
   }
 

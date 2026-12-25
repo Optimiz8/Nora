@@ -142,6 +142,8 @@
         // Copie du journal faite par la migration 2, avant d'y ajouter les identifiants.
         // Gardée sur le téléphone, hors sauvegardes (elle en doublerait la taille).
         journalCrisesAvantMigration2: { type: J, forme: 'liste', cat: 'local' },
+        // Journal devenu illisible : son texte exact, copié ici avant que Nora n'écrive par-dessus. Même règle.
+        journalCrisesIllisible:   { type: J, forme: 'liste', cat: 'local' },
         // Copie des situations faite par la migration 3, avant toute conversion. Même règle.
         situationsAvantMigration3: { type: J, forme: 'objet', cat: 'local' },
 
@@ -352,14 +354,32 @@
     // renvoie « fallback » (ou null si aucun repli n'est fourni).
     function get(key, fallback) {
         var d = def(key);
-        return decode(d, rawGet(key, d.session), fallback === undefined ? null : fallback);
+        var repli = fallback === undefined ? null : fallback;
+        var v = decode(d, rawGet(key, d.session), repli);
+        return key === 'journalCrises' && !Array.isArray(v) ? repli : v;
+    }
+
+    /* ---------- JOURNAL ILLISIBLE ---------- */
+    // Un journal abîmé se lit comme un journal vide : la crise suivante l'écraserait.
+    // Son texte est d'abord ajouté à journalCrisesIllisible. Renvoie false si la copie n'a pas pu être faite :
+    // il ne faut alors rien écrire par-dessus.
+    function garderIllisible(raw) {
+        if (raw === null || raw === '') return true;
+        try { if (Array.isArray(JSON.parse(raw))) return true; } catch (e) { /* illisible */ }
+        var copies = decode(KEYS.journalCrisesIllisible, rawGet('journalCrisesIllisible', false), []);
+        if (!Array.isArray(copies)) copies = [];
+        if (copies.indexOf(raw) !== -1) return true;
+        return rawWrite('journalCrisesIllisible', JSON.stringify(copies.concat([raw])), false);
+    }
+    function copieFaite(key) {
+        return key !== 'journalCrises' || garderIllisible(rawGet(key, false));
     }
 
     // Renvoie true si la valeur a bien été enregistrée.
     function set(key, value) {
         var d = def(key);
         var raw = encode(d, key, value);
-        if (!writable(key)) return false;
+        if (!writable(key) || !copieFaite(key)) return false;
         return rawWrite(key, raw, d.session);
     }
 
@@ -390,7 +410,7 @@
     // où le comportement d'origine doit être reproduit au caractère près.
     function setRaw(key, raw) {
         var d = def(key);
-        if (!writable(key)) return false;
+        if (!writable(key) || !copieFaite(key)) return false;
         return rawWrite(key, String(raw), d.session);
     }
 
@@ -402,12 +422,16 @@
         return allKeys(false).filter(function (k) { return findDef(k) === fam; }).sort();
     }
 
-    // Efface tout le stockage local (réinitialisation de l'app), puis remet le numéro de format.
+    // Efface tout (réinitialisation de l'app), y compris ce qui n'est gardé que tant que l'appli est ouverte
+    // (texte de l'écran Écrire), puis remet le numéro de format.
+    // Marche aussi en lecture seule : la demande est d'effacer, il n'y a plus rien à protéger.
     function clearAll() {
-        if (!writable(VERSION_KEY)) return false;
-        var st = area(false);
-        if (!st) return false;
-        try { st.clear(); } catch (e) { return false; }
+        var st = area(false), session = area(true);
+        try { st.clear(); } catch (e) { signal('indisponible', VERSION_KEY); return false; }
+        try { if (session) session.clear(); } catch (e) { /* rien à faire */ }
+        state.status = 'ok';
+        state.readOnly = false;
+        state.version = FORMAT_VERSION;
         stamp(FORMAT_VERSION);
         return true;
     }
@@ -1184,10 +1208,12 @@
         allKeys(false).forEach(function (key) {
             if (isBackupKey(key)) snapshot[key] = rawGet(key, false);
         });
+        var copieAvant = rawGet('journalCrisesIllisible', false);
         for (k in snapshot) if (has(snapshot, k)) rawRemove(k, false);
 
-        var ok = true, count = 0;
+        var ok = garderIllisible(has(snapshot, 'journalCrises') ? snapshot.journalCrises : null), count = 0;
         for (k in clean) {
+            if (!ok) break;
             if (!has(clean, k)) continue;
             if (!rawWrite(k, clean[k], false)) { ok = false; break; }
             count++;
@@ -1197,6 +1223,8 @@
         if (!ok) {
             // Retour à l'état d'avant : ces valeurs tenaient déjà dans le stockage.
             for (k in clean) if (has(clean, k)) rawRemove(k, false);
+            if (copieAvant === null) rawRemove('journalCrisesIllisible', false);
+            else rawWrite('journalCrisesIllisible', copieAvant, false);
             for (k in snapshot) if (has(snapshot, k) && snapshot[k] !== null) rawWrite(k, snapshot[k], false);
             return fail('stockage-plein');
         }

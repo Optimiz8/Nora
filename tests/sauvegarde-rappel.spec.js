@@ -82,6 +82,7 @@ test.describe('Rappel de sauvegarde', () => {
     await expect(page.locator('#exportModal')).toBeVisible();
     expect(new URL(page.url()).hash).toBe('');
     await Promise.all([page.waitForEvent('download'), page.click('#btnDoExport')]);
+    await page.click('#btnFichierOui');
     const etat = await page.evaluate(() => ({ d: localStorage.getItem('lastExportDate'), p: localStorage.getItem('rappelSauvegardePlusTard') }));
     expect(Date.now() - Date.parse(etat.d)).toBeLessThan(60000);
     expect(etat.p).toBeNull();
@@ -120,7 +121,10 @@ test.describe('Envoi hors du téléphone', () => {
     await page.click('#cardExport');
     await expect(page.locator('#btnShareExport')).toBeVisible();
     await page.click('#btnShareExport');
-    await expect(page.locator('.nora-toast')).toContainText('Sauvegarde envoyée');
+    await expect(page.locator('#fichierModal')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('lastExportDate'))).toBeNull();
+    await page.click('#btnFichierOui');
+    await expect(page.locator('.nora-toast')).toHaveText('✅ Sauvegarde notée');
     const envoi = await page.evaluate(() => window.__partage);
     expect(envoi.nom).toMatch(/^nora-sauvegarde-\d{4}-\d\d-\d\d\.txt$/);
     const fichier = JSON.parse(envoi.texte);
@@ -143,6 +147,7 @@ test.describe('Envoi hors du téléphone', () => {
     await page.click('#btnShareExport');
     await page.waitForTimeout(500);
     expect(telechargement).toBe(false);
+    await expect(page.locator('#fichierModal')).toBeHidden();
     expect(await page.evaluate(() => localStorage.getItem('lastExportDate'))).toBeNull();
   });
 

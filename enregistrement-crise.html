@@ -690,7 +690,8 @@ function jourLocal(d) {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 function prefillFromCrisis() {
-    var startTime = NoraStore.get('crisisStartTime');
+    // Ajout depuis le journal : une autre crise que celle en cours, dont l'heure n'est pas reprise.
+    var startTime = RETOUR === 'index' ? NoraStore.get('crisisStartTime') : null;
     if (startTime) {
         var start = new Date(parseInt(startTime));
         // « Plus tard » a gardé l'heure de fin : la durée ne compte pas l'attente avant l'enregistrement.
@@ -939,10 +940,10 @@ function openTriggersModal() {
         }
     };
 
-    /* Ne pousse un état dans l'historique qu'à la première ouverture */
-    if (!document.getElementById('triggersModal').classList.contains('visible')) {
-        history.pushState({ noraModal: true }, '');
-    }
+    /* Déjà ouverte : la liste est seulement redessinée. La rouvrir ajouterait une étape à l'historique,
+       et « Enregistrer » resterait sur le formulaire (crise en double). */
+    if (NoraUI.isOpen('triggersModal')) { NoraUI.trapFocus('triggersModal'); return; }
+    history.pushState({ noraModal: true }, '');
     NoraUI.openModal('triggersModal');
 }
 
@@ -1169,9 +1170,11 @@ function updateBesEtaCapsPreview() {
 /* ---------- SAUVEGARDE ---------- */
 // Si le journal n'a pas pu être écrit (stockage plein), on reste sur le formulaire :
 // rien n'est effacé, la personne peut libérer de la place et réessayer.
+// « Elle reste en attente sur l'accueil » n'est vrai que pour la crise en cours :
+// une crise ajoutée depuis le journal ou modifiée garde le message général de Nora.
 function enregistrerJournal(journal) {
     if (NoraStore.set('journalCrises', journal)) return true;
-    NoraUI.toast('⚠️ Ta crise n\'a pas pu être enregistrée : le stockage est plein. Libère de l\'espace dans Paramètres, puis réessaie.', { duration: 8000, type: 'alerte' });
+    if (MODE !== 'edition' && RETOUR === 'index' && NoraStore.get('criseEnCours', false) === true) NoraUI.criseEnAttente();
     return false;
 }
 
@@ -1257,7 +1260,7 @@ function saveEntry() {
         NoraStore.identifierCrise(entry);
         journal.unshift(entry);
         if (!enregistrerJournal(journal)) return;
-        cleanupCrisisData();
+        if (RETOUR === 'index') cleanupCrisisData();   // ajout depuis le journal : la crise en cours reste (Marine, 25/12)
         if (RETOUR === 'journal') versJournal();
         else location.href = 'index.html';
     }

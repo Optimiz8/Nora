@@ -172,6 +172,8 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     check('obsolète : problème signalé', code === 'lecture-seule');
     check('obsolète : import refusé', store.importBackup({ version: '2.9' }).erreur === 'lecture-seule');
     check('obsolète : export porte le bon numéro', store.exportBackup().formatVersion === FV + 1);
+    // « Réinitialiser » doit effacer dans tous les cas, même quand Nora n'écrit plus rien.
+    check('obsolète : clearAll efface quand même', store.clearAll() === true && same(local.dump(), { noraFormatVersion: String(FV) }) && store.set('userPrenom', 'Bob') === true);
 }
 
 /* ---------- 5. Stockage plein ---------- */
@@ -181,6 +183,31 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     store.onProblem(c => { code = c; });
     check('plein : set renvoie false', store.set('journalCrises', [{ remarques: 'x'.repeat(500) }]) === false);
     check('plein : problème signalé', code === 'stockage-plein');
+}
+
+/* ---------- 5 bis. Journal illisible : copié avant d'être remplacé ---------- */
+{
+    const ABIME = '[{"horodatage":"2026-12-01';
+    const { store, local } = load({ noraFormatVersion: String(FV), journalCrises: ABIME });
+    check('illisible : se lit comme un journal vide, rien n\'est écrit', same(store.get('journalCrises', []), []) && local.getItem('journalCrises') === ABIME && local.getItem('journalCrisesIllisible') === null);
+    check('illisible : écriture acceptée', store.set('journalCrises', [{ remarques: 'a' }]) === true);
+    check('illisible : texte exact copié', same(store.get('journalCrisesIllisible'), [ABIME]));
+    store.set('journalCrises', [{ remarques: 'b' }]);
+    check('illisible : un journal sain n\'est jamais copié', same(store.get('journalCrisesIllisible'), [ABIME]));
+    store.setRaw('journalCrises', '{}');
+    store.set('journalCrises', []);
+    check('illisible : une 2e copie s\'ajoute à la première', same(store.get('journalCrisesIllisible'), [ABIME, '{}']));
+    check('illisible : hors sauvegarde', !('journalCrisesIllisible' in store.exportBackup().stockage));
+}
+{
+    const ABIME = '[' + 'x'.repeat(100);
+    const { store, local } = load({ noraFormatVersion: String(FV), journalCrises: ABIME }, 180);
+    check('illisible et plein : rien n\'est écrasé', store.set('journalCrises', []) === false && local.getItem('journalCrises') === ABIME);
+}
+{
+    const { store, local } = load({ noraFormatVersion: String(FV), journalCrises: '[cassé' });
+    const res = store.importBackup({ app: 'nora', formatVersion: FV, stockage: { userPrenom: 'Alice', journalCrises: '[{"remarques":"a"}]' } });
+    check('illisible : copié aussi avant un import', res.ok === true && same(store.get('journalCrisesIllisible'), ['[cassé']) && local.getItem('journalCrises') === '[{"remarques":"a"}]');
 }
 
 /* ---------- 6. Export puis import : identique clé par clé ---------- */

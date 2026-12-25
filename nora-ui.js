@@ -230,9 +230,11 @@
         if (!el) return null;
         var o = options || {};
         var existing = findOpen(el);
+        // Rouverte alors qu'elle l'est déjà : la page qui gère son geste retour continue de le gérer.
+        var dejaParLaPage = existing !== -1 && stack[existing].parLaPage;
         if (existing !== -1) closeEntry(existing, 'reouverture', true);
         var etat = global.history.state;
-        var parLaPage = o.retour === false || (!!etat && etat !== etatConnu && !lireRepere());
+        var parLaPage = dejaParLaPage || o.retour === false || (!!etat && etat !== etatConnu && !lireRepere());
         etatConnu = etat;
 
         var entry = {
@@ -241,6 +243,7 @@
             escape: o.escape !== false,
             visibleClass: o.visibleClass || 'visible',
             backdropHandler: null,
+            parLaPage: parLaPage,
             finRetour: null
         };
         if (o.closeOnBackdrop === true) {
@@ -430,7 +433,7 @@
 
     /* ---------- PROBLÈMES DE STOCKAGE ---------- */
     var STORE_MESSAGES = {
-        'stockage-plein': '⚠️ Stockage plein — Cette donnée n\'a pas pu être sauvegardée. Libère de l\'espace dans Paramètres → Réinitialiser.',
+        'stockage-plein': '⚠️ Stockage plein — Cette donnée n\'a pas pu être sauvegardée. Libère de l\'espace dans ton téléphone, puis réessaie.',
         'ecriture-impossible': '⚠️ Cette donnée n\'a pas pu être sauvegardée.',
         'indisponible': '⚠️ Le stockage de ce navigateur est indisponible : rien ne sera enregistré.',
         'lecture-seule': '⚠️ Nora doit se mettre à jour : ferme puis rouvre l\'application. Rien n\'est enregistré pour l\'instant.',
@@ -438,7 +441,16 @@
         'erreur-migration': '⚠️ Tes données n\'ont pas pu être mises à jour. Elles sont intactes, mais rien de nouveau n\'est enregistré. Fais une sauvegarde depuis Paramètres.'
     };
 
+    // La crise en cours n'a pas pu être écrite au journal. À appeler juste après l'échec, et seulement si
+    // elle est toujours en attente. Autre cause que le stockage plein : le message de cette cause reste affiché.
+    function criseEnAttente() {
+        if (dernierProbleme !== 'stockage-plein') return;
+        toast('⚠️ Stockage plein — Ta crise n\'est pas perdue : elle reste en attente sur l\'accueil. Libère de l\'espace dans ton téléphone, puis réessaie.', { duration: 8000, type: 'alerte' });
+    }
+
+    var dernierProbleme = null;
     function reportStore(code) {
+        dernierProbleme = code;
         if (STORE_MESSAGES[code]) toast(STORE_MESSAGES[code], { duration: 7000, type: 'alerte' });
     }
 
@@ -454,6 +466,7 @@
         escapeHtml: escapeHtml,
         toast: toast,
         hideToast: hideToast,
+        criseEnAttente: criseEnAttente,
         trapFocus: trapFocus,
         releaseFocus: releaseFocus,
         openModal: openModal,

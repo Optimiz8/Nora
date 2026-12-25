@@ -102,7 +102,9 @@ test('statuts déjà enregistrés (ancienne liste, autre accord) : retrouvés', 
   await expect(rond(page, 'Être touchée', 'impossible')).toHaveAttribute('aria-checked', 'true');
   await expect(rond(page, 'Parler', 'impossible')).toHaveAttribute('aria-checked', 'true');
   await expect(rond(page, 'Lire', 'possible')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('#compteur')).toHaveText('3 choisies');
+  // « M'asseoir » n'est plus dans les listes, mais Ma carte le montre : l'écran aussi, pour pouvoir l'enlever (v2.33)
+  await expect(rond(page, 'M\'asseoir', 'possible')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#compteur')).toHaveText('4 choisies');
   // Un texte enregistré qui n'est pas une liste de textes est ignoré sans erreur
   await ouvrir(page, { currentCapacites: { impossible: 'oui', possible: [1, null, { a: 1 }] } });
   await expect(page.locator('#compteur')).toHaveText('Aucune choisie');
