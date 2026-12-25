@@ -107,7 +107,6 @@ const PAGES = {
   'stats-approfondie.html': [AMI],
   'profil-crise.html': [AMI],
   'cartes-communication.html': [AMI],
-  'cartes-com-config.html': [AMI, ET],
   'sons.html': [AMI],
   'playlist.html': [AMI],
   'coherence.html': [],

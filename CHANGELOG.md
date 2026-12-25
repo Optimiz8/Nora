@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.33
+> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.34
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,32 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.34] — 25 décembre 2026 — Mes phrases, une seule page
+
+« Modifier mes phrases » (Répondre), « Gérer mes phrases » (Paramètres) et le raccourci du téléphone ouvrent la même page, qui fait tout. Choix de Marine : `audits/lot-mes-phrases.md`.
+
+### Ajouté
+- **Phrases prêtes** : toucher une phrase l'affiche ; « Modifier », en haut, montre sous chaque phrase le crayon, les flèches et, à l'écart, la corbeille ; « Terminé » les enlève. La page s'ouvre toujours sur la liste simple.
+- **Faire dire une phrase à voix haute** depuis cette page, avec la voix choisie dans Paramètres et le même réglage du son que Répondre.
+
+### Modifié
+- **Affichage en grand** : le même que dans Répondre, avec le sous-texte seul (ou le titre s'il n'y a pas de sous-texte). L'emoji et le titre ne sont plus en grand (décision de Marine). Il se ferme par « Fermer », Échap ou le geste retour, plus en touchant n'importe où. L'écran reste allumé.
+- **Téléphone couché** : une liste, au lieu de trois colonnes. Deux petits textes d'explication de « Gérer mes phrases » ne sont plus affichés.
+- **Retour** : ramène à la page d'où l'on vient, ou à l'accueil si on arrive par le raccourci.
+- **Déplacer** : la phrase reste sous le doigt, un deuxième appui déplace la même.
+
+### Corrigé
+- Modifier une phrase affichait « Phrase ajoutée ».
+- « Ajoutée », « modifiée », « supprimée » ou « remises » seulement si c'est vraiment enregistré ; sinon le texte écrit reste à l'écran.
+- Répondre : la liste et le son sont à jour quand on revient de Phrases prêtes.
+
+### Technique
+- Format des données inchangé ; ouvrir la page n'écrit rien.
+- Nouveaux `nora-plein.js` et `nora-plein.css`, sortis de `repondre.html` et partagés. `cartes-com-config.html` devient une page de renvoi, gardée hors ligne.
+- Nouveau `tests/v2-mes-phrases.spec.js` ; 907 tests OK.
 
 ---
 

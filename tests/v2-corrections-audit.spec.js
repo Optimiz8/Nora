@@ -308,10 +308,10 @@ for (const [duree, attendu] of [['1h30', '1h30'], ['47 min', '47 min'], ['2h', '
 
 /* ---------- 8 et 9. Phrases prêtes ---------- */
 
-const PAGES_PHRASES = ['cartes-com-config', 'cartes-communication', 'repondre'];
-test('phrases de départ : une seule liste, les mêmes textes dans les trois pages, rien d\'écrit à l\'ouverture', async ({ page }) => {
+const PAGES_PHRASES = ['cartes-communication', 'repondre'];
+test('phrases de départ : une seule liste, les mêmes textes dans les deux pages, rien d\'écrit à l\'ouverture', async ({ page }) => {
   await poser(page, {});
-  await page.goto('/cartes-com-config.html');
+  await page.goto('/cartes-communication.html');
   const liste = await page.evaluate(() => PHRASES_DEPART);
   expect(liste.map((p) => p.text)).toEqual(['Ne me touchez pas svp', 'Je ne peux pas parler', 'Besoin de silence', "Besoin de m'isoler", "J'ai besoin d'aide", 'Passage prioritaire CMI', 'Ouvrir une caisse', 'Laissez-moi svp', 'Je suis en surcharge']);
   expect(liste[1].sousTexte).toMatch(/C'est involontaire et ça peut être transitoire\.$/);
@@ -331,8 +331,9 @@ test('phrases déjà enregistrées : jamais changées par l\'ouverture des pages
 });
 test('modifier, déplacer, ajouter ou supprimer à partir des phrases de départ enregistre toute la liste', async ({ page }) => {
   await poser(page, {});
-  await page.goto('/cartes-com-config.html');
-  await page.locator('.btn-move-down').first().click();
+  await page.goto('/cartes-communication.html');
+  await page.click('#btnMode');
+  await page.locator('.btn-down-card').first().click();
   let l = JSON.parse(await lire(page, 'cartesCommunication'));
   expect(l).toHaveLength(9);
   expect(l.slice(0, 2).map((p) => p.id)).toEqual(['2', '1']);
@@ -342,10 +343,11 @@ test('modifier, déplacer, ajouter ou supprimer à partir des phrases de départ
   expect(l.map((p) => p.id)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9']);
 });
 for (const [w, pourcent] of [[375, 100], [320, 100], [360, 130]]) {
-  test(`Gérer mes phrases à ${w} px, texte ${pourcent} % : titres et textes entiers, boutons de 44 px dessous`, async ({ page }) => {
+  test(`Phrases prêtes, « Modifier », à ${w} px, texte ${pourcent} % : titres et textes entiers, boutons de 44 px dessous`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 667 });
     await poser(page, {});
-    await page.goto('/cartes-com-config.html');
+    await page.goto('/cartes-communication.html');
+    await page.click('#btnMode');
     await page.addStyleTag({ content: `html { font-size: ${pourcent}% !important; }` });
     const m = await page.evaluate(() => [...document.querySelectorAll('.card-row')].map((r) => {
       const t = r.querySelector('.card-row-title'), s = r.querySelector('.card-row-sub'), b = [...r.querySelectorAll('button')].map((x) => x.getBoundingClientRect());

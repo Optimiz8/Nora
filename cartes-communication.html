@@ -13,49 +13,113 @@
     <script src="nora-store.js"></script>
     <script src="nora-ui.js"></script>
     <script src="nora-data.js"></script>
+    <script src="nora-voix.js"></script>
+    <script src="nora-plein.js"></script>
+    <link rel="stylesheet" href="nora-plein.css">
     <title>Phrases prêtes</title>
     <style>
-        .main-content {
-            padding: 20px 16px var(--footer-height);
+        /* ---------- EN-TÊTE ---------- */
+        .nora-v2 .header { height: auto; min-height: var(--header-height); padding-top: 0.25rem; padding-bottom: 0.25rem; gap: 0.5rem; }
+        .page-title { flex: 1 1 auto; min-width: 0; font-size: min(1.125rem, 5.5vw); }
+        .btn-mode {
+            flex: 0 0 auto;
+            min-height: 48px;
+            padding: 0 0.75rem;
+            border: 2px solid var(--bord-vide);
+            border-radius: var(--radius-md);
+            background: none;
+            color: var(--light);
+            font-family: inherit;
+            font-size: min(1rem, 4.6vw);
+            font-weight: 700;
+            cursor: pointer;
         }
+        .btn-mode[data-mode="modifier"] { border-color: var(--accent); background-color: var(--accent); color: var(--dark); box-shadow: var(--shadow-selected); }
 
-        .intro-text {
-            font-size: 17px;
-            color: rgba(245, 228, 204, 0.75);
-            margin-bottom: 16px;
-            line-height: 1.5;
+        .main-content { padding: 1rem 1rem calc(var(--footer-height) + 1.5rem); }
+        .intro-text { margin-bottom: 1rem; color: var(--light); font-size: 1rem; line-height: 1.4; }
+        .nora-v2 [hidden] { display: none !important; }
+        .footer-button.center { min-height: 48px; font-family: inherit; font-size: 1rem; }
+
+        /* ---------- LISTE ---------- */
+        .cards-list { display: flex; flex-direction: column; gap: 0.625rem; }
+        .com-card, .card-row-phrase {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            width: 100%;
+            min-height: 56px;
+            padding: 0.5rem 0.75rem;
+            border: none;
+            border-radius: var(--radius-md);
+            background-color: var(--light);
+            color: var(--dark);
+            font-family: inherit;
+            text-align: left;
         }
+        .com-card { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .com-card:active { transform: scale(0.98); }
+        .com-card svg { flex: 0 0 auto; opacity: 0.8; }
+        .card-row-emoji { flex: 0 0 auto; font-size: 1.375rem; line-height: 1.2; }
+        .card-row-texts { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+        .card-row-title { display: block; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+        .card-row-sub { margin-top: 2px; font-size: 0.875rem; line-height: 1.35; }
 
-        /* ---------- TOGGLE ICONS ---------- */
+        /* ---------- LISTE À MODIFIER : boutons sous la phrase, corbeille à l'écart ---------- */
+        .card-row { padding: 0.5rem; border: 1px solid var(--bord-vide); border-radius: 14px; background-color: rgba(245, 228, 204, 0.08); }
+        .card-row-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+        .btn-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            border: 2px solid var(--bord-vide);
+            border-radius: var(--radius-md);
+            background: none;
+            color: var(--light);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-icon:active:not(:disabled) { background-color: rgba(245, 228, 204, 0.15); }
+        .btn-icon:disabled { opacity: 0.3; cursor: default; }
+        .btn-delete-card { margin-left: auto; }
+
+        .empty-state { padding: 2.5rem 1rem; text-align: center; color: var(--light); font-size: 1rem; line-height: 1.5; }
+        .empty-icon { margin-bottom: 0.75rem; font-size: 2.5rem; }
+
+        /* ---------- ICÔNES ET PHRASES DE DÉPART ---------- */
+        .reglages { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.25rem; }
         .icons-toggle-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 0.75rem;
+            width: 100%;
+            min-height: 52px;
+            padding: 0.5rem 1rem;
+            border: 1.5px solid rgba(245, 228, 204, 0.2);
+            border-radius: var(--radius-md);
             background: rgba(245, 228, 204, 0.07);
-            border: 1.5px solid rgba(245, 228, 204, 0.12);
-            border-radius: 12px;
-            padding: 12px 16px;
-            margin-bottom: 16px;
-        }
-
-        .icons-toggle-label {
-            font-size: 14px;
-            font-weight: 600;
             color: var(--light);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
         }
-
         .toggle-switch {
             width: 48px;
             height: 28px;
             background: rgba(46, 58, 89, 0.4);
             border-radius: 14px;
             position: relative;
-            cursor: pointer;
             transition: background 0.3s;
             flex-shrink: 0;
         }
 
-        .toggle-switch.active {
+        .icons-toggle-row[aria-checked="true"] .toggle-switch {
             background: var(--accent);
         }
 
@@ -70,140 +134,23 @@
             transition: transform 0.3s;
         }
 
-        .toggle-switch.active .toggle-knob {
+        .icons-toggle-row[aria-checked="true"] .toggle-switch .toggle-knob {
             transform: translateX(20px);
         }
 
-        /* ---------- CARD GRID ---------- */
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
-
-        .com-card {
-            background-color: var(--light);
-            border-radius: 14px;
-            padding: 18px 14px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-            transition: transform 0.15s;
-            min-height: 90px;
-            position: relative;
-        }
-
-        .com-card:active {
-            transform: scale(0.96);
-        }
-
-        .card-emoji-small {
-            position: absolute;
-            top: 9px;
-            left: 11px;
-            font-size: 18px;
-            line-height: 1;
-        }
-
-        .card-text {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--dark);
-            text-align: center;
-            line-height: 1.3;
-            display: -webkit-box;
-            -webkit-line-clamp: 4;
-            line-clamp: 4;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            word-break: break-word;
-        }
-
-        /* ---------- EMPTY STATE ---------- */
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: rgba(245, 228, 204, 0.8);
-        }
-
-        .empty-icon { font-size: 48px; margin-bottom: 16px; }
-        .empty-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--light); }
-        .empty-sub { font-size: 15px; line-height: 1.5; }
-
-        /* ---------- FULLSCREEN OVERLAY ---------- */
-        .fullscreen-overlay {
-            position: fixed;
-            inset: 0;
-            background-color: var(--bg);
-            z-index: 9999;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 28px;
-            cursor: pointer;
-        }
-
-        .fullscreen-overlay.visible {
-            display: flex;
-            animation: overlayIn 0.2s ease;
-        }
-
-        @keyframes overlayIn {
-            from { opacity: 0; }
-            to   { opacity: 1; }
-        }
-
-        .overlay-close {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            border: none;
-            background: rgba(245, 228, 204, 0.12);
+        .reset-btn {
+            width: 100%;
+            min-height: 48px;
+            padding: 0.75rem;
+            border: 1.5px solid var(--danger);
+            border-radius: var(--radius-md);
+            background: transparent;
             color: var(--light);
-            font-size: 28px;
+            font-size: 0.9375rem;
+            font-family: inherit;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            -webkit-tap-highlight-color: transparent;
-            z-index: 1;
         }
-
-        .overlay-close:active {
-            background: rgba(245, 228, 204, 0.25);
-        }
-
-        .overlay-icon-small {
-            position: absolute;
-            top: 20px;
-            left: 24px;
-            font-size: 32px;
-            line-height: 1;
-        }
-
-        .overlay-text {
-            font-size: var(--overlay-font-size, 64px);
-            font-weight: 700;
-            color: var(--light);
-            text-align: center;
-            line-height: 1.15;
-            margin-bottom: 28px;
-        }
-
-        .overlay-subtext {
-            font-size: 26px;
-            color: rgba(245, 228, 204, 0.8);
-            text-align: center;
-            line-height: 1.6;
-        }
+        .reset-btn:active { background-color: rgba(255, 70, 70, 0.1); }
 
         /* ---------- MODAL ---------- */
         .modal-backdrop {
@@ -227,14 +174,14 @@
         }
 
         .modal-title {
-            font-size: 18px;
+            font-size: 1.125rem;
             font-weight: 700;
             color: var(--dark);
             margin-bottom: 20px;
         }
 
         .modal-label {
-            font-size: 14px;
+            font-size: 0.875rem;
             font-weight: 600;
             color: var(--dark);
             margin-bottom: 6px;
@@ -242,7 +189,7 @@
         }
 
         .modal-label-sub {
-            font-size: 13px;
+            font-size: 0.8125rem;
             color: rgba(46, 58, 89, 0.8);
             margin-bottom: 8px;
             font-weight: normal;
@@ -255,7 +202,7 @@
             border-radius: 10px;
             padding: 12px 14px;
             font-family: inherit;
-            font-size: 16px;
+            font-size: 1rem;
             color: var(--dark);
             margin-bottom: 16px;
             box-sizing: border-box;
@@ -285,7 +232,7 @@
             border: 2px solid rgba(46, 58, 89, 0.2);
             background: transparent;
             color: var(--dark);
-            font-size: 16px;
+            font-size: 1rem;
             font-family: inherit;
             cursor: pointer;
         }
@@ -297,7 +244,7 @@
             border: none;
             background-color: var(--accent);
             color: var(--dark);
-            font-size: 16px;
+            font-size: 1rem;
             font-weight: 600;
             font-family: inherit;
             cursor: pointer;
@@ -314,7 +261,7 @@
         }
 
         .emoji-preview {
-            font-size: 40px;
+            font-size: 2.5rem;
             width: 56px;
             height: 56px;
             display: flex;
@@ -334,7 +281,7 @@
             border-radius: 10px;
             padding: 12px 14px;
             font-family: inherit;
-            font-size: 24px;
+            font-size: 1.5rem;
             color: var(--dark);
             box-sizing: border-box;
             text-align: center;
@@ -346,57 +293,90 @@
         }
 
 
-        /* ---------- LANDSCAPE ---------- */
-        @media (orientation: landscape) {
-            .cards-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-            .com-card {
-                min-height: 70px;
-            }
-            .fullscreen-overlay {
-                padding: 16px 28px;
-                overflow-y: auto;
-            }
-            .overlay-text {
-                font-size: min(var(--overlay-font-size, 64px), 9vh);
-                margin-bottom: 14px;
-            }
-            .overlay-subtext {
-                font-size: 18px;
-            }
+        /* ---------- CARD PREVIEW ---------- */
+        .card-preview-wrap {
+            margin-bottom: 16px;
         }
+
+        .card-preview-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: rgba(46, 58, 89, 0.8);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .card-preview {
+            border: 1.5px solid rgba(46, 58, 89, 0.15);
+            border-radius: 12px;
+            padding: 14px;
+            min-height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .card-preview-emoji-sm {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            font-size: 0.9375rem;
+            line-height: 1;
+        }
+
+        .card-preview-text {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--dark);
+            text-align: center;
+            line-height: 1.3;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            word-break: break-word;
+            width: 100%;
+        }
+
+        .card-preview-text.placeholder {
+            opacity: 0.35;
+            font-weight: 400;
+        }
+
+        .modal-sheet :focus-visible { outline-color: var(--dark); }
     </style>
 </head>
-<body>
+<body class="nora-v2">
     <header class="header">
-        <button class="back-button" id="btnRetour" data-nora-back aria-label="Retour">⬅️</button>
-        <h1 class="page-title" style="flex:1">Phrases prêtes</h1>
-        <button class="header-icon" id="btnAccueil" style="margin-left:auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
+        <button type="button" class="back-button" id="btnRetour" aria-label="Retour"></button>
+        <h1 class="page-title">Phrases prêtes</h1>
+        <button type="button" class="btn-mode" id="btnMode" data-mode="voir">Modifier</button>
+        <button type="button" class="header-icon" id="btnAccueil" data-nora-go="index.html" aria-label="Accueil"></button>
     </header>
 
     <main class="main-content">
-        <p class="intro-text">Appuie sur une phrase pour l'afficher en grand. Tu pourras la montrer à ton interlocuteur.</p>
-
-        <!-- Toggle icônes -->
-        <div class="icons-toggle-row">
-            <div class="icons-toggle-label">Afficher les icônes</div>
-            <div class="toggle-switch" id="iconsToggle">
-                <div class="toggle-knob"></div>
-            </div>
+        <p class="intro-text" id="intro">Appuie sur une phrase pour l'afficher en grand. Tu pourras la montrer à ton interlocuteur.</p>
+        <div class="cards-list" id="cardsList"></div>
+        <div class="reglages" id="reglages" hidden>
+            <button type="button" class="icons-toggle-row" id="iconsToggle" role="switch" aria-checked="true">
+                <span>Afficher les icônes</span>
+                <span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span>
+            </button>
+            <button type="button" class="reset-btn" id="btnReset">Remettre les phrases de départ</button>
         </div>
-
-        <div class="cards-grid" id="cardsGrid"></div>
+        <p class="nora-sr-only" id="statut" role="status" aria-live="polite"></p>
     </main>
 
     <footer class="footer">
-        <button class="footer-button center" id="btnAddCard">+ Ajouter une phrase</button>
+        <button type="button" class="footer-button center" id="btnAddCard">+ Ajouter une phrase</button>
     </footer>
 
-    <!-- Modal ajout carte -->
-    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-label="Nouvelle phrase">
+    <!-- Modal ajout / modification -->
+    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-label="Phrase prête">
         <div class="modal-sheet" id="modalSheet">
-            <div class="modal-title">Nouvelle phrase</div>
+            <div class="modal-title" id="modalTitle">Nouvelle phrase</div>
 
             <label class="modal-label">Emoji
                 <span class="modal-label-sub">Un seul emoji pour représenter la phrase</span>
@@ -411,7 +391,15 @@
             <label class="modal-label" for="textInput">Texte principal</label>
             <input type="text" class="modal-input" id="textInput" placeholder="Ex : Ne me touchez pas" maxlength="60">
 
-            <label class="modal-label" for="sousTexteInput">Sous-texte <span style="font-weight:400; opacity:0.7">(optionnel)</span></label>
+            <div class="card-preview-wrap">
+                <div class="card-preview-label">Aperçu de la phrase</div>
+                <div class="card-preview">
+                    <div class="card-preview-emoji-sm" id="cardPreviewEmoji" style="display:none"></div>
+                    <div class="card-preview-text placeholder" id="cardPreviewText">Ton texte apparaîtra ici</div>
+                </div>
+            </div>
+
+            <label class="modal-label" for="sousTexteInput">Sous-texte <span style="font-weight:400">(optionnel)</span></label>
             <textarea class="modal-input modal-textarea" id="sousTexteInput" placeholder="Ex : Ne me touchez pas, même pour aider. Merci." maxlength="200"></textarea>
 
             <div class="modal-actions">
@@ -421,181 +409,191 @@
         </div>
     </div>
 
-    <!-- Fullscreen overlay -->
-    <div class="fullscreen-overlay" id="fullscreenOverlay" role="dialog" aria-modal="true" aria-label="Phrase prête">
-        <button class="overlay-close" id="btnCloseOverlay" aria-label="Fermer">×</button>
-        <div class="overlay-icon-small" id="overlayIcon"></div>
-        <div class="overlay-text" id="overlayText"></div>
-        <div class="overlay-subtext" id="overlaySubtext"></div>
-    </div>
-
     <script>
-        /* ---------- STORAGE ---------- */
-        function getCards() {
-            return phrasesPretes();
+    document.addEventListener('DOMContentLoaded', function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var liste = $('cardsList');
+        var modif = false;      // vrai après « Modifier », faux au départ et après « Terminé »
+        var affichees = [];     // les phrases telles que dessinées
+        var aModifier = null;   // place de la phrase ouverte dans la fenêtre, null pour une nouvelle
+
+        NoraPlein.preparer();
+
+        /* ---------- Phrases : lues à chaque fois, écrites seulement après une action ---------- */
+        function lire() {
+            var l = phrasesPretes();
+            return Array.isArray(l) ? l : [];
         }
-
-        function saveCards(cards) {
-            NoraStore.set('cartesCommunication', cards);
+        // Vrai seulement si le téléphone a bien enregistré. Sinon, Nora affiche déjà son message.
+        function enregistrer(phrases) {
+            return NoraStore.set('cartesCommunication', phrases) !== false;
         }
-
-        /* ---------- ICONS TOGGLE ---------- */
-        function showIcons() {
-            return NoraStore.get('cartesShowIcons', true);
+        // Place actuelle de la phrase dessinée en position i (-1 si elle n'existe plus).
+        function place(phrases, i) {
+            var id = affichees[i] && affichees[i].id;
+            if (phrases[i] && phrases[i].id === id) return i;
+            return phrases.findIndex(function (p) { return p && p.id === id; });
         }
+        function icones() { return NoraStore.get('cartesShowIcons', true); }
 
-        function toggleIcons() {
-            const isActive = !showIcons();
-            NoraStore.set('cartesShowIcons', !!isActive);
-            document.getElementById('iconsToggle').classList.toggle('active', isActive);
-            renderCards();
-            NoraUI.toast(isActive ? 'Icônes affichées sur les phrases' : 'Icônes masquées sur les phrases', 2500);
+        /* ---------- Liste ---------- */
+        var DESSINS = {
+            edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13 7l4 4'],
+            up: ['M12 20V5', 'M6 11l6-6 6 6'],
+            down: ['M12 4v15', 'M6 13l6 6 6-6'],
+            delete: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v6', 'M14 11v6']
+        };
+        function bouton(action, i, nom, inactif) {
+            return `<button type="button" class="btn-icon btn-${action}-card" data-action="${action}" data-i="${i}" aria-label="${escapeHtml(nom)}" ${inactif ? 'disabled' : ''}>` +
+                `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${DESSINS[action].map(d => `<path d="${d}"/>`).join('')}</svg></button>`;
         }
-
-        function initToggle() {
-            document.getElementById('iconsToggle').classList.toggle('active', showIcons());
-        }
-
-        /* ---------- DYNAMIC FONT SIZE ---------- */
-        function getCardFontSize(len) {
-            if (len <= 15) return 15;
-            if (len <= 22) return 14;
-            if (len <= 30) return 13;
-            if (len <= 40) return 12;
-            return 11;
-        }
-
-        function adjustCardFonts() {
-            document.querySelectorAll('.card-text').forEach(el => {
-                el.style.fontSize = getCardFontSize(el.textContent.trim().length) + 'px';
-            });
-        }
-
-        function getOverlayFontSize(text) {
-            const len = text.length;
-            if (len <= 10) return 64;
-            if (len <= 16) return 52;
-            if (len <= 22) return 44;
-            if (len <= 30) return 36;
-            if (len <= 42) return 28;
-            return 22;
-        }
-
-        /* ---------- FORMAT ---------- */
-        function formatSubtext(text) {
-            if (!text) return '';
-            const safe = escapeHtml(text);
-            return safe.replace(/\. /g, '.<br>').replace(/\? /g, '?<br>');
-        }
-
-        /* ---------- RENDER ---------- */
-        function renderCards() {
-            const grid = document.getElementById('cardsGrid');
-            const cards = getCards();
-            const iconsOn = showIcons();
-
-            if (cards.length === 0) {
-                grid.innerHTML = `
-                    <div class="empty-state" style="grid-column:1/-1">
-                        <div class="empty-icon">💬</div>
-                        <div class="empty-title">Aucune phrase</div>
-                        <div class="empty-sub">Ajoute une phrase avec le bouton ci-dessous.</div>
-                    </div>`;
-                return;
+        function ligne(p, i) {
+            if (!p || typeof p !== 'object') return '';
+            var titre = String(p.text === undefined || p.text === null ? '' : p.text);
+            var emoji = icones() && p.emoji ? `<span class="card-row-emoji" aria-hidden="true">${escapeHtml(p.emoji)}</span>` : '';
+            if (!modif) {
+                if (typeof p.text !== 'string' || !titre.trim()) return '';   // rien à montrer en grand, comme dans Répondre
+                return `<button type="button" class="com-card" data-action="voir" data-i="${i}" aria-haspopup="dialog">${emoji}<span class="card-row-texts card-row-title">${escapeHtml(titre)}</span></button>`;
             }
-
-            grid.innerHTML = cards.map(card => `
-                <div class="com-card" data-card-id="${escapeHtml(card.id)}" role="button" aria-label="${escapeHtml(card.text)}">
-                    ${iconsOn ? `<div class="card-emoji-small">${escapeHtml(card.emoji)}</div>` : ''}
-                    <div class="card-text">${escapeHtml(card.text)}</div>
+            return `<div class="card-row" role="group" aria-label="${escapeHtml(titre)}">
+                <div class="card-row-phrase">${emoji}<div class="card-row-texts">
+                    <span class="card-row-title">${escapeHtml(titre)}</span>
+                    ${p.sousTexte ? `<div class="card-row-sub">${escapeHtml(p.sousTexte)}</div>` : ''}
+                </div></div>
+                <div class="card-row-actions">
+                    ${bouton('edit', i, 'Modifier ' + titre)}${bouton('up', i, 'Monter ' + titre, i === 0)}${bouton('down', i, 'Descendre ' + titre, i === affichees.length - 1)}${bouton('delete', i, 'Supprimer ' + titre)}
                 </div>
-            `).join('');
+            </div>`;
+        }
+        function dessiner() {
+            affichees = lire();
+            liste.innerHTML = affichees.map(ligne).join('') ||
+                '<div class="empty-state"><div class="empty-icon" aria-hidden="true">💬</div>Aucune phrase pour l\'instant.<br>Appuie sur le bouton ci-dessous pour en ajouter.</div>';
+            liste.querySelectorAll('.com-card').forEach(function (b) { b.appendChild(NoraPlein.dessinAgrandir()); });
+            $('iconsToggle').setAttribute('aria-checked', String(!!icones()));
+        }
+        function boutonDe(action, i) { return liste.querySelector(`[data-action="${action}"][data-i="${i}"]`); }
 
-            adjustCardFonts();
+        /* ---------- « Modifier » et « Terminé » ---------- */
+        $('btnMode').addEventListener('click', function () {
+            modif = !modif;
+            this.dataset.mode = modif ? 'modifier' : 'voir';
+            this.textContent = modif ? 'Terminé' : 'Modifier';
+            $('intro').hidden = modif;
+            $('reglages').hidden = !modif;
+            dessiner();
+            window.scrollTo(0, 0);
+        });
+
+        /* ---------- Changer l'ordre ---------- */
+        function deplacer(i, pas) {
+            var phrases = lire(), de = place(phrases, i), vers = de + pas;
+            if (de === -1 || vers < 0 || vers >= phrases.length) { dessiner(); return; }
+            var phrase = phrases.splice(de, 1)[0];
+            phrases.splice(vers, 0, phrase);
+            var action = pas < 0 ? 'up' : 'down';
+            var avant = boutonDe(action, i).getBoundingClientRect().top;
+            if (!enregistrer(phrases)) return;
+            dessiner();
+            // La phrase déplacée reste sous le doigt : un deuxième appui la déplace encore, pas sa voisine.
+            var b = boutonDe(action, vers);
+            window.scrollBy(0, b.getBoundingClientRect().top - avant);
+            (b.disabled ? boutonDe(pas < 0 ? 'down' : 'up', vers) : b).focus({ preventScroll: true });
+            $('statut').textContent = '« ' + phrase.text + ' » est maintenant en position ' + (vers + 1) + '.';
         }
 
-        /* ---------- OPEN CARD ---------- */
-        function openCard(id) {
-            const cards = getCards();
-            const card = cards.find(c => c.id === id);
-            if (!card) return;
-
-            const iconsOn = showIcons();
-            const iconEl = document.getElementById('overlayIcon');
-            iconEl.textContent = iconsOn ? card.emoji : '';
-            iconEl.style.display = iconsOn ? 'block' : 'none';
-
-            const overlayTextEl = document.getElementById('overlayText');
-            overlayTextEl.textContent = card.text;
-            overlayTextEl.style.setProperty('--overlay-font-size', getOverlayFontSize(card.text) + 'px');
-
-            const subEl = document.getElementById('overlaySubtext');
-            if (card.sousTexte) {
-                subEl.innerHTML = formatSubtext(card.sousTexte);
-                subEl.style.display = 'block';
-            } else {
-                subEl.style.display = 'none';
-            }
-
-            NoraUI.openModal('fullscreenOverlay');
+        /* ---------- Supprimer, remettre les phrases de départ ---------- */
+        function supprimer(i) {
+            NoraUI.confirm('Supprimer cette phrase ?', { danger: true, okLabel: 'Supprimer', onOk: function () {
+                var phrases = lire(), de = place(phrases, i);
+                if (de !== -1) phrases.splice(de, 1);
+                if (!enregistrer(phrases)) return;
+                dessiner();
+                NoraUI.toast('Phrase supprimée', 2500);
+            } });
         }
+        $('btnReset').addEventListener('click', function () {
+            NoraUI.confirm('Remettre toutes les phrases de départ ? Tes modifications seront perdues.', { okLabel: 'Remettre', onOk: function () {
+                if (!enregistrer(PHRASES_DEPART)) return;
+                dessiner();
+                NoraUI.toast('Phrases remises', 2500);
+            } });
+        });
 
-        function closeOverlay() {
-            NoraUI.closeModal('fullscreenOverlay');
-        }
+        /* ---------- Icônes ---------- */
+        $('iconsToggle').addEventListener('click', function () {
+            var actif = !icones();
+            if (NoraStore.set('cartesShowIcons', actif) === false) return;
+            dessiner();
+            NoraUI.toast(actif ? 'Icônes affichées sur les phrases' : 'Icônes masquées sur les phrases', 2500);
+        });
 
-        /* ---------- MODAL ---------- */
-        function openModal() {
-            document.getElementById('emojiInput').value = '';
-            document.getElementById('emojiPreview').textContent = '💬';
-            document.getElementById('textInput').value = '';
-            document.getElementById('sousTexteInput').value = '';
+        /* ---------- Fenêtre : nouvelle phrase ou modification ---------- */
+        function ouvrirFenetre(i) {
+            var p = i === null ? {} : affichees[i];
+            aModifier = i;
+            $('modalTitle').textContent = i === null ? 'Nouvelle phrase' : 'Modifier la phrase';
+            $('emojiInput').value = p.emoji || '';
+            $('textInput').value = p.text || '';
+            $('sousTexteInput').value = p.sousTexte || '';
+            apercu();
             NoraUI.openModal('modalBackdrop', { closeOnBackdrop: true });
         }
-
-        function closeModal() {
+        function tailleApercu(n) {
+            return n <= 15 ? 15 : n <= 22 ? 14 : n <= 30 ? 13 : n <= 40 ? 12 : 11;
+        }
+        function apercu() {
+            var emoji = $('emojiInput').value.trim() || '💬', texte = $('textInput').value, t = $('cardPreviewText'), e = $('cardPreviewEmoji');
+            $('emojiPreview').textContent = emoji;
+            t.textContent = texte || 'Ton texte apparaîtra ici';
+            t.classList.toggle('placeholder', !texte);
+            t.style.fontSize = tailleApercu(texte.length) / 16 + 'rem';
+            e.textContent = emoji;
+            e.style.display = icones() ? 'block' : 'none';
+        }
+        $('emojiInput').addEventListener('input', apercu);
+        $('textInput').addEventListener('input', apercu);
+        $('btnModalCancel').addEventListener('click', function () { NoraUI.closeModal('modalBackdrop'); });
+        $('btnModalSave').addEventListener('click', function () {
+            var ecrit = { emoji: $('emojiInput').value.trim() || '💬', text: $('textInput').value.trim(), sousTexte: $('sousTexteInput').value.trim() };
+            if (!ecrit.text) { $('textInput').focus(); return; }
+            var phrases = lire(), de = aModifier === null ? -1 : place(phrases, aModifier);
+            if (de === -1) phrases.push(Object.assign({ id: Date.now().toString() }, ecrit));
+            else phrases[de] = Object.assign({}, phrases[de], ecrit);
+            if (!enregistrer(phrases)) return;   // la fenêtre reste ouverte, avec ce qui est écrit
             NoraUI.closeModal('modalBackdrop');
-        }
+            dessiner();
+            if (de !== -1 && boutonDe('edit', de)) boutonDe('edit', de).focus({ preventScroll: true });
+            NoraUI.toast(de === -1 ? 'Phrase ajoutée' : 'Phrase modifiée', 2500);
+        });
+        $('btnAddCard').addEventListener('click', function () { ouvrirFenetre(null); });
 
-        function updateEmojiPreview() {
-            const val = document.getElementById('emojiInput').value.trim();
-            document.getElementById('emojiPreview').textContent = val || '💬';
-        }
-
-        function saveCard() {
-            const emoji = document.getElementById('emojiInput').value.trim() || '💬';
-            const text = document.getElementById('textInput').value.trim();
-            const sousTexte = document.getElementById('sousTexteInput').value.trim();
-
-            if (!text) { document.getElementById('textInput').focus(); return; }
-
-            const cards = getCards();
-            cards.push({ id: Date.now().toString(), emoji, text, sousTexte });
-            saveCards(cards);
-            closeModal();
-            renderCards();
-            NoraUI.toast('Phrase ajoutée', 2500);
-        }
-
-        document.getElementById('iconsToggle').addEventListener('click', toggleIcons);
-        document.getElementById('btnAddCard').addEventListener('click', openModal);
-        document.getElementById('modalSheet').addEventListener('click', function(e) { e.stopPropagation(); });
-        document.getElementById('btnModalCancel').addEventListener('click', closeModal);
-        document.getElementById('btnModalSave').addEventListener('click', saveCard);
-        document.getElementById('fullscreenOverlay').addEventListener('click', closeOverlay);
-        document.getElementById('btnCloseOverlay').addEventListener('click', function(e) { e.stopPropagation(); closeOverlay(); });
-        document.getElementById('emojiInput').addEventListener('input', updateEmojiPreview);
-        document.getElementById('cardsGrid').addEventListener('click', function(e) {
-            var card = e.target.closest('.com-card');
-            if (card) openCard(card.dataset.cardId);
+        liste.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-action]');
+            if (!b) return;
+            var i = Number(b.dataset.i), action = b.dataset.action;
+            if (action === 'voir') NoraPlein.ouvrir(NoraPlein.texteDe(affichees[i]), b);
+            if (action === 'edit') ouvrirFenetre(i);
+            if (action === 'up') deplacer(i, -1);
+            if (action === 'down') deplacer(i, 1);
+            if (action === 'delete') supprimer(i);
         });
 
-        window.addEventListener('DOMContentLoaded', () => {
-            initToggle();
-            renderCards();
+        /* ---------- Retour : la page d'où l'on vient ; l'accueil si on arrive par le raccourci ou l'ancienne adresse ---------- */
+        $('btnRetour').addEventListener('click', function () {
+            var venu = false;
+            try {
+                var avant = new URL(document.referrer);
+                venu = avant.origin === location.origin && !/\/cartes-com-config(\.html)?$/.test(avant.pathname);
+            } catch (e) { /* aucune page d'avant */ }
+            NoraUI.goBack(venu ? null : 'index.html');
         });
+
+        dessiner();
+        window.addEventListener('pageshow', function (e) { if (e.persisted) dessiner(); });
+    });
     </script>
     <script src="nora-scroll.js"></script>
-<script src="sw-register.js"></script>
+    <script src="sw-register.js"></script>
 </body>
 </html>

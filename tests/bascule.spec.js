@@ -15,6 +15,7 @@ const RENVOIS = {
   'carte-config.html': 'contextes-liste.html',
   'contexte-commun.html': 'contextes-liste.html',
   'recap-exemple.html': 'contextes-liste.html',
+  'cartes-com-config.html': 'cartes-communication.html',   // v2.34 : une seule page pour les phrases
 };
 // Restes connus, retirés au lot 17 : le parcours page par page de nora-data.js (plus appelé par aucune page).
 const RESTES_LOT_17 = { 'nora-data.js': ['recap.html'] };

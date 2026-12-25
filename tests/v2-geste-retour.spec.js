@@ -32,9 +32,8 @@ const QUESTION = "Fermer sans enregistrer ? Ce que tu viens d'écrire sera perdu
 
 // [page, comment ouvrir, fenêtre, bouton qui ferme]
 const FENETRES = [
-  ['cartes-com-config', '#btnAddCard', '#modalBackdrop', '#btnModalCancel'],
   ['cartes-communication', '#btnAddCard', '#modalBackdrop', '#btnModalCancel'],
-  ['cartes-communication', '.com-card', '#fullscreenOverlay', '#btnCloseOverlay'],
+  ['cartes-communication', '.com-card', '#plein', '#plein-fermer'],
   ['contacts-urgence', '#btnAddContact', '#contactModal', '#btnModalCancel'],
   ['contacts-urgence', '.btn-edit-contact', '#contactModal', '#btnModalCancel'],
   ['contacts-urgence', '.btn-delete-contact', '#noraDialog', '#noraDialog .nora-btn--secondary'],
@@ -88,7 +87,6 @@ for (const [url, declencheur, fenetre, fermer] of FENETRES) {
 }
 
 const SAISIES = [
-  ['cartes-com-config', '#btnAddCard', '#textInput', '#modalBackdrop'],
   ['cartes-communication', '#btnAddCard', '#textInput', '#modalBackdrop'],
   ['contacts-urgence', '#btnAddContact', '#inputNom', '#contactModal'],
   ['contextes-liste', '#btn-ajouter', '#fen-nom', '#modale-nom'],

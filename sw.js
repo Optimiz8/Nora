@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nora-v2.33';
+const CACHE_VERSION = 'nora-v2.34';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const AUDIO_CACHE  = 'nora-audio-stable'; // Indépendant de la version — survit aux mises à jour
 
@@ -21,7 +21,6 @@ const STATIC_ASSETS = [
   './mon-profil.html',
   './contextes-liste.html',
   './contexte-detail.html',
-  './cartes-com-config.html',
   './cartes-communication.html',
   './cliqueur.html',
   './coherence.html',
@@ -50,14 +49,18 @@ const STATIC_ASSETS = [
   './contexte-commun.html',
   './recap.html',
   './recap-exemple.html',
+  // Ancienne page « Gérer mes phrases » (v2.34) : renvoie vers Phrases prêtes
+  './cartes-com-config.html',
   // CSS, JS partagés & manifest
   './nora-common.css',
   './lire.css',
+  './nora-plein.css',
   './lire.js',
   './nora-qr.js',
   './nora-ajouts.js',
   './nora-carte.js',
   './nora-voix.js',
+  './nora-plein.js',
   './nora-data.js',
   './nora-exemple.js',
   './nora-profil-v2.js',

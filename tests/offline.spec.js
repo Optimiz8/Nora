@@ -24,6 +24,7 @@ const PAGES_WITH_PARAMS = ['contexte-detail.html'];
 const REDIRECTIONS = {
   'carte.html': 'urgence.html', 'recap.html': 'ma-carte.html', 'carte-config.html': 'contextes-liste.html',
   'contexte-commun.html': 'contextes-liste.html', 'recap-exemple.html': 'contextes-liste.html',
+  'cartes-com-config.html': 'cartes-communication.html',
 };
 
 function titleOf(page) {
