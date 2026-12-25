@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="nora-common.css">
     <script src="nora-store.js"></script>
     <script src="nora-ui.js"></script>
+    <script src="nora-data.js"></script>
     <title>Phrases prêtes</title>
     <style>
         .main-content {
@@ -92,6 +93,7 @@
             border-radius: 12px;
             padding: 12px 14px;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 10px;
         }
@@ -104,32 +106,30 @@
         }
 
         .card-row-texts {
-            flex: 1;
+            flex: 1 1 calc(100% - 46px);
             min-width: 0;
+            overflow-wrap: anywhere;
         }
 
         .card-row-title {
-            font-size: 15px;
+            font-size: 1.0625rem;
+            line-height: 1.3;
             font-weight: 600;
             color: var(--dark);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         .card-row-sub {
-            font-size: 12px;
+            font-size: 0.875rem;
+            line-height: 1.35;
             color: rgba(46, 58, 89, 0.8);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
             margin-top: 2px;
         }
 
         .card-row-actions {
             display: flex;
-            gap: 4px;
-            flex-shrink: 0;
+            justify-content: flex-end;
+            gap: 8px;
+            width: 100%;
         }
 
         .btn-icon {
@@ -470,27 +470,11 @@
     </div>
 
     <script>
-        const DEFAULT_CARDS = [
-            { id: '1', emoji: '🚫', text: 'Ne me touchez pas svp', sousTexte: 'Ne me touchez pas, même pour aider. Merci.' },
-            { id: '2', emoji: '🤫', text: 'Je ne peux pas parler', sousTexte: 'Je suis temporairement mutique. Je vous entends mais je ne peux pas répondre verbalement. C\'est involontaire et ça peut être transitoire.' },
-            { id: '3', emoji: '🔕', text: 'Besoin de silence', sousTexte: "J'ai besoin de calme et de silence complet. Merci de ne pas me parler svp." },
-            { id: '4', emoji: '🚪', text: "Besoin de m'isoler", sousTexte: "Je suis en surcharge sensorielle. J'ai besoin de m'isoler dans un endroit calme svp." },
-            { id: '5', emoji: '🆘', text: "J'ai besoin d'aide", sousTexte: "Je fais une crise autistique. Aidez-moi svp à trouver un endroit calme et sombre." },
-            { id: '6', emoji: '🪪', text: 'Passage prioritaire CMI', sousTexte: "Je bénéficie d'une CMI mention priorité. Pourriez-vous me laisser passer en priorité svp ?" },
-            { id: '7', emoji: '🙏', text: 'Ouvrir une caisse', sousTexte: "Pourriez-vous ouvrir une caisse prioritaire svp ? Je suis en situation de handicap." },
-            { id: '8', emoji: '✋', text: 'Laissez-moi svp', sousTexte: "J'ai besoin de temps. Je reviendrai vers vous quand je pourrai." },
-            { id: '9', emoji: '🧠', text: 'Je suis en surcharge', sousTexte: "Merci de me laisser tranquille et de m'aider à réduire au maximum les stimulations sensorielles." }
-        ];
-
         let editingId = null;
 
         /* ---------- STORAGE ---------- */
         function getCards() {
-            if (!NoraStore.getRaw('cartesCommunication')) {
-                NoraStore.set('cartesCommunication', DEFAULT_CARDS);
-                return DEFAULT_CARDS;
-            }
-            return NoraStore.get('cartesCommunication', []);
+            return phrasesPretes();
         }
 
         function saveCards(cards) {
@@ -659,7 +643,7 @@
         /* ---------- RESET ---------- */
         function confirmReset() {
             NoraUI.confirm('Remettre toutes les phrases de départ ? Tes modifications seront perdues.', function() {
-                NoraStore.set('cartesCommunication', DEFAULT_CARDS);
+                NoraStore.set('cartesCommunication', PHRASES_DEPART);
                 renderCards();
                 NoraUI.toast('Phrases remises', 2500);
             });

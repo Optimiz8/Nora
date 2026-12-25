@@ -472,18 +472,6 @@
         function pct(part, total) { return total > 0 ? Math.round((part / total) * 100) : 0; }
         function avgArr(arr) { if (!arr.length) return null; var s = 0; for (var i = 0; i < arr.length; i++) s += arr[i]; return parseFloat((s / arr.length).toFixed(1)); }
         function formatMins(m) { m = Math.round(m); if (m < 60) return m + ' min'; var h = Math.floor(m/60), r = m%60; return r > 0 ? h + 'h' + (r < 10 ? '0' : '') + r : h + 'h'; }
-        function parseDuration(str) {
-            if (!str) return null;
-            str = str.toLowerCase().trim();
-            var mins = 0, found = false;
-            var hMatch = str.match(/(\d+)\s*h/);
-            if (hMatch) { mins += parseInt(hMatch[1], 10) * 60; found = true; }
-            var mMatch = str.match(/(\d+)\s*(min|mn|m\b)/);
-            if (mMatch) { mins += parseInt(mMatch[1], 10); found = true; }
-            if (!found) { var n = str.match(/^(\d+)$/); if (n) { mins = parseInt(n[1], 10); found = true; } }
-            return (found && mins > 0) ? mins : null;
-        }
-
         function normDeclencheurs(arr) {
             if (!Array.isArray(arr)) return [];
             return arr.map(function(d) { return typeof d === 'string' ? { nom: d, intensite: null } : d; });
@@ -562,7 +550,7 @@
                 if (caps.difficile) for (var cd = 0; cd < caps.difficile.length; cd++) capDifficile.push(caps.difficile[cd]);
                 var bess = e.besoins || [];
                 for (var be2 = 0; be2 < bess.length; be2++) { var bl = extractLabel(bess[be2]); if (bl) besoinArr.push(bl); }
-                if (e.duree) { var dm = parseFloat(e.duree); if (!isNaN(dm) && dm > 0) { durees.push(dm); if (e.typeManifestation === 'Meltdown') meltdownDurees.push(dm); else if (e.typeManifestation === 'Shutdown') shutdownDurees.push(dm); } }
+                var dm = dureeEnMinutes(e.duree); if (dm !== null) { durees.push(dm); if (e.typeManifestation === 'Meltdown') meltdownDurees.push(dm); else if (e.typeManifestation === 'Shutdown') shutdownDurees.push(dm); }
             }
 
             var avgIntensity = avgArr(intensities);
@@ -1349,7 +1337,7 @@
                 var bess = e.besoins || [];
                 for (var be2 = 0; be2 < bess.length; be2++) { var bl = extractLabel(bess[be2]); if (bl) besoinArr.push(bl); }
                 if (e.horodatage) { var hh = new Date(e.horodatage).getHours(); hourCounts[hh < 6 ? 0 : hh < 12 ? 1 : hh < 18 ? 2 : 3]++; }
-                if (e.duree) { var dm = parseDuration(e.duree); if (dm !== null) durees.push(dm); }
+                if (e.duree) { var dm = dureeEnMinutes(e.duree); if (dm !== null) durees.push(dm); }
             }
             var trigCatFreq = {};
             for (var tk in triggerFreq) { var parts = tk.split(' — '); var cat = parts.length > 1 ? parts[0] : 'Divers'; trigCatFreq[cat] = (trigCatFreq[cat] || 0) + triggerFreq[tk]; }

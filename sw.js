@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nora-v2.31';
+const CACHE_VERSION = 'nora-v2.32';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const AUDIO_CACHE  = 'nora-audio-stable'; // Indépendant de la version — survit aux mises à jour
 
@@ -206,6 +206,20 @@ async function cacheFirst(request, cacheName) {
   return response || Response.error();
 }
 
+// Seulement un fichier .opus ou .mp3 du dossier des sons de Nora (sons.html choisit selon le navigateur),
+// sans « ?… » ni « #… » : la CSP des pages ne s'applique pas ici, une autre adresse pourrait servir à envoyer des données dehors.
+function estSonDeNora(adresse) {
+  if (typeof adresse !== 'string') return false;
+  try {
+    const url = new URL(adresse, self.location.href);
+    const dossier = new URL('./assets/audio/', self.location.href);
+    return url.origin === dossier.origin && url.pathname.startsWith(dossier.pathname) &&
+      /\.(opus|mp3)$/.test(url.pathname) && !url.search && !url.hash;
+  } catch (e) {
+    return false;
+  }
+}
+
 /* ---------- MESSAGES ---------- */
 self.addEventListener('message', event => {
   // Mise à jour demandée par sw-register.js (accueil, aucune crise en cours)
@@ -216,7 +230,7 @@ self.addEventListener('message', event => {
 
   // Cache à la demande pour les sons de préréglages
   if (event.data?.type === 'CACHE_AUDIO') {
-    const urls = event.data.urls || [];
+    const urls = Array.isArray(event.data.urls) ? event.data.urls.filter(estSonDeNora) : [];
     event.waitUntil(
       caches.open(AUDIO_CACHE).then(cache => Promise.all(
         urls.map(url =>

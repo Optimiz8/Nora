@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
+import vm from 'node:vm';
 
 // Tests du mode hors ligne et des mises à jour.
 // Ce fichier lance son propre petit serveur, qui sert les fichiers comme GitHub Pages
@@ -145,6 +146,60 @@ test.describe('Hors ligne, réseau coupé', () => {
     await page.goto('/page-qui-n-existe-pas.html');
     await expect(page).toHaveTitle(titleOf('404.html'));
   });
+});
+
+/* ---------- Sons hors ligne ---------- */
+
+// Le vrai filtre de sw.js, lancé hors du navigateur : renvoie les adresses qu'il accepte de télécharger.
+async function adressesAcceptees(urls) {
+  const ecoute = {}, attentes = [], demandes = [];
+  const self = { location: new URL(`http://localhost:${PORT}/sw.js`), addEventListener: (type, f) => { ecoute[type] = f; } };
+  vm.runInNewContext(SW_SOURCE, { self, URL, console, caches: { open: async () => ({ put: async () => {} }) }, fetch: async (u) => { demandes.push(u); return { ok: true }; } });
+  ecoute.message({ data: { type: 'CACHE_AUDIO', urls }, waitUntil: (p) => attentes.push(p) });
+  await Promise.all(attentes);
+  return demandes;
+}
+
+test.describe('Sons hors ligne', () => {
+  test.describe.configure({ timeout: 180000 });
+
+  test('un son jamais écouté se lance réseau coupé, après une visite de Sons en ligne', async ({ page, context }) => {
+    await installNora(page);
+    await page.goto('/sons.html');
+    const enCache = () => page.evaluate(async () => {
+      const cles = await (await caches.open('nora-audio-stable')).keys();
+      return cles.some(r => /\/orage\.(opus|mp3)$/.test(r.url));
+    });
+    await expect.poll(enCache, { message: 'orage mis en cache', timeout: 60000 }).toBe(true);
+    await goOffline(context);
+    await page.goto('/sons.html');
+    await page.locator('.card', { hasText: /^\s*Orage\s*$/ }).click();
+    await expect.poll(() => page.evaluate(() => document.getElementById('audio').currentTime), { message: 'le son avance' }).toBeGreaterThan(0.3);
+    expect(await page.evaluate(() => document.getElementById('audio').error)).toBeNull();
+  });
+
+  for (const format of ['opus', 'mp3']) {
+    test(`chaque adresse demandée par sons.html et sw-register.js passe le filtre (navigateur qui lit ${format})`, async ({ page }) => {
+      // Les demandes sont notées au lieu d'être envoyées : aucun son n'est téléchargé.
+      await page.addInitScript((lireOpus) => {
+        window.demandes = [];
+        ServiceWorker.prototype.postMessage = function (m) { if (m.type === 'CACHE_AUDIO') window.demandes.push(m.urls); };
+        HTMLMediaElement.prototype.canPlayType = () => (lireOpus ? 'probably' : '');
+      }, format === 'opus');
+      await installNora(page);
+      await page.evaluate(() => localStorage.setItem('mixerPresets', JSON.stringify([{ id: '1', name: 'Mix', volumes: { "nuit d'été": 40, 'orage': 20, 'train': 0 } }])));
+      await page.goto('/sons.html');
+      // sons.html en envoie deux (à l'ouverture, puis 3 s après), sw-register.js une (les préréglages).
+      await expect.poll(() => page.evaluate(() => window.demandes.length), { timeout: 20000 }).toBe(3);
+      const listes = await page.evaluate(() => window.demandes);
+      expect(listes.map(l => l.length).sort((a, b) => a - b)).toEqual([2, 28, 28]);
+      for (const urls of listes) {
+        expect(await adressesAcceptees(urls)).toEqual(urls);
+        for (const u of urls) expect(fs.existsSync(path.join(ROOT, u)), u).toBe(true);
+      }
+      expect(listes.filter(l => l.length === 28).flat().every(u => u.endsWith('.' + format))).toBe(true);
+    });
+  }
 });
 
 test.describe('Mise à jour', () => {

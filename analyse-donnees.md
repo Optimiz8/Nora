@@ -1,6 +1,6 @@
 # Analyse des données — Nora
 
-> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.31 : phrase à part « Je ne sais pas ce que je ressens » (v2.31) ; règles des insights inchangées depuis la v2.21 (comptage par identifiant)
+> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.32 : durées justes, un seul calcul (v2.32) ; phrase à part « Je ne sais pas ce que je ressens » (v2.31) ; règles des insights inchangées depuis la v2.21 (comptage par identifiant)
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Catégorie | Champs |
 |-----------|--------|
-| **Temporel** | Horodatage complet (date, heure), durée (parsée en minutes) |
+| **Temporel** | Horodatage complet (date, heure), durée (en minutes, `dureeEnMinutes()` : « 1h30 » = 90) |
 | **Contexte** | Profil/contexte (maison, travail, extérieur…) |
 | **Classification** | Origine : Anticipatoire / Réactionnelle / Mixte / Indéterminé |
 | | Type de manifestation : Meltdown / Shutdown / Mixte / Indéterminé |
@@ -19,7 +19,7 @@
 | **Déclencheurs** | Nom + intensité propre (0–10) par déclencheur, nombre par crise |
 | **États** | Liste des états ressentis |
 | **Besoins** | Liste des besoins exprimés |
-| **Capacités** | Impossible / Difficile / Possible / Incertain (listes nommées) |
+| **Capacités** | Impossible / Difficile / Possible / Peut-être (listes nommées ; le 4e s'appelle `incertain` dans les données) |
 | **Texte libre** | Remarques (non exploitables directement en stats) |
 
 ### Données dérivables par calcul

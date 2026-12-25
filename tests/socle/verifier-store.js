@@ -210,10 +210,12 @@ const TRANSIENT = {
 {
     const start = { userPrenom: 'Alice', journalCrises: '[1]', noraFormatVersion: String(FV) };
     const cases = [
-        ['fichier vide', {}, 'fichier-invalide'],
+        ['fichier vide', {}, 'aucune-donnee'],
+        ['fichier étranger avec « version »', { version: '1.0', nom: 'Projet' }, 'aucune-donnee'],
+        ['sauvegarde sans donnée', { app: 'nora', formatVersion: FV, stockage: { onboardingDone: 'true', journalCrises: '[]' } }, 'aucune-donnee'],
         ['liste', [], 'fichier-invalide'],
         ['sauvegarde trop récente', { app: 'nora', formatVersion: 99, stockage: {} }, 'sauvegarde-trop-recente'],
-        ['stockage qui n\'est pas un objet', { app: 'nora', formatVersion: FV, stockage: [] }, 'fichier-invalide']
+        ['stockage qui n\'est pas un objet', { app: 'nora', formatVersion: FV, stockage: [] }, 'aucune-donnee']
     ];
     cases.forEach(([label, file, code]) => {
         const { store, local } = load(start);
@@ -271,7 +273,7 @@ const TRANSIENT = {
 /* ---------- 8. Anciennes sauvegardes (format à plat) ---------- */
 {
     const { store, local } = load({ noraFormatVersion: String(FV) });
-    const r = store.importBackup({ version: '2.9', prenom: '<b>Alice</b>' });
+    const r = store.importBackup({ version: '2.9', prenom: '<b>Alice</b>', journalCrises: [] });
     check('ancien : balises toujours retirées des textes simples', r.ok && local.getItem('userPrenom') === 'Alice');
 }
 {
@@ -320,7 +322,7 @@ function legacyFile(version) {
 });
 {
     const { store } = load({ noraFormatVersion: String(FV) });
-    const r = store.importBackup({ version: '1.0', prenom: 'Alice', contextes: { messageUnique: true, maison: { besoins: true }, travail: {} } });
+    const r = store.importBackup({ version: '1.0', prenom: 'Alice', journalCrises: [], contextes: { messageUnique: true, maison: { besoins: true }, travail: {} } });
     check('ancien v1 : contextes par identifiant', r.ok && store.get('contexte_maison').besoins === true && !store.has('contexte_travail'));
     check('ancien v1 : message unique', store.get('contexte_messageUnique', false) === true);
 }
@@ -447,7 +449,7 @@ function sansIdentifiants(v) {
     const s1 = load({ noraFormatVersion: String(FV) });
     const r1 = s1.store.importBackup({ app: 'nora', type: 'sauvegarde', formatVersion: 1, stockage: { journalCrises: ANCIEN_JOURNAL_BRUT } });
     const j1 = s1.store.get('journalCrises', []);
-    check('m2 import format 1 : converti', r1.ok && j1[0].besoins[1].id === 'expliquer-situation' && same(sansIdentifiants(j1), ANCIEN_JOURNAL));
+    check('m2 import format 1 : converti', r1.ok && j1[0].besoins[1].id === 'expliquer-situation' && same(sansIdentifiants(j1), ANCIEN_JOURNAL.filter(Boolean))   /* v2.32 : une crise vide est retirée à l'import */);
     check('m2 import format 1 : copie non restaurée (le fichier est la copie)', s1.local.getItem('journalCrisesAvantMigration2') === null);
 
     const s0 = load({ noraFormatVersion: String(FV) });
@@ -455,7 +457,7 @@ function sansIdentifiants(v) {
     ancien.journalCrises = ANCIEN_JOURNAL;
     const r0 = s0.store.importBackup(ancien);
     const j0 = s0.store.get('journalCrises', []);
-    check('m2 import ancien 2.5 : converti', r0.ok && j0[0].declencheurs[0].id === 'sensoriel-auditif' && same(sansIdentifiants(j0), ANCIEN_JOURNAL));
+    check('m2 import ancien 2.5 : converti', r0.ok && j0[0].declencheurs[0].id === 'sensoriel-auditif' && same(sansIdentifiants(j0), ANCIEN_JOURNAL.filter(Boolean)));
 
     const s2 = load({ noraFormatVersion: String(FV) });
     const deja = JSON.stringify([{ besoins: [{ label: 'Boire', icon: '💧' }] }]);

@@ -335,7 +335,7 @@ test('une situation touchée pendant une crise : la question « enregistrer la p
   expect(await lire(page, 'profilActuel')).toBe('exterieur');
   // Oui : la précédente est dans le journal, la nouvelle commence
   await page.locator('[data-situation="maison"]').click();
-  await page.getByRole('button', { name: 'Oui, l\'enregistrer' }).click();
+  await page.getByRole('button', { name: 'L\'enregistrer' }).click();
   await expect(page).toHaveURL(/ma-carte/);
   const journal = JSON.parse(await lire(page, 'journalCrises'));
   expect(journal).toHaveLength(1);
@@ -344,10 +344,10 @@ test('une situation touchée pendant une crise : la question « enregistrer la p
   expect(await lire(page, 'profilActuel')).toBe('maison');
 });
 
-test('une situation touchée pendant une crise, « Non, l\'effacer » : rien dans le journal', async ({ page }) => {
+test('une situation touchée pendant une crise, « L\'effacer » : rien dans le journal', async ({ page }) => {
   await ouvrir(page, CRISE);
   await page.locator('[data-situation="travail"]').click();
-  await page.getByRole('button', { name: 'Non, l\'effacer' }).click();
+  await page.getByRole('button', { name: /^L'effacer/ }).click();
   await expect(page).toHaveURL(/ma-carte/);
   expect(await lire(page, 'journalCrises')).toBeNull();
   expect(await lire(page, 'profilActuel')).toBe('travail');

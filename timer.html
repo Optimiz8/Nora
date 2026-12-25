@@ -400,7 +400,11 @@
 
     .alarm-overlay.visible { display: flex; }
 
-    .alarm-overlay.flashing { animation: alarmFlash 0.9s ease-in-out infinite; }
+    /* Écran fixe, sauf si FLASH est choisi ; jamais si le téléphone demande de réduire les animations. */
+    @media (prefers-reduced-motion: no-preference) {
+      .alarm-overlay.flashing { animation: alarmFlash 0.9s ease-in-out infinite; }
+      .alarm-overlay.flashing .alarm-icon { animation: alarmPulse 0.9s ease-in-out infinite; }
+    }
 
     @keyframes alarmFlash {
       0%, 100% { background: var(--dark); }
@@ -421,7 +425,7 @@
       z-index: 1;
     }
 
-    .alarm-icon { font-size: 3.5rem; animation: alarmPulse 0.9s ease-in-out infinite; }
+    .alarm-icon { font-size: 3.5rem; }
 
     @keyframes alarmPulse {
       0%, 100% { transform: scale(1); }
@@ -987,8 +991,8 @@
     </button>
     <button class="t-btn active" id="btnFin">
       <span class="btn-cat">Fin du timer</span>
-      <span class="btn-icon" id="finIcon">⚡</span>
-      <small id="finLabel">FLASH</small>
+      <span class="btn-icon" id="finIcon">📳</span>
+      <small id="finLabel">VIB</small>
     </button>
     <button class="t-btn" id="btnStyle">
       <span class="btn-cat">Visuel</span>
@@ -1220,7 +1224,7 @@
     let audioCtx       = null;
 
     let sonMode    = NoraStore.get('timerSonMode')  || 'bip';
-    let finMode    = NoraStore.get('timerFinMode')  || 'flash';
+    let finMode    = NoraStore.get('timerFinMode')  || 'vibration';
     let timerStyle = NoraStore.get('timerStyle')    || 'cercle';
 
     let kawaiiAnimFrame = null;
@@ -1304,7 +1308,8 @@
         const s = NoraStore.get('timerRunningState', null);
         if (!s) throw new Error('état illisible');
         sonMode = s.sonMode || sonMode;
-        finMode = s.finMode || finMode;
+        // Jamais réglée : un minuteur lancé avant la v2.32 portait « flash » sans que ce soit un choix.
+        if (NoraStore.has('timerFinMode')) finMode = s.finMode || finMode;
         const remaining = Math.floor((s.endTimestamp - Date.now()) / 1000);
         if (remaining <= 0) {
           NoraStore.remove('timerRunningState');
@@ -1742,7 +1747,8 @@
       finMode = FIN_CYCLE[(FIN_CYCLE.indexOf(finMode) + 1) % FIN_CYCLE.length];
       NoraStore.set('timerFinMode', finMode);
       updateFinBtn();
-      NoraUI.toast(FIN_TOASTS[finMode], 3200);
+      const reduit = finMode === 'flash' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      NoraUI.toast(reduit ? 'Ton téléphone demande de réduire les animations : l\'écran ne clignotera pas.' : FIN_TOASTS[finMode], reduit ? 5000 : 3200);
     }
 
     /* ---------- GESTE RETOUR DU TÉLÉPHONE : ferme le volet ouvert ou arrête l'alarme ---------- */

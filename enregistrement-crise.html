@@ -876,8 +876,8 @@ function openTriggersModal() {
             if (selected) {
                 var intens = triggerIntensities[key];
                 html += '<div class="trig-intensity-block" style="min-width:90px;">';
-                html += '<div class="trig-intensity-label"><span>Intensité</span><span>' + (intens != null ? intens + '/10' : '\u2014') + '</span></div>';
-                html += '<input type="range" class="form-slider" min="1" max="10" value="' + (intens || 5) + '" data-intkey="' + escapeHtml(key) + '">';
+                html += '<div class="trig-intensity-label"><span>Intensité</span><span>' + (intens != null ? escapeHtml(intens) + '/10' : '\u2014') + '</span></div>';
+                html += '<input type="range" class="form-slider" min="1" max="10" value="' + escapeHtml(intens || 5) + '" data-intkey="' + escapeHtml(key) + '">';
                 html += '</div>';
             }
             html += '</div>';
@@ -1223,7 +1223,7 @@ function saveEntry() {
         NoraStore.identifierCrise(e);
         journal.sort(function(a, b) { return new Date(b.horodatage) - new Date(a.horodatage); });
         if (!enregistrerJournal(journal)) return;
-        location.href = 'journal.html';
+        versJournal();
     } else {
         var profil     = NoraStore.get('profilActuel') || 'commun';
         var profilInfo = getContexteInfo(profil);
@@ -1258,9 +1258,13 @@ function saveEntry() {
         journal.unshift(entry);
         if (!enregistrerJournal(journal)) return;
         cleanupCrisisData();
-        location.href = RETOUR === 'journal' ? 'journal.html' : 'index.html';
+        if (RETOUR === 'journal') versJournal();
+        else location.href = 'index.html';
     }
 }
+
+// Retour en arrière plutôt qu'une nouvelle page : sinon le geste retour du journal rouvrirait ce formulaire.
+function versJournal() { NoraUI.goBack('journal.html'); }
 
 /* ---------- CLEANUP ---------- */
 function cleanupCrisisData() {

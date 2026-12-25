@@ -1250,18 +1250,6 @@
 
         /* ---------- DURÉE ---------- */
 
-        function parseDuration(str) {
-            if (!str) return null;
-            str = str.toLowerCase().trim();
-            var mins = 0, found = false;
-            var hMatch = str.match(/(\d+)\s*h/);
-            if (hMatch) { mins += parseInt(hMatch[1], 10) * 60; found = true; }
-            var mMatch = str.match(/(\d+)\s*(min|mn|m\b)/);
-            if (mMatch) { mins += parseInt(mMatch[1], 10); found = true; }
-            if (!found) { var n = str.match(/^(\d+)$/); if (n) { mins = parseInt(n[1], 10); found = true; } }
-            return (found && mins > 0) ? mins : null;
-        }
-
         function formatMins(m) {
             m = Math.round(m);
             if (m < 60) return m + ' min';
@@ -1339,7 +1327,7 @@
             for (var i = 0; i < prevEntries.length; i++) {
                 var v = parseFloat(prevEntries[i].intensite);
                 if (!isNaN(v)) ints.push(v);
-                var d = parseDuration(prevEntries[i].duree);
+                var d = dureeEnMinutes(prevEntries[i].duree);
                 if (d !== null) durs.push(d);
                 var en = normEnergie(prevEntries[i]); if (en !== null) ens.push(en);
                 var cm = normChargeMentale(prevEntries[i]); if (cm !== null) cms.push(cm);
@@ -1419,7 +1407,7 @@
                 var e = entries[k];
                 var ints = parseFloat(e.intensite);
                 if (!isNaN(ints)) intensities.push(ints);
-                var dur = parseDuration(e.duree);
+                var dur = dureeEnMinutes(e.duree);
                 if (dur !== null) durations.push(dur);
                 var en = normEnergie(e);
                 if (en !== null) energies.push(en);
@@ -1501,7 +1489,7 @@
                     if (entries[te2].typeManifestation === typeNames[tn]) {
                         var tv = parseFloat(entries[te2].intensite);
                         if (!isNaN(tv)) tInts2.push(tv);
-                        var td3 = parseDuration(entries[te2].duree);
+                        var td3 = dureeEnMinutes(entries[te2].duree);
                         if (td3 !== null) tDurs.push(td3);
                     }
                 }
@@ -1679,7 +1667,7 @@
             for (var pk = 0; pk < prevEntries.length; pk++) {
                 var pe = prevEntries[pk];
                 var piv = parseFloat(pe.intensite); if (!isNaN(piv)) prevIntensities.push(piv);
-                var pdv = parseDuration(pe.duree); if (pdv !== null) prevDurations.push(pdv);
+                var pdv = dureeEnMinutes(pe.duree); if (pdv !== null) prevDurations.push(pdv);
             }
             var prevAvgIntensity = null, prevAvgDuration = null;
             if (prevIntensities.length) {

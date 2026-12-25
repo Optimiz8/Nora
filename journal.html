@@ -861,7 +861,7 @@
                 if (entry.capacites.impossible && entry.capacites.impossible.length) capLines.push('<strong>Impossible :</strong> ' + entry.capacites.impossible.map(escapeHtml).join(', '));
                 if (entry.capacites.difficile && entry.capacites.difficile.length) capLines.push('<strong>Difficile :</strong> ' + entry.capacites.difficile.map(escapeHtml).join(', '));
                 if (entry.capacites.possible && entry.capacites.possible.length) capLines.push('<strong>Possible :</strong> ' + entry.capacites.possible.map(escapeHtml).join(', '));
-                if (entry.capacites.incertain && entry.capacites.incertain.length) capLines.push('<strong>Incertain :</strong> ' + entry.capacites.incertain.map(escapeHtml).join(', '));
+                if (entry.capacites.incertain && entry.capacites.incertain.length) capLines.push('<strong>Peut-être :</strong> ' + entry.capacites.incertain.map(escapeHtml).join(', '));
                 if (capLines.length > 0) {
                     html += `<div class="modal-section"><div class="modal-section-title">🎯 Capacités</div>`;
                     capLines.forEach(function(l) { html += `<div class="modal-text">${l}</div>`; });
@@ -1156,7 +1156,7 @@
                     const caps = [];
                     if (entry.capacites.impossible && entry.capacites.impossible.length) caps.push(`impossible : ${entry.capacites.impossible.join(', ')}`);
                     if (entry.capacites.difficile && entry.capacites.difficile.length) caps.push(`difficile : ${entry.capacites.difficile.join(', ')}`);
-                    if (entry.capacites.incertain && entry.capacites.incertain.length) caps.push(`incertain : ${entry.capacites.incertain.join(', ')}`);
+                    if (entry.capacites.incertain && entry.capacites.incertain.length) caps.push(`peut-être : ${entry.capacites.incertain.join(', ')}`);
                     if (entry.capacites.possible && entry.capacites.possible.length) caps.push(`possible : ${entry.capacites.possible.join(', ')}`);
                     if (caps.length) lines.push(`<strong>Capacités :</strong> ${escapeHtml(caps.join(' · '))}`);
                 }
@@ -1322,6 +1322,8 @@ ${entriesHtml}
         }
 
         loadJournal();
+        // Retour depuis le formulaire : la page peut revenir telle quelle du cache, avec l'ancienne liste.
+        window.addEventListener('pageshow', function(e) { if (e.persisted) loadJournal(); });
 
         /* ---------- LISTENERS ---------- */
         document.getElementById('btnBack').addEventListener('click', goHome);

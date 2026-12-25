@@ -179,6 +179,12 @@
         e.hidden = false;
     }
 
+    // Second QR ouvert dans le même onglet : seule la partie après « # » change, la page ne se recharge pas d'elle-même.
+    window.addEventListener('hashchange', function () {
+        document.getElementById('carte').hidden = true;
+        location.reload();
+    });
+
     lireFragment().then(afficher, function (e) {
         if (e && e.message === 'navigateur') {
             erreur("Ce téléphone ne sait pas lire ce code : son navigateur est trop ancien. Demandez à voir l'écran de la personne.");

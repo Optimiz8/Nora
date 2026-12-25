@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="nora-common.css">
 <script src="nora-store.js"></script>
 <script src="nora-ui.js"></script>
+<script src="nora-data.js"></script>
 <script src="nora-voix.js"></script>
 <title>Nora – Répondre</title>
 
@@ -153,18 +154,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var REPONSES = [
     ['OUI', 'Oui.'], ['NON', 'Non.'], ['JE NE SAIS PAS', 'Je ne sais pas.'], ["JE N'AI PAS COMPRIS", "Je n'ai pas compris."],
     ['UN INSTANT', "J'ai besoin d'un instant."], ['ENCORE', 'Encore.'], ['STOP', 'Stop.']
-  ];
-  // Phrases prêtes de départ, les mêmes que dans cartes-communication.html (lues seulement si la personne n'a encore rien enregistré).
-  var PHRASES_DEPART = [
-    ['Ne me touchez pas', 'Ne me touchez pas, même pour aider. Merci.'],
-    ['Je ne peux pas parler', "Je suis temporairement mutique. Je vous entends mais je ne peux pas répondre verbalement. C'est involontaire"],
-    ['Besoin de silence', "J'ai besoin de calme et de silence complet. Merci de ne pas me parler svp."],
-    ["Besoin de m'isoler", "Je suis en surcharge sensorielle. J'ai besoin de m'isoler dans un endroit calme."],
-    ["J'ai besoin d'aide", 'Je fais une crise autistique. Aidez-moi svp à trouver un endroit calme et sombre.'],
-    ['Passage prioritaire CMI', "Je bénéficie d'une CMI mention priorité. Pourriez-vous me laisser passer en priorité svp ?"],
-    ['Ouvrir une caisse', 'Pourriez-vous ouvrir une caisse prioritaire svp ? Je suis en situation de handicap.'],
-    ['Laissez-moi', "J'ai besoin de temps. Je reviendrai vers vous quand je pourrai."],
-    ['Je suis en surcharge', "Merci de me laisser tranquille et de m'aider à réduire au maximum les stimulations sensorielles."]
   ];
   var phrase = null;   // texte montré dans le cadre (réponse ou phrase prête)
   var phrasesLues = [];
@@ -309,8 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ---------- Phrases prêtes : lues seulement (jamais écrites ici), visibles sous les réponses ---------- */
   function lirePhrases() {
-    var l = NoraStore.getRaw('cartesCommunication') ? NoraStore.get('cartesCommunication', []) :
-      PHRASES_DEPART.map(function (p) { return { text: p[0], sousTexte: p[1] }; });
+    var l = phrasesPretes();
     if (!Array.isArray(l)) return [];
     return l.filter(function (c) { return c && typeof c.text === 'string' && c.text.trim(); }).map(function (c) {
       var long = typeof c.sousTexte === 'string' && c.sousTexte.trim() ? c.sousTexte : c.text;

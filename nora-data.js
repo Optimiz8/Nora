@@ -111,6 +111,27 @@ function ensureDefaultContextes() {
 }
 
 /**
+ * Phrases prêtes de départ : la seule liste, lue par Répondre, Phrases prêtes et « Gérer mes phrases ».
+ * Elles ne sont enregistrées que lorsque la personne change quelque chose.
+ */
+const PHRASES_DEPART = [
+    { id: '1', emoji: '🚫', text: 'Ne me touchez pas svp', sousTexte: 'Ne me touchez pas, même pour aider. Merci.' },
+    { id: '2', emoji: '🤫', text: 'Je ne peux pas parler', sousTexte: 'Je suis temporairement mutique. Je vous entends mais je ne peux pas répondre verbalement. C\'est involontaire et ça peut être transitoire.' },
+    { id: '3', emoji: '🔕', text: 'Besoin de silence', sousTexte: "J'ai besoin de calme et de silence complet. Merci de ne pas me parler svp." },
+    { id: '4', emoji: '🚪', text: "Besoin de m'isoler", sousTexte: "Je suis en surcharge sensorielle. J'ai besoin de m'isoler dans un endroit calme svp." },
+    { id: '5', emoji: '🆘', text: "J'ai besoin d'aide", sousTexte: "Je fais une crise autistique. Aidez-moi svp à trouver un endroit calme et sombre." },
+    { id: '6', emoji: '🪪', text: 'Passage prioritaire CMI', sousTexte: "Je bénéficie d'une CMI mention priorité. Pourriez-vous me laisser passer en priorité svp ?" },
+    { id: '7', emoji: '🙏', text: 'Ouvrir une caisse', sousTexte: "Pourriez-vous ouvrir une caisse prioritaire svp ? Je suis en situation de handicap." },
+    { id: '8', emoji: '✋', text: 'Laissez-moi svp', sousTexte: "J'ai besoin de temps. Je reviendrai vers vous quand je pourrai." },
+    { id: '9', emoji: '🧠', text: 'Je suis en surcharge', sousTexte: "Merci de me laisser tranquille et de m'aider à réduire au maximum les stimulations sensorielles." }
+];
+
+function phrasesPretes() {
+    if (!NoraStore.getRaw('cartesCommunication')) return PHRASES_DEPART.map(p => Object.assign({}, p));
+    return NoraStore.get('cartesCommunication', []);
+}
+
+/**
  * Fonctions utilitaires pour le flux de crise
  */
 
@@ -951,6 +972,24 @@ function accorder(texte, accord) {
         : (NORA_V2.ACCORDS.includes(accord) ? accord : 'neutre');
     if (typeof texte[forme] === 'string') return texte[forme];
     return typeof texte.neutre === 'string' ? texte.neutre : '';
+}
+
+/**
+ * Durée d'une crise en minutes, ou null si elle est vide ou illisible. Seul calcul pour toutes les
+ * statistiques : « 1h30 », « 47 min », « 2h », « 1 heure 15 », « 1,5 h », « 45 » (minutes).
+ */
+function dureeEnMinutes(duree) {
+    if (typeof duree === 'number') return duree > 0 && isFinite(duree) ? duree : null;
+    if (typeof duree !== 'string') return null;
+    const texte = duree.toLowerCase().trim();
+    const heures = texte.match(/(\d+(?:[.,]\d+)?)\s*h(?:eures?)?\s*(\d{1,2}(?!\d))?/);
+    const minutes = texte.match(/(\d+)\s*(?:min|mn|m\b)/);
+    let total = 0;
+    if (heures) total += Math.round(parseFloat(heures[1].replace(',', '.')) * 60);
+    if (minutes) total += parseInt(minutes[1], 10);
+    else if (heures && heures[2]) total += parseInt(heures[2], 10);
+    else if (!heures && /^\d+$/.test(texte)) total = parseInt(texte, 10);
+    return total > 0 ? total : null;
 }
 
 // Copie d'une crise pour les statistiques : chaque élément porte son nom de comptage,

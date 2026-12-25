@@ -722,7 +722,7 @@
                 ensureDefaultContextes();
 
                 // Données abîmées mises de côté : on le dit simplement, puis on recharge.
-                const refus = NoraStore.messagesRefus(res.refusees);
+                const refus = NoraStore.messagesRefus(res.refusees, res.partielles);
                 if (refus.length) {
                     NoraUI.alert('✅ Ta sauvegarde est restaurée, sauf :\n\n' + refus.join('\n'), () => location.reload());
                     return;
@@ -795,7 +795,11 @@
                 reader.onload = event => {
                     try {
                         const data = JSON.parse(event.target.result);
-                        if (!data || typeof data !== 'object' || (!data.version && data.app !== 'nora')) { NoraUI.alert('❌ Fichier invalide'); return; }
+                        if (!data || typeof data !== 'object') { NoraUI.alert('❌ Fichier invalide'); return; }
+                        if (NoraStore.checkBackup(data).erreur === 'aucune-donnee') {
+                            NoraUI.alert('Ce fichier ne contient aucune donnée de Nora. Rien n\'a changé sur ton téléphone. Choisis un fichier de sauvegarde de Nora.');
+                            return;
+                        }
                         _pendingImportData = data;
                         const dateInfo = document.getElementById('importDateInfo');
                         if (data.dateExport) {

@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.31
+> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.32
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,32 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.32] — 25 décembre 2026 — Corrections des audits
+
+Audits de sécurité et de forme faits sur la v2.30, chaque défaut reproduit sur la v2.31. Choix de Marine : `audits/lot-corrections-audit.md`.
+
+### Corrigé
+- **Changer de situation pendant une crise ne perd plus les choix cochés.** La fenêtre « Une crise est déjà en cours » propose d'abord « Continuer avec la carte Secours » (Tes choix sont gardés), puis « L'enregistrer » et « L'effacer » pour une nouvelle crise. Toucher la situation déjà ouverte rouvre la carte tout de suite, sauf après « Plus tard ».
+- **Importer un fichier sans donnée de Nora** (autre logiciel, sauvegarde vide) est refusé avant toute écriture, avec un message clair. Avant, il effaçait tout et annonçait un succès. Les sauvegardes de la V1 (1.0 à 2.21) et de la V2 passent toujours.
+- **Fichier abîmé** : une crise ou un contact illisible est retiré, le reste est gardé, et Nora dit où. Avant, le journal ou les contacts restaient bloqués.
+- **Sauvegarde piégée** : une intensité de déclencheur ne peut plus s'exécuter comme du code ; le service worker ne télécharge à la demande que les sons de Nora (`.opus` et `.mp3`), qui marchent toujours hors ligne.
+- **QR code** : un second QR ouvert dans le même onglet affiche bien la seconde carte.
+- **Durées des statistiques** : 1h30 était compté 1 h ou 1 min. Un seul calcul pour Vue d'ensemble, Analyse et Mon profil de crise.
+- **Phrases prêtes** : ouvrir « Gérer mes phrases » ne change plus les phrases de départ. Une seule liste, celle avec « svp ». Les phrases déjà enregistrées ne changent pas.
+- **Gérer mes phrases** : titres et textes entiers, boutons dessous.
+- **Accueil** : le bandeau d'une crise de la veille ne fait plus déborder la page (360×640, texte à 130 %).
+- **Journal** : après avoir enregistré une crise, le geste retour ne rouvre plus le formulaire.
+
+### Modifié
+- **Fin du Minuteur** : si elle n'a jamais été réglée, vibration et écran fixe au lieu du clignotement. FLASH reste un choix, un réglage déjà choisi est gardé. L'écran ne clignote jamais si le téléphone demande de réduire les animations, et Nora le dit. Le réveil ne bouge plus qu'avec FLASH.
+- **Journal et partage** : « Peut-être » à la place d'« Incertain », à l'affichage seulement.
+
+### Technique
+- Aucune nouvelle clé, aucun changement du format des données. `nora-store.js` : `checkBackup()`, erreur `aucune-donnee`, liste `partielles`. `nora-data.js` : `dureeEnMinutes()`, `PHRASES_DEPART`, `phrasesPretes()`.
+- Nouveau `tests/v2-corrections-audit.spec.js` (48 tests) ; `tests/offline.spec.js` : 3 tests de plus, un son lancé réseau coupé et les adresses vraiment demandées par Nora ; 854 tests OK.
 
 ---
 

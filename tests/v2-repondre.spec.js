@@ -53,7 +53,7 @@ const plein = (page) => page.locator('#plein');
 // Le texte agrandi du téléphone est déjà là à l'ouverture : la page recalcule ses tailles (événement resize).
 const taille = async (page, pourcent) => { await page.addStyleTag({ content: `html { font-size: ${pourcent}% !important; }` }); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); };
 const largeur = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-const LONGUE = "Je suis temporairement mutique. Je vous entends mais je ne peux pas répondre verbalement. C'est involontaire";
+const LONGUE = "Je suis temporairement mutique. Je vous entends mais je ne peux pas répondre verbalement. C'est involontaire et ça peut être transitoire.";
 
 // Retours des essais V2, groupe 6 (23/12) : un seul écran pour Répondre et les Phrases prêtes,
 // en-tête des pages V2, un seul bouton de son, « Agrandir », une phrase prête s'ouvre en plein écran.
@@ -220,7 +220,7 @@ test('phrases prêtes visibles sous STOP, sans emoji ; une phrase touchée s\'ou
   await ouvrir(page);
   const phrases = page.locator('#phrases-liste .ph');
   await expect(phrases).toHaveCount(9);
-  await expect(phrases.first()).toHaveText('Ne me touchez pas');
+  await expect(phrases.first()).toHaveText('Ne me touchez pas svp');
   expect((await phrases.first().boundingBox()).y).toBeGreaterThan((await reponse(page, 'STOP').boundingBox()).y);
   expect(await page.locator('main').innerText()).not.toMatch(/\p{Extended_Pictographic}/u);
   await page.getByRole('button', { name: 'Je ne peux pas parler' }).click();

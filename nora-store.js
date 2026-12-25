@@ -1044,16 +1044,82 @@
         return { ok: false, erreur: code, detail: detail || null };
     }
 
-    // Remplace toutes les données sauvegardables par celles du fichier.
-    // Ne touche ni à une crise en cours, ni aux clés de navigation.
-    // Une donnée abîmée (ou un lien de playlist en http://) est mise de côté, le reste est
-    // restauré (décision de Marine du 12 décembre 2026) : sa clé est listée dans « refusees »,
-    // et libelleRefus(clé) donne la phrase à montrer.
-    // Renvoie { ok: true, importees, ignorees, refusees } ou { ok: false, erreur, detail }.
-    // Codes d'erreur : 'fichier-invalide', 'sauvegarde-trop-recente', 'migration',
-    // 'stockage-plein', 'lecture-seule'.
-    function importBackup(file) {
-        if (state.readOnly) return fail('lecture-seule');
+    // Éléments illisibles d'une liste (vides, d'un autre type) : retirés, le reste est gardé.
+    // Une seule crise ou un seul contact vide suffisait à bloquer la page qui les affiche.
+    var MORCEAUX = {
+        journalCrises: lireCrise, contactsUrgence: objetOuRien, contextes: objetOuRien, cartesCommunication: objetOuRien,
+        mixerPresets: objetOuRien, breathingSessions: objetOuRien,
+        carteContacts: function (v) { return typeof v === 'string' || typeof v === 'number' ? v : null; }
+    };
+    function objetOuRien(v) { return estObjet(v) ? v : null; }
+    function texteSeul(v) { return typeof v === 'string'; }
+
+    // Renvoie la crise telle quelle si elle est saine, sinon une copie sans ses parties illisibles.
+    function lireCrise(crise) {
+        if (!estObjet(crise)) return null;
+        var c = {}, abimee = false, k;
+        for (k in crise) if (has(crise, k)) c[k] = crise[k];
+        function garder(objet, cle, valide) {
+            var v = objet[cle];
+            if (v === undefined || v === null) return;
+            if (!Array.isArray(v)) { delete objet[cle]; abimee = true; return; }
+            var sains = v.filter(valide);
+            if (sains.length !== v.length) { objet[cle] = sains; abimee = true; }
+        }
+        ['besoins', 'etats', 'declencheurs'].forEach(function (cle) {
+            garder(c, cle, function (v) { return texteSeul(v) || estObjet(v); });
+        });
+        if (c.capacites !== undefined && c.capacites !== null) {
+            if (!estObjet(c.capacites)) { delete c.capacites; abimee = true; }
+            else {
+                var cols = {};
+                for (k in c.capacites) if (has(c.capacites, k)) cols[k] = c.capacites[k];
+                Object.keys(cols).forEach(function (col) { garder(cols, col, texteSeul); });
+                c.capacites = cols;
+            }
+        }
+        ['remarques', 'duree', 'typeCrise', 'typeManifestation'].forEach(function (cle) {
+            if (typeof c[cle] === 'number') { if (cle !== 'duree') { c[cle] = String(c[cle]); abimee = true; } }
+            else if (c[cle] !== undefined && c[cle] !== null && !texteSeul(c[cle])) { delete c[cle]; abimee = true; }
+        });
+        // capacitesIds suit l'ordre des capacités : recalculé quand on en a retiré.
+        return abimee ? identifierCrise(c) : crise;
+    }
+
+    // Renvoie { raw, partielle } ; raw est null si rien n'est lisible, et inchangé si tout est sain.
+    function trierListe(key, raw) {
+        if (!has(MORCEAUX, key)) return { raw: raw, partielle: false };
+        var avant = JSON.parse(raw);
+        var apres = avant.map(MORCEAUX[key]).filter(function (v) { return v !== null; });
+        var pareil = apres.length === avant.length && apres.every(function (v, i) { return v === avant[i]; });
+        if (pareil) return { raw: raw, partielle: false };
+        return apres.length === 0 ? { raw: null, partielle: false } : { raw: JSON.stringify(apres), partielle: true };
+    }
+
+    function estVide(v) {
+        if (v === null || v === undefined || v === '') return true;
+        if (Array.isArray(v)) return v.every(estVide);
+        return typeof v === 'object' && Object.keys(v).every(function (k) { return estVide(v[k]); });
+    }
+
+    // Vrai si cette clé porte quelque chose que la personne a écrit ou réglé.
+    // Ne comptent pas : l'avancement du tutoriel, une valeur vide, les situations de départ jamais changées,
+    // et les oui / non des anciens fichiers (ils y étaient toujours écrits, même sans aucune donnée).
+    function porteDonnee(key, raw, ancien) {
+        var d = findDef(key);
+        if (d.cat === 'etat' || (ancien && d.type === B)) return false;
+        if (d.type !== J) return raw !== '';
+        var v = JSON.parse(raw);
+        if (key === 'contextes') {
+            return v.some(function (c) {
+                return c.visible === false || !SITUATIONS_DEPART.some(function (s) { return s.id === c.id && s.nom === c.nom && s.emoji === c.emoji; });
+            });
+        }
+        return !estVide(v);
+    }
+
+    // Lit un fichier sans rien écrire. Renvoie { ok: true, clean, ignorees, refusees, partielles } ou un échec.
+    function preparerImport(file) {
         if (!file || typeof file !== 'object' || Array.isArray(file)) return fail('fichier-invalide');
 
         var map = {}, from, k, ancien = false;
@@ -1061,26 +1127,58 @@
             from = parseInt(file.formatVersion, 10);
             if (!isFinite(from) || from < 0) return fail('fichier-invalide');
             for (k in file.stockage) if (has(file.stockage, k)) map[k] = file.stockage[k];
-        } else if (file.version) {
+        } else if (file.version && (has(file, 'journalCrises') || has(file, 'infosMedicales'))) {
+            // Beaucoup de fichiers étrangers ont un champ « version ». Toutes les anciennes sauvegardes
+            // de Nora (1.0 à 2.9) contiennent aussi ces deux champs, même vides.
             from = 0;
             ancien = true;
             map = legacyToMap(file);
         } else {
-            return fail('fichier-invalide');
+            return fail('aucune-donnee');
         }
         if (from > FORMAT_VERSION) return fail('sauvegarde-trop-recente');
 
         try { migrateMap(map, from); } catch (e) { return fail('migration'); }
 
-        // Tout est contrôlé avant la moindre écriture.
-        var clean = {}, ignored = [], refused = [];
+        var clean = {}, ignored = [], refused = [], partial = [], utile = false;
         for (k in map) {
             if (!has(map, k)) continue;
             if (!isBackupKey(k)) { ignored.push(k); continue; }
             var checked = validate(findDef(k), map[k], ancien);
+            if (checked !== null) {
+                var tri = trierListe(k, checked);
+                checked = tri.raw;
+                if (tri.partielle) partial.push(k);
+            }
             if (checked === null) { refused.push(k); continue; }
             clean[k] = checked;
+            if (porteDonnee(k, checked, ancien)) utile = true;
         }
+        if (!utile) return fail('aucune-donnee');
+        return { ok: true, clean: clean, ignorees: ignored, refusees: refused, partielles: partial };
+    }
+
+    // Pour prévenir dès le choix du fichier, avant la question « Tout remplacer ? ».
+    function checkBackup(file) {
+        var p = preparerImport(file);
+        return p.ok ? { ok: true } : p;
+    }
+
+    // Remplace toutes les données sauvegardables par celles du fichier.
+    // Ne touche ni à une crise en cours, ni aux clés de navigation.
+    // Une donnée abîmée (ou un lien de playlist en http://) est mise de côté, le reste est
+    // restauré (décision de Marine du 12 décembre 2026) : sa clé est listée dans « refusees »,
+    // et libelleRefus(clé) donne la phrase à montrer.
+    // Un fichier sans aucune donnée de Nora est refusé : l'importer effacerait tout.
+    // Renvoie { ok: true, importees, ignorees, refusees, partielles } ou { ok: false, erreur, detail }.
+    // Codes d'erreur : 'fichier-invalide', 'aucune-donnee', 'sauvegarde-trop-recente', 'migration',
+    // 'stockage-plein', 'lecture-seule'.
+    function importBackup(file) {
+        if (state.readOnly) return fail('lecture-seule');
+        // Tout est contrôlé avant la moindre écriture.
+        var prepare = preparerImport(file);
+        if (!prepare.ok) return prepare;
+        var clean = prepare.clean, k;
 
         var snapshot = {};
         allKeys(false).forEach(function (key) {
@@ -1105,7 +1203,7 @@
         // Les données restaurées existent dans un fichier : c'est une sauvegarde récente,
         // le rappel de l'accueil ne doit pas dire « pas encore de sauvegarde ».
         rawWrite('lastExportDate', new Date().toISOString(), false);
-        return { ok: true, importees: count, ignorees: ignored, refusees: refused };
+        return { ok: true, importees: count, ignorees: prepare.ignorees, refusees: prepare.refusees, partielles: prepare.partielles };
     }
 
     /* ---------- DONNÉES MISES DE CÔTÉ À L'IMPORT ---------- */
@@ -1159,10 +1257,21 @@
         if (key.indexOf('onboarding') === 0 || key.indexOf('tutoriel') === 0) return "L'avancement du tutoriel n'a pas pu être repris.";
         return "Une donnée n'a pas pu être reprise.";
     }
-    // Phrases sans doublon, dans l'ordre des clés.
-    function messagesRefus(keys) {
+    var PARTIES = {
+        journalCrises: 'ton journal des crises',
+        contactsUrgence: "tes contacts d'urgence",
+        carteContacts: "tes contacts d'urgence",
+        contextes: 'tes situations',
+        cartesCommunication: 'tes phrases prêtes',
+        mixerPresets: 'tes ambiances sonores',
+        breathingSessions: 'tes programmes de respiration'
+    };
+    // Phrases sans doublon, dans l'ordre des clés : données refusées, puis données reprises en partie.
+    function messagesRefus(keys, partielles) {
         var out = [];
-        (keys || []).forEach(function (k) { var t = libelleRefus(k); if (out.indexOf(t) === -1) out.push(t); });
+        function ajouter(t) { if (out.indexOf(t) === -1) out.push(t); }
+        (keys || []).forEach(function (k) { ajouter(libelleRefus(k)); });
+        (partielles || []).forEach(function (k) { ajouter('Une partie de ' + PARTIES[k] + ' était illisible. Le reste est repris.'); });
         return out;
     }
 
@@ -1200,6 +1309,7 @@
         identifiant: identifiant,
         identifierCrise: identifierCrise,
         exportBackup: exportBackup,
+        checkBackup: checkBackup,
         importBackup: importBackup,
         unknownKeys: unknownKeys,
         describe: describe,
