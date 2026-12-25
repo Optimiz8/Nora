@@ -132,7 +132,7 @@ body.nora-v2 { --hv: 1vh; --e: clamp(12px, calc(5 * var(--hv) - 24px), 16px); --
   .bandeau.autre-jour { padding-top: 4px; padding-bottom: 4px; }
   .bandeau.autre-jour p { margin-bottom: 2px; line-height: 1.1; }
 }
-.rappel-sauvegarde p { font-weight: 400; }
+.rappel-sauvegarde p { margin-bottom: calc(22px - 1rem); font-weight: 400; }   /* 6px ; moins si le texte est agrandi */
 .ligne-boutons { display: flex; gap: 8px; }
 .ligne-boutons button {
   flex: 1 1 0;
@@ -181,9 +181,14 @@ body.nora-v2 { --hv: 1vh; --e: clamp(12px, calc(5 * var(--hv) - 24px), 16px); --
 .cadre-carte { border-color: var(--accent); background-color: var(--accent); box-shadow: var(--shadow-selected); color: var(--dark); }
 .cadre-carte :focus-visible { outline-color: var(--dark); }
 .situations { grid-auto-rows: minmax(clamp(60px, calc(12 * var(--hv) - 24px), 76px), auto); }
+/* Rappel de sauvegarde et texte agrandi : cases un peu plus basses, l'accueil tient sans défiler (60px au texte normal). */
+@media (max-height: 680px) { .rappel-sauvegarde:not([hidden]) ~ * .situations:not(.trois) { grid-auto-rows: minmax(calc(76px - 1rem), auto); } }
 /* À partir de 5 situations : 3 par ligne, le dessin au-dessus du mot (2 par ligne si le texte est trop agrandi). */
 .situations.trois { grid-template-columns: repeat(auto-fit, minmax(max(4.8rem, 30%), 1fr)); }
 .situations.trois button { flex-direction: column; gap: 2px; font-size: 0.875rem; }
+/* Texte agrandi, un mot ne tient plus : 2 par ligne, dessin à côté du mot, lignes plus basses (ajusterCases). */
+.situations.trois.deux { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: minmax(50px, auto); }
+.situations.trois.deux button { flex-flow: row wrap; gap: 0 0.3em; }
 .situations button { background-color: rgba(46, 58, 89, 0.12); color: var(--dark); }
 .situations .dessin { flex: 0 0 auto; width: 1.3em; height: 1.3em; }
 .seule { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 96px; padding: 12px 16px; border: none; border-radius: 20px; background: none; color: var(--dark); font-family: inherit; font-size: 1.125rem; font-weight: 800; line-height: 1.2; text-align: left; cursor: pointer; }
@@ -558,13 +563,24 @@ document.addEventListener('DOMContentLoaded', function () {
       liste.appendChild(li);
     });
   }
+  function ajusterCases() {
+    if (!liste.classList.contains('trois')) return;
+    liste.classList.remove('deux');
+    var colonnes = getComputedStyle(liste).gridTemplateColumns.split(' ').length;
+    var deborde = Array.prototype.some.call(liste.querySelectorAll('.nom'), function (n) { return n.offsetWidth > n.parentElement.clientWidth - 8; });   // 8 : marges de la case
+    liste.classList.toggle('deux', colonnes === 2 || (colonnes > 2 && deborde));
+  }
+  ajusterCases();
+  window.addEventListener('resize', ajusterCases);
+  if (window.ResizeObserver) new ResizeObserver(ajusterCases).observe(document.getElementById('titre-carte'));   // taille du texte changée
 
   /* ---------- Bandeau de crise (seulement après l'ouverture de Ma carte) ---------- */
   function depuis(ts) {
     var n = parseInt(ts, 10);
     if (isNaN(n)) return 'Carte ouverte';
     var d = new Date(n);
-    var heure = d.getHours() + ' h ' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    var heure = d.getHours() + '\u00a0h\u00a0' +   // insécables : l'heure ne se coupe jamais
+      (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
     if (d.toDateString() === new Date().toDateString()) return 'Carte ouverte depuis ' + heure;
     return 'Carte ouverte depuis le ' + d.getDate() + '/' + (d.getMonth() + 1) + ' à ' + heure;
   }

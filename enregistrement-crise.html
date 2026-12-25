@@ -55,20 +55,28 @@
         .slider-value.null-state { color:rgba(245,228,204,0.8); font-weight: 400; }
         .form-slider {
             -webkit-appearance: none;
+            appearance: none;
+            display: block;
             width: 100%;
-            height: 6px;
-            border-radius: 3px;
-            background: rgba(245,228,204,0.15);
+            height: 44px;
+            margin: -11px 0 -15px;   /* 44 px à toucher, sans changer la place de la barre de 6 px */
+            border-radius: 12px;
+            background: none;
             outline: none;
         }
+        .form-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(245,228,204,0.15); }
+        .form-slider::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(245,228,204,0.15); }
         .form-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             width: 26px;
             height: 26px;
+            margin-top: -10px;
             border-radius: 50%;
             background: var(--light);
             cursor: pointer;
         }
+        .form-slider::-moz-range-thumb { width: 26px; height: 26px; border: none; border-radius: 50%; background: var(--light); cursor: pointer; }
+        .form-slider.null-state::-moz-range-thumb { background: rgba(245,228,204,0.4); }
         .form-slider.null-state::-webkit-slider-thumb { background: rgba(245,228,204,0.4); }
         .slider-hints {
             display: flex;
@@ -98,6 +106,7 @@
             outline: none;
             border-color: rgba(245,228,204,0.4);
         }
+        .form-textarea::placeholder, .trig-custom-input::placeholder { color: rgba(245,228,204,0.8); opacity: 1; }
         .form-textarea { min-height: 90px; resize: vertical; }
         .form-select option { background: var(--dark); }
 
@@ -115,6 +124,7 @@
             border-radius: 10px;
             color: var(--light);
             font-size: 18px;
+            position: relative;
             width: 44px;
             height: 38px;
             cursor: pointer;
@@ -122,6 +132,7 @@
             align-items: center;
             justify-content: center;
         }
+        .dur-arrow::after { content: ''; position: absolute; inset: -5px -2px; }   /* 44 px à toucher, sans rien changer à l'œil */
         .dur-value {
             font-size: 30px;
             font-weight: 700;
@@ -195,7 +206,7 @@
             border: none;
             background: var(--danger);
             color: var(--light);
-            font-size: 16px;
+            font-size: 19px;
             font-weight: 700;
             cursor: pointer;
         }
@@ -244,6 +255,8 @@
             color: rgba(245,228,204,0.8);
             font-size: 26px;
             cursor: pointer;
+            min-width: 44px;
+            min-height: 44px;
             padding: 4px 8px;
             line-height: 1;
         }
@@ -331,7 +344,7 @@
         .trig-item.selected .trig-check { background: var(--accent); border-color: var(--accent); color: var(--dark); }
         .trig-text { flex: 1; }
         .trig-name { font-size: 16px; color: var(--light); }
-        .trig-desc { font-size: 14px; color:rgba(245,228,204,0.8); margin-top: 2px; }
+        .trig-desc { font-size: 14px; color:rgba(245,228,204,0.9); margin-top: 2px; }
         .trig-intensity-block { margin-top: 10px; }
         .trig-intensity-label {
             font-size: 12px;
@@ -340,6 +353,7 @@
             display: flex;
             justify-content: space-between;
         }
+        .trig-intensity-block .form-slider { margin: -12px 0 -9px; }
         .trig-custom-input {
             width: 100%;
             background: rgba(245,228,204,0.08);
@@ -396,7 +410,7 @@
 
     </style>
 </head>
-<body>
+<body class="nora-clavier">
 
 <header class="header">
     <button class="back-button" id="btnBack" aria-label="Retour">⬅️</button>
@@ -411,7 +425,7 @@
 
         <div class="form-group">
             <div class="slider-row">
-                <span class="slider-label">⚡ Énergie</span>
+                <label class="slider-label" for="sliderEnergie">⚡ Énergie</label>
                 <span class="slider-value null-state" id="energieDisplay">— /10</span>
             </div>
             <input type="range" class="form-slider null-state" id="sliderEnergie" min="0" max="10" value="5">
@@ -420,7 +434,7 @@
 
         <div class="form-group">
             <div class="slider-row">
-                <span class="slider-label">🧠 Charge mentale</span>
+                <label class="slider-label" for="sliderMental">🧠 Charge mentale</label>
                 <span class="slider-value null-state" id="mentalDisplay">— /10</span>
             </div>
             <input type="range" class="form-slider null-state" id="sliderMental" min="0" max="10" value="5">
@@ -429,7 +443,7 @@
 
         <div class="form-group">
             <div class="slider-row">
-                <span class="slider-label">👥 Charge sociale</span>
+                <label class="slider-label" for="sliderSociale">👥 Charge sociale</label>
                 <span class="slider-value null-state" id="socialeDisplay">— /10</span>
             </div>
             <input type="range" class="form-slider null-state" id="sliderSociale" min="0" max="10" value="5">
@@ -437,7 +451,7 @@
         </div>
 
         <div class="form-group">
-            <label class="form-label">Déclencheurs identifiés</label>
+            <div class="form-label">Déclencheurs identifiés</div>
             <button type="button" class="triggers-btn" id="btnOpenTriggers">
                 <span>🎯</span><span>Sélectionner les déclencheurs</span>
             </button>
@@ -452,18 +466,18 @@
         <div class="form-group">
             <div class="date-row">
                 <div>
-                    <label class="form-label">Date <span style="color:var(--accent);font-weight:bold">*</span></label>
+                    <label class="form-label" for="crisisDate">Date <span style="color:var(--accent);font-weight:bold">*</span></label>
                     <input type="date" class="form-input" id="crisisDate">
                 </div>
                 <div>
-                    <label class="form-label">Heure de début</label>
+                    <label class="form-label" for="crisisTime">Heure de début</label>
                     <input type="time" class="form-input" id="crisisTime">
                 </div>
             </div>
         </div>
 
         <div class="form-group">
-            <label class="form-label">Origine</label>
+            <label class="form-label" for="crisisOrigine">Origine</label>
             <select class="form-select" id="crisisOrigine">
                 <option value="">Non précisé</option>
                 <option value="Anticipatoire">Anticipatoire</option>
@@ -474,7 +488,7 @@
         </div>
 
         <div class="form-group">
-            <label class="form-label">Type de crise</label>
+            <label class="form-label" for="crisisType">Type de crise</label>
             <select class="form-select" id="crisisType">
                 <option value="">Non précisé</option>
                 <option value="Meltdown">Meltdown (réaction extériorisée, involontaire)</option>
@@ -486,7 +500,7 @@
 
         <div class="form-group">
             <div class="slider-row">
-                <label class="form-label">Intensité</label>
+                <label class="form-label" for="sliderIntensite">Intensité</label>
                 <span class="slider-value null-state" id="intensiteDisplay">— /10</span>
             </div>
             <input type="range" class="form-slider null-state" id="sliderIntensite" min="0" max="10" value="5">
@@ -494,19 +508,19 @@
         </div>
 
         <div class="form-group">
-            <label class="form-label">Durée estimée</label>
-            <div class="duration-row">
+            <div class="form-label" id="labelDuree">Durée estimée</div>
+            <div class="duration-row" role="group" aria-labelledby="labelDuree">
                 <div class="dur-col">
-                    <button type="button" class="dur-arrow" id="btnDurHUp">▲</button>
+                    <button type="button" class="dur-arrow" id="btnDurHUp" aria-label="Une heure de plus">▲</button>
                     <div class="dur-value" id="durH">0</div>
-                    <button type="button" class="dur-arrow" id="btnDurHDown">▼</button>
+                    <button type="button" class="dur-arrow" id="btnDurHDown" aria-label="Une heure de moins">▼</button>
                     <div class="dur-unit">heure</div>
                 </div>
                 <div class="dur-sep">:</div>
                 <div class="dur-col">
-                    <button type="button" class="dur-arrow" id="btnDurMUp">▲</button>
+                    <button type="button" class="dur-arrow" id="btnDurMUp" aria-label="5 minutes de plus">▲</button>
                     <div class="dur-value" id="durM">00</div>
-                    <button type="button" class="dur-arrow" id="btnDurMDown">▼</button>
+                    <button type="button" class="dur-arrow" id="btnDurMDown" aria-label="5 minutes de moins">▼</button>
                     <div class="dur-unit">min</div>
                 </div>
             </div>
@@ -514,7 +528,7 @@
         </div>
 
         <div class="form-group">
-            <label class="form-label">Remarques (optionnel)</label>
+            <label class="form-label" for="crisisRemarks">Remarques (optionnel)</label>
             <textarea class="form-textarea" id="crisisRemarks" placeholder="Contexte, sensations, ce qui a aidé..."></textarea>
         </div>
     </div>
@@ -524,7 +538,7 @@
         <div class="section-title">Mon état pendant la crise</div>
 
         <div class="form-group">
-            <label class="form-label">🎯 Capacités</label>
+            <div class="form-label">🎯 Capacités</div>
             <button type="button" class="triggers-btn" id="btnOpenCaps">
                 <span>Renseigner mes capacités</span>
             </button>
@@ -532,7 +546,7 @@
         </div>
 
         <div class="form-group">
-            <label class="form-label">🤲 Besoins</label>
+            <div class="form-label">🤲 Besoins</div>
             <button type="button" class="triggers-btn" id="btnOpenBes">
                 <span>Sélectionner mes besoins</span>
             </button>
@@ -540,7 +554,7 @@
         </div>
 
         <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">💭 États</label>
+            <div class="form-label">💭 États</div>
             <button type="button" class="triggers-btn" id="btnOpenEtats">
                 <span>Sélectionner mes états</span>
             </button>
@@ -872,13 +886,13 @@ function openTriggersModal() {
             html += '<div class="trig-text">';
             html += '<div class="trig-name">' + escapeHtml(item.name) + '</div>';
             if (item.desc) html += '<div class="trig-desc">' + escapeHtml(item.desc) + '</div>';
-            if (isCustom)  html += '<input class="trig-custom-input" id="customTrigInput" placeholder="Précise le déclencheur..." value="' + escapeHtml(customTriggerText) + '">';
+            if (isCustom)  html += '<input class="trig-custom-input" id="customTrigInput" aria-label="Précise le déclencheur" placeholder="Précise le déclencheur..." value="' + escapeHtml(customTriggerText) + '">';
             html += '</div>';
             if (selected) {
                 var intens = triggerIntensities[key];
                 html += '<div class="trig-intensity-block" style="min-width:90px;">';
                 html += '<div class="trig-intensity-label"><span>Intensité</span><span>' + (intens != null ? escapeHtml(intens) + '/10' : '\u2014') + '</span></div>';
-                html += '<input type="range" class="form-slider" min="1" max="10" value="' + escapeHtml(intens || 5) + '" data-intkey="' + escapeHtml(key) + '">';
+                html += '<input type="range" class="form-slider" min="1" max="10" value="' + escapeHtml(intens || 5) + '" data-intkey="' + escapeHtml(key) + '" aria-label="Intensité : ' + escapeHtml(item.name) + '">';
                 html += '</div>';
             }
             html += '</div>';
@@ -973,7 +987,7 @@ function updateTriggersPreview() {
         var n     = selectedTriggers.length;
         var noms  = selectedTriggers.map(function(t) { return t.split(' \u2014 ').pop(); }).join(' · ');
         prev.innerHTML = '<strong>' + n + ' déclencheur' + (n > 1 ? 's' : '') + ' sélectionné' + (n > 1 ? 's' : '') + '</strong>'
-                       + '<br><span style="font-size:13px;opacity:0.7;">' + escapeHtml(noms) + '</span>';
+                       + '<br><span style="font-size:13px;">' + escapeHtml(noms) + '</span>';
     }
 }
 

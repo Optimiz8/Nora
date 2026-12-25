@@ -183,6 +183,7 @@ html, body, .header-icon, .back-button {
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none; /* simple repère : le toucher passe à travers */
 }
 .scroll-indicator.above-footer { bottom: calc(var(--footer-height) + 12px); }
 .scroll-indicator.hidden { display: none; }
@@ -221,6 +222,31 @@ html, body, .header-icon, .back-button {
   --z-modal-top: 1050;
   --z-toast: 1100;
 }
+
+/* ---------- BOUTON SANS HABILLAGE ---------- */
+/* Un vrai <button> qui garde l'aspect donné par la page. */
+.nora-nu {
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+/* ---------- CONTOUR AU CLAVIER, PAGES SANS nora-v2 ---------- */
+/* <body class="nora-clavier">. Sur un fond crème, le conteneur donne --contour: var(--dark).
+   Champs : un appui du doigt les rend aussi :focus-visible, d'où data-nora-clavier (nora-ui.js). */
+.nora-clavier { --contour: var(--light); }
+.nora-clavier :focus-visible:not(input, select, textarea, [tabindex="-1"]),
+html[data-nora-clavier] .nora-clavier :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--contour);
+  outline-offset: 2px;
+}
+.nora-clavier .header-icon { transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease; }
 
 /* ---------- TOAST ---------- */
 .nora-toast {
@@ -408,10 +434,6 @@ html, body, .header-icon, .back-button {
 .nora-v2 .header-icon {
   transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
-
-/* ---------- V2 : FLÈCHE ▼ (nora-scroll.js) ---------- */
-/* Simple repère : le toucher passe à travers, elle ne cache jamais un bouton. */
-.nora-v2 .scroll-indicator { pointer-events: none; }
 
 /* ---------- V2 : MOUVEMENT RÉDUIT (R8) ---------- */
 @media (prefers-reduced-motion: reduce) {

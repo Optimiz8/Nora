@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#384657">
     <link rel="manifest" href="manifest.webmanifest">
@@ -25,8 +25,11 @@ html, body { overflow: hidden; height: 100%; }
   display: flex;
   flex-direction: column;
   gap: 20px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;   /* texte agrandi : la page défile au lieu de couper */
 }
+
+.main > * { flex-shrink: 0; }
 
 /* ---------- SECTION TITLES ---------- */
 h2 {
@@ -55,7 +58,10 @@ h2 {
   border: none;
   cursor: pointer;
   font-size: 24px;
-  color: rgba(247,184,156,0.55);
+  color: rgba(247,184,156,0.8);
+  min-width: 44px;
+  min-height: 44px;
+  margin: -6px 0;
   padding: 4px 6px;
   line-height: 1;
   -webkit-tap-highlight-color: transparent;
@@ -68,10 +74,15 @@ h2 {
 
 /* ---------- PROGRAMME GRID ---------- */
 .prog-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;   /* texte agrandi : un mot trop long passe à la ligne suivante, sans déborder */
   gap: 8px;
 }
+
+.prog-grid > * { flex: 1 1 30%; min-width: min-content; }
+
+.prog-cell { position: relative; display: flex; }
+.prog-cell .prog-btn { width: 100%; padding-bottom: 40px; }
 
 .prog-btn {
   padding: 7px 5px;
@@ -102,25 +113,28 @@ h2 {
 
 .prog-sub {
   font-size: 12px;
-  opacity: 0.7;
   font-weight: 500;
 }
 
 .prog-btn.active .prog-sub {
-  opacity: 0.5;
+  color: var(--dark-soft);
 }
 
 .edit-link {
-  display: block;
-  margin-top: 4px;
-  padding: 4px 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;   /* déborde un peu sous la case : le milieu de la case choisit toujours le programme */
+  min-height: 44px;
+  padding-bottom: 8px;
+  text-align: center;
   font-size: 13px;
   color: var(--accent);
   text-decoration: underline;
   cursor: pointer;
 }
 
-.prog-btn.active .edit-link {
+.prog-btn.active + .edit-link {
   color: rgba(46,58,89,0.8);
 }
 
@@ -128,6 +142,7 @@ h2 {
 
 /* ---------- TOGGLE BTN (son) ---------- */
 .toggle-btn {
+  min-height: 44px;
   padding: 9px 10px;
   border-radius: 12px;
   background: rgba(245,228,204,0.07);
@@ -151,14 +166,18 @@ h2 {
 }
 
 /* ---------- PRÉVISUALISATION ---------- */
+.preview-section h2 { margin-bottom: 2px; }
+
 .preview-section {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 6px;
+  margin-bottom: -16px;   /* la durée doit se voir en entier au-dessus de « Commencer » */
 }
+@media (max-height: 660px) { .main { gap: 12px; } .preview-section { margin-bottom: -8px; } }
 
 .preview-main {
-  height: 100px;
+  height: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -362,8 +381,10 @@ h2 {
 }
 .setup-stats-link {
   display: block;
+  width: 100%;
+  min-height: 44px;
+  text-align: center;
   color: var(--accent);
-  opacity: 0.85;
   margin-top: 5px;
   font-size: 14px;
   text-decoration: underline;
@@ -380,13 +401,12 @@ h2 {
   color: var(--light);
 }
 .stats-session-row:last-child { border-bottom: none; }
-.stats-session-date { opacity: 0.55; font-size: 13px; }
-.stats-session-prog { opacity: 0.55; font-size: 13px; text-align: right; }
+.stats-session-date { color: var(--light-soft); font-size: 13px; }
+.stats-session-prog { color: var(--light-soft); font-size: 13px; text-align: right; }
 .stats-section-title {
   font-size: 14px;
   font-weight: 700;
   color: var(--light);
-  opacity: 0.75;
   margin: 24px 0 10px;
 }
 .stats-section-title:first-child { margin-top: 0; }
@@ -411,12 +431,14 @@ h2 {
   color: var(--light);
 }
 .stats-bar-row:last-child { margin-bottom: 0; }
-.stats-bar-label { opacity: 0.55; font-size: 12px; }
+.stats-bar-label { color: var(--light-soft); font-size: 12px; }
 .stats-bar-track { background: rgba(245,228,204,0.1); border-radius: 3px; height: 6px; overflow: hidden; }
 .stats-bar-fill { height: 6px; border-radius: 3px; background: var(--accent); opacity: 0.7; }
-.stats-bar-count { opacity: 0.6; font-size: 12px; text-align: right; }
+.stats-bar-count { color: var(--light-soft); font-size: 12px; text-align: right; }
 .stats-see-all {
   display: block;
+  width: 100%;
+  min-height: 44px;
   text-align: center;
   color: var(--accent);
   font-size: 13px;
@@ -436,7 +458,7 @@ h2 {
   color: var(--light);
 }
 .stats-hist-row:last-child { border-bottom: none; }
-.stats-hist-label { opacity: 0.65; font-size: 14px; }
+.stats-hist-label { color: var(--light-soft); font-size: 14px; }
 .stats-hist-prog {
   margin-top: 14px;
   font-size: 14px;
@@ -474,8 +496,11 @@ h2 {
 
 .modal-close {
   position: absolute;
-  top: 14px;
-  right: 18px;
+  top: 6px;
+  right: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  text-align: center;
   font-size: 22px;
   cursor: pointer;
   color: rgba(245,228,204,0.8);
@@ -529,6 +554,7 @@ h2 {
 
 .modal-btn {
   flex: 1;
+  min-height: 44px;
   padding: 13px;
   border-radius: 14px;
   border: none;
@@ -764,7 +790,7 @@ h2 {
 </style>
 </head>
 
-<body>
+<body class="nora-clavier">
 
 <header class="header">
   <button class="back-button" id="headerBackBtn" aria-label="Retour">⬅️</button>
@@ -789,11 +815,13 @@ h2 {
         <span>Apaisement</span>
         <span class="prog-sub">4s / 8s</span>
       </button>
-      <button class="prog-btn" id="progCustom">
+      <div class="prog-cell">
+        <button class="prog-btn" id="progCustom">
         <span id="customLabel">Personnalisé</span>
         <span class="prog-sub" id="customSub">5s / 5s</span>
-        <span class="edit-link" id="editLink">Modifier</span>
-      </button>
+        </button>
+        <button type="button" class="edit-link nora-nu" id="editLink" aria-label="Modifier le programme personnalisé">Modifier</button>
+      </div>
     </div>
   </div>
 
@@ -822,14 +850,14 @@ h2 {
   <div class="stepper-section">
     <h2>Durée</h2>
     <div class="stepper">
-      <button class="stepper-btn" id="stepperMinus">−</button>
+      <button class="stepper-btn" id="stepperMinus" aria-label="Diminuer la durée">−</button>
       <div class="stepper-display">
         <span class="stepper-value" id="stepperValue">2</span>
         <span class="stepper-unit">minutes</span>
       </div>
-      <button class="stepper-btn" id="stepperPlus">+</button>
+      <button class="stepper-btn" id="stepperPlus" aria-label="Augmenter la durée">+</button>
     </div>
-    <div class="stepper-dots" id="stepperDots"></div>
+    <div class="stepper-dots" id="stepperDots" aria-hidden="true"></div>
   </div>
 
   <div class="setup-stats" id="setupStats"></div>
@@ -865,7 +893,7 @@ h2 {
 <!-- MODAL INFO PROGRAMMES -->
 <div class="modal-overlay" id="infoModal" role="dialog" aria-modal="true" aria-label="À propos des programmes">
   <div class="modal-content">
-    <div class="modal-close" id="btnCloseInfoModal" role="button" aria-label="Fermer">×</div>
+    <button type="button" class="modal-close nora-nu" id="btnCloseInfoModal" aria-label="Fermer">×</button>
     <div class="modal-title">Les programmes</div>
     <div style="display:flex; flex-direction:column; gap:18px; color:var(--light);">
       <div>
@@ -886,11 +914,11 @@ h2 {
 <!-- MODAL PERSONNALISATION -->
 <div class="modal-overlay" id="customModal" role="dialog" aria-modal="true" aria-label="Programme personnalisé">
   <div class="modal-content">
-    <div class="modal-close" id="btnCloseCustomModalX" role="button" aria-label="Fermer">×</div>
+    <button type="button" class="modal-close nora-nu" id="btnCloseCustomModalX" aria-label="Fermer">×</button>
     <div class="modal-title">Programme personnalisé</div>
     <div class="modal-form">
       <div class="form-group">
-        <label class="form-label">Inspiration (secondes)</label>
+        <label class="form-label" for="customInhale">Inspiration (secondes)</label>
         <select class="form-select" id="customInhale">
           <option value="3">3</option>
           <option value="3.5">3,5</option>
@@ -906,7 +934,7 @@ h2 {
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Expiration (secondes)</label>
+        <label class="form-label" for="customExhale">Expiration (secondes)</label>
         <select class="form-select" id="customExhale">
           <option value="3">3</option>
           <option value="3.5">3,5</option>
@@ -932,7 +960,7 @@ h2 {
 <!-- MODALE HISTORIQUE STATS -->
 <div class="modal-overlay" id="statsModal" role="dialog" aria-modal="true" aria-label="Mes sessions de respiration">
   <div class="modal-content" id="statsModalContent">
-    <div class="modal-close" id="btnCloseStatsModal" role="button" aria-label="Fermer">×</div>
+    <button type="button" class="modal-close nora-nu" id="btnCloseStatsModal" aria-label="Fermer">×</button>
     <div class="modal-title">Mes sessions</div>
     <div id="statsModalBody"></div>
   </div>
@@ -989,7 +1017,7 @@ function renderSetupStats(prog) {
   const ts = sessions.length, tm = sessions.reduce((a, s) => a + (s.dureeMin || 0), 0);
   let html = `Ce mois-ci — ${ms} session${ms>1?'s':''} · ${fmtMin(mm)}`;
   if (ts > ms) html += `<br>Total — ${ts} session${ts>1?'s':''} · ${fmtMin(tm)}`;
-  html += `<br><span class="setup-stats-link">Détails</span>`;
+  html += `<button type="button" class="setup-stats-link nora-nu">Détails</button>`;
   el.innerHTML = html;
 }
 renderSetupStats(currentProgram);
@@ -1054,7 +1082,7 @@ function openStatsModal() {
   html += `<div id="sessionListPreview">${buildSessionRows(sorted.slice(0, PREVIEW))}</div>`;
   if (sorted.length > PREVIEW) {
     html += `<div id="sessionListFull" style="display:none">${buildSessionRows(sorted.slice(PREVIEW))}</div>`;
-    html += `<span class="stats-see-all" id="btnSeeAllSessions">Voir tout (${sorted.length})</span>`;
+    html += `<button type="button" class="stats-see-all nora-nu" id="btnSeeAllSessions">Voir tout (${sorted.length})</button>`;
   }
 
   document.getElementById('statsModalBody').innerHTML = html;
@@ -1195,7 +1223,6 @@ document.getElementById('progApaisement').addEventListener('click', () => {
 });
 
 document.getElementById('progCustom').addEventListener('click', (e) => {
-  if (e.target.id === 'editLink') return;
   setActiveProg('progCustom');
   const custom = loadCustomProgram();
   inhale = custom ? custom.in : 5;

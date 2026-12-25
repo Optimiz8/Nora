@@ -58,6 +58,9 @@
             align-items: center;
             justify-content: space-between;
             min-height: 52px;
+            width: 100%;
+            color: var(--dark);
+            text-decoration: none;
         }
 
         .settings-card[hidden] { display: none; }
@@ -87,6 +90,8 @@
             flex: 1;
         }
 
+        .settings-label, .settings-sublabel, .toggle-knob { display: block; }
+
         .settings-label {
             font-size: 16px;
             font-weight: 600;
@@ -96,7 +101,7 @@
 
         .settings-sublabel {
             font-size: 15px;
-            opacity: 0.65;
+            color: var(--dark-soft);
             line-height: 1.3;
         }
 
@@ -162,6 +167,8 @@
             width: 100%;
         }
 
+        .modal-content { --contour: var(--dark); }
+
         .modal-header {
             margin-bottom: 16px;
         }
@@ -217,7 +224,7 @@
         }
 
         .modal-button.danger {
-            background-color: rgba(255, 70, 70, 0.9);
+            background-color: rgba(255, 70, 70, 0.6);
             color: var(--dark);
         }
 
@@ -281,7 +288,7 @@
 
     </style>
 </head>
-<body>
+<body class="nora-clavier">
     <header class="header">
         <button class="back-button" id="btnBack" data-nora-back="index.html" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Paramètres</h1>
@@ -295,38 +302,38 @@
             <h2 class="section-title">👤 Mon profil</h2>
             <p class="section-description">Informations personnelles utilisées dans l'application</p>
 
-            <div class="settings-card" data-page="mon-profil.html">
-                <div class="settings-card-content">
-                    <div class="settings-icon">✏️</div>
-                    <div class="settings-text">
-                        <div class="settings-label" id="label-mon-profil">Mon profil</div>
-                        <div class="settings-sublabel">Prénom, accord, adaptations, Comment m'aider</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <a class="settings-card" href="mon-profil.html" data-page="mon-profil.html">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">✏️</span>
+                    <span class="settings-text">
+                        <span class="settings-label" id="label-mon-profil">Mon profil</span>
+                        <span class="settings-sublabel">Prénom, accord, adaptations, Comment m'aider</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </a>
 
-            <div class="settings-card" data-page="contacts-urgence.html">
-                <div class="settings-card-content">
-                    <div class="settings-icon">📞</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Contacts d'urgence</div>
-                        <div class="settings-sublabel">Jusqu'à 10 contacts</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <a class="settings-card" href="contacts-urgence.html" data-page="contacts-urgence.html">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">📞</span>
+                    <span class="settings-text">
+                        <span class="settings-label">Contacts d'urgence</span>
+                        <span class="settings-sublabel">Jusqu'à 10 contacts</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </a>
 
-            <div class="settings-card" data-page="infos-medicales.html">
-                <div class="settings-card-content">
-                    <div class="settings-icon">🚑</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Informations médicales</div>
-                        <div class="settings-sublabel">Allergies, traitements, groupe sanguin</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <a class="settings-card" href="infos-medicales.html" data-page="infos-medicales.html">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">🚑</span>
+                    <span class="settings-text">
+                        <span class="settings-label">Informations médicales</span>
+                        <span class="settings-sublabel">Allergies, traitements, groupe sanguin</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </a>
         </section>
 
         <!-- 2) MES SITUATIONS -->
@@ -334,27 +341,27 @@
             <h2 class="section-title">🌍 Mes situations</h2>
             <p class="section-description">Ce que montre Ma carte selon l'endroit où tu es</p>
 
-            <div class="settings-card" data-page="contextes-liste.html">
-                <div class="settings-card-content">
-                    <div class="settings-icon">⚙️</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Mes situations</div>
-                        <div class="settings-sublabel">Extérieur, Travail, Secours, Maison</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <a class="settings-card" href="contextes-liste.html" data-page="contextes-liste.html">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">⚙️</span>
+                    <span class="settings-text">
+                        <span class="settings-label">Mes situations</span>
+                        <span class="settings-sublabel">Extérieur, Travail, Secours, Maison</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </a>
 
-            <div class="settings-card" id="cardUneSeule" role="switch" aria-checked="false" tabindex="0">
-                <div class="settings-card-content">
-                    <div class="settings-icon">🪪</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Une seule carte pour toutes les situations</div>
-                        <div class="settings-sublabel">L'accueil montre un seul bouton, « Montrer ma carte » (Extérieur). Tes autres situations sont gardées.</div>
-                    </div>
-                </div>
-                <div class="toggle-switch" id="uneSeuleToggle"><div class="toggle-knob"></div></div>
-            </div>
+            <button type="button" class="settings-card nora-nu" id="cardUneSeule" role="switch" aria-checked="false">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">🪪</span>
+                    <span class="settings-text">
+                        <span class="settings-label">Une seule carte pour toutes les situations</span>
+                        <span class="settings-sublabel">L'accueil montre un seul bouton, « Montrer ma carte » (Extérieur). Tes autres situations sont gardées.</span>
+                    </span>
+                </span>
+                <span class="toggle-switch" id="uneSeuleToggle"><span class="toggle-knob"></span></span>
+            </button>
         </section>
 
         <!-- PHRASES PRÊTES -->
@@ -362,16 +369,16 @@
             <h2 class="section-title">💬 Phrases prêtes</h2>
             <p class="section-description">Phrases à montrer à ton interlocuteur quand la parole est difficile</p>
 
-            <div class="settings-card" data-page="cartes-communication.html">
-                <div class="settings-card-content">
-                    <div class="settings-icon">💬</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Gérer mes phrases</div>
-                        <div class="settings-sublabel">Ajouter, modifier, supprimer</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <a class="settings-card" href="cartes-communication.html" data-page="cartes-communication.html">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">💬</span>
+                    <span class="settings-text">
+                        <span class="settings-label">Gérer mes phrases</span>
+                        <span class="settings-sublabel">Ajouter, modifier, supprimer</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </a>
         </section>
 
         <!-- VOIX -->
@@ -379,16 +386,16 @@
             <h2 class="section-title">🔊 Voix</h2>
             <p class="section-description" data-texte="voix.description"></p>
 
-            <div class="settings-card" id="cardVoix" role="button" tabindex="0" aria-haspopup="dialog">
-                <div class="settings-card-content">
-                    <div class="settings-icon" aria-hidden="true">🔊</div>
-                    <div class="settings-text">
-                        <div class="settings-label" data-texte="voix.titre"></div>
-                        <div class="settings-sublabel" id="voixResume"></div>
-                    </div>
-                </div>
-                <div class="settings-arrow" aria-hidden="true">›</div>
-            </div>
+            <button type="button" class="settings-card nora-nu" id="cardVoix" aria-haspopup="dialog">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">🔊</span>
+                    <span class="settings-text">
+                        <span class="settings-label" data-texte="voix.titre"></span>
+                        <span class="settings-sublabel" id="voixResume"></span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </button>
         </section>
 
         <!-- PARTAGE -->
@@ -396,16 +403,16 @@
             <h2 class="section-title">📍 Partage</h2>
             <p class="section-description" data-texte="partage.description"></p>
 
-            <div class="settings-card" id="cardPosition" role="switch" aria-checked="true" tabindex="0">
-                <div class="settings-card-content">
-                    <div class="settings-icon">📍</div>
-                    <div class="settings-text">
-                        <div class="settings-label" data-texte="partage.position"></div>
-                        <div class="settings-sublabel" data-texte="partage.position-aide"></div>
-                    </div>
-                </div>
-                <div class="toggle-switch" id="positionToggle"><div class="toggle-knob"></div></div>
-            </div>
+            <button type="button" class="settings-card nora-nu" id="cardPosition" role="switch" aria-checked="true">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">📍</span>
+                    <span class="settings-text">
+                        <span class="settings-label" data-texte="partage.position"></span>
+                        <span class="settings-sublabel" data-texte="partage.position-aide"></span>
+                    </span>
+                </span>
+                <span class="toggle-switch" id="positionToggle"><span class="toggle-knob"></span></span>
+            </button>
         </section>
 
         <!-- 3) DONNÉES -->
@@ -413,98 +420,98 @@
             <h2 class="section-title">📁 Données</h2>
             <p class="section-description">Sauvegarder ou restaurer tes réglages</p>
 
-            <div class="settings-card" id="cardExport">
-                <div class="settings-card-content">
-                    <div class="settings-icon">📤</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Sauvegarder et exporter mes données</div>
-                        <div class="settings-sublabel" id="exportSublabel">Télécharger un fichier de sauvegarde</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <button type="button" class="settings-card nora-nu" id="cardExport">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">📤</span>
+                    <span class="settings-text">
+                        <span class="settings-label">Sauvegarder et exporter mes données</span>
+                        <span class="settings-sublabel" id="exportSublabel">Télécharger un fichier de sauvegarde</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </button>
 
-            <div class="settings-card" id="cardRappel" role="switch" aria-checked="true" tabindex="0">
-                <div class="settings-card-content">
-                    <div class="settings-icon">🔔</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Me rappeler de sauvegarder</div>
-                        <div class="settings-sublabel">Un petit rappel à l'accueil, après 14 jours ou 3 crises sans sauvegarde.</div>
-                    </div>
-                </div>
-                <div class="toggle-switch" id="rappelToggle"><div class="toggle-knob"></div></div>
-            </div>
+            <button type="button" class="settings-card nora-nu" id="cardRappel" role="switch" aria-checked="true">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">🔔</span>
+                    <span class="settings-text">
+                        <span class="settings-label">Me rappeler de sauvegarder</span>
+                        <span class="settings-sublabel">Un petit rappel à l'accueil, après 14 jours ou 3 crises sans sauvegarde.</span>
+                    </span>
+                </span>
+                <span class="toggle-switch" id="rappelToggle"><span class="toggle-knob"></span></span>
+            </button>
 
-            <div class="settings-card" id="cardImport">
-                <div class="settings-card-content">
-                    <div class="settings-icon">📥</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Importer des données</div>
-                        <div class="settings-sublabel">Restaurer une sauvegarde</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <button type="button" class="settings-card nora-nu" id="cardImport">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">📥</span>
+                    <span class="settings-text">
+                        <span class="settings-label">Importer des données</span>
+                        <span class="settings-sublabel">Restaurer une sauvegarde</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </button>
         </section>
 
         <!-- 4) À PROPOS -->
         <section class="section">
             <h2 class="section-title">ℹ️ À propos</h2>
 
-            <div class="settings-card" id="cardInstaller" role="button" tabindex="0" hidden>
-                <div class="settings-card-content">
-                    <div class="settings-icon">📲</div>
-                    <div class="settings-text">
-                        <div class="settings-label" data-texte="installer.titre"></div>
-                        <div class="settings-sublabel" data-texte="installer.aide"></div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <button type="button" class="settings-card nora-nu" id="cardInstaller" hidden>
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">📲</span>
+                    <span class="settings-text">
+                        <span class="settings-label" data-texte="installer.titre"></span>
+                        <span class="settings-sublabel" data-texte="installer.aide"></span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </button>
 
-            <div class="settings-card" data-page="a-propos.html">
-                <div class="settings-card-content">
-                    <div class="settings-icon">📖</div>
-                    <div class="settings-text">
-                        <div class="settings-label">À propos de Nora</div>
-                        <div class="settings-sublabel">Version, objectif, créateur</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <a class="settings-card" href="a-propos.html" data-page="a-propos.html">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">📖</span>
+                    <span class="settings-text">
+                        <span class="settings-label">À propos de Nora</span>
+                        <span class="settings-sublabel">Version, objectif, créateur</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </a>
 
-            <div class="settings-card" data-page="faq.html">
-                <div class="settings-card-content">
-                    <div class="settings-icon">❓</div>
-                    <div class="settings-text">
-                        <div class="settings-label">FAQ</div>
-                        <div class="settings-sublabel">Questions fréquentes</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <a class="settings-card" href="faq.html" data-page="faq.html">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">❓</span>
+                    <span class="settings-text">
+                        <span class="settings-label">FAQ</span>
+                        <span class="settings-sublabel">Questions fréquentes</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </a>
 
-            <div class="settings-card" data-page="tutoriel.html">
-                <div class="settings-card-content">
-                    <div class="settings-icon">🎓</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Tutoriel</div>
-                        <div class="settings-sublabel">Prendre en main l'application</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <a class="settings-card" href="tutoriel.html" data-page="tutoriel.html">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">🎓</span>
+                    <span class="settings-text">
+                        <span class="settings-label">Tutoriel</span>
+                        <span class="settings-sublabel">Prendre en main l'application</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </a>
 
-            <div class="settings-card" data-page="confidentialite.html">
-                <div class="settings-card-content">
-                    <div class="settings-icon">🔒</div>
-                    <div class="settings-text">
-                        <div class="settings-label">Politique de confidentialité</div>
-                        <div class="settings-sublabel">Stockage des données</div>
-                    </div>
-                </div>
-                <div class="settings-arrow">›</div>
-            </div>
+            <a class="settings-card" href="confidentialite.html" data-page="confidentialite.html">
+                <span class="settings-card-content">
+                    <span class="settings-icon" aria-hidden="true">🔒</span>
+                    <span class="settings-text">
+                        <span class="settings-label">Politique de confidentialité</span>
+                        <span class="settings-sublabel">Stockage des données</span>
+                    </span>
+                </span>
+                <span class="settings-arrow" aria-hidden="true">›</span>
+            </a>
         </section>
 
         <!-- 5) ZONE DE DANGER -->
@@ -884,9 +891,6 @@
                 if (e.persisted) { afficherUneSeule(); afficherPosition(); afficherRappel(); updateExportSublabel(); }
             });
             cardUneSeule.addEventListener('click', basculerUneSeule);
-            cardUneSeule.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerUneSeule(); }
-            });
 
             document.querySelectorAll('[data-texte]').forEach(function (e) { e.textContent = NORA_V2.TEXTES[e.getAttribute('data-texte')]; });
             const cardPosition = document.getElementById('cardPosition');
@@ -903,9 +907,6 @@
             }
             afficherPosition();
             cardPosition.addEventListener('click', basculerPosition);
-            cardPosition.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerPosition(); }
-            });
 
             const cardRappel = document.getElementById('cardRappel');
             function afficherRappel() {
@@ -921,13 +922,12 @@
             }
             afficherRappel();
             cardRappel.addEventListener('click', basculerRappel);
-            cardRappel.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerRappel(); }
-            });
 
             document.querySelector('.main-content').addEventListener('click', function(e) {
                 var card = e.target.closest('.settings-card[data-page]');
-                if (card) goToPage(card.dataset.page);
+                if (!card) return;
+                e.preventDefault();
+                goToPage(card.dataset.page);
             });
 
             // Arrivée depuis le rappel de l'accueil : ouvrir directement la fenêtre de sauvegarde
@@ -1028,9 +1028,6 @@
             b.focus(); b.click();
         });
         carte.addEventListener('click', ouvrir);
-        carte.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(); }
-        });
         document.getElementById('btnFermerVoix').addEventListener('click', function () { NoraUI.closeModal('voixModal'); });
         window.addEventListener('pagehide', taire);
         NoraVoix.pretes(resume);
@@ -1055,9 +1052,6 @@
             i.userChoice.then(function () { carte.hidden = !invite; }, function () { carte.hidden = !invite; });
         }
         carte.addEventListener('click', installer);
-        carte.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); installer(); }
-        });
     })();
     </script>
     <script>

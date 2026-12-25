@@ -1,6 +1,6 @@
 # Nora — Changelog
 
-> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.34
+> Dernière mise à jour : 25 décembre 2026 — couvre jusqu'à v2.35
 
 Toutes les modifications notables sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
@@ -8,6 +8,34 @@ Versionnage : `MAJEUR.MINEUR.PATCH`
 - MAJEUR = refonte ou nouvelle version majeure (V2, V3…)
 - MINEUR = nouvelle fonctionnalité
 - PATCH = correction de bug ou ajustement
+
+---
+
+## [2.35] — 25 décembre 2026 — Lisibilité et toucher
+
+Nora est plus facile à lire, à toucher et à utiliser sans le doigt. L'aspect général et les couleurs ne changent pas. Choix de Marine : `audits/lot-lisibilite.md`.
+
+### Modifié
+- **Urgence, contact** : un seul bloc « Contact personnel », avec le nom en grand et deux boutons, « Écrire un SMS » à gauche et « Appeler » à droite. Profil « SMS en premier » : le bloc entier est juste après le 114 ; « Appeler » n'est donc plus tout en bas.
+- **Flèche ▼** : simple repère sur toutes les pages. La toucher ne fait plus descendre la page, et elle ne cache plus un bouton (retrait accepté par Marine).
+- **Consignes d'une situation** : une consigne longue se lit en entier, « Enlever » est dessous.
+- **Respiration** : un peu moins d'espace autour de l'animation, la durée se voit en entier sans défiler sur un petit téléphone.
+
+### Corrigé
+- **Textes trop pâles** rendus plus nets. « Zone de danger » (Paramètres) garde son rouge (décision de Marine).
+- **Petits boutons, croix et curseurs** : au moins 44 px à toucher dans les pages de ce lot. Flèches de la durée d'une crise : même aspect, zone qui réagit agrandie.
+- **Texte du téléphone agrandi à 130 %** : plus de mot coupé ni de débordement (Minuteur, accueil, Urgence). L'heure du bandeau de crise reste sur une ligne.
+- **Zoom à deux doigts** permis là où il était bloqué (Respiration, Harmonie visuelle, Pop-it, Slider, Cliqueur).
+- **Clavier et lecteur d'écran** : cartes des Paramètres, questions de la FAQ, mixeur des Sons et croix du Minuteur sont de vrais boutons ou liens, avec un contour visible ; champs et curseurs ont un nom.
+
+### Pas encore fait
+- Au clavier : lignes des fenêtres Besoins, États, Capacités et Déclencheurs (enregistrer une crise), durée du Minuteur, touche Entrée du Cliqueur.
+- Boutons d'ajustement du Minuteur (34 px), petits boutons et curseurs fins du mixeur (Sons).
+
+### Technique
+- Format des données inchangé.
+- `.nora-nu` et `.nora-clavier` dans `nora-common.css`, `data-nora-clavier` posé par `nora-ui.js`.
+- Nouveau `tests/v2-lisibilite.spec.js` ; 991 tests OK.
 
 ---
 

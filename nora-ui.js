@@ -23,6 +23,13 @@
         return typeof target === 'string' ? doc.getElementById(target) : target;
     }
 
+    /* ---------- CLAVIER OU DOIGT ? ---------- */
+    // Le contour des champs n'apparaît qu'au clavier (nora-common.css, .nora-clavier) : rien ne change au toucher.
+    doc.addEventListener('keydown', function (e) {
+        if (e.key === 'Tab') doc.documentElement.setAttribute('data-nora-clavier', '');
+    }, true);
+    doc.addEventListener('pointerdown', function () { doc.documentElement.removeAttribute('data-nora-clavier'); }, true);
+
     /* ---------- ÉCHAPPEMENT ---------- */
     function escapeHtml(s) {
         return String(s)

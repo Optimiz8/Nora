@@ -30,7 +30,7 @@ const liens = (page) => page.locator('a[href^="tel:"], a[href^="sms:"]').evaluat
 
 test('profil neutre : 18, 15, 17, 112, 114, puis mon contact ; le 3114 à part ; deux parties dans l\'ordre', async ({ page }) => {
   await ouvrir(page, { contactsUrgence: [LEA] });
-  expect(await ordre(page)).toEqual(['18', '15', '17', '112', '114', 'tel-contact', 'sms-contact']);
+  expect(await ordre(page)).toEqual(['18', '15', '17', '112', '114', 'sms-contact', 'tel-contact']);
   await expect(page.locator('h1')).toHaveCount(1);
   expect(await page.locator('h2').allTextContents()).toEqual(['Appeler', 'Pour les secours']);
   await expect(page.locator('#a-part a')).toHaveAttribute('href', 'tel:3114');
@@ -68,9 +68,9 @@ const CAS_SMS = {
   'profil plus ancien, sans la case : je ne parle pas': { actif: true, parole: 'non' },
 };
 for (const [nom, adapt] of Object.entries(CAS_SMS)) {
-  test(`SMS en premier — ${nom} : 114, SMS à mon contact, puis 18, 15, 17, 112, appeler mon contact`, async ({ page }) => {
+  test(`SMS en premier — ${nom} : 114, mon contact (SMS puis appeler), puis 18, 15, 17, 112`, async ({ page }) => {
     await ouvrir(page, { contactsUrgence: [LEA], profilAdaptations: adapt });
-    expect(await ordre(page)).toEqual(['114', 'sms-contact', '18', '15', '17', '112', 'tel-contact']);
+    expect(await ordre(page)).toEqual(['114', 'sms-contact', 'tel-contact', '18', '15', '17', '112']);
     await expect(page.locator('.note-3114')).toContainText('Par téléphone seulement');
   });
 }
@@ -84,7 +84,7 @@ const CAS_NORMAL = {
 for (const [nom, adapt] of Object.entries(CAS_NORMAL)) {
   test(`ordre normal — ${nom}`, async ({ page }) => {
     await ouvrir(page, { contactsUrgence: [LEA], ...(adapt ? { profilAdaptations: adapt } : {}) });
-    expect(await ordre(page)).toEqual(['18', '15', '17', '112', '114', 'tel-contact', 'sms-contact']);
+    expect(await ordre(page)).toEqual(['18', '15', '17', '112', '114', 'sms-contact', 'tel-contact']);
     await expect(page.locator('.note-3114')).toHaveCount(0);
   });
 }
@@ -119,7 +119,7 @@ test('un numéro de contact correct : liens tel: et sms: fabriqués avec des chi
     expect(l, `numéro « ${tel} »`).toContain('tel:' + attendu);
     expect(l).toContain('sms:' + attendu);
     await expect(page.getByRole('link', { name: 'Appeler Léa' })).toHaveAttribute('href', 'tel:' + attendu);
-    await expect(page.getByRole('link', { name: 'SMS à Léa' })).toHaveAttribute('href', 'sms:' + attendu);
+    await expect(page.getByRole('link', { name: 'Écrire un SMS à Léa' })).toHaveAttribute('href', 'sms:' + attendu);
   }
 });
 
@@ -159,7 +159,7 @@ test('le lien de chaque contact est écrit partout : appeler, SMS, choix, 3114, 
   const sans = { nom: 'Zoé', lien: '  ', telephone: '0611111111' };
   await ouvrir(page, { contactsUrgence: [LEA, ancien, pirate, sans] });
   await expect(page.locator('[data-appel="tel-contact"]')).toHaveText('Appeler Léa (Sœur)');
-  await expect(page.locator('[data-appel="sms-contact"]')).toHaveText('SMS à Léa (Sœur)');
+  await expect(page.locator('[data-appel="sms-contact"]')).toHaveText('Écrire un SMS à Léa (Sœur)');
   expect(await page.locator('[data-replie="3114"]').textContent()).toContain('un message à Léa (Sœur).');
   const choix = page.locator('.autre-contact .choix button');
   expect(await choix.allTextContents()).toEqual(['Léa (Sœur)', 'Inès (Mère)', `Max (${IMG})`, 'Zoé']);
@@ -174,7 +174,7 @@ test('le lien de chaque contact est écrit partout : appeler, SMS, choix, 3114, 
 test('question 13 : « Appeler [mon contact] » prend le premier contact, on peut en choisir un autre', async ({ page }) => {
   await ouvrir(page, { contactsUrgence: [LEA, PAUL] });
   await expect(page.getByRole('link', { name: 'Appeler Léa' })).toHaveAttribute('href', 'tel:0612345678');
-  await expect(page.getByRole('link', { name: 'SMS à Léa' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Écrire un SMS à Léa' })).toBeVisible();
   const autre = page.locator('details[data-replie="autre"]');
   await expect(autre).not.toHaveAttribute('open', '');
   await autre.locator('summary').click();
@@ -182,7 +182,7 @@ test('question 13 : « Appeler [mon contact] » prend le premier contact, on peu
   await expect(btnLea).toHaveAttribute('aria-pressed', 'true');
   await autre.getByRole('button', { name: 'Paul' }).click();
   await expect(page.getByRole('link', { name: 'Appeler Paul' })).toHaveAttribute('href', 'tel:+33798765432');
-  await expect(page.getByRole('link', { name: 'SMS à Paul' })).toHaveAttribute('href', 'sms:+33798765432');
+  await expect(page.getByRole('link', { name: 'Écrire un SMS à Paul' })).toHaveAttribute('href', 'sms:+33798765432');
   await expect(page.getByRole('link', { name: 'Appeler Léa' })).toHaveCount(0);
   // la liste reste ouverte, le bouton choisi garde le focus, rien n'est écrit dans le stockage
   await expect(page.locator('details[data-replie="autre"]')).toHaveAttribute('open', '');
@@ -305,6 +305,7 @@ test('toutes les tailles en rem ; à texte 150 % ou zoom 200 % : aucun défileme
 test('cibles d\'au moins 44 px, écart d\'au moins 8 px entre deux lignes d\'appel voisines', async ({ page }) => {
   await ouvrir(page, { contactsUrgence: [LEA, PAUL] });
   await page.locator('details[data-replie="autre"] summary').click();
+  await page.evaluate(() => window.scrollTo(0, 0));   // l'en-tête collant reprend sa place
   const boites = await page.evaluate(() => Array.from(document.querySelectorAll('a[href], button, summary')).map((b) => {
     const r = b.getBoundingClientRect();
     return { nom: b.textContent.trim().slice(0, 30), x: r.left, y: r.top + scrollY, l: r.width, h: r.height };

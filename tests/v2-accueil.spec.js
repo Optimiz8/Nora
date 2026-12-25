@@ -287,7 +287,7 @@ test('le bandeau n\'apparaît qu\'après l\'ouverture de Ma carte, pas après R�
   await expect(page).toHaveURL(/ma-carte/);
   await page.goto(URL);
   await expect(page.locator('#bandeau')).toBeVisible();
-  await expect(page.locator('#bandeau-texte')).toHaveText(/^Carte ouverte depuis \d{1,2} h \d{2}$/);
+  await expect(page.locator('#bandeau-texte')).toHaveText(/^Carte ouverte depuis \d{1,2}\u00a0h\u00a0\d{2}$/);
   await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'C\'est passé' })).toBeVisible();
 });

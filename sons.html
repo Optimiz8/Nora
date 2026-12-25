@@ -23,6 +23,7 @@
 
 /* ===== BOUTON MIXEUR ===== */
 .mix-cta {
+  width: calc(100% - 32px);
   margin: 16px;
   padding: 14px 18px;
   background: var(--dark);
@@ -175,7 +176,7 @@
 
 .presets-empty {
   font-size: 0.8rem;
-  opacity: 0.45;
+  opacity: 0.7;
   font-style: italic;
   text-align: center;
   padding: 4px 0;
@@ -317,7 +318,9 @@
 
 .delete-confirm-actions button.delete-btn {
   background: var(--danger);
+  font-weight: 700;
   color: var(--light);
+  font-size: 19px;
 }
 
 /* ===== GRID DES SONS ===== */
@@ -334,6 +337,8 @@
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.2s;
+  display: flex;
+  flex-direction: column;
 }
 
 .card:active {
@@ -343,6 +348,8 @@
 .card img {
   width: 100%;
   height: 100px;
+  margin-bottom: 4px;
+  flex-shrink: 0;
   object-fit: cover;
 }
 
@@ -378,8 +385,10 @@
 
 .close {
   position: absolute;
-  top: 12px;
-  right: 16px;
+  top: 5px;
+  right: 1px;
+  min-width: 44px;
+  min-height: 44px;
   font-size: 1.4rem;
   cursor: pointer;
   padding: 4px 8px;
@@ -456,8 +465,10 @@
 
 .timer-close {
   position: absolute;
-  top: 12px;
-  right: 16px;
+  top: 5px;
+  right: 1px;
+  min-width: 44px;
+  min-height: 44px;
   font-size: 1.3rem;
   cursor: pointer;
   padding: 4px 8px;
@@ -512,7 +523,10 @@
   margin-bottom: 8px;
 }
 
-.mixer-header span {
+.mixer-header button {
+  min-width: 44px;
+  min-height: 44px;
+  margin: -5px -15px -5px 0;
   font-size: 1.4rem;
   cursor: pointer;
   padding: 4px 8px;
@@ -542,11 +556,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.mixer-time {
+.mixer-center .mixer-time {
   font-size: 1.2rem;
   opacity: 0.85;
   cursor: pointer;
   padding: 8px;
+  min-height: 39px;
 }
 
 .mixer-item {
@@ -604,7 +619,7 @@ input[type=range]::-moz-range-thumb {
 </style>
 </head>
 
-<body>
+<body class="nora-clavier">
 
 <header class="header">
   <button class="back-button" id="btnRetour" aria-label="Retour">⬅️</button>
@@ -612,14 +627,14 @@ input[type=range]::-moz-range-thumb {
   <button class="header-icon" id="btnAccueil" style="margin-left: auto;" data-nora-go="index.html" aria-label="Accueil">🏠</button>
 </header>
 
-<div class="mix-cta" id="openMixer">
-  <span class="mix-cta-icon">🎛️</span>
+<button type="button" class="mix-cta nora-nu" id="openMixer">
+  <span class="mix-cta-icon" aria-hidden="true">🎛️</span>
   <div class="mix-cta-text">
     <strong>Créer mon ambiance sonore</strong>
     <span>Mélange plusieurs sons à ton rythme</span>
   </div>
-  <span class="mix-cta-arrow">›</span>
-</div>
+  <span class="mix-cta-arrow" aria-hidden="true">›</span>
+</button>
 
 <div class="section-header">
   <div class="section-label">🎵 Sons disponibles</div>
@@ -631,14 +646,14 @@ input[type=range]::-moz-range-thumb {
 <!-- ===== MODALE LECTEUR SIMPLE ===== -->
 <div class="modal" id="playerModal" role="dialog" aria-modal="true" aria-label="Lecteur audio">
   <div class="modal-content">
-    <div class="close" id="closePlayer" role="button" aria-label="Fermer">×</div>
+    <button type="button" class="close nora-nu" id="closePlayer" aria-label="Fermer">×</button>
     <img id="playerImage" alt="">
     <div class="player">
       <h2 id="playerTitle"></h2>
       <div id="playerLoading" style="display:none;font-size:13px;color:rgba(245,228,204,0.8);margin-bottom:6px">Chargement en cours…</div>
       <div class="player-controls-row">
-        <div class="controls" id="playPause"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" style="display:block"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></div>
-        <div class="timer" id="timerDisplay">⏱️ 10:00</div>
+        <button type="button" class="controls nora-nu" id="playPause" aria-label="Lecture / Pause"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" style="display:block"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button>
+        <button type="button" class="timer nora-nu" id="timerDisplay" aria-haspopup="dialog">⏱️ 10:00</button>
       </div>
     </div>
   </div>
@@ -647,7 +662,7 @@ input[type=range]::-moz-range-thumb {
 <!-- ===== MINI MODALE TIMER ===== -->
 <div class="timer-modal" id="timerModal" role="dialog" aria-modal="true" aria-label="Minuterie">
   <div class="timer-box">
-    <div class="timer-close" id="closeTimer" role="button" aria-label="Fermer">×</div>
+    <button type="button" class="timer-close nora-nu" id="closeTimer" aria-label="Fermer">×</button>
     <strong>Minuterie</strong>
     <div class="timer-buttons">
       <button id="addTime5">+5 min</button>
@@ -668,10 +683,10 @@ input[type=range]::-moz-range-thumb {
   <div class="mixer-box">
     <div class="mixer-header">
       <strong>Ambiance sonore personnalisée</strong>
-      <span id="closeMixer" role="button" aria-label="Fermer">×</span>
+      <button type="button" class="nora-nu" id="closeMixer" aria-label="Fermer">×</button>
     </div>
     <div class="mixer-center">
-      <div class="mixer-time" id="mixTime">⏱️ 10:00</div>
+      <button type="button" class="mixer-time nora-nu" id="mixTime" aria-haspopup="dialog">⏱️ 10:00</button>
       <button id="mixPlay" aria-label="Lecture / Pause"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" style="display:block"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button>
       <button id="mixReset" aria-label="Réinitialiser le mixeur">↻</button>
     </div>
@@ -705,7 +720,7 @@ input[type=range]::-moz-range-thumb {
 <div class="preset-name-modal" id="presetNameModal" role="dialog" aria-modal="true" aria-label="Nommer ce mix">
   <div class="preset-name-box">
     <div class="preset-name-title">Nommer ce mix</div>
-    <input type="text" id="presetNameInput" maxlength="24" placeholder="Ex : Soirée calme...">
+    <input type="text" id="presetNameInput" aria-label="Nom du mix" maxlength="24" placeholder="Ex : Soirée calme...">
     <div class="preset-name-actions">
       <button class="cancel-btn" id="btnCancelSave">Annuler</button>
       <button class="confirm-btn" id="btnConfirmSave">💾 Enregistrer</button>
@@ -815,6 +830,7 @@ function updateTimerDisplay() {
   const timeStr = `⏱️ ${formatTime(remaining)}`;
   timerDisplay.textContent = timeStr;
   mixTime.textContent = timeStr;
+  [timerDisplay, mixTime].forEach(b => b.setAttribute('aria-label', 'Minuterie : ' + formatTime(remaining)));
 }
 
 function startTimer(mode) {
@@ -903,8 +919,8 @@ function renderPresets() {
   } else {
     container.innerHTML = presets.map(p => `
       <div class="preset-chip" data-id="${escapeHtml(p.id)}">
-        <span class="preset-chip-name" data-preset-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</span>
-        <span class="preset-chip-delete" data-preset-id="${escapeHtml(p.id)}">×</span>
+        <button type="button" class="preset-chip-name nora-nu" data-preset-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>
+        <button type="button" class="preset-chip-delete nora-nu" data-preset-id="${escapeHtml(p.id)}" aria-label="Supprimer le préréglage ${escapeHtml(p.name)}">×</button>
       </div>
     `).join('');
   }
@@ -1005,8 +1021,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ===== CRÉATION DES CARTES DE SONS =====
 soundsData.forEach(name => {
-  const card = document.createElement("div");
-  card.className = "card";
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "card nora-nu";
   
   // Les fichiers sont en minuscules avec espaces remplacés par tirets
   const fileName = name.toLowerCase().replace(/\s+/g, ' ');
@@ -1023,7 +1040,7 @@ soundsData.forEach(name => {
   }
   
   card.innerHTML = `
-    <img src="assets/images/${fileName}.jpg" alt="${displayName}" loading="lazy" width="200" height="100">
+    <img src="assets/images/${fileName}.jpg" alt="" loading="lazy" width="200" height="100">
     <div class="card-title">${displayName}</div>
   `;
   
@@ -1140,10 +1157,10 @@ function initMixer() {
     const div = document.createElement("div");
     div.className = "mixer-item";
     div.innerHTML = `
-      <img src="assets/images/${fileName}.jpg" alt="${displayName}" loading="lazy" width="46" height="46">
+      <img src="assets/images/${fileName}.jpg" alt="" loading="lazy" width="46" height="46">
       <div class="mixer-item-content">
         <div class="mixer-item-name">${displayName}</div>
-        <input type="range" min="0" max="100" value="${initialVolume}">
+        <input type="range" min="0" max="100" value="${initialVolume}" aria-label="${displayName}">
       </div>
     `;
     
@@ -1180,8 +1197,15 @@ function initMixer() {
       }
     }
 
+    // Au doigt : seul un vrai glissement de côté change le volume (défiler ou effleurer ne change rien).
+    // Au clavier, à la souris et au lecteur d'écran : le curseur répond directement.
+    let _doigt = false, _finDoigt = null;
+    slider.addEventListener('pointerdown', (e) => { clearTimeout(_finDoigt); _doigt = e.pointerType === 'touch'; });
+    slider.addEventListener('keydown', () => { _doigt = false; });
     let _saved = 0, _isScrolling = null, _tx = 0, _ty = 0;
     slider.addEventListener('touchstart', (e) => {
+      clearTimeout(_finDoigt);
+      _doigt = true;
       _saved = parseInt(slider.value);
       _tx = e.touches[0].clientX;
       _ty = e.touches[0].clientY;
@@ -1194,9 +1218,13 @@ function initMixer() {
       if (dy > 6) { _isScrolling = true; return; }
       if (dx > 12 && dx > dy * 2) _isScrolling = false;
     }, { passive: true });
-    slider.addEventListener('touchend', () => { _isScrolling = null; }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(t => slider.addEventListener(t, () => {
+      _isScrolling = null;
+      clearTimeout(_finDoigt);
+      _finDoigt = setTimeout(() => { _doigt = false; }, 1000);
+    }, { passive: true }));
     slider.addEventListener('input', (e) => {
-      if (_isScrolling !== false) { slider.value = _saved; return; }
+      if (_doigt && _isScrolling !== false) { slider.value = _saved; return; }
       applySliderVolume(parseInt(e.target.value));
     });
 

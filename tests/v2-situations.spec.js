@@ -171,8 +171,8 @@ test('réglages : textes de départ de Travail (« Je suis en difficulté », 5 
   await preparer(page, FAIT);
   await page.goto(DETAIL('travail'));
   await expect(groupe(page, 'Titre de la carte').getByRole('radio', { name: /^Je suis en difficulté/ })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('#consignes input')).toHaveCount(5);
-  await expect(page.locator('#consignes input').first()).toHaveValue('Ne me touchez pas sans mon accord.');
+  await expect(page.locator('#consignes textarea')).toHaveCount(5);
+  await expect(page.locator('#consignes textarea').first()).toHaveValue('Ne me touchez pas sans mon accord.');
   await expect(groupe(page, 'Dire que je suis autiste').getByRole('radio', { name: 'Non' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#p-autiste')).toHaveText('Le mot « autiste » n\'est écrit nulle part sur la carte.');
 });
@@ -180,8 +180,8 @@ test('réglages : textes de départ de Travail (« Je suis en difficulté », 5 
 test('réglages : Maison au tutoiement, 3 consignes, « me connaissent » et pas de question sur l\'autisme', async ({ page }) => {
   await preparer(page, FAIT);
   await page.goto(DETAIL('maison'));
-  await expect(page.locator('#consignes input')).toHaveCount(3);
-  await expect(page.locator('#consignes input').first()).toHaveValue('Réduis le bruit et les stimulations.');
+  await expect(page.locator('#consignes textarea')).toHaveCount(3);
+  await expect(page.locator('#consignes textarea').first()).toHaveValue('Réduis le bruit et les stimulations.');
   await expect(groupe(page, 'Les personnes ici me connaissent').getByRole('radio', { name: 'Oui' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#s-autiste')).toBeHidden();
 });
@@ -260,7 +260,7 @@ test('la remise à zéro ne touche qu\'une situation et demande une vraie confir
   expect(cfg.besoins).toEqual(besoins);
   expect(cfg.contacts.inclure).toBe(true);
   expect(await stocke(page, 'contexte_secours')).toBe(avantSecours);
-  await expect(page.locator('#consignes input')).toHaveCount(5);
+  await expect(page.locator('#consignes textarea')).toHaveCount(5);
 });
 
 test('titre qui contient « autiste » et réglage sur non : Nora prévient sans rien changer', async ({ page }) => {
@@ -287,7 +287,7 @@ test('titre qui contient « autiste » et réglage sur non : Nora prévient sans
 test('consignes : se changent et s\'enlèvent une par une, une consigne personnalisée survit à la remise des textes de départ', async ({ page }) => {
   await preparer(page, { ...FAIT, contexte_maison: { carte: { consignes: 'Réduis le bruit et les stimulations.\nMa consigne à moi\nNe me touche pas sans mon accord.' } } });
   await page.goto(DETAIL('maison'));
-  const champs = page.locator('#consignes input');
+  const champs = page.locator('#consignes textarea');
   await expect(champs).toHaveCount(3);
   await champs.nth(0).fill('Ma première version');
   await page.getByRole('button', { name: 'Enlever la consigne 3' }).click();
@@ -301,11 +301,11 @@ test('consignes : se changent et s\'enlèvent une par une, une consigne personna
   expect(apres).toContain('Ma consigne à moi');
   expect(apres).toContain('Ma première version');
   await page.getByRole('button', { name: 'Ajouter une consigne' }).click();
-  await expect(page.locator('#consignes input').last()).toBeFocused();
-  await page.locator('#consignes input').last().fill(IMG);
+  await expect(page.locator('#consignes textarea').last()).toBeFocused();
+  await page.locator('#consignes textarea').last().fill(IMG);
   expect((await objet(page, 'contexte_maison')).carte.consignes.split('\n').pop()).toBe(IMG);
   await page.reload();
-  await expect(page.locator('#consignes input').last()).toHaveValue(IMG);
+  await expect(page.locator('#consignes textarea').last()).toHaveValue(IMG);
   expect(await page.locator('main img').count()).toBe(0);
   expect(await page.evaluate(() => window.__pirate || 0)).toBe(0);
 });
@@ -316,7 +316,7 @@ test('toutes les consignes enlevées : rien n\'est affiché à la place, et rien
   for (let i = 3; i >= 1; i--) await page.getByRole('button', { name: 'Enlever la consigne ' + i }).click();
   await expect(page.locator('#consignes-vide')).toBeVisible();
   await page.reload();
-  await expect(page.locator('#consignes input')).toHaveCount(0);
+  await expect(page.locator('#consignes textarea')).toHaveCount(0);
 });
 
 /* ---------- Première question : « dire que je suis autiste » ---------- */

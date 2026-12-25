@@ -27,6 +27,7 @@
         }
 
         .section-card {
+            --contour: var(--dark);
             background-color: var(--light);
             border-radius: 12px;
             padding: 20px;
@@ -51,7 +52,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            transition: all 0.2s;
+            width: 100%;
+            transition: background-color 0.2s;
         }
 
         .faq-question:active {
@@ -89,7 +91,7 @@
         }
     </style>
 </head>
-<body>
+<body class="nora-clavier">
     <header class="header">
         <button class="back-button" id="btnRetour" data-nora-back="parametres.html" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">FAQ</h1>
@@ -104,20 +106,20 @@
             <div class="section-card">
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="0">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="0" aria-expanded="false" aria-controls="faqAnswer0">
                         <span>À qui s'adresse Nora ?</span>
-                        <span class="faq-icon" id="faqIcon0">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon0">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer0">
                         Nora est conçue pour les personnes autistes qui vivent des crises — meltdowns ou shutdowns. Elle peut aussi être utile aux proches et aidants qui souhaitent mieux comprendre et accompagner ces moments.
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="1">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="1" aria-expanded="false" aria-controls="faqAnswer1">
                         <span>Comment installer Nora sur mon écran d'accueil ?</span>
-                        <span class="faq-icon" id="faqIcon1">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon1">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer1">
                         <strong>Sur iPhone</strong> : ouvre Nora dans Safari, appuie sur l'icône de partage ↑, puis "Sur l'écran d'accueil".<br><br>
                         <strong>Sur Android</strong> : ouvre Nora dans Chrome, appuie sur le menu ⋮, puis "Ajouter à l'écran d'accueil" ou "Installer l'application". Si ton navigateur le permet, tu peux aussi toucher « Ajouter à mon écran d'accueil » dans Paramètres → À propos.<br><br>
@@ -126,10 +128,10 @@
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="2">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="2" aria-expanded="false" aria-controls="faqAnswer2">
                         <span>L'app fonctionne-t-elle hors ligne ?</span>
-                        <span class="faq-icon" id="faqIcon2">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon2">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer2">
                         Oui. Dès la première ouverture, l'application est mise en cache automatiquement sur ton appareil. Toutes les pages, les images et les sons déjà joués restent disponibles sans connexion internet.
                     </div>
@@ -144,50 +146,50 @@
             <div class="section-card">
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="3">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="3" aria-expanded="false" aria-controls="faqAnswer3">
                         <span>Comment modifier mes contacts d'urgence ?</span>
-                        <span class="faq-icon" id="faqIcon3">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon3">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer3">
                         Va dans Paramètres → Contacts d'urgence. Tu peux modifier, ajouter ou supprimer tes contacts depuis cet écran. Dans les réglages d'une situation (Paramètres → Mes situations), tu peux aussi choisir ceux qui vont sur sa carte, 3 au plus. Si tu n'en coches aucun, ils y sont tous. Tu peux aussi changer la phrase écrite au-dessus des contacts : elle est la même pour toutes les situations.
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="4">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="4" aria-expanded="false" aria-controls="faqAnswer4">
                         <span>Puis-je personnaliser les listes ?</span>
-                        <span class="faq-icon" id="faqIcon4">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon4">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer4">
                         En partie. Dans Paramètres → Mes situations, chaque situation a ses réglages : ce que montre Ma carte (titre, consignes, infos médicales, contacts…). Tu peux ajouter tes propres besoins, états et capacités dans ces écrans pendant une crise, avec le bouton « Ajouter » sous la liste. Dans les réglages d'une situation, « Gérer les besoins » (les capacités, les états) te permet de masquer un élément, ou de le réafficher : un élément masqué n'apparaît plus pendant une crise dans cette situation, ni sur sa carte. Ce que tu avais masqué avant est gardé. Tu peux aussi cacher une situation de l'accueil : elle reste dans Mes situations. Tu peux enfin cacher tes consignes sans les effacer, choisir l'emoji que tu veux pour une situation, et voir un exemple de ta carte avant d'en avoir besoin.
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="5">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="5" aria-expanded="false" aria-controls="faqAnswer5">
                         <span>Comment fonctionne le journal de crises ?</span>
-                        <span class="faq-icon" id="faqIcon5">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon5">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer5">
                         Après chaque crise, tu peux l'enregistrer dans le journal : type, intensité, durée, déclencheurs, contexte, besoins, états et capacités du moment. Ces données alimentent ensuite tes statistiques et tes analyses personnelles.
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="6">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="6" aria-expanded="false" aria-controls="faqAnswer6">
                         <span>À quoi servent les phrases prêtes ?</span>
-                        <span class="faq-icon" id="faqIcon6">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon6">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer6">
                         Les phrases prêtes sont des phrases que tu peux montrer en grand à ton entourage quand parler est difficile ou impossible. Tu peux les personnaliser (texte, icône) et les réorganiser depuis Paramètres → Phrases prêtes. Sur l'accueil, « Répondre » et « Écrire » aident aussi à communiquer.
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="7">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="7" aria-expanded="false" aria-controls="faqAnswer7">
                         <span>Nora demande-t-elle ma position ?</span>
-                        <span class="faq-icon" id="faqIcon7">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon7">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer7">
                         Seulement quand tu touches « Envoyer ma carte » (dans Ma carte → Partager) : un lien vers l'endroit où tu es est ajouté au message, pour qu'on puisse te trouver. Ton téléphone te demande d'abord la permission. Si tu refuses, le message part sans ta position. Tu peux aussi couper cet ajout dans Paramètres → Partage.
                     </div>
@@ -202,60 +204,60 @@
             <div class="section-card">
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="8">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="8" aria-expanded="false" aria-controls="faqAnswer8">
                         <span>Où sont stockées mes données ?</span>
-                        <span class="faq-icon" id="faqIcon8">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon8">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer8">
                         Toutes tes données sont stockées dans la mémoire locale de ton navigateur, sur ton appareil uniquement. Elles ne quittent ton téléphone que si tu les partages toi-même.
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="9">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="9" aria-expanded="false" aria-controls="faqAnswer9">
                         <span>Qui peut voir mes informations ?</span>
-                        <span class="faq-icon" id="faqIcon9">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon9">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer9">
                         Personne — à moins que tu ne les partages volontairement (en montrant ou en envoyant ta carte, en envoyant « Comment m'aider » à un proche ou en exportant tes données).
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="10">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="10" aria-expanded="false" aria-controls="faqAnswer10">
                         <span>Comment sauvegarder mes données ?</span>
-                        <span class="faq-icon" id="faqIcon10">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon10">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer10">
                         Va dans Paramètres → Données → Sauvegarder. Nora crée un fichier de sauvegarde complet (journal, profil, situations, phrases prêtes, ambiances sonores, playlist…). Le bouton « Envoyer » le met hors du téléphone (Drive, mail…), à l'abri si tu perds ou changes de téléphone ; « Télécharger » le garde sur ton appareil. Tu pourras le réimporter sur n'importe quel appareil.
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="11">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="11" aria-expanded="false" aria-controls="faqAnswer11">
                         <span>L'export supprime-t-il mes données ?</span>
-                        <span class="faq-icon" id="faqIcon11">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon11">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer11">
                         Non. L'export crée une copie de tes données dans un fichier. Tout reste intact sur ton appareil.
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="12">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="12" aria-expanded="false" aria-controls="faqAnswer12">
                         <span>Effacer les données du navigateur efface-t-il Nora ?</span>
-                        <span class="faq-icon" id="faqIcon12">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon12">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer12">
                         Oui. Si tu effaces les « cookies et données des sites » de Chrome (ou de Safari), ou si une appli de nettoyage le fait, toutes les données de Nora sont effacées, même avec Nora installée. Pense à sauvegarder régulièrement et à envoyer ta sauvegarde hors du téléphone (Drive, mail…) : Paramètres → Données → Sauvegarder.
                     </div>
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="13">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="13" aria-expanded="false" aria-controls="faqAnswer13">
                         <span>Désinstaller Nora supprime-t-il mes données ?</span>
-                        <span class="faq-icon" id="faqIcon13">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon13">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer13">
                         <strong>Si tu désinstalles l'application</strong> (appui long sur l'icône → "Désinstaller") : sur iPhone et sur Android, les données sont généralement supprimées avec l'application.<br><br>
                         <strong>Si tu supprimes juste le raccourci</strong> de l'écran d'accueil sans désinstaller : les données restent dans le navigateur. Tu peux réinstaller Nora et les retrouver.<br><br>
@@ -265,10 +267,10 @@
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="14">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="14" aria-expanded="false" aria-controls="faqAnswer14">
                         <span>Puis-je utiliser Nora sur plusieurs appareils ?</span>
-                        <span class="faq-icon" id="faqIcon14">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon14">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer14">
                         Oui, mais les données ne se synchronisent pas automatiquement entre appareils. Pour les transférer : Paramètres → Données → Exporter sur le premier appareil, puis Importer sur le second.
                     </div>
@@ -283,10 +285,10 @@
             <div class="section-card">
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="15">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="15" aria-expanded="false" aria-controls="faqAnswer15">
                         <span>Comment repérer le début et la fin d'une crise ?</span>
-                        <span class="faq-icon" id="faqIcon15">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon15">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer15">
                         Il n'existe pas de définition médicale officielle du début ou de la fin d'une crise autistique — et c'est propre à chacun. Ce qui compte, c'est de choisir tes propres repères et de les utiliser à chaque fois. L'important n'est pas d'être précis·e à la minute — c'est d'être cohérent·e avec toi-même d'une crise à l'autre. C'est ce qui rend les données de ton journal utiles.<br><br>
                         <strong>Quelques points de départ possibles :</strong> quand tu ne peux plus parler normalement, quand tu n'arrives plus à faire ce que tu faisais, quand tu sens que tu n'as plus le contrôle.<br><br>
@@ -295,10 +297,10 @@
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question" data-faq-index="16">
+                    <button type="button" class="faq-question nora-nu" data-faq-index="16" aria-expanded="false" aria-controls="faqAnswer16">
                         <span>Les analyses de Nora ont-elles une valeur médicale ?</span>
-                        <span class="faq-icon" id="faqIcon16">▼</span>
-                    </div>
+                        <span class="faq-icon" aria-hidden="true" id="faqIcon16">▼</span>
+                    </button>
                     <div class="faq-answer" id="faqAnswer16">
                         Non. Nora est un outil de suivi personnel — pas un dispositif médical. Les observations qu'elle génère reflètent tes propres données et mettent en évidence des tendances personnelles. Elles ne constituent pas un diagnostic et ne remplacent pas l'accompagnement d'un professionnel de santé (médecin, psychologue, psychiatre…). Elles peuvent en revanche servir de point de départ lors d'un suivi : montrer ton journal ou tes analyses à un professionnel peut l'aider à mieux comprendre ta situation.
                     </div>
@@ -312,6 +314,7 @@
     <script>
         function toggleFaq(index) {
             const answer = document.getElementById('faqAnswer' + index);
+            const question = document.querySelector('[data-faq-index="' + index + '"]');
             const icon = document.getElementById('faqIcon' + index);
             if (answer.classList.contains('visible')) {
                 answer.classList.remove('visible');
@@ -320,6 +323,7 @@
                 answer.classList.add('visible');
                 icon.classList.add('open');
             }
+            question.setAttribute('aria-expanded', String(answer.classList.contains('visible')));
         }
 
         document.getElementById('faqMain').addEventListener('click', function(e) {

@@ -12,16 +12,21 @@
 
     document.body.appendChild(indicator);
 
-    // Rendre cliquable : scroll vers le bas
-    // Pages V2 : la flèche est seulement un repère, le toucher passe à travers (jamais un bouton caché dessous)
-    if (document.body.classList.contains('nora-v2')) {
-      indicator.setAttribute('aria-hidden', 'true');
-    } else {
-      indicator.style.pointerEvents = 'auto';
-      indicator.style.cursor = 'pointer';
-      indicator.addEventListener('click', function() {
-        window.scrollBy({ top: window.innerHeight * 0.6, behavior: 'smooth' });
-      });
+    // Simple repère : le toucher passe à travers (nora-common.css), jamais un bouton caché dessous
+    indicator.setAttribute('aria-hidden', 'true');
+
+    // Barre fixe du bas sans la classe .footer (Exporter des statistiques…) : la flèche se place au-dessus
+    function hauteurBarre() {
+      var e = document.elementFromPoint(window.innerWidth - 30, window.innerHeight - 2);
+      while (e && e !== document.body && e !== document.documentElement) {
+        var position = getComputedStyle(e).position;
+        if (position === 'fixed' || position === 'sticky') {
+          var r = e.getBoundingClientRect();
+          return r.bottom >= window.innerHeight - 1 && r.height < window.innerHeight / 3 ? window.innerHeight - r.top : 0;
+        }
+        e = e.parentElement;
+      }
+      return 0;
     }
 
     function check() {
@@ -41,6 +46,10 @@
       if (!scrollable || atBottom) {
         indicator.classList.add('hidden');
       } else {
+        if (!hasFooter) {
+          var barre = hauteurBarre();
+          indicator.style.bottom = barre ? (barre + 12) + 'px' : '';
+        }
         indicator.classList.remove('hidden');
       }
     }

@@ -24,7 +24,7 @@ const PHRASES = {
   'etats.html': 'Touche pour choisir, touche encore pour enlever. Plusieurs choix possibles.',
   'capacites.html': "Touche un rond pour choisir. Touche-le encore pour l'enlever.",
   'ecrire.html': 'Écris ce que tu veux dire. Tu peux le montrer ou le faire lire.',
-  'urgence.html': 'Touche une ligne pour appeler.'
+  'urgence.html': 'Touche une ligne pour appeler ou écrire.'
 };
 for (const [p, phrase] of Object.entries(PHRASES)) {
   test(`${p} : le bandeau ne porte que le titre, la phrase est juste dessous dans la page`, async ({ page }) => {

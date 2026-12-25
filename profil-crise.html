@@ -290,7 +290,7 @@
             if (ps.triggerStats.length) {
                 html += '<div class="profile-section-title">Déclencheurs fréquents</div><div class="profile-card">';
                 if (ps.trigCatCounts.length > 1) {
-                    html += '<div class="profile-line" style="font-size:14px;opacity:0.6">Catégories : ' + escapeHtml(ps.trigCatCounts.map(function(c) { return c.name; }).join(' · ')) + '</div>';
+                    html += '<div class="profile-line" style="font-size:14px;color:var(--light-soft)">Catégories : ' + escapeHtml(ps.trigCatCounts.map(function(c) { return c.name; }).join(' · ')) + '</div>';
                 }
                 for (var ti = 0; ti < Math.min(ps.triggerStats.length, 3); ti++) {
                     html += '<div class="profile-line"><strong>' + (ti + 1) + '.</strong> ' + escapeHtml(ps.triggerStats[ti].name) + '</div>';
@@ -389,7 +389,7 @@
             var remaining = Math.max(0, 10 - journal.length);
             content.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div>' +
                 '<div>Le profil de crise sera disponible à partir de <strong>10 crises enregistrées</strong>.</div>' +
-                (remaining > 0 ? '<div style="margin-top:12px;opacity:0.6">Il t\'en manque encore ' + remaining + '.</div>' : '') +
+                (remaining > 0 ? '<div style="margin-top:12px;color:var(--light-soft)">Il t\'en manque encore ' + remaining + '.</div>' : '') +
                 '</div>';
         }
     </script>

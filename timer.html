@@ -27,11 +27,12 @@
 
     .timer-main {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 12px 80px;
+      padding: 8px 12px;
       gap: 20px;
     }
 
@@ -97,8 +98,12 @@
       text-shadow: 0 1px 4px rgba(0,0,0,0.5);
     }
 
+    /* Dans un cercle : le texte agrandi passe à la ligne au lieu de toucher l'anneau. */
+    .circle-center .time-hint, .kawaii-center .time-hint, .space-center .time-hint { max-width: 66%; text-align: center; }
+
     /* ---------- CONTRÔLES CENTRAUX ---------- */
     .timer-controls {
+      flex-shrink: 0;
       display: flex;
       gap: 16px;
       align-items: center;
@@ -145,10 +150,8 @@
 
     /* ---------- FOOTER 3 BOUTONS ---------- */
     .timer-footer {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      position: relative;
+      flex-shrink: 0;
       display: flex;
       gap: 8px;
       padding: 0 12px;
@@ -188,7 +191,7 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      color: rgba(245, 228, 204, 0.8);
+      color: var(--light);
     }
 
     .t-btn > .btn-icon { font-size: 17px; display: block; }
@@ -224,8 +227,11 @@
 
     .sheet-close {
       position: absolute;
-      top: 14px;
-      right: 18px;
+      top: 6px;
+      right: 6px;
+      min-width: 44px;
+      min-height: 44px;
+      text-align: center;
       font-size: 1.2rem;
       cursor: pointer;
       padding: 4px 8px;
@@ -511,6 +517,7 @@
     /* ---------- STYLE 2 — BARRE ---------- */
     .bar-outer {
       display: none;
+      min-height: 0;
       flex-direction: column;
       align-items: center;
       gap: 16px;
@@ -519,7 +526,8 @@
     .bar-wrap {
       position: relative;
       width: min(160px, 44vw);
-      height: min(350px, 60vh);
+      flex: 0 1 min(350px, 60vh);
+      min-height: 120px;
       background: rgba(245, 228, 204, 0.08);
       border: 2px solid rgba(245, 228, 204, 0.25);
       border-radius: 20px;
@@ -587,7 +595,7 @@
     .pixels-wrap {
       display: none;
       position: relative;
-      width: min(310px, 88vw);
+      width: min(310px, 88vw, calc(100dvh - 205px - 8.6em));   /* texte agrandi : le dessin laisse la place aux boutons */
       aspect-ratio: 1;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -850,11 +858,18 @@
     /* ---------- FOOTER TIMER (override) ---------- */
 
     .timer-footer {
-      height: 72px !important;
+      height: auto;
+      min-height: 72px;
+      padding-top: 8px;
+      padding-bottom: 8px;
     }
 
     .t-btn {
-      height: 56px;
+      height: auto;
+      min-height: 56px;
+      align-self: stretch;
+      min-width: min-content;
+      padding: 4px 6px;
     }
 
     .t-btn.active {
@@ -875,7 +890,7 @@
     }
   </style>
 </head>
-<body>
+<body class="nora-clavier">
 
   <div id="pageBg"></div>
   <canvas id="pageBgCanvas"></canvas>
@@ -965,7 +980,7 @@
       </div>
       <div class="space-center">
         <div class="time-display" id="timeDisplay6" style="color:#c4d8ff;text-shadow:0 0 16px rgba(100,150,255,0.7)">15:00</div>
-        <div class="time-hint" id="timeHint6" style="color:rgba(180,210,255,0.45)">Appuie pour régler</div>
+        <div class="time-hint" id="timeHint6" style="color:rgba(180,210,255,0.85)">Appuie pour régler</div>
       </div>
     </div>
 
@@ -975,7 +990,7 @@
         <span class="ctrl-icon">↺</span>
         <span class="ctrl-label">Reset</span>
       </button>
-      <button class="ctrl-btn play-btn" id="btnPlay">
+      <button class="ctrl-btn play-btn" id="btnPlay" aria-label="Démarrer">
         <span class="ctrl-icon" id="playIcon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg></span>
       </button>
     </div>
@@ -1007,7 +1022,7 @@
   <div class="sheet-backdrop" id="durationSheet">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
-      <div class="sheet-close" id="btnCloseDurationSheet" role="button" aria-label="Fermer">×</div>
+      <button type="button" class="sheet-close nora-nu" id="btnCloseDurationSheet" aria-label="Fermer">×</button>
       <strong class="sheet-title">Durée du timer</strong>
 
       <div class="carousel-wrap">
@@ -1081,7 +1096,7 @@
   <div class="sheet-backdrop" id="snoozeSheet">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
-      <div class="sheet-close" id="btnCloseSnoozeSheet" role="button" aria-label="Fermer">×</div>
+      <button type="button" class="sheet-close nora-nu" id="btnCloseSnoozeSheet" aria-label="Fermer">×</button>
       <strong class="sheet-title">Prolonger de…</strong>
 
       <div class="carousel-wrap">
@@ -1126,7 +1141,7 @@
   <div class="sheet-backdrop" id="styleSheet">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
-      <div class="sheet-close" id="btnCloseStyleSheet" role="button" aria-label="Fermer">×</div>
+      <button type="button" class="sheet-close nora-nu" id="btnCloseStyleSheet" aria-label="Fermer">×</button>
       <strong class="sheet-title">Style visuel</strong>
       <div class="style-grid">
         <button class="style-btn" id="styleBtn-cercle" data-style="cercle">
@@ -1721,6 +1736,7 @@
       btn.style.background = cfg.bg;
       btn.style.color      = cfg.color;
       btn.disabled         = cfg.disabled;
+      btn.setAttribute('aria-label', { idle: 'Démarrer', running: 'Mettre en pause', paused: 'Reprendre', alarm: 'Mettre en pause' }[state]);
     }
 
     function updateSonBtn() {
@@ -1897,6 +1913,7 @@
       const input = document.createElement('input');
       input.type = 'number';
       input.className = 'carousel-input';
+      input.setAttribute('aria-label', drum.parentElement.querySelector('label').textContent);
       input.min = min;
       input.max = max;
       drum.appendChild(input);

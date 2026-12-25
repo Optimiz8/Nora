@@ -30,6 +30,7 @@
         }
 
         .form-section {
+            --contour: var(--dark);
             background-color: var(--light);
             border-radius: 12px;
             padding: 16px;
@@ -54,6 +55,7 @@
 
         .input-field, .input-select {
             width: 100%;
+            min-height: var(--touch-min);
             background-color: rgba(46, 58, 89, 0.05);
             border: 2px solid rgba(46, 58, 89, 0.2);
             border-radius: 10px;
@@ -67,6 +69,11 @@
             outline: none;
             border-color: var(--accent);
             background-color: rgba(247, 184, 156, 0.05);
+        }
+
+        .input-field::placeholder {
+            color: rgba(46, 58, 89, 0.85);
+            opacity: 1;
         }
 
         .input-textarea {
@@ -114,7 +121,7 @@
         }
     </style>
 </head>
-<body>
+<body class="nora-clavier">
     <header class="header">
         <button class="back-button" id="btnBack" aria-label="Retour">⬅️</button>
         <h1 class="page-title" style="flex:1">Informations médicales</h1>
@@ -128,7 +135,7 @@
 
         <div class="form-section">
             <div class="input-group">
-                <label class="input-label">Groupe sanguin</label>
+                <label class="input-label" for="groupeSanguin">Groupe sanguin</label>
                 <select class="input-select" id="groupeSanguin">
                     <option value="">Non renseigné</option>
                     <option value="A+">A+</option>
@@ -143,7 +150,7 @@
             </div>
 
             <div class="input-group">
-                <label class="input-label">Allergies médicamenteuses</label>
+                <label class="input-label" for="allergiesMedic">Allergies médicamenteuses</label>
                 <input 
                     type="text" 
                     class="input-field" 
@@ -153,7 +160,7 @@
             </div>
 
             <div class="input-group">
-                <label class="input-label">Autres allergies</label>
+                <label class="input-label" for="autresAllergies">Autres allergies</label>
                 <textarea
                     class="input-field input-textarea"
                     id="autresAllergies"
@@ -162,7 +169,7 @@
             </div>
 
             <div class="input-group">
-                <label class="input-label">Traitement en cours</label>
+                <label class="input-label" for="traitements">Traitement en cours</label>
                 <textarea 
                     class="input-field input-textarea" 
                     id="traitements"
@@ -171,7 +178,7 @@
             </div>
 
             <div class="input-group">
-                <label class="input-label">Antécédents médicaux majeurs</label>
+                <label class="input-label" for="antecedents">Antécédents médicaux majeurs</label>
                 <textarea 
                     class="input-field input-textarea" 
                     id="antecedents"
@@ -180,7 +187,7 @@
             </div>
 
             <div class="input-group">
-                <label class="input-label">Autres informations utiles</label>
+                <label class="input-label" for="autresInfos">Autres informations utiles</label>
                 <textarea 
                     class="input-field input-textarea" 
                     id="autresInfos"
@@ -190,7 +197,7 @@
         </div>
         <p style="text-align:center; font-size:14px; color:rgba(245,228,204,0.8); margin-top:16px; line-height:1.5;">
             🔒 Ces informations sont stockées uniquement sur ton téléphone.<br>
-            <a href="confidentialite.html" style="color:rgba(247,184,156,0.8); text-decoration:underline;">Politique de confidentialité</a>
+            <a href="confidentialite.html" style="display:inline-flex; align-items:center; min-height:44px; color:var(--accent); text-decoration:underline;">Politique de confidentialité</a>
         </p>
     </main>
 

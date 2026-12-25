@@ -84,10 +84,16 @@ body.nora-v2 { display: flex; flex-direction: column; }
 .appel .sous { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
 
 /* ---------- MON CONTACT ---------- */
-.ligne-contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 0.625rem; }
-.ligne-contact .appel { justify-content: center; font-size: 1.0625rem; font-weight: 800; text-align: center; }
-.contact-texte { flex-direction: column; align-items: flex-start; gap: 0.25rem; font-weight: 600; }
-.contact-texte .nom-n { font-size: 1.0625rem; font-weight: 800; }
+.contact { padding: 0.75rem; border-radius: var(--radius-lg); background-color: var(--light); color: var(--dark); overflow-wrap: anywhere; }
+.contact p { margin: 0; }
+.contact .etiquette { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+.contact .nom-n { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+.contact .sans-numero { font-weight: 600; }
+.contact .boutons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6.25rem, 100%), 1fr)); gap: 0.625rem; margin-top: 0.625rem; }
+.contact a { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0.125rem 0.375rem; min-height: 3.5rem; padding: 0.25rem 0.125rem; text-align: center; border-radius: var(--radius-md); background-color: var(--dark); color: var(--light); font-size: 1rem; font-weight: 800; line-height: 1.15; text-decoration: none; }
+.contact svg { flex: 0 0 auto; width: 1.5rem; height: 1.5rem; }
+.nora-sans-image .contact svg { display: none; }
+.nora-v2 .contact :focus-visible { outline-color: var(--dark); }
 .autre-contact .choix { list-style: none; margin: 0; padding: 0.5rem 0.75rem 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .autre-contact .choix button { width: 100%; justify-content: flex-start; text-align: left; background-color: transparent; border: 2px solid var(--bord-vide); color: var(--light); font-size: 1rem; overflow-wrap: anywhere; }
 .autre-contact .choix button[aria-pressed="true"] { background-color: var(--light); color: var(--dark); border-color: var(--light); font-weight: 800; }
@@ -151,7 +157,7 @@ details .dedans p { margin: 0; }
 </header>
 
 <main id="contenu">
-  <p class="consigne">Touche une ligne pour appeler.</p>
+  <p class="consigne">Touche une ligne pour appeler ou écrire.</p>
   <section aria-labelledby="appeler">
     <h2 class="partie" id="appeler" tabindex="-1">Appeler</h2>
     <ul class="appels" id="appels"></ul>
@@ -177,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function () {
     n114: { num: '114', nom: '',         sous: 'Par SMS, si tu ne peux pas parler ou entendre', verbe: 'Écrire au ' }
   };
   var ouverts = {};     // textes repliés ouverts, gardés quand on change de contact
-  var choisi = 0;       // contact choisi pour « Appeler » et « SMS à »
+  var choisi = 0;       // contact choisi pour « Contact personnel »
 
   if (NoraStore.get('profilPictos') === 'sans') document.body.classList.add('nora-sans-image');
 
@@ -258,26 +264,44 @@ document.addEventListener('DOMContentLoaded', function () {
     d.appendChild(dedans);
     return d;
   }
-  function lienContact(type, texte, numero) {
-    var a = el('a', 'appel', texte);
+  var DESSINS = {
+    tel: ['M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.300 1.800.600 2.800.700a2 2 0 0 1 1.700 2z'],
+    sms: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 'M8 10h.01M12 10h.01M16 10h.01']
+  };
+  function dessin(type) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    var a = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
+    Object.keys(a).forEach(function (k) { svg.setAttribute(k, a[k]); });
+    DESSINS[type].forEach(function (d) { var p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); svg.appendChild(p); });
+    return svg;
+  }
+  // Le nom est écrit une fois au-dessus ; le lecteur d'écran l'entend sur chaque bouton.
+  function lienContact(type, texte, suite, numero) {
+    var a = el('a');
     a.setAttribute('href', type + ':' + numero);
     a.setAttribute('data-appel', type + '-contact');
+    a.appendChild(dessin(type));
+    var t = el('span', null, texte);
+    t.appendChild(el('span', 'nora-sr-only', suite));
+    a.appendChild(t);
     return a;
   }
-  function boutonsContact(c, seul) {
+  // SMS à gauche, « Appeler » à droite, sous le pouce (décision de Marine, 25/12/2026).
+  function ligneContact(c) {
+    var li = el('li', 'contact');
+    li.appendChild(el('p', 'etiquette', 'Contact personnel'));
+    li.appendChild(el('p', 'nom-n', c.nom));
     var n = numeroSur(c.tel);
     if (!n) {
-      var t = el('p', 'appel contact-texte');
-      t.setAttribute('data-appel', 'contact-sans-lien');
-      t.appendChild(el('span', 'nom-n', c.nom));
-      t.appendChild(el('span', null, c.tel ? 'Ce numéro n\'est pas reconnu, il n\'y a pas de bouton d\'appel : ' + c.tel : 'Pas de numéro.'));
-      return [t];
+      li.setAttribute('data-appel', 'contact-sans-lien');
+      li.appendChild(el('p', 'sans-numero', c.tel ? 'Ce numéro n\'est pas reconnu, il n\'y a pas de bouton d\'appel : ' + c.tel : 'Pas de numéro.'));
+      return li;
     }
-    return [lienContact('tel', 'Appeler ' + c.nom, n), lienContact('sms', 'SMS à ' + c.nom, n)];
-  }
-  function ligneContact(boutons) {
-    var li = el('li', 'ligne-contact');
-    boutons.forEach(function (b) { li.appendChild(b); });
+    var b = el('div', 'boutons');
+    b.appendChild(lienContact('sms', 'Écrire un SMS', ' à ' + c.nom, n));
+    b.appendChild(lienContact('tel', 'Appeler', ' ' + c.nom, n));
+    li.appendChild(b);
     return li;
   }
   function autreContact(contacts) {
@@ -312,15 +336,13 @@ document.addEventListener('DOMContentLoaded', function () {
       'Un problème au cœur peut ressembler à de l\'angoisse, surtout chez les femmes : grande fatigue inhabituelle, souffle court, nausées, gêne dans la poitrine, parfois sans douleur. Si ce n\'est pas comme d\'habitude, appelle le 15.'
     ]));
     function ajouter(li) { liste.appendChild(li); }
-    var bc = c ? boutonsContact(c) : [];
     if (smsEnPremier()) {
       ajouter(ligneNumero('n114'));
-      if (c) ajouter(ligneContact(bc.slice(1).length ? [bc[1]] : bc));
+      if (c) ajouter(ligneContact(c));
       ajouter(ligneNumero('n18')); ajouter(ligneNumero('n15')); ajouter(reponse15); ajouter(ligneNumero('n17')); ajouter(ligneNumero('n112'));
-      if (c && bc.length > 1) ajouter(ligneContact([bc[0]]));
     } else {
       ajouter(ligneNumero('n18')); ajouter(ligneNumero('n15')); ajouter(reponse15); ajouter(ligneNumero('n17')); ajouter(ligneNumero('n112')); ajouter(ligneNumero('n114'));
-      if (c) ajouter(ligneContact(bc));
+      if (c) ajouter(ligneContact(c));
     }
     if (contacts.length > 1) ajouter(autreContact(contacts));
 
